@@ -7,6 +7,9 @@ export default defineConfig({
   output: 'server',
   adapter: vercel(),
   integrations: [svelte()],
+  security: {
+    checkOrigin: false,
+  },
   vite: {
     ssr: { external: ['@resvg/resvg-js'] },
     optimizeDeps: { exclude: ['@resvg/resvg-js'] },
