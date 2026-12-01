@@ -3,7 +3,7 @@ import svelte from '@astrojs/svelte';
 import vercel from '@astrojs/vercel';
 
 export default defineConfig({
-  site: 'https://immajuju-rubii.vercel.app', // ← เปลี่ยนเป็นโดเมนจริง
+  site: 'https://immajuju-rfub.vercel.app',
   output: 'server',
   adapter: vercel(),
   integrations: [svelte()],
