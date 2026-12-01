@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import Catalog from '../components/Catalog.svelte';
+const { data: codes } = await Astro.locals.supabase.from('code_cards').select('*').order('created_at', { ascending: false });
+---
+<Base title="โค้ด">
+  <section class="page-head"><span class="idx">01</span><h1>Codes</h1><p class="muted">คลังโค้ดทั้งหมด กดเข้าไปดูตัวอย่างและวิธีใช้</p></section>
+  <Catalog client:load codes={codes ?? []} />
+</Base>

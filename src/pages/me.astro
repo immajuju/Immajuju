@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+const u = Astro.locals.user!;
+const sb = Astro.locals.supabase;
+const [{ data: mine }, { data: saved }] = await Promise.all([
+  sb.from('codes').select('slug,title,status,updated_at').eq('author_id', u.id).order('updated_at', { ascending: false }),
+  sb.from('reactions').select('code:codes(slug,title)').eq('user_id', u.id).eq('kind', 'save'),
+]);
+---
+<Base title="โค้ดของฉัน">
+  <section class="page-head"><span class="idx">me</span><h1>โค้ดของฉัน</h1><a class="btn btn-primary sm" href="/submit">＋ ลงโค้ดใหม่</a></section>
+  <div class="glass pad list">
+    {(mine ?? []).map(c => <a href={`/code/${c.slug}`}><span>{c.title} {c.status === 'hidden' && <span class="badge danger">ซ่อน</span>}</span><span class="muted mono small">{c.updated_at.slice(0, 10)}</span></a>)}
+    {!mine?.length && <p class="muted">ยังไม่มีโค้ด</p>}
+  </div>
+  <h2>🔖 ที่เซฟไว้</h2>
+  <div class="glass pad list">
+    {(saved ?? []).filter((r: any) => r.code).map((r: any) => <a href={`/code/${r.code.slug}`}><span>{r.code.title}</span><span>→</span></a>)}
+    {!saved?.length && <p class="muted">ยังไม่ได้เซฟโค้ดไหน</p>}
+  </div>
+</Base>

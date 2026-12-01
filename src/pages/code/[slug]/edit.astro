@@ -1,0 +1,11 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CodeEditor from '../../../components/CodeEditor.svelte';
+const { slug } = Astro.params;
+const p = Astro.locals.profile;
+const { data: code } = await Astro.locals.supabase.from('codes').select('*').eq('slug', slug!).maybeSingle();
+if (!code || !p || (code.author_id !== p.id && p.role !== 'admin')) return Astro.redirect(`/code/${slug}`);
+---
+<Base title={`แก้ไข ${code.title}`}>
+  <CodeEditor client:only="svelte" initial={code} me={{ id: p.id }} />
+</Base>

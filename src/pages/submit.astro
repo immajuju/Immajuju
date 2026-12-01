@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import CodeEditor from '../components/CodeEditor.svelte';
+const p = Astro.locals.profile!;
+---
+<Base title="ลงโค้ดใหม่">
+  <CodeEditor client:only="svelte" me={{ id: p.id }} />
+</Base>

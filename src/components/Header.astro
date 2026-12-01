@@ -1,0 +1,46 @@
+---
+import { SITE, UPDATES } from '../config';
+const profile = Astro.locals.profile;
+const path = Astro.url.pathname;
+const nav = [['/', '01', 'โค้ด'], ['/guide', '02', 'วิธีใช้'], ['/contact', '03', 'ติดต่อ']];
+const active = (h: string) => (h === '/' ? path === '/' || path.startsWith('/code') : path.startsWith(h));
+---
+<header class="site-header">
+  <a class="brand" href="/"><span class="logo"></span><b>{SITE.name}</b><span class="muted">/{SITE.repo}</span><span class="caret"></span></a>
+  <nav class="main-nav">
+    {nav.map(([h, n, l]) => <a href={h} class:list={[{ on: active(h) }]}><small>{n}</small>{l}</a>)}
+  </nav>
+  <div class="head-actions">
+    <details class="pop">
+      <summary class="icon-btn" aria-label="อัปเดตล่าสุด">🔔</summary>
+      <div class="pop-panel glass">
+        <b>อัปเดตล่าสุด</b>
+        <ul>{UPDATES.map(u => <li><span class="mono muted small">{u.date}</span><br />{u.text}</li>)}</ul>
+      </div>
+    </details>
+    <button class="icon-btn" id="themeToggle" aria-label="สลับโหมดกลางวัน/กลางคืน"><span class="sun">☀︎</span><span class="moon">☾</span></button>
+    {profile ? (
+      <details class="pop">
+        <summary class="avatar-btn">
+          {profile.avatar_url ? <img src={profile.avatar_url} referrerpolicy="no-referrer" alt="" /> : <span>{(profile.display_name ?? '?')[0]}</span>}
+        </summary>
+        <div class="pop-panel glass">
+          <b>{profile.display_name} {profile.role === 'admin' && <span class="badge">แอดมิน</span>}</b>
+          <a href="/submit">＋ ลงโค้ดใหม่</a>
+          <a href="/me">โค้ดของฉัน / ที่เซฟไว้</a>
+          <form method="post" action="/auth/logout"><button type="submit">ออกจากระบบ</button></form>
+        </div>
+      </details>
+    ) : (
+      <a class="btn btn-primary sm" href={`/login?next=${encodeURIComponent(path)}`}>เข้าสู่ระบบ</a>
+    )}
+  </div>
+</header>
+<script>
+  document.getElementById('themeToggle')?.addEventListener('click', () => {
+    const r = document.documentElement;
+    const t = r.dataset.theme === 'night' ? 'day' : 'night';
+    r.dataset.theme = t;
+    localStorage.setItem('theme', t);
+  });
+</script>

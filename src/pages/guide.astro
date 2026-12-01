@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="วิธีใช้">
+  <div class="prose">
+    <section class="page-head"><span class="idx">02</span><h1>วิธีใช้</h1><p class="muted">พื้นฐานระบบตกแต่งของ Rubii AI</p></section>
+    <section class="glass">
+      <h3>1. ระบบตกแต่งมี 4 ชิ้น</h3>
+      <ul>
+        <li><b>แท็กตกแต่ง</b> — ตั้งชื่อแท็ก เช่น <code>say</code> แล้วกำหนดว่าแท็กนี้หน้าตาเป็น HTML แบบไหน</li>
+        <li><b>CSS ส่วนกลาง</b> — เก็บ class และ animation ทั้งหมดไว้ที่เดียว</li>
+        <li><b>Regex</b> — แปลงข้อความที่บอทพิมพ์ให้เป็น HTML และล้างแท็กค้าง</li>
+        <li><b>คำสั่งหลังบ้าน</b> — บอกบอทว่าต้องพิมพ์แท็กไหน ตรงไหน เมื่อไหร่</li>
+      </ul>
+    </section>
+    <section class="glass">
+      <h3>2. Regex แบบ Rubii</h3>
+      <ul>
+        <li>รูปแบบ <code>/pattern/flags</code> แฟล็กที่ใช้ได้คือ g i m s u</li>
+        <li>ห้ามมี / ข้างใน แท็กปิด &lt;/say&gt; ให้เขียนเป็น <code>&lt;.say&gt;</code></li>
+        <li>วางกฎล้างแท็กค้างไว้ท้ายสุด เช่น <code>/&lt;.?(say|ud)&gt;/gi</code> และปล่อย Replacement ว่าง</li>
+      </ul>
+    </section>
+    <section class="glass">
+      <h3>3. ตัวแปรในโค้ด</h3>
+      <p><code>{'{{user}}'}</code> ชื่อผู้เล่น · <code>{'{{char}}'}</code> ชื่อตัวละคร · <code>{'{{content}}'}</code> ข้อความในแท็ก (ในเทมเพลตแท็กตกแต่ง)</p>
+    </section>
+    <section class="glass">
+      <h3>4. ลิงก์ GIF ที่ถูกต้อง</h3>
+      <p>✓ <code>https://media.tenor.com/xxxx/abc.gif</code><br />✗ <code>https://tenor.com/view/...</code> เป็นลิงก์หน้าเว็บ ให้กดค้างที่รูปแล้วเลือก “คัดลอกที่อยู่รูปภาพ”</p>
+    </section>
+  </div>
+</Base>
