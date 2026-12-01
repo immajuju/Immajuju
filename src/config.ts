@@ -54,9 +54,8 @@ export const CONTACT = {
   rubiiHome: {
     title: 'บ้านของจูจู', subtitle: 'ตัวละครทั้งหมดของจูบน Rubii',
     url: 'https://rubii.ai', avatar: '',
-    characters: [
-      { name: 'Ponyo', image: '', chats: '12.4K', url: 'https://rubii.ai' },
-    ],
+        characters: [],
+    ,
   },
 };
 
