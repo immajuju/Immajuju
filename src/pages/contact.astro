@@ -2,38 +2,96 @@
 import Base from '../layouts/Base.astro';
 import { CONTACT } from '../config';
 const home = CONTACT.rubiiHome;
+const t = CONTACT.terms;
 ---
 <Base title="ติดต่อ">
   <section class="contact">
     <p class="mono accent small">03 · contact</p>
     <h1 class="big">มีอะไรสงสัย<br /><span class="accent">ทักมาคุยกันได้ ✦</span></h1>
     <p class="muted">โค้ดใช้ไม่ได้ อยากขอระบบใหม่ หรืออยากชวนทำงาน ทักมาที่ช่องทางไหนก็ได้เลย</p>
+
     <div class="contact-list">
-      <a class="contact-row" href={CONTACT.facebook.url} target="_blank" rel="noopener"><span class="mono muted small">facebook</span><b>{CONTACT.facebook.label}</b><span>↗</span></a>
-      <button class="contact-row" data-copy={CONTACT.discord}><span class="mono muted small">discord</span><b>{CONTACT.discord}</b><span class="mono small">copy</span></button>
+      <a class="contact-row" href={CONTACT.facebook.url} target="_blank" rel="noopener">
+        <span class="mono muted small">facebook</span>
+        <b>{CONTACT.facebook.label}</b>
+        <span>↗</span>
+      </a>
+      <button class="contact-row" data-copy={CONTACT.discord}>
+        <span class="mono muted small">discord</span>
+        <b>{CONTACT.discord}</b>
+        <span class="mono small">copy</span>
+      </button>
+      <a class="contact-row" href={CONTACT.discordServer.url} target="_blank" rel="noopener">
+        <span class="mono muted small">server</span>
+        <b>{CONTACT.discordServer.label}</b>
+        <span>↗</span>
+      </a>
     </div>
-    <p class="mono muted small">// license · กติกาการใช้</p>
-    <ul class="license">{CONTACT.license.map(l => <li><span class="accent">✓</span> {l}</li>)}</ul>
-    <div class="home-card">
-      <div class="row">
+
+    <div class="home-card" style="margin-bottom:32px">
+      <div class="row" style="align-items:flex-start;gap:16px">
         {home.avatar && <img class="avatar" style="width:64px;height:64px" src={home.avatar} alt="" />}
-        <div style="flex:1">
-          <p class="mono small" style="opacity:.6;margin:0">04 · rubii home</p>
-          <h2 style="margin:0">{home.title} <span class="accent">✦</span></h2>
-          <p style="opacity:.7;margin:0">{home.subtitle} · {home.characters.length} ตัวละคร</p>
+        <div style="flex:1;min-width:220px">
+          <p class="mono small" style="opacity:.65;margin:0 0 4px">04 · rubii home</p>
+          <h2 style="margin:0 0 10px">{home.title} <span class="accent">✦</span></h2>
+          <p style="opacity:.88;margin:0;white-space:pre-line;line-height:1.7;font-size:14.5px">{home.subtitle}</p>
         </div>
         <a class="btn btn-google" href={home.url} target="_blank" rel="noopener">ไปบ้านรูบี้ →</a>
       </div>
-      <div class="chars">
-        {home.characters.map(c => (
-          <a class="char" href={c.url} target="_blank" rel="noopener">
-            {c.image && <img src={c.image} alt={c.name} loading="lazy" />}
-            <span><b>{c.name}</b><br />💬 {c.chats}</span>
-          </a>
-        ))}
+    </div>
+
+    <div class="glass pad" style="display:flex;flex-direction:column;gap:20px">
+      <div>
+        <p class="mono accent small" style="margin:0 0 4px">{t.eyebrow}</p>
+        <h2 style="margin:0 0 10px">{t.title}</h2>
+        <p class="muted" style="margin:0">{t.intro}</p>
+      </div>
+
+      <div>
+        <h3 style="margin:0 0 8px"><span class="ok">01 — สิ่งที่อนุญาต ✓</span></h3>
+        <ul class="license">
+          {t.allowed.map(item => <li><span class="ok">✓</span> {item}</li>)}
+        </ul>
+      </div>
+
+      <div>
+        <h3 style="margin:0 0 8px"><span class="err">02 — สิ่งที่ไม่อนุญาต ✕</span></h3>
+        <ul class="license">
+          {t.forbidden.map(item => <li><span class="err">✕</span> {item}</li>)}
+        </ul>
+      </div>
+
+      <div>
+        <h3 style="margin:0 0 8px">03 — การให้เครดิต</h3>
+        <p class="muted" style="margin:0 0 10px">{t.creditIntro}</p>
+        <div class="row" style="margin-bottom:10px">
+          <button type="button" class="btn sm" data-copy={t.creditBasic}><span class="mono">{t.creditBasic}</span> <span class="muted small">copy</span></button>
+          <button type="button" class="btn sm" data-copy={t.creditModified}><span class="mono">{t.creditModified}</span> <span class="muted small">copy</span></button>
+        </div>
+        <p class="muted small" style="margin:0">{t.creditOutro}</p>
+      </div>
+
+      <div>
+        <h3 style="margin:0 0 8px">04 — ข้อควรทราบก่อนใช้งาน</h3>
+        <ul class="license">
+          {t.notes.map(item => <li><span class="accent">·</span> {item}</li>)}
+        </ul>
+      </div>
+
+      <div>
+        <h3 style="margin:0 0 8px">05 — สิทธิ์ในการใช้งาน</h3>
+        {t.rights.map(p => <p class="muted" style="margin:0 0 8px">{p}</p>)}
+      </div>
+
+      <div style="border-top:1px dashed var(--hair);padding-top:18px">
+        <p class="mono accent small" style="margin:0 0 10px">{t.letterTitle}</p>
+        {t.letterBody.map(p => <p style="margin:0 0 10px">{p}</p>)}
+        <p style="margin:14px 0 12px;white-space:pre-line;font-weight:600">{t.signOff}</p>
+        <p class="mono small muted" style="margin:0">{t.footerEn}<br />{t.footerTh}</p>
       </div>
     </div>
   </section>
+
   <script>
     document.querySelectorAll<HTMLElement>('[data-copy]').forEach(b =>
       b.addEventListener('click', async () => {
