@@ -2,9 +2,12 @@
 import Base from '../../layouts/Base.astro';
 import CodeView from '../../components/CodeView.svelte';
 const { slug } = Astro.params;
-const { data: code } = await Astro.locals.supabase
-  .from('codes').select('*, author:profiles(id,display_name,avatar_url,badge)').eq('slug', slug!).maybeSingle();
-if (!code) return new Response('ไม่พบโค้ดนี้', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+const { data: code, error } = await Astro.locals.supabase
+  .from('codes').select('*').eq('slug', slug!).maybeSingle();
+if (!code) return new Response(`ไม่พบโค้ดนี้ (${error?.message ?? slug})`, { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+const { data: author } = await Astro.locals.supabase
+  .from('profiles').select('id,display_name,avatar_url,badge').eq('id', code.author_id).maybeSingle();
+code.author = author ?? {};
 const p = Astro.locals.profile;
 const me = p ? { id: p.id, isAdmin: p.role === 'admin' } : null;
 const image = code.cover_url || new URL(`/og/${code.slug}.png`, Astro.url).href;
