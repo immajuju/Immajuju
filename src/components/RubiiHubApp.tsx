@@ -1,0 +1,5743 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ACCENT_THEMES,
+  ASSETS,
+  CODE_TYPES,
+  CodeCategoryType,
+  CodeEntry,
+  CodeVariable,
+  CommentItem,
+  CONTACT_INFO,
+  CreatorUser,
+  DEFAULT_MASTER_PROFILE_RAW,
+  HELP_BADGES,
+  INITIAL_CODES,
+  INITIAL_COMMENTS,
+  INITIAL_NOTIFS,
+  INITIAL_REQUESTS,
+  INITIAL_USERS,
+  MESSAGE_TARGET_LABELS,
+  NotificationItem,
+  REGEX_SEARCH_SCOPE_LABELS,
+  RegexRuleItem,
+  RequestBoardItem,
+  RequestStatusType,
+  RubiiMessageTarget,
+  RubiiRegexSearchScope,
+  STICKER_ASSETS,
+  TagItem,
+} from '../data/seedData';
+import {
+  buildCombinedCodeBundle,
+  buildDirectCodeShareLink,
+  CharacterImageItem,
+  ContactLinkItem,
+  diagnoseAndFixRubiiCode,
+  formatPartCommentedGlobalCss,
+  formatSingleBoxRegex,
+  generateTagRegexBackendPrompt,
+  generateTwoChannelCardCode,
+  MAGIC_PALETTE_PRESETS,
+  MagicPalettePreset,
+  ParsedMasterProfile,
+  parseMasterProfileText,
+  parseSingleBoxRegex,
+  toFastWebp,
+  validateDecorativeTagHtml,
+} from '../utils/rubiiHelpers';
+import { CharacterCardBuilder } from './CharacterCardBuilder';
+import {
+  createCommentDb,
+  createRequestDb,
+  fetchHubSnapshot,
+  markAllNotifsReadDb,
+  markNotifReadDb,
+  publishCodeDb,
+  signInWithGoogle,
+  signOutAccount,
+  togglePinDb,
+  toggleReactionDb,
+  toggleRequestVoteDb,
+  updateProfileDb,
+  updateRequestStatusDb,
+} from '../lib/hub-db';
+
+export interface RubiiHubProps {
+  initialUser?: { id: string; email?: string | null } | null;
+  initialProfile?: {
+    id: string;
+    display_name?: string | null;
+    avatar_url?: string | null;
+    badge?: string | null;
+    role?: 'creator' | 'admin';
+    handle?: string | null;
+    bio?: string | null;
+    accent?: string | null;
+    emoji?: string | null;
+    rules?: string[] | null;
+    contacts?: Array<{ id: string; label: string; url: string }> | null;
+  } | null;
+  initialHash?: string;
+}
+
+interface ToastMsg {
+  id: number;
+  text: string;
+  kind: 'ok' | 'err' | 'info';
+}
+
+const REQUEST_STATUS_MAP: Record<RequestStatusType, { t: string; i: string }> = {
+  pending: { t: 'รอพิจารณา', i: '⏳' },
+  doing: { t: 'กำลังทำ', i: '🪄' },
+  done: { t: 'เสร็จแล้ว', i: '✓' },
+};
+
+function fillVars(str: string | undefined, vals: Record<string, string>): string {
+  return String(str || '').replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vals ? vals[k] : m));
+}
+
+function buildPreviewSrcDoc(
+  code: CodeEntry,
+  vals: Record<string, string>,
+  bg: 'dark' | 'light' = 'dark',
+  simUser = 'คุณ',
+  simChar = 'Kael'
+): string {
+  const isDark = bg === 'dark';
+  let bodyContent = '';
+
+  if (code.type === 'card') {
+    const cleanCss = fillVars(code.css || '', vals).replace(/<\/?style[^>]*>/gi, '');
+    const htmlPart = fillVars(code.html || '', vals)
+      .replace(/\{\{user\}\}/g, simUser)
+      .replace(/\{\{char\}\}/g, simChar);
+    bodyContent = `<style>${cleanCss}</style>${htmlPart}`;
+  } else if (code.type === 'status_single') {
+    let h = fillVars(code.html || '', vals);
+    for (const [k, v] of Object.entries(code.fillers || {})) {
+      h = h.split(k).join(v);
+    }
+    bodyContent = h.replace(/\{\{user\}\}/g, simUser).replace(/\{\{char\}\}/g, simChar);
+  } else {
+    let t = fillVars(code.sample || '', vals)
+      .replace(/\{\{char\}\}/g, simChar)
+      .replace(/\{\{user\}\}/g, simUser);
+
+    // 1) Apply Regex rules first
+    for (const r of code.rules || []) {
+      const exprStr = r.expression || formatSingleBoxRegex(r.find, r.flags || 'g');
+      const parsed = parseSingleBoxRegex(exprStr);
+      if (!parsed.valid || !parsed.find) continue;
+      try {
+        const re = new RegExp(parsed.find, parsed.flags || 'g');
+        t = t.replace(re, fillVars(r.replace ?? '', vals));
+      } catch {
+        // ignore invalid regex during typing
+      }
+    }
+
+    // 2) Apply any Decorative Tags (<tagName>...</tagName>) that still remain in the sample text
+    for (const tg of code.tags || []) {
+      const cleanName = (tg.name || '').trim().replace(/^<|>$/g, '');
+      if (!cleanName || !tg.html || !tg.html.includes('$1')) continue;
+      try {
+        const escaped = cleanName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const tagRe = new RegExp(`<${escaped}>([\\s\\S]*?)<\\/${escaped}>`, 'gi');
+        t = t.replace(tagRe, fillVars(tg.html, vals));
+      } catch {
+        // ignore invalid tag name during typing
+      }
+    }
+
+    const cleanCss = fillVars(code.css || '', vals).replace(/<\/?style[^>]*>/gi, '');
+    bodyContent = `<style>${cleanCss}</style><div class="chat">${t.replace(/\n/g, '<br>')}</div>`;
+  }
+
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;min-height:100%}body{display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:${
+    isDark
+      ? 'radial-gradient(circle at 30% 10%,#3b1f4f,#160c1f 75%)'
+      : 'radial-gradient(circle at 30% 10%,#fff,#f3e2ea 82%)'
+  };color:${
+    isDark ? '#f6eaf5' : '#3a1d4a'
+  };font-family:'IBM Plex Sans Thai',sans-serif}.chat{width:100%;max-width:440px;padding:16px 18px;border-radius:18px;background:${
+    isDark ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.88)'
+  };line-height:1.75;font-size:14px;border:1px solid ${
+    isDark ? 'rgba(255,255,255,.14)' : '#ead6e3'
+  }}</style></head><body>${bodyContent}</body></html>`;
+}
+
+function fmtDate(ts: number): string {
+  return new Date(ts).toLocaleDateString('th-TH', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+function timeAgo(ts: number): string {
+  const m = Math.round((Date.now() - ts) / 60000);
+  if (m < 1) return 'เมื่อกี้';
+  if (m < 60) return `${m} นาทีที่แล้ว`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `${h} ชม.ที่แล้ว`;
+  return `${Math.round(h / 24)} วันที่แล้ว`;
+}
+
+export default function RubiiHubApp({
+  initialUser = null,
+  initialProfile = null,
+  initialHash = '#/',
+}: RubiiHubProps) {
+  const [theme, setTheme] = useState<'night' | 'day'>('night');
+  const [calm, setCalm] = useState<boolean>(false);
+  const [authUserId] = useState<string | null>(initialUser?.id ?? null);
+  const [codeIdBySlug, setCodeIdBySlug] = useState<Record<string, string>>({});
+  const [role, setRole] = useState<'admin' | 'user' | 'guest'>(() => {
+    if (!initialUser) return 'guest';
+    return initialProfile?.role === 'admin' ? 'admin' : 'user';
+  });
+  const [users, setUsers] = useState<Record<string, CreatorUser>>(() => {
+    const baseUsers = { ...INITIAL_USERS };
+    if (initialUser) {
+      baseUsers[initialUser.id] = {
+        id: initialUser.id,
+        name: initialProfile?.display_name || initialUser.email?.split('@')[0] || 'ครีเอเตอร์',
+        handle:
+          initialProfile?.handle ||
+          `@${(initialProfile?.display_name || 'creator').toLowerCase().replace(/[^a-z0-9ก-๙_]+/g, '')}`,
+        role: initialProfile?.role === 'admin' ? 'admin' : 'user',
+        badge:
+          initialProfile?.badge ||
+          (initialProfile?.role === 'admin' ? '🧚 ผู้พัฒนาคลัง' : '🦋 ครีเอเตอร์'),
+        avatar: initialProfile?.avatar_url || '',
+        emoji: initialProfile?.emoji || '🦋',
+        bio: initialProfile?.bio || '',
+        accent: initialProfile?.accent || 'pearl',
+        rules: Array.isArray(initialProfile?.rules) ? initialProfile!.rules! : [],
+        contacts: Array.isArray(initialProfile?.contacts) ? initialProfile!.contacts! : [],
+      };
+    }
+    return baseUsers;
+  });
+  const [codes, setCodes] = useState<CodeEntry[]>(INITIAL_CODES);
+  const [comments, setComments] = useState<Record<string, CommentItem[]>>(INITIAL_COMMENTS);
+  const [requests, setRequests] = useState<RequestBoardItem[]>(INITIAL_REQUESTS);
+  const [notifs, setNotifs] = useState<NotificationItem[]>(INITIAL_NOTIFS);
+  const [notifOpen, setNotifOpen] = useState<boolean>(false);
+  const [acctOpen, setAcctOpen] = useState<boolean>(false);
+
+  // Hash routing state (supports SSR direct path routes like /code/slug)
+  const [hash, setHash] = useState<string>(() => {
+    if (typeof window === 'undefined') return initialHash || '#/';
+    if (window.location.hash && window.location.hash !== '#/') return window.location.hash;
+    return initialHash || '#/';
+  });
+  const [jumpHighlightSlug, setJumpHighlightSlug] = useState<string | null>(null);
+
+  // Filters & reactions
+  const [filterType, setFilterType] = useState<'all' | CodeCategoryType>('all');
+  const [filterBeginner, setFilterBeginner] = useState<boolean>(false);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [sortMode, setSortMode] = useState<'new' | 'pop'>('new');
+  const [likedSlugs, setLikedSlugs] = useState<Set<string>>(() => new Set(['ponyo-bubble']));
+  const [savedSlugs, setSavedSlugs] = useState<Set<string>>(() => new Set(['fairy-heartbeat-status']));
+  const [firedSlugs, setFiredSlugs] = useState<Set<string>>(() => new Set());
+  const [votedReqs, setVotedReqs] = useState<Set<string>>(() => new Set(['r2']));
+  const [reqFilter, setReqFilter] = useState<'all' | RequestStatusType>('all');
+
+  // Customizer & Device Simulator state
+  const [customVars, setCustomVars] = useState<Record<string, Record<string, string>>>({});
+  const [pvBg, setPvBg] = useState<'dark' | 'light'>('dark');
+  const [deviceFrame, setDeviceFrame] = useState<'mobile' | 'ipad' | 'full'>('full');
+  const [simUser, setSimUser] = useState<string>('คุณ');
+  const [simChar, setSimChar] = useState<string>('Kael Noctis');
+
+  // Magic Combo Basket (Multi-Code CSS & Prompt Bundler)
+  const [basketSlugs, setBasketSlugs] = useState<Set<string>>(
+    () => new Set(['moonlit-profile-card', 'ponyo-bubble'])
+  );
+  const [basketOpen, setBasketOpen] = useState<boolean>(false);
+
+  // Interactive Rubii Code Doctor standalone state (#/doctor)
+  const [docHtmlInput, setDocHtmlInput] = useState<string>(
+    '```html\n<style>\n.my-card { color: #f4b8d4; border-radius: 18px; }\n</style>\n<div class="my-card">การ์ดแนะนำตัวละครของฉัน <img src="https://ik.imagekit.io/q3xhbnnn4/2AF7979E-8843-41F1-B088-F47CE7ECA323.png" /></div>\n```'
+  );
+  const [docCssInput, setDocCssInput] = useState<string>(
+    '<style>\n.my-bubble { background: rgba(40, 20, 56, 0.85); padding: 12px; }\n</style>'
+  );
+
+  // Quick Preview Modal & Share Link Modal
+  const [quickPreviewSlug, setQuickPreviewSlug] = useState<string | null>(null);
+  const [shareModalSlug, setShareModalSlug] = useState<string | null>(null);
+
+  // Toasts & Celebrations (ASSET 05 Kiss FX & ASSET 04 Upload Star FX)
+  const [toasts, setToasts] = useState<ToastMsg[]>([]);
+  const [showKissFx, setShowKissFx] = useState<boolean>(false);
+  const [showUploadFx, setShowUploadFx] = useState<boolean>(false);
+  const [copiedBoxKey, setCopiedBoxKey] = useState<string | null>(null);
+  const [editingCodeSlug, setEditingCodeSlug] = useState<string | null>(null);
+  const [confirmDeleteSlug, setConfirmDeleteSlug] = useState<string | null>(null);
+  const [meTab, setMeTab] = useState<'created' | 'saved' | 'liked'>('saved');
+
+  // Comment input
+  const [commentInput, setCommentInput] = useState<string>('');
+
+  // Request form state
+  const [newReqTitle, setNewReqTitle] = useState<string>('');
+  const [newReqDetail, setNewReqDetail] = useState<string>('');
+  const [newReqType, setNewReqType] = useState<CodeCategoryType>('card');
+
+  // Profile editor state
+  const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
+  const [profName, setProfName] = useState<string>('');
+  const [profBio, setProfBio] = useState<string>('');
+  const [profAccent, setProfAccent] = useState<string>('pearl');
+  const [profEmoji, setProfEmoji] = useState<string>('🦋');
+  const [profRules, setProfRules] = useState<string[]>([]);
+  const [profContacts, setProfContacts] = useState<ContactLinkItem[]>([]);
+
+  // Submit / Create Code state
+  const initialCardGenerated = useMemo(() => {
+    const p = parseMasterProfileText(DEFAULT_MASTER_PROFILE_RAW);
+    return generateTwoChannelCardCode({
+      prefix: 'ju-card',
+      accentColor: '#f4b8d4',
+      accentGlow: '#b9a5dc',
+      cardTheme: 'dark-coquette',
+      images: [
+        { id: 'i1', url: ASSETS.juStar, caption: 'ร่างห้องสมุดรัตติกาล' },
+        { id: 'i2', url: ASSETS.juBook, caption: 'คืนจันทร์เต็มดวง' },
+      ],
+      profile: p,
+      creatorNote:
+        'ขอบคุณที่แวะมาเล่นกับน้องคาเอลนะคะ ถ้าชอบบอทแนวนี้ แวะไปคุยหรือส่องบอทตัวอื่นของจูได้ตามลิงก์ด้านล่างเลยน้า ♡',
+      contacts: [
+        { id: 'c1', label: 'FB : Immajuju JU', url: CONTACT_INFO.fbUrl },
+        { id: 'c2', label: 'แท็กบ้าน #immajuju', url: CONTACT_INFO.rubiiHome },
+      ],
+    });
+  }, []);
+
+  const [submitType, setSubmitType] = useState<CodeCategoryType>('card');
+  const [submitTitle, setSubmitTitle] = useState<string>('');
+  const [submitSlug, setSubmitSlug] = useState<string>('kael-night-card');
+  const [submitDesc, setSubmitDesc] = useState<string>('');
+  const [submitHelps, setSubmitHelps] = useState<string[]>(['beginner', 'custom', 'mobile']);
+  const [submitPinned, setSubmitPinned] = useState<boolean>(false);
+  const [submitHtmlJs, setSubmitHtmlJs] = useState<string>(initialCardGenerated.htmlJs);
+  const [submitGlobalCss, setSubmitGlobalCss] = useState<string>(initialCardGenerated.globalCss);
+  const [submitPrompt, setSubmitPrompt] = useState<string>(
+    'ปิดท้ายทุกข้อความด้วยกล่องสถานะด้านล่าง\nเติม [ ] ให้ตรงเนื้อเรื่อง ห้ามใส่ ``` ครอบโค้ด\n\n[รูปแบบสถานะ]'
+  );
+  const [submitStatusHtml, setSubmitStatusHtml] = useState<string>(
+    `<div style="padding:12px 14px;border-radius:16px;border:1.5px solid {{accent}};background:#2a1638;color:#fbeef6;font-family:sans-serif;font-size:13px;line-height:1.8">\n<b style="color:{{accent}}">{{name}} · status</b><br>\n📍 สถานที่: [สถานที่]<br>\n💭 ความคิด: [ความคิด]\n</div>`
+  );
+  const [submitTags, setSubmitTags] = useState<TagItem[]>([
+    {
+      name: 'ponyo',
+      target: 'char',
+      html: '<div class="ponyo-wrap"><div class="ponyo-box"><span class="ponyo-body">$1</span></div></div>',
+    },
+    {
+      name: 'whisper',
+      target: 'all',
+      html: '<div class="whisper-pill"><span class="whisper-ic">✦</span><span class="whisper-txt">$1</span></div>',
+    },
+  ]);
+  const [submitRules, setSubmitRules] = useState<RegexRuleItem[]>([
+    {
+      name: 'แปลงแท็ก <ponyo>',
+      target: 'char',
+      searchIn: 'raw_html',
+      expression: '/<ponyo>([\\s\\S]*?)<\\/ponyo>/g',
+      find: '<ponyo>([\\s\\S]*?)<\\/ponyo>',
+      replace: '<div class="ponyo-wrap"><div class="ponyo-box"><span class="ponyo-body">$1</span></div></div>',
+      flags: 'g',
+    },
+    {
+      name: 'ไฮไลต์คำพูดในเครื่องหมาย “...”',
+      target: 'char',
+      searchIn: 'display_text',
+      expression: '/“([^”]+)”/g',
+      find: '“([^”]+)”',
+      replace: '<span class="dlg-quote">“$1”</span>',
+      flags: 'g',
+    },
+  ]);
+  const [submitTagRegexCss, setSubmitTagRegexCss] = useState<string>(
+    `/* =========================================================
+ * [CSS ส่วนกลางรวมทุกโค้ด · มีคอมเมนต์แยกพาร์ทชัดเจน]
+ * วางในเมนู: สไตล์และ Regex → CSS ส่วนกลาง (ห้ามใส่ <style>)
+ * ========================================================= */
+
+/* ===== [พาร์ทที่ 1: แท็กตกแต่ง <ponyo> บับเบิลคำพูด] ===== */
+.ponyo-wrap {
+  margin: 8px 0;
+  padding: 3px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, {{accent}}, {{accent2}});
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+}
+.ponyo-box {
+  background: rgba(255, 250, 253, 0.96);
+  color: #3a1d4a;
+  padding: 12px 15px;
+  border-radius: 15px;
+  line-height: 1.75;
+}
+.ponyo-body {
+  display: block;
+}
+
+/* ===== [พาร์ทที่ 2: แท็กตกแต่ง <whisper> ข้อความกระซิบ] ===== */
+.whisper-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(185, 165, 220, 0.18);
+  border: 1px dashed {{accent}};
+  color: #f6eaf5;
+  font-size: 13px;
+}
+
+/* ===== [พาร์ทที่ 3: Regex ไฮไลต์คำพูด “...”] ===== */
+.dlg-quote {
+  color: {{accent}};
+  font-weight: 600;
+}`
+  );
+  const [submitTagRegexPrompt, setSubmitTagRegexPrompt] = useState<string>(
+    `[คำสั่งหลังบ้านใช้คู่กับระบบแท็กตกแต่งและ Regex]
+1. เมื่อตัวละครพูดประโยคสำคัญ ให้ครอบข้อความด้วยแท็ก <ponyo>ข้อความ</ponyo>
+2. เมื่อมีเสียงกระซิบหรือความคิดสั้น ๆ ให้ครอบด้วยแท็ก <whisper>ข้อความ</whisper>
+3. บทพูดทั่วไปให้ใช้เครื่องหมาย “...” เพื่อให้ Regex ไฮไลต์สีคำพูดอัตโนมัติ
+4. ห้ามใส่ \`\`\`html ครอบแท็ก ให้พิมพ์แท็กปนในเนื้อหาตอบกลับตามปกติ`
+  );
+  const [submitSample, setSubmitSample] = useState<string>(
+    '{{char}} ยิ้มมุมปาก “ยินดีต้อนรับสู่ห้องสมุดเวทมนตร์นะ {{user}}”\n<ponyo>คืนนี้ลองเลือกโค้ดที่ชอบจากหน้ารวมได้เลยนะ ♡</ponyo>\n<whisper>กระซิบเบา ๆ ข้างหู</whisper>'
+  );
+  const [submitVars, setSubmitVars] = useState<CodeVariable[]>([
+    { key: 'accent', label: 'สีหลัก', type: 'color', value: '#f4b8d4' },
+    { key: 'accent2', label: 'สีรอง', type: 'color', value: '#b9a5dc' },
+  ]);
+
+  const currentUser = useMemo<CreatorUser | null>(() => {
+    if (authUserId && users[authUserId]) return users[authUserId];
+    if (role === 'admin') return users.ju;
+    if (role === 'user') return users.mochi;
+    return null;
+  }, [authUserId, role, users]);
+
+  // Hydrate live Supabase data on client mount
+  useEffect(() => {
+    let active = true;
+    fetchHubSnapshot(authUserId).then((snap) => {
+      if (!active || !snap) return;
+      setUsers((prev) => ({ ...prev, ...snap.users }));
+      setCodeIdBySlug(snap.codeIdBySlug);
+      if (snap.codes.length > 0) {
+        const dbSlugs = new Set(snap.codes.map((c) => c.slug));
+        setCodes([...snap.codes, ...INITIAL_CODES.filter((c) => !dbSlugs.has(c.slug))]);
+      }
+      if (Object.keys(snap.comments).length > 0) {
+        setComments((prev) => ({ ...prev, ...snap.comments }));
+      }
+      if (snap.requests.length > 0) {
+        setRequests([...snap.requests, ...INITIAL_REQUESTS]);
+      }
+      if (authUserId) {
+        setNotifs(snap.notifs);
+        setLikedSlugs(new Set(snap.likedSlugs));
+        setSavedSlugs(new Set(snap.savedSlugs));
+        setFiredSlugs(new Set(snap.firedSlugs));
+        setVotedReqs(new Set(snap.votedReqIds));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [authUserId]);
+
+  const isAdmin = role === 'admin';
+
+  const addToast = (text: string, kind: 'ok' | 'err' | 'info' = 'info') => {
+    const id = Date.now() + Math.random();
+    setToasts((prev) => [...prev, { id, text, kind }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 2800);
+  };
+
+  // Sync theme and calm mode to document.body
+  useEffect(() => {
+    document.body.dataset.theme = theme;
+  }, [theme]);
+
+  useEffect(() => {
+    document.body.classList.toggle('calm', calm);
+  }, [calm]);
+
+  // Listen to hashchange and support ?jump=slug instant deep-link
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const jumpSlug = params.get('jump');
+    if (jumpSlug && (!window.location.hash || window.location.hash === '#/')) {
+      window.location.hash = `#/code/${jumpSlug}`;
+      setJumpHighlightSlug(jumpSlug);
+    } else if (jumpSlug) {
+      setJumpHighlightSlug(jumpSlug);
+    }
+
+    const onHash = () => {
+      setHash(window.location.hash || '#/');
+      setNotifOpen(false);
+      setAcctOpen(false);
+      setQuickPreviewSlug(null);
+      window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, [calm]);
+
+  // Global tactile ripple effect on pointerdown
+  useEffect(() => {
+    if (calm) return;
+    const onPointerDown = (e: PointerEvent) => {
+      const target = (e.target as HTMLElement | null)?.closest(
+        '.jelly,.btn-glass,.chip,.icon-btn,.react,.seg button,.dock a,.type-card,.vote,.qv,.topnav a,.n-item'
+      ) as HTMLElement | null;
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 1.6;
+      const span = document.createElement('span');
+      span.className = 'ripple';
+      span.style.width = `${size}px`;
+      span.style.height = `${size}px`;
+      span.style.left = `${e.clientX - rect.left - size / 2}px`;
+      span.style.top = `${e.clientY - rect.top - size / 2}px`;
+      if (getComputedStyle(target).position === 'static') {
+        target.style.position = 'relative';
+      }
+      target.style.overflow = 'hidden';
+      target.appendChild(span);
+      setTimeout(() => span.remove(), 620);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [calm]);
+
+  // Warm-cache all 11 WebP decorative stickers immediately in browser memory so they render with zero loading delay
+  useEffect(() => {
+    for (const st of STICKER_ASSETS) {
+      const img = new Image();
+      img.decoding = 'sync';
+      img.src = st.url;
+    }
+  }, []);
+
+  // Parse active route
+  const routeParts = useMemo(() => {
+    const clean = (hash || '#/').replace(/^#\/?/, '');
+    return clean.split('/').filter(Boolean);
+  }, [hash]);
+
+  const activeNavKey = useMemo(() => {
+    const p0 = routeParts[0];
+    if (!p0 || p0 === 'code') return 'lib';
+    if (p0 === 'guide') return 'guide';
+    if (p0 === 'requests') return 'req';
+    if (p0 === 'ju') return 'ju';
+    if (p0 === 'contact') return 'contact';
+    if (p0 === 'u' || p0 === 'me' || p0 === 'login') return 'me';
+    return '';
+  }, [routeParts]);
+
+  // Starfield sky items
+  const stars = useMemo(
+    () =>
+      Array.from({ length: 30 }, (_, i) => ({
+        id: i,
+        left: `${(i * 37) % 100}%`,
+        top: `${(i * 53) % 100}%`,
+        size: `${7 + (i % 10)}px`,
+        d: `${3 + (i % 4)}s`,
+        dl: `${(i % 5) * 0.7}s`,
+        char: i % 3 === 0 ? '✦' : '·',
+      })),
+    []
+  );
+
+  const getCodeVars = (code: CodeEntry): Record<string, string> => {
+    const out: Record<string, string> = {};
+    const custom = customVars[code.slug] || {};
+    for (const v of code.vars || []) {
+      out[v.key] = custom[v.key] ?? v.value;
+    }
+    return out;
+  };
+
+  const handleCopyText = async (
+    text: string,
+    label = 'เย้! คัดลอกโค้ดเรียบร้อยแล้ว ♡',
+    boxKey?: string
+  ) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      addToast(label, 'ok');
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      addToast(label, 'ok');
+    }
+    if (boxKey) {
+      setCopiedBoxKey(boxKey);
+      setTimeout(() => {
+        setCopiedBoxKey((prev) => (prev === boxKey ? null : prev));
+      }, 1900);
+    }
+  };
+
+  const startEditingCode = (code: CodeEntry) => {
+    setEditingCodeSlug(code.slug);
+    setSubmitType(code.type);
+    setSubmitTitle(code.title);
+    setSubmitSlug(code.slug);
+    setSubmitDesc(code.desc);
+    setSubmitHelps(code.helps);
+    setSubmitPinned(code.pinned);
+    if (code.type === 'card') {
+      setSubmitHtmlJs(code.html || '');
+      setSubmitGlobalCss(code.css || '');
+    } else if (code.type === 'status_single') {
+      setSubmitStatusHtml(code.html || '');
+      setSubmitPrompt(code.prompt || '');
+    } else {
+      setSubmitTags(code.tags || []);
+      setSubmitRules(code.rules || []);
+      setSubmitTagRegexCss(code.css || '');
+      setSubmitTagRegexPrompt(code.prompt || '');
+      setSubmitSample(code.sample || '');
+    }
+    if (code.vars && code.vars.length > 0) {
+      setSubmitVars(code.vars);
+    }
+    addToast(`✎ เปิดโหมดแก้ไขโค้ด "${code.title}" แล้ว`, 'info');
+    window.location.hash = '#/submit';
+  };
+
+  const handleDeleteCode = (slug: string) => {
+    setCodes((prev) => prev.filter((c) => c.slug !== slug));
+    setConfirmDeleteSlug(null);
+    addToast('🗑 ลบโค้ดออกจากห้องสมุดเรียบร้อยแล้ว', 'info');
+    window.location.hash = '#/';
+  };
+
+  const handleShareDirectLink = (code: CodeEntry) => {
+    setShareModalSlug(code.slug);
+    const directUrl = buildDirectCodeShareLink(window.location.origin, code.slug);
+    handleCopyText(
+      directUrl,
+      `🔗 คัดลอกลิงก์เฉพาะของโค้ด "${code.title}" แล้ว! โพสต์ลิงก์นี้แล้วคนกดจะเด้งมาหน้าโค้ดนี้ทันที`
+    );
+  };
+
+  const togglePinCode = (slug: string) => {
+    setCodes((prev) =>
+      prev.map((c) => {
+        if (c.slug !== slug) return c;
+        const nextPin = !c.pinned;
+        void togglePinDb(codeIdBySlug[slug], nextPin);
+        addToast(nextPin ? '📌 ปักหมุดโค้ดไว้บนสุดแล้ว' : 'เลิกปักหมุดแล้ว', 'ok');
+        return { ...c, pinned: nextPin };
+      })
+    );
+  };
+
+  const toggleReaction = (slug: string, kind: 'like' | 'save' | 'fire') => {
+    if (!currentUser) {
+      addToast('เข้าสู่ระบบก่อนกดถูกใจหรือเซฟโค้ดนะ', 'err');
+      return;
+    }
+    if (kind === 'like') {
+      const has = likedSlugs.has(slug);
+      const next = new Set(likedSlugs);
+      has ? next.delete(slug) : next.add(slug);
+      setLikedSlugs(next);
+      if (authUserId) void toggleReactionDb(codeIdBySlug[slug], authUserId, 'like', has);
+      setCodes((prev) =>
+        prev.map((c) => (c.slug === slug ? { ...c, likes: c.likes + (has ? -1 : 1) } : c))
+      );
+      if (!has) {
+        if (!calm) {
+          setShowKissFx(true);
+          setTimeout(() => setShowKissFx(false), 1650);
+        }
+        addToast('♡ ถูกใจแล้ว — น้องแพะส่งจุ๊บให้!', 'ok');
+      }
+    } else if (kind === 'save') {
+      const has = savedSlugs.has(slug);
+      const next = new Set(savedSlugs);
+      has ? next.delete(slug) : next.add(slug);
+      setSavedSlugs(next);
+      if (authUserId) void toggleReactionDb(codeIdBySlug[slug], authUserId, 'save', has);
+      setCodes((prev) =>
+        prev.map((c) => (c.slug === slug ? { ...c, saves: c.saves + (has ? -1 : 1) } : c))
+      );
+      addToast(
+        !has ? 'น้องแพะเก็บโค้ดนี้เข้าชั้นหนังสือให้แล้ว' : 'นำออกจากชั้นหนังสือที่เซฟไว้แล้ว',
+        'ok'
+      );
+    } else {
+      const has = firedSlugs.has(slug);
+      const next = new Set(firedSlugs);
+      has ? next.delete(slug) : next.add(slug);
+      setFiredSlugs(next);
+      if (authUserId) void toggleReactionDb(codeIdBySlug[slug], authUserId, 'fire', has);
+      setCodes((prev) =>
+        prev.map((c) => (c.slug === slug ? { ...c, fires: c.fires + (has ? -1 : 1) } : c))
+      );
+      if (!has) addToast('🔥 ปังมาก! ส่งไฟให้ครีเอเตอร์แล้ว', 'ok');
+    }
+  };
+
+  const renderAvatar = (u: CreatorUser | undefined, size = 32, extraCls = '') => {
+    if (!u) return null;
+    const [a1, a2] = ACCENT_THEMES[u.accent] || ACCENT_THEMES.pearl;
+    const style = {
+      '--s': `${size}px`,
+      '--a': a1,
+      background: `linear-gradient(135deg, ${a1}, ${a2})`,
+    } as React.CSSProperties;
+
+    if (u.avatar) {
+      return (
+        <img
+          className={`av ${extraCls}`}
+          src={u.avatar}
+          alt={u.name}
+          loading="eager"
+          style={style}
+        />
+      );
+    }
+    return (
+      <span className={`av av-e ${extraCls}`} aria-hidden="true" style={style}>
+        {u.emoji || '✦'}
+      </span>
+    );
+  };
+
+  const toggleBasketCode = (slug: string) => {
+    setBasketSlugs((prev) => {
+      const next = new Set(prev);
+      const has = next.has(slug);
+      if (has) {
+        next.delete(slug);
+        addToast('นำโค้ดออกจากตะกร้าเวทมนตร์แล้ว', 'info');
+      } else {
+        next.add(slug);
+        addToast('🧺 ใส่ตะกร้าเวทมนตร์แล้ว! กดปุ่มตะกร้าขวาล่างเพื่อรวม CSS/โค้ดทั้งหมดในคลิกเดียว', 'ok');
+      }
+      return next;
+    });
+  };
+
+  const downloadTextFile = (filename: string, content: string) => {
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    addToast(`⤓ ดาวน์โหลดไฟล์ ${filename} เรียบร้อยแล้ว!`, 'ok');
+  };
+
+  const renderCodeCard = (c: CodeEntry, big = false) => {
+    const u = users[c.author] || users.ju;
+    const t = CODE_TYPES[c.type];
+    const inBasket = basketSlugs.has(c.slug);
+    const liveSrcDoc = buildPreviewSrcDoc(
+      c,
+      getCodeVars(c),
+      theme === 'day' ? 'light' : 'dark',
+      simUser,
+      simChar
+    );
+    return (
+      <article key={c.slug} className={`ccard glass ${big ? 'big pearl' : ''}`}>
+        <div
+          className="cover"
+          style={{ background: c.cover.bg }}
+          onClick={() => {
+            window.location.hash = `#/code/${c.slug}`;
+          }}
+        >
+          <div className="cover-live-wrap" aria-hidden="true">
+            <iframe
+              className="cover-live-iframe"
+              srcDoc={liveSrcDoc}
+              sandbox="allow-scripts"
+              tabIndex={-1}
+              title={`พรีวิวจริงของโค้ด ${c.title}`}
+            />
+          </div>
+          <span className="type-pill">
+            {t.icon} {t.label}
+          </span>
+          {c.pinned && <span className="pin-pill">📌 ปักหมุด</span>}
+          <button
+            type="button"
+            className="qv"
+            onClick={(e) => {
+              e.stopPropagation();
+              setQuickPreviewSlug(c.slug);
+            }}
+            aria-label={`ดูพรีวิวเร็ว ${c.title}`}
+            title="กดขยายดู Quick Preview"
+          >
+            🔍
+          </button>
+        </div>
+
+        <div className="cbody">
+          <a className="ctitle" href={`#/code/${c.slug}`}>
+            {c.title}
+          </a>
+          <p className="cdesc">{c.desc}</p>
+          <div className="helps">
+            {c.helps.map((h) =>
+              HELP_BADGES[h] ? (
+                <span key={h} className={`help ${h}`}>
+                  {HELP_BADGES[h].i} {HELP_BADGES[h].t}
+                </span>
+              ) : null
+            )}
+          </div>
+          <div className="cfoot">
+            <a className="author" href={`#/u/${u.id}`}>
+              {renderAvatar(u, 26)}
+              <span>{u.name}</span>
+            </a>
+            <span className="cstat">♡ {c.likes}</span>
+            <button
+              type="button"
+              className="icon-btn sm"
+              aria-pressed={inBasket}
+              onClick={() => toggleBasketCode(c.slug)}
+              aria-label={`ใส่ตะกร้ารวมโค้ด ${c.title}`}
+              title={inBasket ? 'อยู่ในตะกร้ารวมโค้ดแล้ว (กดเพื่อนำออก)' : 'ใส่ตะกร้าเวทมนตร์เพื่อรวมโค้ดหลายชิ้น'}
+            >
+              🧺
+            </button>
+            <button
+              type="button"
+              className="icon-btn sm"
+              onClick={() => handleShareDirectLink(c)}
+              aria-label={`สร้างลิงก์แชร์เฉพาะโค้ด ${c.title}`}
+              title="คัดลอกลิงก์แชร์เฉพาะโค้ดนี้ (กดแล้วเด้งมาทันที)"
+            >
+              🔗
+            </button>
+            {isAdmin && (
+              <button
+                type="button"
+                className="icon-btn sm"
+                aria-pressed={c.pinned}
+                onClick={() => togglePinCode(c.slug)}
+                aria-label={c.pinned ? 'เลิกปักหมุด' : 'ปักหมุด'}
+                title={c.pinned ? 'เลิกปักหมุด' : 'ปักหมุด'}
+              >
+                📌
+              </button>
+            )}
+          </div>
+        </div>
+      </article>
+    );
+  };
+
+  // Filtered catalog list
+  const filteredCodes = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const list = codes.filter((c) => {
+      if (filterType !== 'all' && c.type !== filterType) return false;
+      if (filterBeginner && !c.helps.includes('beginner')) return false;
+      if (q) {
+        const hay = `${c.title} ${c.desc} ${users[c.author]?.name || ''} ${
+          CODE_TYPES[c.type].label
+        }`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    return list.sort((a, b) =>
+      sortMode === 'pop' ? b.likes + b.fires - (a.likes + a.fires) : b.updated - a.updated
+    );
+  }, [codes, filterType, filterBeginner, searchQuery, sortMode, users]);
+
+  const unreadNotifCount = useMemo(() => {
+    if (!currentUser) return 0;
+    return notifs.filter((n) => n.to === currentUser.id && !n.read).length;
+  }, [notifs, currentUser]);
+
+  // Step generator for Code Detail view (strictly 2 channels for 'card')
+  const getInstallSteps = (code: CodeEntry, vals: Record<string, string>) => {
+    if (code.type === 'card') {
+      const cleanCss = fillVars(code.css || '', vals).replace(/<\/?style[^>]*>/gi, '');
+      return [
+        {
+          title: 'ช่องที่ 1: HTML + JS (สำหรับวางในช่องคำโปรย)',
+          where: 'คัดลอกไปวางใน “ช่องคำโปรย” (Character Bio / Blurb) ของตัวละครได้เลย',
+          boxes: [{ label: '1. HTML + JS (วางในช่องคำโปรย)', content: fillVars(code.html || '', vals) }],
+        },
+        {
+          title: 'ช่องที่ 2: CSS ส่วนกลาง (ไม่มี <style></style>)',
+          where: 'คัดลอกไปวางในเมนู “สไตล์และ Regex → CSS ส่วนกลาง” (ไม่มีแท็ก <style> ครอบ วางต่อท้ายได้เลย)',
+          boxes: [{ label: '2. CSS ส่วนกลาง (ไม่มี <style>)', content: cleanCss }],
+        },
+      ];
+    }
+    if (code.type === 'status_single') {
+      return [
+        {
+          title: 'ขั้นที่ 1: คำสั่งหลังบ้าน (Prompt)',
+          where: 'วางในช่องการตั้งค่าโมเมนต์ / Prompt ของบอท',
+          boxes: [{ label: 'Prompt', content: fillVars(code.prompt || '', vals) }],
+        },
+        {
+          title: 'ขั้นที่ 2: โค้ดสถานะก้อนเดียวสำหรับมือใหม่',
+          where: 'วางต่อท้าย Prompt ใต้ [รูปแบบสถานะ] · ไม่ต้องตั้ง Tag หรือ Regex',
+          boxes: [{ label: 'HTML สถานะก้อนเดียว', content: fillVars(code.html || '', vals) }],
+        },
+      ];
+    }
+    // tag_regex (ครบทั้ง 4 ส่วน: 1. แท็กตกแต่ง / 2. CSS ส่วนกลางแยกพาร์ท / 3. Regex / 4. คำสั่งหลังบ้าน)
+    const steps: { title: string; where: string; boxes: { label: string; content: string }[] }[] = [];
+
+    for (const [idx, tg] of (code.tags || []).entries()) {
+      const targetLabel = MESSAGE_TARGET_LABELS[tg.target || 'char'];
+      steps.push({
+        title: `ส่วนที่ 1.${idx + 1} · แท็กตกแต่ง: <${tg.name}>`,
+        where: `เมนู แท็กตกแต่ง · ใช้กับ: ${targetLabel} · ($1 อยู่ในเนื้อหาปกติ ไม่อยู่ในแอตทริบิวต์/<pre>/<code>/<style>/<script>/ตาราง)`,
+        boxes: [
+          { label: 'ชื่อแท็ก', content: tg.name },
+          { label: 'ใช้กับ', content: targetLabel },
+          { label: `Template HTML ของแท็ก <${tg.name}> (มี $1)`, content: fillVars(tg.html, vals) },
+        ],
+      });
+    }
+
+    if (code.css) {
+      steps.push({
+        title: 'ส่วนที่ 2 · CSS ส่วนกลาง (รวมทุกโค้ด มีคอมเมนต์แยกพาร์ทชัดเจน)',
+        where: 'วางในช่อง สไตล์และ Regex → CSS ส่วนกลาง (ไม่มี <style></style>)',
+        boxes: [
+          {
+            label: 'CSS ส่วนกลาง (แยกพาร์ทชัดเจน)',
+            content: fillVars(code.css, vals).replace(/<\/?style[^>]*>/gi, ''),
+          },
+        ],
+      });
+    }
+
+    for (const [idx, r] of (code.rules || []).entries()) {
+      const targetLabel = MESSAGE_TARGET_LABELS[r.target || 'char'];
+      const scopeLabel = REGEX_SEARCH_SCOPE_LABELS[r.searchIn || 'raw_html'];
+      const singleExpr = r.expression || formatSingleBoxRegex(r.find, r.flags || 'g');
+      steps.push({
+        title: `ส่วนที่ 3.${idx + 1} · Regex: ${r.name}`,
+        where: `เมนู Regex · ใช้กับ: ${targetLabel} · ค้นหาใน: ${scopeLabel}`,
+        boxes: [
+          { label: 'ชื่อ Regex', content: r.name },
+          { label: 'ตั้งค่า ใช้กับ & ค้นหาใน', content: `ใช้กับ: ${targetLabel} | ค้นหาใน: ${scopeLabel}` },
+          { label: 'นิพจน์ /pattern/flags (ช่องเดียว)', content: singleExpr },
+          { label: 'ข้อความแทนที่ (Replacement)', content: fillVars(r.replace, vals) || '(เว้นว่าง)' },
+        ],
+      });
+    }
+
+    if (code.prompt) {
+      steps.push({
+        title: 'ส่วนที่ 4 · คำสั่งหลังบ้าน (ใช้คู่กับระบบแท็กตกแต่งและ Regex)',
+        where: 'วางในช่องการตั้งค่าโมเมนต์ / Prompt หลังบ้านของบอท',
+        boxes: [{ label: 'คำสั่งหลังบ้าน (Prompt)', content: fillVars(code.prompt, vals) }],
+      });
+    }
+    return steps;
+  };
+
+  // Publish new code from /submit
+  const handlePublishNewCode = () => {
+    if (!currentUser) {
+      addToast('เข้าสู่ระบบก่อนลงโค้ดนะ', 'err');
+      return;
+    }
+
+    if (submitType === 'tag_regex') {
+      for (const tg of submitTags) {
+        const check = validateDecorativeTagHtml(tg.html);
+        if (!check.valid) {
+          addToast(`แท็ก <${tg.name || '?'}>: ${check.errors[0]}`, 'err');
+          return;
+        }
+      }
+      for (const r of submitRules) {
+        const expr = r.expression || formatSingleBoxRegex(r.find, r.flags || 'g');
+        const parsed = parseSingleBoxRegex(expr);
+        if (!parsed.valid) {
+          addToast(`Regex "${r.name || '?'}": ${parsed.error}`, 'err');
+          return;
+        }
+      }
+    }
+
+    const cleanTitle =
+      submitTitle.trim() ||
+      (submitType === 'tag_regex'
+        ? 'ชุดแท็กตกแต่ง & Regex เวทมนตร์ของจู'
+        : 'การ์ดแนะนำตัวละครเวทมนตร์ของจู');
+    const isEditingExisting = Boolean(
+      editingCodeSlug && codes.some((c) => c.slug === editingCodeSlug)
+    );
+    const cleanSlug = isEditingExisting
+      ? editingCodeSlug!
+      : (submitSlug.trim().toLowerCase().replace(/[^a-z0-9ก-๙_-]+/g, '-') || 'code') +
+        '-' +
+        Math.random().toString(36).slice(2, 5);
+
+    const normalizedRules: RegexRuleItem[] = submitRules.map((r) => {
+      const expr = r.expression || formatSingleBoxRegex(r.find, r.flags || 'g');
+      const parsed = parseSingleBoxRegex(expr);
+      return {
+        ...r,
+        target: r.target || 'char',
+        searchIn: r.searchIn || 'raw_html',
+        expression: parsed.expression,
+        find: parsed.find,
+        flags: parsed.flags,
+      };
+    });
+
+    const existingItem = isEditingExisting
+      ? codes.find((c) => c.slug === editingCodeSlug)
+      : undefined;
+
+    const newEntry: CodeEntry = {
+      slug: cleanSlug,
+      title: cleanTitle,
+      type: submitType,
+      author: existingItem?.author || currentUser.id,
+      pinned: isAdmin && submitPinned,
+      desc:
+        submitDesc.trim() ||
+        (submitType === 'card'
+          ? 'การ์ดแนะนำตัวละคร 2 ช่อง (1. HTML+JS คำโปรย / 2. CSS ส่วนกลาง) พร้อมแกลเลอรี WebP และช่องทางติดต่อครีเอเตอร์'
+          : submitType === 'tag_regex'
+          ? 'ชุดแท็กตกแต่ง + CSS ส่วนกลางแยกพาร์ท + Regex ช่องเดียว + คำสั่งหลังบ้านครบชุด'
+          : 'โค้ดตกแต่ง Rubii AI จากห้องสมุดเวทมนตร์ของจู'),
+      helps: submitHelps,
+      likes: existingItem?.likes ?? 1,
+      saves: existingItem?.saves ?? 0,
+      fires: existingItem?.fires ?? 1,
+      views: existingItem?.views ?? 1,
+      created: existingItem?.created ?? Date.now(),
+      updated: Date.now(),
+      cover: existingItem?.cover || {
+        img: ASSETS.juStar,
+        bg: 'linear-gradient(150deg,#40343F,#786779 60%,#E9B8C3)',
+      },
+      vars: submitVars,
+      html: submitType === 'card' ? submitHtmlJs : submitStatusHtml,
+      css:
+        submitType === 'card'
+          ? submitGlobalCss.replace(/<\/?style[^>]*>/gi, '')
+          : submitType === 'tag_regex'
+          ? submitTagRegexCss.replace(/<\/?style[^>]*>/gi, '')
+          : submitGlobalCss,
+      prompt: submitType === 'tag_regex' ? submitTagRegexPrompt : submitPrompt,
+      tags: submitTags,
+      rules: normalizedRules,
+      sample: submitSample,
+      fillers: existingItem?.fillers || {
+        '[สถานที่]': 'หอคอยดารา',
+        '[ความคิด]': 'อยากคุยกับคุณให้นานกว่านี้อีกนิด',
+      },
+    };
+
+    if (isEditingExisting) {
+      setCodes((prev) => prev.map((c) => (c.slug === cleanSlug ? newEntry : c)));
+    } else {
+      setCodes((prev) => [newEntry, ...prev]);
+    }
+    if (authUserId) {
+      const existingId = isEditingExisting ? codeIdBySlug[cleanSlug] : undefined;
+      void publishCodeDb(newEntry, authUserId, existingId).then((newId) => {
+        if (newId) setCodeIdBySlug((prev) => ({ ...prev, [cleanSlug]: newId }));
+      });
+    }
+    setEditingCodeSlug(null);
+    setJumpHighlightSlug(cleanSlug);
+    if (!calm) {
+      setShowUploadFx(true);
+      setTimeout(() => setShowUploadFx(false), 2800);
+    }
+    addToast('เย้! โค้ดใหม่ถูกเก็บเข้าห้องสมุดแล้ว ♡', 'ok');
+    window.location.hash = `#/code/${cleanSlug}`;
+  };
+
+  // Start editing creator profile
+  const openProfileEditor = (u: CreatorUser) => {
+    setEditingProfileId(u.id);
+    setProfName(u.name);
+    setProfBio(u.bio);
+    setProfAccent(u.accent);
+    setProfEmoji(u.emoji || '🦋');
+    setProfRules([...u.rules]);
+    setProfContacts([...(u.contacts || [])]);
+  };
+
+  const saveProfileEdits = () => {
+    if (!editingProfileId) return;
+    if (!profName.trim()) {
+      addToast('กรุณาใส่ชื่อเล่นครีเอเตอร์', 'err');
+      return;
+    }
+    setUsers((prev) => ({
+      ...prev,
+      [editingProfileId]: {
+        ...prev[editingProfileId],
+        name: profName.trim(),
+        bio: profBio.trim(),
+        accent: profAccent,
+        emoji: profEmoji,
+        rules: profRules.map((r) => r.trim()).filter(Boolean),
+        contacts: profContacts.filter((c) => c.label.trim() || c.url.trim()),
+      },
+    }));
+    if (authUserId && editingProfileId === authUserId) {
+      void updateProfileDb(authUserId, {
+        display_name: profName.trim(),
+        bio: profBio.trim(),
+        accent: profAccent,
+        emoji: profEmoji,
+        rules: profRules.map((r) => r.trim()).filter(Boolean),
+        contacts: profContacts.filter((c) => c.label.trim() || c.url.trim()),
+      });
+    }
+    setEditingProfileId(null);
+    addToast('✨ บันทึกชื่อเล่น การตกแต่งโปรไฟล์ และกติกาการใช้งานของคุณเรียบร้อย!', 'ok');
+  };
+
+  /* ========= VIEW RENDERERS ========= */
+
+  // 1. Catalog Page (/) — The Moonlit Library
+  const renderCatalogView = () => {
+    const noFilter = filterType === 'all' && !filterBeginner && !searchQuery.trim();
+    const pinnedList = codes.filter((c) => c.pinned);
+    const mainList = noFilter ? filteredCodes.filter((c) => !c.pinned) : filteredCodes;
+
+    return (
+      <>
+        {/* SECTION A — HERO BANNER (ASSET 01 Looping Video, full aspect ratio, no covering text/buttons) */}
+        <section className="hero" aria-label="แบนเนอร์ห้องสมุดตุ๊กตาใต้แสงจันทร์">
+          <div className="hero-frame pearl">
+            <div className="hero-lace-trim top" aria-hidden="true" />
+            <div className="hero-sheen" aria-hidden="true" />
+            <video
+              className="hero-video"
+              src={ASSETS.bannerVideo}
+              poster={ASSETS.bannerPoster}
+              autoPlay
+              loop
+              muted
+              playsInline
+              style={{ pointerEvents: 'none' }}
+            />
+            <div className="hero-lace-trim bottom" aria-hidden="true" />
+          </div>
+          {/* Decorative WebP Stickers around the Hero Frame (outside video canvas) */}
+          <img
+            className="sticker-deco float"
+            src={ASSETS.crescentMoon}
+            alt=""
+            aria-hidden="true"
+            loading="eager"
+            fetchPriority="high"
+            decoding="sync"
+            style={{ left: '-10px', top: '-18px', width: 'clamp(54px, 8vw, 84px)' }}
+          />
+          <img
+            className="sticker-deco floatB"
+            src={ASSETS.lantern}
+            alt=""
+            aria-hidden="true"
+            loading="eager"
+            fetchPriority="high"
+            decoding="sync"
+            style={{ right: '-6px', top: '-16px', width: 'clamp(48px, 7.5vw, 76px)' }}
+          />
+          <img
+            className="sticker-deco floatB"
+            src={ASSETS.butterfly}
+            alt=""
+            aria-hidden="true"
+            loading="eager"
+            fetchPriority="high"
+            decoding="sync"
+            style={{ left: '4%', bottom: '-22px', width: 'clamp(46px, 7vw, 70px)' }}
+          />
+          <img
+            className="sticker-deco float"
+            src={ASSETS.hydrangea}
+            alt=""
+            aria-hidden="true"
+            loading="eager"
+            fetchPriority="high"
+            decoding="sync"
+            style={{ right: '3%', bottom: '-24px', width: 'clamp(56px, 8.5vw, 86px)' }}
+          />
+        </section>
+
+        {/* Sticker #11 — Blank Center Ribbon Header */}
+        <div className="hero-ribbon">
+          <div className="ribbon">
+            <span>Moonlit Doll Atelier</span>
+          </div>
+        </div>
+        <p className="tagline">Soft wings. Sharp teeth. ♱</p>
+        <p className="lead">
+          ห้องสมุดโค้ดเวทมนตร์ใต้แสงจันทร์ของจู · กด 🔍 ดูพรีวิวเร็ว · กด 🧺 รวมโค้ดหลายชิ้น · กด 🔗 แชร์ลิงก์ตรงให้เด้งมาทันที
+        </p>
+
+        {/* SECTION B — WELCOME NOTE (Letter from the Library Owner with Full-Body ASSET 03 & WebP Stickers) */}
+        <section className="welcome-letter lace" aria-label="จดหมายต้อนรับจากเจ้าของห้องสมุด">
+          <img
+            className="sticker-deco"
+            src={ASSETS.satinBow}
+            alt=""
+            aria-hidden="true"
+            loading="eager"
+            fetchPriority="high"
+            decoding="sync"
+            style={{ left: '22px', top: '-22px', width: '58px' }}
+          />
+          <img
+            className="sticker-deco float"
+            src={ASSETS.lily}
+            alt=""
+            aria-hidden="true"
+            loading="eager"
+            fetchPriority="high"
+            decoding="sync"
+            style={{ right: '16px', top: '-18px', width: '56px' }}
+          />
+          <div>
+            <p className="cinzel-kicker" style={{ margin: '0 0 4px' }}>
+              A LETTER FROM THE DOLLMAKER · IMMAJUJU
+            </p>
+            <h2 className="cute" style={{ margin: '0 0 8px', fontSize: 'clamp(22px, 3.6vw, 29px)', color: '#40343F' }}>
+              ยินดีต้อนรับสู่ห้องสมุดตุ๊กตาใต้แสงจันทร์นะคะ ♡
+            </h2>
+            <p style={{ margin: '0 0 8px', lineHeight: 1.8, color: '#594B5B' }}>
+              จูตั้งใจรวบรวมและออกแบบโค้ดตกแต่ง Rubii AI ทั้งหมดในห้องสมุดแห่งนี้
+              เพื่อให้ทั้งมือใหม่และครีเอเตอร์หยิบไปแต่งโปรไฟล์บอท กล่องสถานะ และบับเบิลแชทให้สวยงามเหมือนหนังสือเวทมนตร์เล่มโปรดได้ง่ายที่สุด
+            </p>
+            <p style={{ margin: '0 0 12px', lineHeight: 1.75, color: '#594B5B', fontSize: '14.5px' }}>
+              ทุกการ์ดแสดง <b>ภาพพรีวิวจริงของโค้ด</b> ตั้งแต่หน้ารวม สามารถกดปรับสี ลองเล่นในห้องจำลองแชท
+              หรือใช้ระบบแยกโค้ด 2 ช่องและ Tag &amp; Regex 4 ส่วนได้ครบในที่เดียวเลยน้า
+            </p>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '12px',
+              }}
+            >
+              <span className="signature-script">With love, immajuju ♡</span>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <a className="jelly sm" href="#/submit">
+                  ✦ ลงโค้ดใหม่ในห้องสมุด
+                </a>
+                <a className="btn-glass sm" href="#/contact">
+                  📜 กติกา &amp; เครดิตของจู
+                </a>
+              </div>
+            </div>
+          </div>
+          <div style={{ textAlign: 'center' }}>
+            <div className="heart-frame-wrap">
+              <img
+                className="heart-frame-bg"
+                src={ASSETS.heartFrame}
+                alt=""
+                aria-hidden="true"
+                loading="eager"
+                fetchPriority="high"
+                decoding="sync"
+              />
+              <img
+                className="welcome-ju-img float"
+                src={ASSETS.juBook}
+                alt="จิบิจูกอดหนังสือเวทมนตร์ต้อนรับเข้าห้องสมุด"
+                loading="eager"
+                fetchPriority="high"
+                decoding="sync"
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION C — QUICK ACCESS (การ์ดทางลัดเข้าหมวดสำคัญ ตกแต่งด้วยสติกเกอร์ WebP) */}
+        <div className="sec-head" style={{ marginTop: '22px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <img
+              src={ASSETS.vineLeaves}
+              alt=""
+              aria-hidden="true"
+              loading="eager"
+              decoding="sync"
+              style={{ width: '38px', height: '38px', objectFit: 'contain' }}
+            />
+            <div>
+              <span className="cinzel-kicker" style={{ display: 'block', fontSize: '11px' }}>
+                ATELIER QUICK ACCESS
+              </span>
+              <h2 className="sec-title">ทางลัดห้องทำงานตุ๊กตาเวทมนตร์</h2>
+            </div>
+          </div>
+          <span className="muted small">เลือกหมวดโค้ดหรือเครื่องมือที่ต้องการได้ในคลิกเดียว</span>
+        </div>
+
+        <section className="magic-quick-bar" aria-label="ทางลัดเข้าหมวดสำคัญ">
+          <button
+            type="button"
+            className="magic-tool-card tap"
+            onClick={() => {
+              setFilterType('status_single');
+              setFilterBeginner(false);
+            }}
+          >
+            <span className="magic-tool-ic">
+              <img
+                src={ASSETS.lantern}
+                alt=""
+                loading="eager"
+                decoding="sync"
+                style={{ width: '30px', height: '30px', objectFit: 'contain' }}
+              />
+            </span>
+            <div>
+              <b className="cute" style={{ fontSize: '15.5px', display: 'block' }}>
+                โค้ดสถานะ (Status Block)
+              </b>
+              <span className="muted small">
+                โค้ดสถานะก้อนเดียวสำหรับมือใหม่ วางใน Prompt ได้เลยไม่ต้องตั้ง Regex
+              </span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            className="magic-tool-card tap"
+            onClick={() => {
+              setFilterType('card');
+              setFilterBeginner(false);
+            }}
+          >
+            <span className="magic-tool-ic">
+              <img
+                src={ASSETS.heartFrame}
+                alt=""
+                loading="eager"
+                decoding="sync"
+                style={{ width: '30px', height: '30px', objectFit: 'contain' }}
+              />
+            </span>
+            <div>
+              <b className="cute" style={{ fontSize: '15.5px', display: 'block' }}>
+                Template การ์ดแนะนำตัวละคร
+              </b>
+              <span className="muted small">
+                แยก 2 ช่องชัดเจน: 1. HTML+JS คำโปรย และ 2. CSS ส่วนกลาง
+              </span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            className="magic-tool-card tap"
+            onClick={() => {
+              setFilterType('tag_regex');
+              setFilterBeginner(false);
+            }}
+          >
+            <span className="magic-tool-ic">
+              <img
+                src={ASSETS.satinBow}
+                alt=""
+                loading="eager"
+                decoding="sync"
+                style={{ width: '30px', height: '30px', objectFit: 'contain' }}
+              />
+            </span>
+            <div>
+              <b className="cute" style={{ fontSize: '15.5px', display: 'block' }}>
+                Tag &amp; Regex · คำสั่งหลังบ้าน
+              </b>
+              <span className="muted small">
+                ชุดแท็กตกแต่ง ($1) + CSS แยกพาร์ท + Regex ช่องเดียว + Prompt หลังบ้าน
+              </span>
+            </div>
+          </button>
+
+          <a className="magic-tool-card tap" href="#/guide">
+            <span className="magic-tool-ic">
+              <img
+                src={ASSETS.ancientBook}
+                alt=""
+                loading="eager"
+                decoding="sync"
+                style={{ width: '30px', height: '30px', objectFit: 'contain' }}
+              />
+            </span>
+            <div>
+              <b className="cute" style={{ fontSize: '15.5px', display: 'block' }}>
+                คู่มือการตั้งค่า (Book of Magic)
+              </b>
+              <span className="muted small">
+                วิธีนำโค้ดไปวางใน Rubii AI ทีละขั้นสำหรับมือใหม่
+              </span>
+            </div>
+          </a>
+
+          <a className="magic-tool-card tap" href="#/submit">
+            <span className="magic-tool-ic">
+              <img
+                src={ASSETS.butterfly}
+                alt=""
+                loading="eager"
+                decoding="sync"
+                style={{ width: '30px', height: '30px', objectFit: 'contain' }}
+              />
+            </span>
+            <div>
+              <b className="cute" style={{ fontSize: '15.5px', display: 'block' }}>
+                สร้างโค้ด / ลงผลงานใหม่
+              </b>
+              <span className="muted small">
+                ระบบจำแนก Master Profile &amp; สร้างชุด Tag/Regex อัตโนมัติ
+              </span>
+            </div>
+          </a>
+
+          <button
+            type="button"
+            className="magic-tool-card tap"
+            onClick={() => setBasketOpen(true)}
+          >
+            <span className="magic-tool-ic">
+              <img
+                src={ASSETS.hydrangea}
+                alt=""
+                loading="eager"
+                decoding="sync"
+                style={{ width: '30px', height: '30px', objectFit: 'contain' }}
+              />
+            </span>
+            <div>
+              <b className="cute" style={{ fontSize: '15.5px', display: 'block' }}>
+                ตะกร้าเวทมนตร์รวมโค้ด ({basketSlugs.size} ชิ้น)
+              </b>
+              <span className="muted small">
+                รวม CSS ส่วนกลางและคำสั่งของหลายโค้ดเข้าด้วยกันในคลิกเดียว
+              </span>
+            </div>
+          </button>
+        </section>
+
+        {/* SECTION D — CODE CATALOG */}
+        <section className="toolbar glass" aria-label="ค้นหาและกรองโค้ด">
+          <label className="search">
+            <span className="ic" aria-hidden="true">
+              🔍
+            </span>
+            <span className="sr">ค้นหาโค้ด</span>
+            <input
+              className="field"
+              type="search"
+              placeholder="ค้นหาชื่อโค้ด, คำอธิบาย, การ์ดตัวละคร, HUD, บับเบิล..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </label>
+          <div className="tool-row">
+            <div className="chips" role="group" aria-label="กรอง 3 ประเภทโค้ด">
+              <button
+                type="button"
+                className="chip"
+                aria-pressed={filterType === 'all'}
+                onClick={() => setFilterType('all')}
+              >
+                ทั้งหมด ({codes.length})
+              </button>
+              {(Object.keys(CODE_TYPES) as CodeCategoryType[]).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  className="chip"
+                  aria-pressed={filterType === k}
+                  onClick={() => setFilterType(k)}
+                >
+                  {CODE_TYPES[k].icon} {CODE_TYPES[k].label}
+                </button>
+              ))}
+              <button
+                type="button"
+                className="chip"
+                aria-pressed={filterBeginner}
+                onClick={() => setFilterBeginner(!filterBeginner)}
+              >
+                🌱 สำหรับมือใหม่
+              </button>
+            </div>
+            <div className="seg" role="group" aria-label="เรียงลำดับ">
+              <button
+                type="button"
+                aria-pressed={sortMode === 'new'}
+                onClick={() => setSortMode('new')}
+              >
+                ล่าสุด
+              </button>
+              <button
+                type="button"
+                aria-pressed={sortMode === 'pop'}
+                onClick={() => setSortMode('pop')}
+              >
+                ยอดนิยม
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {noFilter && pinnedList.length > 0 && (
+          <>
+            <div className="sec-head">
+              <h2 className="sec-title">โค้ดปักหมุดโดยจู</h2>
+              <span className="muted small">แนะนำสำหรับมือใหม่และครีเอเตอร์ เริ่มจากตรงนี้ได้เลย</span>
+            </div>
+            <div className="rail">{pinnedList.map((c) => renderCodeCard(c, true))}</div>
+          </>
+        )}
+
+        <div className="sec-head">
+          <h2 className="sec-title">{noFilter ? 'โค้ดทั้งหมดในห้องสมุด' : 'ผลการกรองโค้ด'}</h2>
+          <span className="muted small">พบ {filteredCodes.length} รายการ</span>
+        </div>
+
+        {mainList.length > 0 ? (
+          <div className="grid-cards">{mainList.map((c) => renderCodeCard(c, false))}</div>
+        ) : (
+          <div className="glass pearl" style={{ padding: '36px 20px', textAlign: 'center' }}>
+            <img
+              className="float"
+              src={ASSETS.goat}
+              alt="น้องแพะผู้ช่วยประจำห้องสมุด"
+              style={{ width: '126px', margin: '0 auto 12px', objectFit: 'contain' }}
+            />
+            <p className="cute" style={{ fontSize: '20px', margin: '0 0 6px' }}>
+              “น้องแพะหาในห้องสมุดจนทั่วแล้ว แต่ยังไม่เจอโค้ดนี้เลย”
+            </p>
+            <p className="muted small" style={{ margin: '0 0 16px' }}>
+              ลองล้างตัวกรองทั้งหมด หรือแวะไปฝากรีเควสให้จูช่วยเสกโค้ดใหม่ได้เลยน้า ♡
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="jelly sm"
+                onClick={() => {
+                  setFilterType('all');
+                  setFilterBeginner(false);
+                  setSearchQuery('');
+                  addToast('↺ ล้างตัวกรองการค้นหาทั้งหมดแล้ว', 'info');
+                }}
+              >
+                ↺ ล้างตัวกรองทั้งหมด
+              </button>
+              <a className="btn-glass sm" href="#/requests">
+                🗳️ ไปกระดานรีเควสให้จูทำเพิ่ม
+              </a>
+            </div>
+          </div>
+        )}
+
+      </>
+    );
+  };
+
+  // 2. Code View (/code/[slug])
+  const renderCodeDetailView = (slug: string) => {
+    const code = codes.find((c) => c.slug === slug);
+    if (!code) {
+      return (
+        <section className="glass" style={{ padding: '32px', textAlign: 'center', marginTop: '24px' }}>
+          <img
+            className="float"
+            src={ASSETS.goat}
+            alt=""
+            style={{ width: '110px', margin: '0 auto 10px' }}
+          />
+          <h1 className="cute">ไม่พบโค้ดนี้ในคลัง</h1>
+          <a className="jelly" href="#/">
+            ← กลับคลังโค้ด
+          </a>
+        </section>
+      );
+    }
+
+    const author = users[code.author] || users.ju;
+    const typeInfo = CODE_TYPES[code.type];
+    const vals = getCodeVars(code);
+    const steps = getInstallSteps(code, vals);
+    const codeComments = comments[code.slug] || [];
+    const directShareUrl = buildDirectCodeShareLink(window.location.origin, code.slug);
+    const isHighlighted = jumpHighlightSlug === code.slug;
+    const inBasket = basketSlugs.has(code.slug);
+
+    return (
+      <>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '8px',
+            marginTop: '14px',
+          }}
+        >
+          <a className="btn-glass sm" href="#/">
+            ← กลับคลังโค้ด
+          </a>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="btn-glass sm"
+              aria-pressed={inBasket}
+              onClick={() => toggleBasketCode(code.slug)}
+            >
+              {inBasket ? '🧺 อยู่ในตะกร้ารวมโค้ดแล้ว ✓' : '＋ ใส่ตะกร้าเวทมนตร์รวมโค้ด'}
+            </button>
+            <button
+              type="button"
+              className="jelly lav sm"
+              onClick={() => handleShareDirectLink(code)}
+            >
+              🔗 สร้างลิงก์แชร์เฉพาะโค้ดนี้ (กดแล้วเด้งมาทันที)
+            </button>
+          </div>
+        </div>
+
+        {/* Direct Share Link Banner */}
+        <div
+          className={`paper ${isHighlighted ? 'jump-highlight' : ''}`}
+          style={{
+            marginTop: '12px',
+            padding: '12px 16px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '10px',
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ minWidth: '220px', flex: 1 }}>
+            <b style={{ fontSize: '13.5px', color: '#4a2160' }}>
+              ✦ ลิงก์ตรงเฉพาะโค้ดนี้ (เวลาอัปเดตโค้ดใหม่ โพสต์ลิงก์นี้แล้วคนกดจะเด้งมาหน้านี้ทันที ไม่ต้องเลื่อนหา)
+            </b>
+            <div
+              style={{
+                fontFamily: 'var(--mono)',
+                fontSize: '12px',
+                color: '#6e5179',
+                overflowX: 'auto',
+                whiteSpace: 'nowrap',
+                marginTop: '2px',
+              }}
+            >
+              {directShareUrl}
+            </div>
+          </div>
+          <button
+            type="button"
+            className="jelly sm"
+            onClick={() =>
+              handleCopyText(
+                directShareUrl,
+                '🔗 คัดลอกลิงก์ตรงของโค้ดนี้แล้ว นำไปโพสต์แชร์ให้เด้งมาหน้านี้ได้ทันที!'
+              )
+            }
+          >
+            ⧉ คัดลอกลิงก์แชร์
+          </button>
+        </div>
+
+        <section className={`cv-head glass pearl ${isHighlighted ? 'jump-highlight' : ''}`}>
+          <div
+            className="cv-cover"
+            style={{ background: code.cover.bg, position: 'relative', cursor: 'pointer' }}
+            onClick={() => setQuickPreviewSlug(code.slug)}
+            title="กดขยายดูพรีวิวเต็มจอ"
+          >
+            <div className="cover-live-wrap" aria-hidden="true">
+              <iframe
+                className="cover-live-iframe"
+                srcDoc={buildPreviewSrcDoc(code, vals, pvBg, simUser, simChar)}
+                sandbox="allow-scripts"
+                tabIndex={-1}
+                title={`พรีวิวจริง ${code.title}`}
+              />
+            </div>
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div className="helps">
+              <span className="type-pill static">
+                {typeInfo.icon} {typeInfo.label} · {typeInfo.sub}
+              </span>
+              {code.pinned && (
+                <span
+                  className="type-pill static"
+                  style={{
+                    background: 'linear-gradient(180deg,#fff2c9,#f6d58a)',
+                    color: '#5a3b05',
+                  }}
+                >
+                  📌 ปักหมุด
+                </span>
+              )}
+            </div>
+            <h1 className="cute" style={{ fontSize: 'clamp(22px, 4vw, 30px)', margin: '8px 0 4px' }}>
+              {code.title}
+            </h1>
+            <p style={{ margin: 0, color: 'var(--ink2)' }}>{code.desc}</p>
+            <div className="helps" style={{ marginTop: '10px' }}>
+              {code.helps.map((h) =>
+                HELP_BADGES[h] ? (
+                  <span key={h} className={`help ${h}`}>
+                    {HELP_BADGES[h].i} {HELP_BADGES[h].t}
+                  </span>
+                ) : null
+              )}
+            </div>
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '8px 14px',
+                alignItems: 'center',
+                fontSize: '13px',
+                color: 'var(--ink3)',
+                marginTop: '10px',
+              }}
+            >
+              <a className="author" href={`#/u/${author.id}`}>
+                {renderAvatar(author, 30)}
+                <span>{author.name}</span>
+              </a>
+              <span className={`badge ${author.role === 'admin' ? 'admin' : ''}`}>
+                {author.badge}
+              </span>
+              <span>🕰 อัปเดต {fmtDate(code.updated)}</span>
+              <span>👁 {code.views.toLocaleString()}</span>
+            </div>
+
+            <div className="react-row" role="group" aria-label="แสดงความรู้สึกต่อโค้ด">
+              <button
+                type="button"
+                className={`react ${likedSlugs.has(code.slug) ? 'liked' : ''}`}
+                aria-pressed={likedSlugs.has(code.slug)}
+                onClick={() => toggleReaction(code.slug, 'like')}
+              >
+                ♡ ถูกใจ <span>{code.likes}</span>
+              </button>
+              <button
+                type="button"
+                className="react"
+                aria-pressed={savedSlugs.has(code.slug)}
+                onClick={() => toggleReaction(code.slug, 'save')}
+              >
+                🔖 เซฟ <span>{code.saves}</span>
+              </button>
+              <button
+                type="button"
+                className="react"
+                aria-pressed={firedSlugs.has(code.slug)}
+                onClick={() => toggleReaction(code.slug, 'fire')}
+              >
+                🔥 ปัง! <span>{code.fires}</span>
+              </button>
+              <button
+                type="button"
+                className="react"
+                aria-pressed={inBasket}
+                onClick={() => toggleBasketCode(code.slug)}
+              >
+                🧺 {inBasket ? 'อยู่ในตะกร้าแล้ว' : 'ใส่ตะกร้ารวมโค้ด'}
+              </button>
+              {(isAdmin || currentUser?.id === code.author) && (
+                <>
+                  <button
+                    type="button"
+                    className="btn-glass sm"
+                    onClick={() => startEditingCode(code)}
+                  >
+                    ✎ แก้ไขโค้ด
+                  </button>
+                  {confirmDeleteSlug === code.slug ? (
+                    <span style={{ display: 'inline-flex', gap: '6px', alignItems: 'center' }}>
+                      <button
+                        type="button"
+                        className="jelly sm"
+                        style={{ background: 'linear-gradient(180deg, #e07b96, #a63a59)', color: '#fff' }}
+                        onClick={() => handleDeleteCode(code.slug)}
+                      >
+                        ✓ ยืนยันลบโค้ด
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-glass sm"
+                        onClick={() => setConfirmDeleteSlug(null)}
+                      >
+                        ยกเลิก
+                      </button>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn-glass sm"
+                      onClick={() => setConfirmDeleteSlug(code.slug)}
+                    >
+                      🗑 ลบโค้ด
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <div className="cv-grid">
+          <section className="glass" style={{ padding: '16px' }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '10px',
+                marginBottom: '10px',
+                flexWrap: 'wrap',
+              }}
+            >
+              <h2 className="cute" style={{ margin: 0, fontSize: '18px' }}>
+                👁 ห้องลองชุดแชทจำลอง (กดเล่นได้จริง)
+              </h2>
+              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                <div className="seg" role="group" aria-label="สลับขนาดหน้าจอพรีวิว">
+                  <button
+                    type="button"
+                    aria-pressed={deviceFrame === 'mobile'}
+                    onClick={() => setDeviceFrame('mobile')}
+                  >
+                    📱 มือถือ
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={deviceFrame === 'ipad'}
+                    onClick={() => setDeviceFrame('ipad')}
+                  >
+                    📟 ไอแพด
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={deviceFrame === 'full'}
+                    onClick={() => setDeviceFrame('full')}
+                  >
+                    🖥 เต็มจอ
+                  </button>
+                </div>
+                <div className="seg" role="group" aria-label="พื้นหลังพรีวิว">
+                  <button
+                    type="button"
+                    aria-pressed={pvBg === 'dark'}
+                    onClick={() => setPvBg('dark')}
+                  >
+                    ☾ มืด
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={pvBg === 'light'}
+                    onClick={() => setPvBg('light')}
+                  >
+                    ☀ สว่าง
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Simulator {{user}} and {{char}} test bar */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: '8px',
+                marginBottom: '10px',
+              }}
+            >
+              <label style={{ fontSize: '12px', color: 'var(--ink2)' }}>
+                ชื่อผู้เล่นจำลอง <code>{'{{user}}'}</code>
+                <input
+                  className="field sm"
+                  style={{ marginTop: '3px', minHeight: '34px', padding: '4px 10px' }}
+                  value={simUser}
+                  onChange={(e) => setSimUser(e.target.value)}
+                  placeholder="คุณ"
+                />
+              </label>
+              <label style={{ fontSize: '12px', color: 'var(--ink2)' }}>
+                ชื่อบอทจำลอง <code>{'{{char}}'}</code>
+                <input
+                  className="field sm"
+                  style={{ marginTop: '3px', minHeight: '34px', padding: '4px 10px' }}
+                  value={simChar}
+                  onChange={(e) => setSimChar(e.target.value)}
+                  placeholder="Kael Noctis"
+                />
+              </label>
+            </div>
+
+            <div className="device-stage">
+              <div className={`device-bezel ${deviceFrame}`}>
+                <div className="device-notch" aria-hidden="true">
+                  <span>Rubii AI · {deviceFrame === 'mobile' ? '390px' : deviceFrame === 'ipad' ? '768px iPad' : 'Full'}</span>
+                  <span className="device-pill" />
+                  <span>100% ✦</span>
+                </div>
+                <div className="pv-frame" style={{ borderRadius: 0, border: 0 }}>
+                  <iframe
+                    srcDoc={buildPreviewSrcDoc(code, vals, pvBg, simUser, simChar)}
+                    sandbox="allow-scripts"
+                    title={`พรีวิว ${code.title}`}
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="paper lace">
+            <h2 className="cute" style={{ fontSize: '19px', marginBottom: '2px' }}>
+              🎨 ช่องปรับแต่งสี & จานสีเวทมนตร์ 1 คลิก
+            </h2>
+            <p className="muted small" style={{ margin: 0 }}>
+              เลือกจานสีสำเร็จรูปหรือปรับสีเอง ทั้งพรีวิวด้านซ้ายและโค้ดทุกช่องจะเปลี่ยนตามทันที
+            </p>
+
+            {/* 1-Click Magic Palette Swatches for any code with color variables */}
+            {code.vars.some((v) => v.type === 'color') && (
+              <div style={{ marginTop: '10px', marginBottom: '12px' }}>
+                <span style={{ display: 'block', fontSize: '12.5px', fontWeight: 700, color: '#4a2160', marginBottom: '6px' }}>
+                  ✦ จานสีเวทมนตร์ (กด 1 คลิกเปลี่ยนโทนสี):
+                </span>
+                <div className="swatch-row">
+                  {MAGIC_PALETTE_PRESETS.map((preset: MagicPalettePreset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className="swatch-pill"
+                      onClick={() => {
+                        const colorVars = code.vars.filter((v) => v.type === 'color');
+                        const patch: Record<string, string> = {};
+                        if (colorVars[0]) patch[colorVars[0].key] = preset.accent;
+                        if (colorVars[1]) patch[colorVars[1].key] = preset.glow;
+                        if (colorVars[2]) patch[colorVars[2].key] = preset.bg;
+                        setCustomVars((prev) => ({
+                          ...prev,
+                          [code.slug]: { ...(prev[code.slug] || {}), ...patch },
+                        }));
+                        setPvBg(preset.theme === 'ivory-lace' ? 'light' : 'dark');
+                        addToast(`🎨 เปลี่ยนเป็นโทนสี "${preset.label}" แล้ว!`, 'ok');
+                      }}
+                    >
+                      <span
+                        className="swatch-dot"
+                        style={{
+                          background: `linear-gradient(135deg, ${preset.accent}, ${preset.glow})`,
+                        }}
+                      />
+                      <span>
+                        {preset.emoji} {preset.label}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {code.vars.length > 0 ? (
+              <div style={{ display: 'grid', gap: '12px', marginTop: '12px' }}>
+                {code.vars.map((v) => {
+                  const curVal = vals[v.key];
+                  return (
+                    <label key={v.key} style={{ display: 'grid', gap: '5px' }}>
+                      <span style={{ fontWeight: 700, fontSize: '14px', color: '#4a2160' }}>
+                        {v.label}
+                      </span>
+                      {v.type === 'color' ? (
+                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                          <input
+                            type="color"
+                            value={curVal}
+                            onChange={(e) =>
+                              setCustomVars((prev) => ({
+                                ...prev,
+                                [code.slug]: { ...(prev[code.slug] || {}), [v.key]: e.target.value },
+                              }))
+                            }
+                            style={{
+                              width: '50px',
+                              height: '44px',
+                              borderRadius: '12px',
+                              border: '1.5px solid var(--paper-line)',
+                              cursor: 'pointer',
+                            }}
+                          />
+                          <input
+                            className="field sm mono"
+                            value={curVal}
+                            onChange={(e) =>
+                              setCustomVars((prev) => ({
+                                ...prev,
+                                [code.slug]: { ...(prev[code.slug] || {}), [v.key]: e.target.value },
+                              }))
+                            }
+                          />
+                        </div>
+                      ) : (
+                        <input
+                          className="field sm"
+                          value={curVal}
+                          onChange={(e) =>
+                            setCustomVars((prev) => ({
+                              ...prev,
+                              [code.slug]: {
+                                ...(prev[code.slug] || {}),
+                                [v.key]: v.type === 'gif' ? toFastWebp(e.target.value) : e.target.value,
+                              },
+                            }))
+                          }
+                        />
+                      )}
+                    </label>
+                  );
+                })}
+                <button
+                  type="button"
+                  className="btn-glass sm"
+                  onClick={() => {
+                    setCustomVars((prev) => {
+                      const next = { ...prev };
+                      delete next[code.slug];
+                      return next;
+                    });
+                    addToast('↺ คืนค่าเริ่มต้นให้แล้ว', 'info');
+                  }}
+                >
+                  ↺ คืนค่าเริ่มต้น
+                </button>
+              </div>
+            ) : (
+              <p className="muted" style={{ marginTop: '12px' }}>
+                โค้ดนี้พร้อมใช้งานทันที กดคัดลอกด้านล่างได้เลย
+              </p>
+            )}
+          </section>
+        </div>
+
+        {/* Installation Steps (For Character Card: Strictly 2 Channels) */}
+        <div className="sec-head">
+          <h2 className="sec-title">
+            {code.type === 'card'
+              ? 'โค้ดการ์ดแนะนำตัวละคร (แยก 2 ช่องพร้อมวาง)'
+              : 'วิธีติดตั้งทีละขั้น'}
+          </h2>
+          <button
+            type="button"
+            className="jelly sm"
+            onClick={() => {
+              const allTxt = steps
+                .map(
+                  (s, i) =>
+                    `===== ${i + 1}) ${s.title} =====\n(${s.where})\n` +
+                    s.boxes.map((b) => b.content).join('\n\n')
+                )
+                .join('\n\n');
+              handleCopyText(allTxt, '⧉ คัดลอกโค้ดทั้งหมดเรียบร้อยแล้ว!');
+            }}
+          >
+            ⧉ คัดลอกโค้ดทั้งหมด
+          </button>
+        </div>
+
+        <div className="steps">
+          {steps.map((st, idx) => (
+            <article key={idx} className="step glass">
+              <div className="step-n">{idx + 1}</div>
+              <div style={{ minWidth: 0 }}>
+                <h3 style={{ margin: '4px 0 2px', fontSize: '16.5px' }}>{st.title}</h3>
+                <p style={{ margin: '0 0 10px', fontSize: '13px', color: 'var(--ink3)' }}>
+                  📍 {st.where}
+                </p>
+                {st.boxes.map((b, bIdx) => {
+                  const boxKey = `${code.slug}-${idx}-${bIdx}`;
+                  const isCopied = copiedBoxKey === boxKey;
+                  return (
+                    <div key={bIdx} style={{ marginTop: '8px' }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '8px',
+                          marginBottom: '6px',
+                          fontSize: '12.5px',
+                          fontWeight: 700,
+                          color: 'var(--ink2)',
+                        }}
+                      >
+                        <span>{b.label}</span>
+                        <button
+                          type="button"
+                          className={`jelly sm ${isCopied ? 'lav' : ''}`}
+                          onClick={() =>
+                            handleCopyText(
+                              b.content,
+                              `เย้! คัดลอกโค้ดเรียบร้อยแล้ว ♡ (${b.label})`,
+                              boxKey
+                            )
+                          }
+                        >
+                          {isCopied ? '✦ คัดลอกแล้ว ♡' : '⧉ คัดลอกช่องนี้'}
+                        </button>
+                      </div>
+                      <pre className="codebox" tabIndex={0}>
+                        {b.content}
+                      </pre>
+                    </div>
+                  );
+                })}
+              </div>
+            </article>
+          ))}
+        </div>
+
+        {/* Comments section */}
+        <section className="paper" style={{ marginTop: '20px' }}>
+          <h2 className="cute" style={{ fontSize: '18px' }}>
+            💬 คอมเมนต์ ({codeComments.length})
+          </h2>
+          <div>
+            {codeComments.map((cm) => {
+              const cu = users[cm.u] || users.mochi;
+              return (
+                <div
+                  key={cm.id}
+                  style={{
+                    display: 'flex',
+                    gap: '10px',
+                    padding: '12px 0',
+                    borderTop: '1px dashed var(--paper-line)',
+                  }}
+                >
+                  {renderAvatar(cu, 36)}
+                  <div>
+                    <b>{cu.name}</b> <span className="muted small">· {timeAgo(cm.t)}</span>
+                    <p style={{ margin: '3px 0 0' }}>{cm.b}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
+            <input
+              className="field sm"
+              placeholder={
+                currentUser ? 'เขียนคอมเมนต์ให้กำลังใจครีเอเตอร์...' : 'เข้าสู่ระบบก่อนคอมเมนต์'
+              }
+              value={commentInput}
+              onChange={(e) => setCommentInput(e.target.value)}
+            />
+            <button
+              type="button"
+              className="jelly sm"
+              onClick={() => {
+                if (!currentUser) {
+                  addToast('เข้าสู่ระบบก่อนคอมเมนต์นะ', 'err');
+                  return;
+                }
+                if (!commentInput.trim()) {
+                  addToast('พิมพ์ข้อความคอมเมนต์ก่อนส่งนะ', 'err');
+                  return;
+                }
+                const nextCm: CommentItem = {
+                  id: 'cm-' + Date.now(),
+                  u: currentUser.id,
+                  b: commentInput.trim(),
+                  t: Date.now(),
+                };
+                if (authUserId) void createCommentDb(codeIdBySlug[code.slug], authUserId, commentInput.trim());
+                setComments((prev) => ({
+                  ...prev,
+                  [code.slug]: [...(prev[code.slug] || []), nextCm],
+                }));
+                setCommentInput('');
+                addToast('💬 ส่งคอมเมนต์เรียบร้อยแล้ว', 'ok');
+              }}
+            >
+              ส่ง
+            </button>
+          </div>
+        </section>
+      </>
+    );
+  };
+
+  // 3. Submit / Create Code View (/submit)
+  const renderSubmitView = () => {
+    const previewDraftEntry: CodeEntry = {
+      slug: submitSlug || 'draft-preview',
+      title: submitTitle || 'ตัวอย่างโค้ดใหม่',
+      type: submitType,
+      author: currentUser?.id || 'ju',
+      pinned: submitPinned,
+      desc: submitDesc,
+      helps: submitHelps,
+      likes: 0,
+      saves: 0,
+      fires: 0,
+      views: 1,
+      created: Date.now(),
+      updated: Date.now(),
+      cover: { img: ASSETS.juStar, bg: 'linear-gradient(150deg,#3a1d4a,#7a4a92)' },
+      vars: submitVars,
+      html: submitType === 'card' ? submitHtmlJs : submitStatusHtml,
+      css: submitType === 'tag_regex' ? submitTagRegexCss : submitGlobalCss,
+      prompt: submitType === 'tag_regex' ? submitTagRegexPrompt : submitPrompt,
+      tags: submitTags,
+      rules: submitRules,
+      sample: submitSample,
+      fillers: {
+        '[สถานที่]': 'ห้องสมุดเวทมนตร์',
+        '[ความคิด]': 'แอบมองคุณอยู่เงียบ ๆ',
+      },
+    };
+
+    const previewVarsObj: Record<string, string> = {};
+    for (const v of submitVars) {
+      previewVarsObj[v.key] = v.value;
+    }
+
+    const previewDirectUrl = buildDirectCodeShareLink(
+      window.location.origin,
+      submitSlug || 'new-code'
+    );
+
+    return (
+      <>
+        <div style={{ marginTop: '20px' }}>
+          <div className="ribbon">
+            <span>สร้างโค้ด / ลงผลงานใหม่</span>
+          </div>
+        </div>
+        <p className="lead" style={{ marginTop: '6px' }}>
+          สลับเลือกได้ทั้ง 3 ประเภท · สำหรับการ์ดแนะนำตัวละคร กรอกข้อมูลแล้วระบบแยกโค้ด 2 ช่องให้ทันที
+        </p>
+
+        {/* Section 1: Pick 3 Code Types */}
+        <section style={{ marginTop: '18px' }}>
+          <h2 className="cute" style={{ fontSize: '19px', margin: '0 0 10px' }}>
+            1. เลือกประเภทโค้ดที่ต้องการสร้าง
+          </h2>
+          <div className="type-pick" role="group" aria-label="เลือกประเภทโค้ด 3 ประเภท">
+            {(Object.keys(CODE_TYPES) as CodeCategoryType[]).map((k) => {
+              const t = CODE_TYPES[k];
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  className="type-card glass"
+                  aria-pressed={submitType === k}
+                  onClick={() => setSubmitType(k)}
+                >
+                  <span style={{ fontSize: '26px' }}>{t.icon}</span>
+                  <b className="cute" style={{ fontSize: '16.5px' }}>
+                    {t.label}
+                  </b>
+                  <small>{t.sub}</small>
+                  <span className="tc-fit" style={{ fontSize: '12.5px' }}>
+                    {t.fit}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Section 2: Basic Code Metadata & Direct Share Slug */}
+        <section className="paper lace" style={{ marginTop: '18px' }}>
+          <h2 className="cute" style={{ fontSize: '18px', margin: '0 0 10px' }}>
+            2. ตั้งชื่อโค้ด & ลิงก์แชร์เฉพาะโค้ดนี้
+          </h2>
+          <div className="split" style={{ marginTop: 0 }}>
+            <div>
+              <label className="lbl" htmlFor="subTitleInput">
+                ชื่อผลงานโค้ด *
+              </label>
+              <input
+                id="subTitleInput"
+                className="field sm"
+                value={submitTitle}
+                onChange={(e) => setSubmitTitle(e.target.value)}
+                placeholder="เช่น การ์ดแนะนำตัวละคร Kael Noctis"
+              />
+            </div>
+            <div>
+              <label className="lbl" htmlFor="subSlugInput">
+                ตั้งชื่อลิงก์เฉพาะโค้ด (โพสต์ลิงก์แล้วเด้งมาทันที)
+              </label>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <input
+                  id="subSlugInput"
+                  className="field sm mono"
+                  value={submitSlug}
+                  onChange={(e) => setSubmitSlug(e.target.value)}
+                  placeholder="kael-night-card"
+                />
+                <button
+                  type="button"
+                  className="jelly lav sm"
+                  onClick={() =>
+                    handleCopyText(
+                      previewDirectUrl,
+                      '🔗 คัดลอกลิงก์เฉพาะโค้ดนี้แล้ว! เวลาโพสต์ลิงก์คนกดจะเด้งมาโค้ดนี้ทันที'
+                    )
+                  }
+                >
+                  🔗 คัดลอกลิงก์ตรง
+                </button>
+              </div>
+              <p className="hint" style={{ marginTop: '4px' }}>
+                ลิงก์ตรง: <code>{previewDirectUrl}</code>
+              </p>
+            </div>
+          </div>
+
+          <label className="lbl" htmlFor="subDescInput">
+            คำอธิบายสั้น ๆ
+          </label>
+          <input
+            id="subDescInput"
+            className="field sm"
+            value={submitDesc}
+            onChange={(e) => setSubmitDesc(e.target.value)}
+            placeholder="อธิบายสั้น ๆ ว่าการ์ดหรือโค้ดชุดนี้มีลูกเล่นอะไรบ้าง..."
+          />
+        </section>
+
+        {/* Section 3: Type-specific Builder */}
+        <section style={{ marginTop: '18px' }}>
+          <h2 className="cute" style={{ fontSize: '19px', margin: '0 0 10px' }}>
+            3. {CODE_TYPES[submitType].icon} {CODE_TYPES[submitType].label}
+          </h2>
+
+          {submitType === 'card' && (
+            <CharacterCardBuilder
+              htmlJs={submitHtmlJs}
+              globalCss={submitGlobalCss}
+              onUpdateTwoChannels={(nextHtmlJs, nextCss, meta) => {
+                setSubmitHtmlJs(nextHtmlJs);
+                setSubmitGlobalCss(nextCss);
+                if (!submitTitle.trim() && meta.profile.name) {
+                  setSubmitTitle(`การ์ดตัวละคร · ${meta.profile.name}`);
+                }
+              }}
+              onToast={addToast}
+            />
+          )}
+
+          {submitType === 'status_single' && (
+            <div className="split">
+              <div className="paper">
+                <h3 className="cute" style={{ fontSize: '17px' }}>
+                  🌱 โค้ดสถานะก้อนเดียวสำหรับมือใหม่ (ไม่ต้องตั้ง Regex)
+                </h3>
+                <label className="lbl">โค้ด HTML สถานะก้อนเดียว *</label>
+                <textarea
+                  className="field mono"
+                  rows={8}
+                  value={submitStatusHtml}
+                  onChange={(e) => setSubmitStatusHtml(e.target.value)}
+                />
+                <label className="lbl">คำสั่งหลังบ้าน (Prompt)</label>
+                <textarea
+                  className="field mono"
+                  rows={6}
+                  value={submitPrompt}
+                  onChange={(e) => setSubmitPrompt(e.target.value)}
+                />
+              </div>
+              <div className="glass" style={{ padding: '16px' }}>
+                <h3 className="cute" style={{ marginTop: 0, fontSize: '17px' }}>
+                  พรีวิวสดสถานะก้อนเดียว
+                </h3>
+                <div className="pv-frame">
+                  <iframe
+                    srcDoc={buildPreviewSrcDoc(previewDraftEntry, previewVarsObj, 'dark')}
+                    sandbox="allow-scripts"
+                    title="พรีวิวสถานะก้อนเดียว"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {submitType === 'tag_regex' && (
+            <div style={{ display: 'grid', gap: '16px' }}>
+              {/* 1. แท็กตกแต่ง เพิ่มได้ไม่จำกัด */}
+              <div className="paper lace">
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '10px',
+                    marginBottom: '10px',
+                  }}
+                >
+                  <div>
+                    <h3 className="cute" style={{ margin: 0, fontSize: '18px', color: '#4a2160' }}>
+                      1. แท็กตกแต่ง (เพิ่มได้ไม่จำกัด · {submitTags.length} แท็ก)
+                    </h3>
+                    <p className="muted small" style={{ margin: '2px 0 0' }}>
+                      กำหนดชื่อแท็ก, เลือกใช้กับข้อความตัวละคร/ผู้ใช้/ทั้งหมด และใส่ Template HTML ที่มี{' '}
+                      <code>$1</code> อยู่ในเนื้อหาปกติ (ห้ามอยู่ในแอตทริบิวต์,{' '}
+                      <code>&lt;pre&gt;/&lt;code&gt;</code>, <code>&lt;style&gt;/&lt;script&gt;</code>{' '}
+                      หรือโครงสร้างตาราง)
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="jelly sm"
+                    onClick={() => {
+                      const nextIdx = submitTags.length + 1;
+                      setSubmitTags((prev) => [
+                        ...prev,
+                        {
+                          name: `tag${nextIdx}`,
+                          target: 'char',
+                          html: `<div class="tag${nextIdx}-box"><span class="tag${nextIdx}-content">$1</span></div>`,
+                        },
+                      ]);
+                      addToast('＋ เพิ่มแท็กตกแต่งใหม่แล้ว', 'ok');
+                    }}
+                  >
+                    ＋ เพิ่มแท็กตกแต่ง
+                  </button>
+                </div>
+
+                <div style={{ display: 'grid', gap: '12px' }}>
+                  {submitTags.map((tg, idx) => {
+                    const validation = validateDecorativeTagHtml(tg.html);
+                    return (
+                      <div
+                        key={idx}
+                        style={{
+                          padding: '14px',
+                          borderRadius: '16px',
+                          border: validation.valid
+                            ? '1.5px solid var(--paper-line)'
+                            : '1.5px solid #e0527b',
+                          background: validation.valid
+                            ? 'rgba(255,255,255,.55)'
+                            : 'rgba(255,230,238,.75)',
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '8px',
+                            marginBottom: '8px',
+                            flexWrap: 'wrap',
+                          }}
+                        >
+                          <b style={{ color: '#4a2160', fontSize: '14.5px' }}>
+                            🏷️ แท็กตกแต่ง #{idx + 1}:{' '}
+                            <code>&lt;{tg.name || 'ชื่อแท็ก'}&gt;...&lt;/{tg.name || 'ชื่อแท็ก'}&gt;</code>
+                          </b>
+                          <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                            <span
+                              className="badge"
+                              style={{
+                                background: validation.valid ? '#dcf5e7' : '#ffd8e4',
+                                color: validation.valid ? '#145a35' : '#8e1c3e',
+                              }}
+                            >
+                              {validation.valid
+                                ? '✓ Template HTML ($1) ถูกต้องตามกฎ Rubii'
+                                : '⚠️ พบข้อผิดพลาดใน Template HTML'}
+                            </span>
+                            {submitTags.length > 1 && (
+                              <button
+                                type="button"
+                                className="btn-glass sm"
+                                onClick={() =>
+                                  setSubmitTags((prev) => prev.filter((_, i) => i !== idx))
+                                }
+                              >
+                                ✕ ลบแท็กนี้
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        <div
+                          style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                            gap: '10px',
+                          }}
+                        >
+                          <div>
+                            <label className="lbl" style={{ marginTop: 0 }}>
+                              ชื่อแท็ก *
+                            </label>
+                            <input
+                              className="field sm mono"
+                              value={tg.name}
+                              onChange={(e) => {
+                                const clean = e.target.value.replace(/[<>\s]/g, '');
+                                const next = [...submitTags];
+                                next[idx] = { ...tg, name: clean };
+                                setSubmitTags(next);
+                              }}
+                              placeholder="เช่น ponyo, bubble, note"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="lbl" style={{ marginTop: 0 }}>
+                              ใช้กับ *
+                            </label>
+                            <select
+                              className="field sm"
+                              value={tg.target || 'char'}
+                              onChange={(e) => {
+                                const next = [...submitTags];
+                                next[idx] = {
+                                  ...tg,
+                                  target: e.target.value as RubiiMessageTarget,
+                                };
+                                setSubmitTags(next);
+                              }}
+                            >
+                              {(Object.keys(MESSAGE_TARGET_LABELS) as RubiiMessageTarget[]).map(
+                                (k) => (
+                                  <option key={k} value={k}>
+                                    {MESSAGE_TARGET_LABELS[k]}
+                                  </option>
+                                )
+                              )}
+                            </select>
+                          </div>
+                        </div>
+
+                        <label className="lbl" style={{ marginTop: '10px' }}>
+                          Template HTML * (ต้องมี <code>$1</code> ในเนื้อหาปกติ ห้ามอยู่ในแอตทริบิวต์,{' '}
+                          <code>&lt;pre&gt;/&lt;code&gt;</code>,{' '}
+                          <code>&lt;style&gt;/&lt;script&gt;</code> หรือตาราง)
+                        </label>
+                        <textarea
+                          className="field sm mono"
+                          rows={3}
+                          value={tg.html}
+                          onChange={(e) => {
+                            const next = [...submitTags];
+                            next[idx] = { ...tg, html: e.target.value };
+                            setSubmitTags(next);
+                          }}
+                          placeholder='<div class="my-tag"><span class="my-tag-body">$1</span></div>'
+                        />
+
+                        {!validation.valid && (
+                          <div
+                            style={{
+                              marginTop: '8px',
+                              padding: '8px 12px',
+                              borderRadius: '10px',
+                              background: '#ffe3ec',
+                              color: '#8e1c3e',
+                              fontSize: '12.5px',
+                            }}
+                          >
+                            {validation.errors.map((err, eIdx) => (
+                              <div key={eIdx}>⚠️ {err}</div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 2. CSS ส่วนกลาง รวมทุกโค้ด มีคอมเมนต์แยกพาร์ทชัดเจน */}
+              <div className="paper lace">
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '10px',
+                    marginBottom: '8px',
+                  }}
+                >
+                  <div>
+                    <h3 className="cute" style={{ margin: 0, fontSize: '18px', color: '#4a2160' }}>
+                      2. CSS ส่วนกลาง (รวมทุกโค้ด · มีคอมเมนต์แยกพาร์ทชัดเจน)
+                    </h3>
+                    <p className="muted small" style={{ margin: '2px 0 0' }}>
+                      รวม CSS ของทุกแท็กตกแต่งและทุก Regex ไว้ในก้อนเดียว มีคอมเมนต์แยกแต่ละพาร์ทชัดเจน
+                      (ระบบตัดแท็ก <code>&lt;style&gt;</code> ออกให้อัตโนมัติ)
+                    </p>
+                  </div>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className="jelly lav sm"
+                      onClick={() => {
+                        const formatted = formatPartCommentedGlobalCss(
+                          submitTagRegexCss,
+                          submitTags,
+                          submitRules
+                        );
+                        setSubmitTagRegexCss(formatted);
+                        addToast('✨ จัดระเบียบ CSS ส่วนกลางพร้อมคอมเมนต์แยกพาร์ทครบทุกแท็กและ Regex แล้ว!', 'ok');
+                      }}
+                    >
+                      ✨ จัดระเบียบคอมเมนต์แยกพาร์ทอัตโนมัติ
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-glass sm"
+                      onClick={() =>
+                        handleCopyText(
+                          submitTagRegexCss.replace(/<\/?style[^>]*>/gi, ''),
+                          '✓ คัดลอก CSS ส่วนกลาง (แยกพาร์ทชัดเจน) แล้ว!'
+                        )
+                      }
+                    >
+                      ⧉ คัดลอก CSS ส่วนกลาง
+                    </button>
+                  </div>
+                </div>
+
+                <textarea
+                  className="field mono"
+                  rows={11}
+                  value={submitTagRegexCss}
+                  onChange={(e) =>
+                    setSubmitTagRegexCss(e.target.value.replace(/<\/?style[^>]*>/gi, ''))
+                  }
+                  placeholder="/* ===== [พาร์ทที่ 1: ...] ===== */"
+                />
+              </div>
+
+              {/* 3. Regex เพิ่มได้ไม่จำกัด */}
+              <div className="paper lace">
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '10px',
+                    marginBottom: '10px',
+                  }}
+                >
+                  <div>
+                    <h3 className="cute" style={{ margin: 0, fontSize: '18px', color: '#4a2160' }}>
+                      3. Regex (เพิ่มได้ไม่จำกัด · {submitRules.length} รายการ)
+                    </h3>
+                    <p className="muted small" style={{ margin: '2px 0 0' }}>
+                      กำหนดชื่อ, ใช้กับ, ค้นหาใน (เนื้อหาต้นฉบับรวมแท็ก HTML / ข้อความที่แสดงไม่แตะแท็ก
+                      HTML), นิพจน์ <code>/pattern/flags</code> ช่องเดียว และข้อความแทนที่
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="jelly sm"
+                    onClick={() => {
+                      const nextIdx = submitRules.length + 1;
+                      setSubmitRules((prev) => [
+                        ...prev,
+                        {
+                          name: `กฎ Regex #${nextIdx}`,
+                          target: 'char',
+                          searchIn: 'raw_html',
+                          expression: `/<tag${nextIdx}>([\\s\\S]*?)<\\/tag${nextIdx}>/g`,
+                          find: `<tag${nextIdx}>([\\s\\S]*?)<\\/tag${nextIdx}>`,
+                          flags: 'g',
+                          replace: `<div class="tag${nextIdx}-box"><span class="tag${nextIdx}-content">$1</span></div>`,
+                        },
+                      ]);
+                      addToast('＋ เพิ่มกฎ Regex ใหม่แล้ว', 'ok');
+                    }}
+                  >
+                    ＋ เพิ่ม Regex
+                  </button>
+                </div>
+
+                <div style={{ display: 'grid', gap: '12px' }}>
+                  {submitRules.map((r, idx) => {
+                    const exprVal =
+                      r.expression !== undefined
+                        ? r.expression
+                        : formatSingleBoxRegex(r.find, r.flags || 'g');
+                    const parsedExpr = parseSingleBoxRegex(exprVal);
+                    return (
+                      <div
+                        key={idx}
+                        style={{
+                          padding: '14px',
+                          borderRadius: '16px',
+                          border: parsedExpr.valid
+                            ? '1.5px solid var(--paper-line)'
+                            : '1.5px solid #e0527b',
+                          background: parsedExpr.valid
+                            ? 'rgba(255,255,255,.55)'
+                            : 'rgba(255,230,238,.75)',
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '8px',
+                            marginBottom: '8px',
+                            flexWrap: 'wrap',
+                          }}
+                        >
+                          <b style={{ color: '#4a2160', fontSize: '14.5px' }}>
+                            ⟡ Regex #{idx + 1}: {r.name || 'ยังไม่ได้ตั้งชื่อ'}
+                          </b>
+                          <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                            <span
+                              className="badge"
+                              style={{
+                                background: parsedExpr.valid ? '#dcf5e7' : '#ffd8e4',
+                                color: parsedExpr.valid ? '#145a35' : '#8e1c3e',
+                              }}
+                            >
+                              {parsedExpr.valid
+                                ? `✓ /pattern/${parsedExpr.flags || 'g'} ถูกต้อง`
+                                : `⚠️ ${parsedExpr.error}`}
+                            </span>
+                            {submitRules.length > 1 && (
+                              <button
+                                type="button"
+                                className="btn-glass sm"
+                                onClick={() =>
+                                  setSubmitRules((prev) => prev.filter((_, i) => i !== idx))
+                                }
+                              >
+                                ✕ ลบ Regex นี้
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        <div
+                          style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                            gap: '10px',
+                          }}
+                        >
+                          <div>
+                            <label className="lbl" style={{ marginTop: 0 }}>
+                              ชื่อ Regex *
+                            </label>
+                            <input
+                              className="field sm"
+                              value={r.name}
+                              onChange={(e) => {
+                                const next = [...submitRules];
+                                next[idx] = { ...r, name: e.target.value };
+                                setSubmitRules(next);
+                              }}
+                              placeholder="เช่น แปลงแท็ก <ponyo>"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="lbl" style={{ marginTop: 0 }}>
+                              ใช้กับ *
+                            </label>
+                            <select
+                              className="field sm"
+                              value={r.target || 'char'}
+                              onChange={(e) => {
+                                const next = [...submitRules];
+                                next[idx] = {
+                                  ...r,
+                                  target: e.target.value as RubiiMessageTarget,
+                                };
+                                setSubmitRules(next);
+                              }}
+                            >
+                              {(Object.keys(MESSAGE_TARGET_LABELS) as RubiiMessageTarget[]).map(
+                                (k) => (
+                                  <option key={k} value={k}>
+                                    {MESSAGE_TARGET_LABELS[k]}
+                                  </option>
+                                )
+                              )}
+                            </select>
+                          </div>
+
+                          <div>
+                            <label className="lbl" style={{ marginTop: 0 }}>
+                              ค้นหาใน *
+                            </label>
+                            <select
+                              className="field sm"
+                              value={r.searchIn || 'raw_html'}
+                              onChange={(e) => {
+                                const next = [...submitRules];
+                                next[idx] = {
+                                  ...r,
+                                  searchIn: e.target.value as RubiiRegexSearchScope,
+                                };
+                                setSubmitRules(next);
+                              }}
+                            >
+                              {(
+                                Object.keys(REGEX_SEARCH_SCOPE_LABELS) as RubiiRegexSearchScope[]
+                              ).map((k) => (
+                                <option key={k} value={k}>
+                                  {REGEX_SEARCH_SCOPE_LABELS[k]}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+
+                        <label className="lbl" style={{ marginTop: '10px' }}>
+                          นิพจน์ <code>/pattern/flags</code> ช่องเดียว *
+                        </label>
+                        <input
+                          className="field sm mono"
+                          value={exprVal}
+                          onChange={(e) => {
+                            const raw = e.target.value;
+                            const parsed = parseSingleBoxRegex(raw);
+                            const next = [...submitRules];
+                            next[idx] = {
+                              ...r,
+                              expression: raw,
+                              find: parsed.find || r.find,
+                              flags: parsed.flags || r.flags,
+                            };
+                            setSubmitRules(next);
+                          }}
+                          placeholder="/<ponyo>([\s\S]*?)<\/ponyo>/g"
+                        />
+
+                        <label className="lbl" style={{ marginTop: '10px' }}>
+                          ข้อความแทนที่ (Replacement HTML) *
+                        </label>
+                        <textarea
+                          className="field sm mono"
+                          rows={2}
+                          value={r.replace}
+                          onChange={(e) => {
+                            const next = [...submitRules];
+                            next[idx] = { ...r, replace: e.target.value };
+                            setSubmitRules(next);
+                          }}
+                          placeholder='<div class="ponyo-wrap"><div class="ponyo-box"><span class="ponyo-body">$1</span></div></div>'
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 4. คำสั่งหลังบ้านใช้คู่กับระบบแท็กตกแต่งและ Regex + พรีวิวสด */}
+              <div className="split" style={{ marginTop: 0 }}>
+                <div className="paper lace">
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: '8px',
+                      marginBottom: '8px',
+                    }}
+                  >
+                    <div>
+                      <h3 className="cute" style={{ margin: 0, fontSize: '18px', color: '#4a2160' }}>
+                        4. คำสั่งหลังบ้านใช้คู่กับระบบแท็กตกแต่งและ Regex
+                      </h3>
+                      <p className="muted small" style={{ margin: '2px 0 0' }}>
+                        คำสั่งสำหรับวางในช่องตั้งค่าโมเมนต์/Prompt หลังบ้าน เพื่อให้ AI เรียกใช้แท็กตกแต่งและ
+                        Regex ชุดนี้อย่างถูกต้อง
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="jelly lav sm"
+                      onClick={() => {
+                        const autoPrompt = generateTagRegexBackendPrompt(submitTags, submitRules);
+                        setSubmitTagRegexPrompt(autoPrompt);
+                        addToast('🪄 สร้างคำสั่งหลังบ้านอัตโนมัติตามแท็กและ Regex ที่ตั้งไว้แล้ว!', 'ok');
+                      }}
+                    >
+                      🪄 สร้างคำสั่งหลังบ้านอัตโนมัติ
+                    </button>
+                  </div>
+
+                  <textarea
+                    className="field mono"
+                    rows={7}
+                    value={submitTagRegexPrompt}
+                    onChange={(e) => setSubmitTagRegexPrompt(e.target.value)}
+                    placeholder="ระบุคำสั่งหลังบ้านเพื่อให้บอทใช้แท็กตกแต่งและรูปแบบข้อความที่ตรงกับ Regex..."
+                  />
+
+                  <label className="lbl" style={{ marginTop: '12px' }}>
+                    ข้อความจำลองแชท (สำหรับทดสอบพรีวิวสดและใช้เป็นภาพพรีวิวจริงบนการ์ดหน้ารวม)
+                  </label>
+                  <textarea
+                    className="field mono"
+                    rows={3}
+                    value={submitSample}
+                    onChange={(e) => setSubmitSample(e.target.value)}
+                  />
+                </div>
+
+                <div className="glass" style={{ padding: '16px' }}>
+                  <h3 className="cute" style={{ marginTop: 0, fontSize: '17px' }}>
+                    👁 พรีวิวสดผลลัพธ์ (ภาพนี้จะแสดงเป็นพรีวิวจริงบนการ์ดหน้ารวมทันที)
+                  </h3>
+                  <p className="muted small" style={{ marginTop: '-4px', marginBottom: '10px' }}>
+                    แสดงผลรวมจากแท็กตกแต่ง ({submitTags.length} แท็ก) + CSS ส่วนกลาง + Regex (
+                    {submitRules.length} กฎ)
+                  </p>
+                  <div className="pv-frame">
+                    <iframe
+                      srcDoc={buildPreviewSrcDoc(previewDraftEntry, previewVarsObj, 'dark')}
+                      sandbox="allow-scripts"
+                      title="พรีวิว Tag & Regex"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Live Sandbox Preview for Character Card */}
+        {submitType === 'card' && (
+          <section className="glass" style={{ padding: '18px', marginTop: '16px' }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '10px',
+                flexWrap: 'wrap',
+                marginBottom: '12px',
+              }}
+            >
+              <div>
+                <h3 className="cute" style={{ margin: 0, fontSize: '18px' }}>
+                  👁 พรีวิวสดการ์ดแนะนำตัวละคร (รวมช่อง 1 HTML+JS คำโปรย + ช่อง 2 CSS ส่วนกลาง)
+                </h3>
+                <p className="muted small" style={{ margin: 0 }}>
+                  ลองกดเลื่อนรูปแกลเลอรี กดปุ่มเปิดแฟ้มความลับ และเช็กปุ่มลิงก์ติดต่อครีเอเตอร์ได้เลย
+                </p>
+              </div>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="btn-glass sm"
+                  onClick={() =>
+                    handleCopyText(
+                      submitHtmlJs,
+                      '✓ คัดลอกช่องที่ 1 (HTML+JS สำหรับวางในช่องคำโปรย) แล้ว!'
+                    )
+                  }
+                >
+                  ⧉ คัดลอกช่อง 1 (HTML+JS คำโปรย)
+                </button>
+                <button
+                  type="button"
+                  className="btn-glass sm"
+                  onClick={() =>
+                    handleCopyText(
+                      submitGlobalCss.replace(/<\/?style[^>]*>/gi, ''),
+                      '✓ คัดลอกช่องที่ 2 (CSS ส่วนกลาง ไม่มี <style>) แล้ว!'
+                    )
+                  }
+                >
+                  ⧉ คัดลอกช่อง 2 (CSS ส่วนกลาง)
+                </button>
+              </div>
+            </div>
+            <div className="pv-frame">
+              <iframe
+                srcDoc={buildPreviewSrcDoc(previewDraftEntry, previewVarsObj, pvBg)}
+                sandbox="allow-scripts"
+                title="พรีวิวการ์ดตัวละครสด"
+                style={{ height: '500px' }}
+              />
+            </div>
+          </section>
+        )}
+
+        <div
+          className="glass"
+          style={{
+            marginTop: '18px',
+            padding: '12px 16px',
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: '10px',
+            flexWrap: 'wrap',
+          }}
+        >
+          <a className="btn-glass" href="#/">
+            ยกเลิก
+          </a>
+          <button type="button" className="jelly" onClick={handlePublishNewCode}>
+            🚀 เผยแพร่โค้ด & สร้างลิงก์แชร์เฉพาะโค้ดนี้
+          </button>
+        </div>
+      </>
+    );
+  };
+
+  // 4. Requests Board (/requests)
+  const renderRequestsView = () => {
+    const filteredReqs = requests
+      .filter((r) => reqFilter === 'all' || r.status === reqFilter)
+      .sort((a, b) => b.votes - a.votes);
+
+    return (
+      <>
+        <div style={{ marginTop: '20px' }}>
+          <div className="ribbon">
+            <span>กระดานรีเควส</span>
+          </div>
+        </div>
+        <p className="lead" style={{ marginTop: '6px' }}>
+          อยากได้การ์ดตัวละครหรือ HUD แบบไหน ส่งรีเควสได้เลย · กด ▲ ช่วยดันคิวได้จริง
+        </p>
+
+        <section className="paper lace" style={{ marginTop: '14px' }}>
+          <h2 className="cute" style={{ fontSize: '18px', margin: '0 0 8px' }}>
+            ✍ ส่งรีเควสโค้ดใหม่
+          </h2>
+          <div className="split" style={{ marginTop: 0 }}>
+            <div>
+              <label className="lbl" htmlFor="reqTitleIn">
+                หัวข้อรีเควส *
+              </label>
+              <input
+                id="reqTitleIn"
+                className="field sm"
+                value={newReqTitle}
+                onChange={(e) => setNewReqTitle(e.target.value)}
+                placeholder="เช่น การ์ดตัวละครโทนสมุดเวทมนตร์สีม่วงพลัม"
+              />
+            </div>
+            <div>
+              <span className="lbl">ประเภทโค้ดที่อยากได้</span>
+              <div className="helps" style={{ gap: '6px' }}>
+                {(Object.keys(CODE_TYPES) as CodeCategoryType[]).map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    className="chip"
+                    aria-pressed={newReqType === k}
+                    onClick={() => setNewReqType(k)}
+                  >
+                    {CODE_TYPES[k].icon} {CODE_TYPES[k].label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <label className="lbl" htmlFor="reqDetailIn">
+            รายละเอียดเพิ่มเติม
+          </label>
+          <textarea
+            id="reqDetailIn"
+            className="field sm"
+            rows={2}
+            value={newReqDetail}
+            onChange={(e) => setNewReqDetail(e.target.value)}
+            placeholder="อยากได้โทนสี ลูกเล่นปุ่มกด หรือช่องข้อมูลอะไรบ้าง..."
+          />
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '10px' }}>
+            <button
+              type="button"
+              className="jelly sm"
+              onClick={() => {
+                if (!newReqTitle.trim()) {
+                  addToast('กรุณาใส่หัวข้อรีเควสก่อนส่งนะ', 'err');
+                  return;
+                }
+                const id = 'r-' + Date.now();
+                const item: RequestBoardItem = {
+                  id,
+                  title: newReqTitle.trim(),
+                  detail: newReqDetail.trim() || '—',
+                  type: newReqType,
+                  by: currentUser?.id || 'mochi',
+                  votes: 1,
+                  status: 'pending',
+                  link: '',
+                  created: Date.now(),
+                };
+                setRequests((prev) => [item, ...prev]);
+                setVotedReqs((prev) => new Set(prev).add(id));
+                if (authUserId) {
+                  void createRequestDb({
+                    title: newReqTitle.trim(),
+                    detail: newReqDetail.trim(),
+                    type: newReqType,
+                    authorId: authUserId,
+                  }).then((realId) => {
+                    if (!realId) return;
+                    setRequests((prev) => prev.map((x) => (x.id === id ? { ...x, id: realId } : x)));
+                  });
+                }
+                setNewReqTitle('');
+                setNewReqDetail('');
+                addToast('🗳️ ส่งรีเควสขึ้นกระดานเรียบร้อยแล้ว!', 'ok');
+              }}
+            >
+              🗳️ ส่งรีเควส
+            </button>
+          </div>
+        </section>
+
+        <div className="sec-head">
+          <div className="chips" role="group" aria-label="กรองสถานะรีเควส">
+            {(
+              [
+                ['all', 'ทั้งหมด'],
+                ['pending', '⏳ รอพิจารณา'],
+                ['doing', '🪄 กำลังทำ'],
+                ['done', '✓ เสร็จแล้ว'],
+              ] as const
+            ).map(([k, label]) => (
+              <button
+                key={k}
+                type="button"
+                className="chip"
+                aria-pressed={reqFilter === k}
+                onClick={() => setReqFilter(k)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <span className="muted small">{filteredReqs.length} รายการ · เรียงตามโหวต</span>
+        </div>
+
+        <div style={{ display: 'grid', gap: '12px' }}>
+          {filteredReqs.map((r) => {
+            const st = REQUEST_STATUS_MAP[r.status];
+            const t = CODE_TYPES[r.type];
+            const byUser = users[r.by] || users.mochi;
+            const voted = votedReqs.has(r.id);
+
+            return (
+              <article key={r.id} className="req glass">
+                <button
+                  type="button"
+                  className="vote"
+                  aria-pressed={voted}
+                  onClick={() => {
+                    const next = new Set(votedReqs);
+                    voted ? next.delete(r.id) : next.add(r.id);
+                    setVotedReqs(next);
+                    if (authUserId) void toggleRequestVoteDb(r.id, authUserId, voted);
+                    setRequests((prev) =>
+                      prev.map((item) =>
+                        item.id === r.id
+                          ? { ...item, votes: item.votes + (voted ? -1 : 1) }
+                          : item
+                      )
+                    );
+                    addToast(!voted ? '▲ โหวตดันคิวแล้ว!' : 'ยกเลิกโหวตแล้ว', 'ok');
+                  }}
+                  aria-label={`โหวต ${r.title}`}
+                >
+                  <span style={{ fontSize: '18px' }}>▲</span>
+                  <span>{r.votes}</span>
+                </button>
+                <div style={{ minWidth: 0 }}>
+                  <div className="helps" style={{ marginBottom: '6px' }}>
+                    <span className="badge">
+                      {st.i} {st.t}
+                    </span>
+                    <span className="help">
+                      {t.icon} {t.label}
+                    </span>
+                  </div>
+                  <h3 style={{ margin: '0 0 4px', fontSize: '16px' }}>{r.title}</h3>
+                  <p style={{ margin: '0 0 8px', fontSize: '14px', color: 'var(--ink2)' }}>
+                    {r.detail}
+                  </p>
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      gap: '8px 12px',
+                      alignItems: 'center',
+                      fontSize: '12.5px',
+                      color: 'var(--ink3)',
+                    }}
+                  >
+                    <a className="author" href={`#/u/${byUser.id}`}>
+                      {renderAvatar(byUser, 24)}
+                      <span>{byUser.name}</span>
+                    </a>
+                    <span>· {timeAgo(r.created)}</span>
+                    {r.status === 'done' && r.link && (
+                      <a className="jelly sm" href={r.link}>
+                        ✦ ดูโค้ดที่ทำเสร็จ →
+                      </a>
+                    )}
+                  </div>
+                  {isAdmin && (
+                    <div
+                      style={{
+                        marginTop: '10px',
+                        paddingTop: '8px',
+                        borderTop: '1px dashed var(--edge)',
+                        display: 'flex',
+                        gap: '6px',
+                        flexWrap: 'wrap',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <span className="small muted">เปลี่ยนสถานะ:</span>
+                      {(['pending', 'doing', 'done'] as RequestStatusType[]).map((stKey) => (
+                        <button
+                          key={stKey}
+                          type="button"
+                          className="chip"
+                          style={{ minHeight: '32px', padding: '0 10px', fontSize: '12px' }}
+                          aria-pressed={r.status === stKey}
+                          onClick={() => {
+                            void updateRequestStatusDb(r.id, stKey);
+                            setRequests((prev) =>
+                              prev.map((item) =>
+                                item.id === r.id ? { ...item, status: stKey } : item
+                              )
+                            );
+                            addToast(`เปลี่ยนสถานะเป็น ${REQUEST_STATUS_MAP[stKey].t}`, 'ok');
+                          }}
+                        >
+                          {REQUEST_STATUS_MAP[stKey].i} {REQUEST_STATUS_MAP[stKey].t}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </>
+    );
+  };
+
+  // 5A. Creator Profile (/u/[id]) — Separate from Developer (Ju) Main Hub!
+  // Allows logged-in creators to post codes, decorate profile, edit nickname, and set their own Terms of Use
+  const renderCreatorProfileView = (uid: string) => {
+    const u = users[uid] || users.mochi;
+    const isEditingThis = editingProfileId === u.id;
+    const userCodes = codes.filter((c) => c.author === u.id);
+    const [a1, a2] = ACCENT_THEMES[u.accent] || ACCENT_THEMES.pearl;
+    const totalLikes = userCodes.reduce((sum, c) => sum + c.likes, 0);
+    const totalSaves = userCodes.reduce((sum, c) => sum + c.saves, 0);
+
+    return (
+      <>
+        {/* Profile Type Switcher Banner showing clear separation between 1. Creator Profile and 2. Developer (Ju) Main Hub */}
+        <div
+          className="glass"
+          style={{
+            marginTop: '16px',
+            padding: '10px 14px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '10px',
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <span className="badge">1. หน้าโปรไฟล์ครีเอเตอร์</span>
+            <span className="small muted">
+              แก้ไขชื่อเล่น ตกแต่งโปรไฟล์ ลงโพสต์โค้ด และตั้งกติกาการใช้งานของตัวเองได้
+            </span>
+          </div>
+          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+            <a
+              className={`chip ${u.id === 'mochi' ? 'active' : ''}`}
+              aria-pressed={u.id === 'mochi'}
+              href="#/u/mochi"
+              style={{ minHeight: '36px' }}
+            >
+              🦋 ครีเอเตอร์ Mochi
+            </a>
+            <a
+              className={`chip ${u.id === 'ju' ? 'active' : ''}`}
+              aria-pressed={u.id === 'ju'}
+              href="#/u/ju"
+              style={{ minHeight: '36px' }}
+            >
+              🧚 โปรไฟล์จู
+            </a>
+            <a className="jelly lav sm" href="#/ju">
+              🏰 ไปหน้าหลักผู้พัฒนา (จู) →
+            </a>
+          </div>
+        </div>
+
+        <section className="glass pearl" style={{ marginTop: '14px', overflow: 'hidden' }}>
+          <div
+            className="prof-cover"
+            style={{ '--a1': a1, '--a2': a2 } as React.CSSProperties}
+          >
+            <span className="spark" style={{ left: '10%', top: '20%', fontSize: '18px' }}>
+              ✦
+            </span>
+            <span
+              className="spark"
+              style={{ right: '28%', top: '18%', fontSize: '16px', animationDelay: '0.5s' }}
+            >
+              ★
+            </span>
+            <img
+              src={ASSETS.goat}
+              alt=""
+              className="float"
+              style={{
+                position: 'absolute',
+                right: '16px',
+                bottom: '6px',
+                width: 'clamp(76px, 13vw, 120px)',
+              }}
+            />
+          </div>
+
+          <div className="prof-main">
+            {renderAvatar(u, 102)}
+            <h1 className="cute" style={{ fontSize: 'clamp(22px, 4vw, 30px)', margin: '8px 0 2px' }}>
+              {u.name}
+            </h1>
+            <div className="helps" style={{ alignItems: 'center' }}>
+              <span className="muted small">{u.handle}</span>
+              <span className={`badge ${u.role === 'admin' ? 'admin' : ''}`}>{u.badge}</span>
+            </div>
+            <p style={{ margin: '10px 0 0', color: 'var(--ink2)' }}>{u.bio}</p>
+
+            {/* Creator Contact Links */}
+            {u.contacts && u.contacts.length > 0 && (
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '10px' }}>
+                {u.contacts.map((ct) => (
+                  <a
+                    key={ct.id}
+                    href={ct.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-glass sm"
+                  >
+                    ♡ {ct.label} ↗
+                  </a>
+                ))}
+              </div>
+            )}
+
+            <div
+              className="cta-row"
+              style={{ justifyContent: 'flex-start', marginTop: '14px' }}
+            >
+              <button
+                type="button"
+                className="jelly sm"
+                onClick={() => openProfileEditor(u)}
+              >
+                ✎ แก้ไขชื่อเล่น / ตกแต่งโปรไฟล์ & กติกาของตัวเอง
+              </button>
+              <a className="btn-glass sm" href="#/submit">
+                ✦ ลงโพสต์โค้ดใหม่
+              </a>
+              <a className="btn-glass sm" href="#/ju">
+                🏰 หน้าหลักของผู้พัฒนา (จู)
+              </a>
+            </div>
+
+            <div className="kpis">
+              <div className="kpi">
+                <b>{userCodes.length}</b>
+                <span>ผลงานโค้ด</span>
+              </div>
+              <div className="kpi">
+                <b>{totalLikes}</b>
+                <span>ถูกใจรวม</span>
+              </div>
+              <div className="kpi">
+                <b>{totalSaves}</b>
+                <span>ถูกเซฟรวม</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Inline Creator Profile & Rules Editor */}
+        {isEditingThis && (
+          <section className="paper lace" style={{ marginTop: '18px' }}>
+            <h2 className="cute" style={{ fontSize: '19px', marginBottom: '6px' }}>
+              ✎ แก้ไขชื่อเล่น ตกแต่งโปรไฟล์ & ตั้งกติกาการใช้งานของ {u.name}
+            </h2>
+            <div className="split" style={{ marginTop: 0 }}>
+              <div>
+                <label className="lbl" htmlFor="editNicknameInput">
+                  ชื่อเล่นครีเอเตอร์ *
+                </label>
+                <input
+                  id="editNicknameInput"
+                  className="field sm"
+                  value={profName}
+                  onChange={(e) => setProfName(e.target.value)}
+                  placeholder="ตั้งชื่อเล่นของคุณ..."
+                />
+              </div>
+              <div>
+                <span className="lbl">สีธีมเฮดเดอร์โปรไฟล์</span>
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                  {Object.entries(ACCENT_THEMES).map(([k, [c1, c2]]) => (
+                    <button
+                      key={k}
+                      type="button"
+                      aria-pressed={profAccent === k}
+                      onClick={() => setProfAccent(k)}
+                      style={{
+                        width: '42px',
+                        height: '42px',
+                        borderRadius: '50%',
+                        border: profAccent === k ? '3px solid #4a2160' : '2px solid #fff',
+                        background: `linear-gradient(135deg, ${c1}, ${c2})`,
+                      }}
+                      title={`ธีม ${k}`}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {!u.avatar && (
+              <>
+                <span className="lbl">ไอคอนประจำตัวครีเอเตอร์</span>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  {['🦋', '🐚', '🕷️', '🌙', '🎀', '🐑', '🍓', '🕯️'].map((emo) => (
+                    <button
+                      key={emo}
+                      type="button"
+                      className="chip"
+                      aria-pressed={profEmoji === emo}
+                      onClick={() => setProfEmoji(emo)}
+                    >
+                      {emo}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+
+            <label className="lbl" htmlFor="editBioInput">
+              คำแนะนำตัว (Bio)
+            </label>
+            <textarea
+              id="editBioInput"
+              className="field sm"
+              rows={2}
+              value={profBio}
+              onChange={(e) => setProfBio(e.target.value)}
+            />
+
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginTop: '14px',
+                marginBottom: '6px',
+              }}
+            >
+              <span className="lbl" style={{ margin: 0 }}>
+                📜 กติกาการใช้งานโค้ดของตัวเอง (เพิ่ม/แก้ไขได้อิสระ)
+              </span>
+              <button
+                type="button"
+                className="btn-glass sm"
+                onClick={() => setProfRules((prev) => [...prev, 'กติกาข้อใหม่...'])}
+              >
+                ＋ เพิ่มข้อกติกา
+              </button>
+            </div>
+            <div style={{ display: 'grid', gap: '8px' }}>
+              {profRules.map((rule, idx) => (
+                <div
+                  key={idx}
+                  style={{ display: 'grid', gridTemplateColumns: '28px 1fr auto', gap: '8px', alignItems: 'center' }}
+                >
+                  <b>{idx + 1}.</b>
+                  <input
+                    className="field sm"
+                    value={rule}
+                    onChange={(e) => {
+                      const next = [...profRules];
+                      next[idx] = e.target.value;
+                      setProfRules(next);
+                    }}
+                    aria-label={`กติกาข้อที่ ${idx + 1}`}
+                  />
+                  <button
+                    type="button"
+                    className="icon-btn sm"
+                    onClick={() => setProfRules((prev) => prev.filter((_, i) => i !== idx))}
+                    aria-label={`ลบกติกาข้อที่ ${idx + 1}`}
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                gap: '10px',
+                marginTop: '16px',
+              }}
+            >
+              <button
+                type="button"
+                className="btn-glass sm"
+                onClick={() => setEditingProfileId(null)}
+              >
+                ยกเลิก
+              </button>
+              <button type="button" className="jelly sm" onClick={saveProfileEdits}>
+                ✓ บันทึกชื่อเล่น & กติกาโปรไฟล์
+              </button>
+            </div>
+          </section>
+        )}
+
+        {/* Creator's Custom Terms of Use Card */}
+        <section className="paper lace" style={{ marginTop: '18px' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '8px',
+              flexWrap: 'wrap',
+            }}
+          >
+            <h2 className="cute" style={{ fontSize: '19px', margin: 0 }}>
+              📜 กติกาการใช้งานโค้ดของ {u.name}
+            </h2>
+            <button
+              type="button"
+              className="btn-glass sm"
+              onClick={() => openProfileEditor(u)}
+            >
+              ✎ แก้ไขกติกา
+            </button>
+          </div>
+          {u.rules.length > 0 ? (
+            <ol style={{ margin: '10px 0 0', paddingLeft: '22px', lineHeight: 1.8 }}>
+              {u.rules.map((r, i) => (
+                <li key={i}>{r}</li>
+              ))}
+            </ol>
+          ) : (
+            <p className="muted" style={{ marginTop: '8px' }}>
+              ครีเอเตอร์ยังไม่ได้ระบุกติกาเพิ่มเติม
+            </p>
+          )}
+        </section>
+
+        <div className="sec-head">
+          <h2 className="sec-title">
+            ผลงานโค้ดของ {u.name} ({userCodes.length})
+          </h2>
+          <a className="jelly sm" href="#/submit">
+            ＋ ลงโค้ดใหม่
+          </a>
+        </div>
+        {userCodes.length > 0 ? (
+          <div className="grid-cards">{userCodes.map((c) => renderCodeCard(c, false))}</div>
+        ) : (
+          <div className="glass" style={{ padding: '24px', textAlign: 'center' }}>
+            <p className="muted">ยังไม่มีโค้ดที่ลงไว้</p>
+          </div>
+        )}
+      </>
+    );
+  };
+
+  // 5B. Developer (Ju) Main Hub (/ju) — Distinct from Creator Profile!
+  const renderDeveloperJuHubView = () => {
+    const juCodes = codes.filter((c) => c.author === 'ju');
+    const pinnedCodes = codes.filter((c) => c.pinned);
+
+    return (
+      <>
+        {/* Top indicator showing clear separation between Developer Main Hub and Creator Profile */}
+        <div
+          className="glass"
+          style={{
+            marginTop: '16px',
+            padding: '10px 14px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '10px',
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <span className="badge admin">2. หน้าหลักของผู้พัฒนา (จู · immajuju)</span>
+            <span className="small muted">
+              ห้องทำงานแม่มดแฟรี่ รวมประกาศอัปเดต แท็กบ้าน #immajuju และกติกากลางของเว็บ
+            </span>
+          </div>
+          <a className="btn-glass sm" href="#/u/mochi">
+            🧚 สลับไปดูหน้าโปรไฟล์ครีเอเตอร์ →
+          </a>
+        </div>
+
+        <section
+          className="glass pearl"
+          style={{
+            marginTop: '14px',
+            padding: '24px',
+            display: 'grid',
+            gap: '20px',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+            alignItems: 'center',
+          }}
+        >
+          <div style={{ textAlign: 'center' }}>
+            <img
+              src={ASSETS.juBook}
+              alt="จิบิจูกอดหนังสือ"
+              className="float"
+              loading="eager"
+              style={{
+                width: 'min(220px, 58vw)',
+                margin: '0 auto',
+                filter: 'drop-shadow(0 16px 24px rgba(0,0,0,.4))',
+              }}
+            />
+          </div>
+          <div>
+            <p
+              style={{
+                fontSize: '12.5px',
+                fontWeight: 700,
+                letterSpacing: '0.12em',
+                textTransform: 'uppercase',
+                color: 'var(--pearl)',
+                margin: 0,
+              }}
+            >
+              THE FAIRY&apos;S LIBRARY · DEVELOPER MAIN HUB
+            </p>
+            <h1 className="cute" style={{ fontSize: 'clamp(26px, 5vw, 36px)', margin: '4px 0' }}>
+              สวัสดีค่ะ จูเอง (immajuju) ♱
+            </h1>
+            <p
+              style={{
+                fontFamily: 'var(--serif)',
+                fontStyle: 'italic',
+                fontSize: '18px',
+                lineHeight: 1.55,
+                whiteSpace: 'pre-line',
+                margin: '8px 0 14px',
+                color: 'var(--ink2)',
+              }}
+            >
+              {CONTACT_INFO.homeLines.join('\n')}
+            </p>
+            <div className="cta-row" style={{ justifyContent: 'flex-start' }}>
+              <a className="jelly" href="#/">
+                📚 ไปคลังโค้ด
+              </a>
+              <a className="btn-glass" href="#/u/ju">
+                👤 ดูหน้าโปรไฟล์ครีเอเตอร์ของจู
+              </a>
+              <a className="btn-glass" href="#/contact">
+                📜 กติกากลาง & เครดิต
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <div className="kpis" style={{ marginTop: '16px' }}>
+          <div className="kpi glass">
+            <b>{codes.length}</b>
+            <span>โค้ดทั้งหมดในคลัง</span>
+          </div>
+          <div className="kpi glass">
+            <b>{juCodes.reduce((s, c) => s + c.likes, 0)}</b>
+            <span>ยอดถูกใจโค้ดของจู</span>
+          </div>
+          <div className="kpi glass">
+            <b>{requests.filter((r) => r.status === 'done').length}</b>
+            <span>รีเควสที่เสกเสร็จแล้ว</span>
+          </div>
+          <div className="kpi glass">
+            <b>{Object.keys(users).length}</b>
+            <span>ครีเอเตอร์ในหอสมุด</span>
+          </div>
+        </div>
+
+        <div className="sec-head">
+          <h2 className="sec-title">ผลงานปักหมุดของผู้พัฒนา (จู)</h2>
+          <a className="btn-glass sm" href="#/">
+            ดูคลังทั้งหมด →
+          </a>
+        </div>
+        <div className="rail">{pinnedCodes.map((c) => renderCodeCard(c, true))}</div>
+
+        <div className="split">
+          <section className="paper lace">
+            <h2 className="cute" style={{ fontSize: '19px' }}>
+              🕯️ บันทึกอัปเดตจากผู้พัฒนา (จู)
+            </h2>
+            <ul style={{ margin: '10px 0 0', paddingLeft: '20px', lineHeight: 1.8 }}>
+              <li>
+                <b>ระบบสร้างการ์ดแนะนำตัวละคร 2 ช่อง:</b> กรอกข้อมูลตัวละคร วางลิงก์รูปหลายรูป และกดจำแนก Master Profile อัตโนมัติ แยกโค้ดเป็น 1. HTML+JS (คำโปรย) และ 2. CSS ส่วนกลาง (ไม่มี &lt;style&gt;)
+              </li>
+              <li>
+                <b>ลิงก์แชร์เฉพาะโค้ด:</b> กดปุ่ม 🔗 เพื่อคัดลอกลิงก์ตรงของโค้ด เวลาอัปเดตโค้ดใหม่แล้วโพสต์ลิงก์ คนกดจะเด้งมาหน้าโค้ดนั้นทันทีไม่ต้องเลื่อนหา
+              </li>
+              <li>
+                <b>แยกหน้าโปรไฟล์ครีเอเตอร์ & หน้าหลักผู้พัฒนา:</b> ครีเอเตอร์ล็อกอินมาแก้ไขชื่อเล่น ตกแต่งโปรไฟล์ และลงกติกาของตัวเองได้
+              </li>
+            </ul>
+          </section>
+
+          <section className="paper">
+            <h2 className="cute" style={{ fontSize: '19px' }}>
+              ✉ ช่องทางติดต่อผู้พัฒนา (จู)
+            </h2>
+            <div style={{ display: 'grid', gap: '10px', marginTop: '10px' }}>
+              <a
+                className="btn-glass"
+                href={CONTACT_INFO.fbUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ justifyContent: 'space-between' }}
+              >
+                <span>📘 Facebook : {CONTACT_INFO.fbLabel}</span>
+                <span>↗</span>
+              </a>
+              <a
+                className="btn-glass"
+                href={CONTACT_INFO.rubiiHome}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ justifyContent: 'space-between' }}
+              >
+                <span>♱ แท็กบ้าน Rubii : #immajuju</span>
+                <span>↗</span>
+              </a>
+              <a
+                className="btn-glass"
+                href={CONTACT_INFO.discordServer}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ justifyContent: 'space-between' }}
+              >
+                <span>✦ เข้าร่วมเซิร์ฟเวอร์ Discord ของจู</span>
+                <span>↗</span>
+              </a>
+            </div>
+          </section>
+        </div>
+      </>
+    );
+  };
+
+  // 6. Guide View (/guide) — The Little Book of Magic
+  const renderGuideView = () => (
+    <>
+      <div style={{ marginTop: '20px' }}>
+        <div className="ribbon">
+          <span>The Little Book of Magic</span>
+        </div>
+      </div>
+      <p className="lead" style={{ marginTop: '6px' }}>
+        คู่มือเวทมนตร์สำหรับมือใหม่ · วิธีนำโค้ดจากห้องสมุดของจูไปวางใน Rubii AI ทีละขั้น
+      </p>
+
+      {/* Mascot Helper Banner with ASSET 02 */}
+      <section
+        className="welcome-letter lace"
+        style={{ marginTop: '14px', gridTemplateColumns: 'auto 1fr' }}
+      >
+        <img
+          src={ASSETS.goat}
+          alt="น้องแพะผู้ช่วยสอนตั้งค่า"
+          className="float"
+          style={{ width: '96px', height: '96px', objectFit: 'contain' }}
+        />
+        <div>
+          <span className="cinzel-kicker">LIBRARY ASSISTANT · LITTLE BLACK GOAT</span>
+          <h2 className="cute" style={{ margin: '2px 0 6px', fontSize: '21px', color: '#40343F' }}>
+            น้องแพะพาทัวร์วิธีวางโค้ดใน 3 นาที ♡
+          </h2>
+          <p style={{ margin: 0, lineHeight: 1.75, color: '#594B5B', fontSize: '14.5px' }}>
+            ไม่ต้องกลัวโค้ดพังเลยน้า! ในห้องสมุดนี้จูแยกช่องโค้ดไว้ให้ตรงกับเมนูของ Rubii AI ทุกจุดแล้ว
+            แค่คัดลอกตามหมายเลขช่องแล้วนำไปวางตามตำแหน่งด้านล่างได้เลย
+          </p>
+        </div>
+      </section>
+
+      <div className="steps" style={{ marginTop: '16px' }}>
+        <article className="step glass">
+          <div className="step-n">1</div>
+          <div>
+            <h3 className="cute" style={{ margin: '2px 0 6px', fontSize: '18.5px' }}>
+              การวางโค้ด “การ์ดแนะนำตัวละคร” (แยก 2 ช่องชัดเจน)
+            </h3>
+            <p style={{ margin: '0 0 8px', color: 'var(--ink2)', lineHeight: 1.75 }}>
+              โค้ดการ์ดตัวละครทุกชิ้นในเว็บนี้ถูกแยกออกเป็น 2 ช่องเพื่อป้องกันบั๊กของ Rubii:
+            </p>
+            <ol style={{ margin: 0, paddingLeft: '20px', lineHeight: 1.85 }}>
+              <li>
+                <b>ช่องที่ 1 · HTML + JS (สำหรับวางในช่องคำโปรย):</b> กดคัดลอกช่องที่ 1 แล้วนำไปวางใน{' '}
+                <b>ช่องคำโปรย (Character Bio / Blurb)</b> ของตัวละคร
+              </li>
+              <li>
+                <b>ช่องที่ 2 · CSS ส่วนกลาง (ไม่มี &lt;style&gt;):</b> กดคัดลอกช่องที่ 2 แล้วนำไปวางในเมนู{' '}
+                <b>สไตล์และ Regex → CSS ส่วนกลาง</b>
+              </li>
+            </ol>
+            <div className="caution-box">
+              ⚠️ <b>ข้อควรระวังสำคัญ:</b> ในช่อง “CSS ส่วนกลาง” ของ Rubii ห้ามมีแท็ก{' '}
+              <code>&lt;style&gt;...&lt;/style&gt;</code> ครอบเด็ดขาด (ระบบของจูตัดออกให้อัตโนมัติแล้ว
+              กดคัดลอกไปวางได้เลย!)
+            </div>
+          </div>
+        </article>
+
+        <article className="step glass">
+          <div className="step-n">2</div>
+          <div>
+            <h3 className="cute" style={{ margin: '2px 0 6px', fontSize: '18.5px' }}>
+              การวาง “โค้ดสถานะก้อนเดียวสำหรับมือใหม่” (ไม่ต้องตั้ง Regex)
+            </h3>
+            <p style={{ margin: '0 0 8px', color: 'var(--ink2)', lineHeight: 1.75 }}>
+              เหมาะสำหรับมือใหม่ที่ไม่อยากตั้งค่าหลายเมนู เพียงคัดลอก <b>คำสั่งหลังบ้าน (Prompt)</b>{' '}
+              และ <b>โค้ด HTML สถานะก้อนเดียว</b> ไปวางต่อท้ายในช่องการตั้งค่าโมเมนต์ / Prompt
+              ของบอท บอทจะแสดงกล่องสถานะท้ายข้อความให้อัตโนมัติทุกเทิร์น
+            </p>
+          </div>
+        </article>
+
+        <article className="step glass">
+          <div className="step-n">3</div>
+          <div>
+            <h3 className="cute" style={{ margin: '2px 0 6px', fontSize: '18.5px' }}>
+              การตั้งค่า “แท็กตกแต่ง &amp; Regex” (ครบทั้ง 4 ส่วน)
+            </h3>
+            <ol style={{ margin: 0, paddingLeft: '20px', lineHeight: 1.85 }}>
+              <li>
+                <b>ส่วนที่ 1 · แท็กตกแต่ง:</b> ตั้งชื่อแท็ก เลือกใช้กับ (ข้อความตัวละคร / ผู้ใช้ / ทั้งหมด)
+                และวาง Template HTML ที่มี <code>$1</code> อยู่ในเนื้อหาปกติ
+              </li>
+              <li>
+                <b>ส่วนที่ 2 · CSS ส่วนกลาง:</b> วางโค้ด CSS ที่แยกพาร์ทชัดเจนลงในเมนู CSS ส่วนกลาง
+              </li>
+              <li>
+                <b>ส่วนที่ 3 · Regex:</b> ตั้งชื่อ เลือกใช้กับ เลือกค้นหาใน (เนื้อหาต้นฉบับรวมแท็ก HTML /
+                ข้อความที่แสดงไม่แตะแท็ก HTML) วางนิพจน์ <code>/pattern/flags</code> ช่องเดียว และข้อความแทนที่
+              </li>
+              <li>
+                <b>ส่วนที่ 4 · คำสั่งหลังบ้าน:</b> วาง Prompt เพื่อให้ AI เรียกใช้แท็กตกแต่งและรูปแบบข้อความอย่างสม่ำเสมอ
+              </li>
+            </ol>
+          </div>
+        </article>
+      </div>
+    </>
+  );
+
+  // 7. Contact & Terms View (/contact) — Meet the Dollmaker
+  const renderContactView = () => (
+    <>
+      <div style={{ marginTop: '20px' }}>
+        <div className="ribbon">
+          <span>Meet the Dollmaker</span>
+        </div>
+      </div>
+      <p className="lead" style={{ marginTop: '6px' }}>
+        ช่องทางติดต่อจู (immajuju) · แท็กบ้าน #immajuju · และกติกาการใช้งานโค้ดทั้งหมด 5 หมวด
+      </p>
+
+      {/* Dollmaker Hero Card with Full-Body ASSET 03 */}
+      <section className="welcome-letter lace" style={{ marginTop: '14px' }}>
+        <div>
+          <span className="cinzel-kicker">{CONTACT_INFO.termsEyebrow}</span>
+          <h1 className="cute" style={{ margin: '4px 0 8px', fontSize: 'clamp(24px, 4vw, 32px)', color: '#40343F' }}>
+            immajuju · ห้องทำงานผู้สร้างตุ๊กตาและห้องสมุดเวทมนตร์ ♡
+          </h1>
+          <p
+            style={{
+              fontFamily: 'var(--serif)',
+              fontStyle: 'italic',
+              fontSize: '17px',
+              lineHeight: 1.65,
+              whiteSpace: 'pre-line',
+              margin: '0 0 14px',
+              color: '#594B5B',
+            }}
+          >
+            {CONTACT_INFO.homeLines.join('\n')}
+          </p>
+
+          {/* 4 Contact Cards */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+              gap: '10px',
+            }}
+          >
+            <a
+              className="btn-glass"
+              href={CONTACT_INFO.fbUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ justifyContent: 'space-between', color: '#40343F', background: 'rgba(255,255,255,0.75)' }}
+            >
+              <span>📘 Facebook · {CONTACT_INFO.fbLabel}</span>
+              <span>↗</span>
+            </a>
+
+            <button
+              type="button"
+              className="btn-glass"
+              onClick={() =>
+                handleCopyText(
+                  CONTACT_INFO.discordId,
+                  `คัดลอก Discord "${CONTACT_INFO.discordId}" ของจูแล้ว!`
+                )
+              }
+              style={{ justifyContent: 'space-between', color: '#40343F', background: 'rgba(255,255,255,0.75)' }}
+            >
+              <span>💬 Discord · {CONTACT_INFO.discordId}</span>
+              <span>⧉</span>
+            </button>
+
+            <a
+              className="btn-glass"
+              href={CONTACT_INFO.discordServer}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ justifyContent: 'space-between', color: '#40343F', background: 'rgba(255,255,255,0.75)' }}
+            >
+              <span>🏰 Discord Server ของจู</span>
+              <span>↗</span>
+            </a>
+
+            <a
+              className="btn-glass"
+              href={CONTACT_INFO.rubiiHome}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ justifyContent: 'space-between', color: '#40343F', background: 'rgba(255,255,255,0.75)' }}
+            >
+              <span>♱ แท็กบ้าน Rubii · #immajuju</span>
+              <span>↗</span>
+            </a>
+          </div>
+        </div>
+
+        <div style={{ textAlign: 'center' }}>
+          <img
+            src={ASSETS.juBook}
+            alt="จิบิจูเต็มตัวกอดหนังสือ"
+            className="welcome-ju-img float"
+            loading="eager"
+          />
+        </div>
+      </section>
+
+      {/* Characters Showcase / Empty State with ASSET 02 */}
+      <section className="paper" style={{ marginTop: '16px' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '8px',
+            marginBottom: '10px',
+          }}
+        >
+          <div>
+            <span className="cinzel-kicker">DOLL ARCHIVE · #IMMAJUJU</span>
+            <h2 className="cute" style={{ margin: '2px 0 0', fontSize: '20px' }}>
+              ทำเนียบตัวละครบ้าน #immajuju
+            </h2>
+          </div>
+          <a
+            className="jelly sm"
+            href={CONTACT_INFO.rubiiHome}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ไปส่องแท็กบ้าน #immajuju บน Rubii ↗
+          </a>
+        </div>
+
+        {CONTACT_INFO.characters && CONTACT_INFO.characters.length > 0 ? (
+          <div className="grid-cards">
+            {CONTACT_INFO.characters.map((ch, idx) => (
+              <div key={idx} className="paper">
+                <b>{ch.name}</b>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div
+            style={{
+              padding: '20px 16px',
+              borderRadius: '18px',
+              border: '1px dashed var(--paper-line)',
+              background: 'rgba(255, 255, 255, 0.55)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '16px',
+              flexWrap: 'wrap',
+            }}
+          >
+            <img
+              src={ASSETS.goat}
+              alt="น้องแพะเฝ้าชั้นหนังสือตัวละคร"
+              className="float"
+              style={{ width: '84px', height: '84px', objectFit: 'contain' }}
+            />
+            <div style={{ flex: 1, minWidth: '220px' }}>
+              <b className="cute" style={{ fontSize: '17px', color: '#40343F', display: 'block' }}>
+                น้องแพะกำลังจัดชั้นวางตุ๊กตาตัวละครเซ็ตใหม่อยู่น้า ♡
+              </b>
+              <p className="muted small" style={{ margin: '4px 0 0', lineHeight: 1.65 }}>
+                ระหว่างนี้สามารถกดเข้าไปส่องบอททั้งหมดของจูผ่านแท็กบ้าน <b>#immajuju</b> บน Rubii
+                หรือลองใช้เทมเพลตการ์ดแนะนำตัวละครในคลังโค้ดได้เลย!
+              </p>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* TERMS OF USE — Complete 5 Sections */}
+      <section className="paper lace" style={{ marginTop: '16px' }}>
+        <span className="cinzel-kicker">{CONTACT_INFO.termsEyebrow}</span>
+        <h2 className="cute" style={{ fontSize: '22px', margin: '2px 0 6px' }}>
+          {CONTACT_INFO.termsTitle}
+        </h2>
+        <p style={{ margin: '0 0 14px', color: '#594B5B', lineHeight: 1.75 }}>
+          {CONTACT_INFO.termsIntro}
+        </p>
+
+        <div className="split">
+          <div
+            style={{
+              padding: '14px 16px',
+              borderRadius: '18px',
+              background: 'rgba(220, 245, 232, 0.45)',
+              border: '1px solid rgba(53, 122, 90, 0.25)',
+            }}
+          >
+            <h3 style={{ color: '#276749', fontSize: '17px', margin: '0 0 8px' }}>
+              1. ✓ สิ่งที่อนุญาต (Allowed)
+            </h3>
+            <ul style={{ margin: 0, paddingLeft: '20px', lineHeight: 1.8 }}>
+              {CONTACT_INFO.rulesOk.map((r, i) => (
+                <li key={i}>{r}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div
+            style={{
+              padding: '14px 16px',
+              borderRadius: '18px',
+              background: 'rgba(255, 228, 235, 0.5)',
+              border: '1px solid rgba(176, 48, 79, 0.25)',
+            }}
+          >
+            <h3 style={{ color: '#9B2C47', fontSize: '17px', margin: '0 0 8px' }}>
+              2. ✕ สิ่งที่ไม่อนุญาต (Forbidden)
+            </h3>
+            <ul style={{ margin: 0, paddingLeft: '20px', lineHeight: 1.8 }}>
+              {CONTACT_INFO.rulesNo.map((r, i) => (
+                <li key={i}>{r}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* 3. Credits */}
+        <div
+          style={{
+            marginTop: '16px',
+            paddingTop: '14px',
+            borderTop: '1px dashed var(--paper-line)',
+          }}
+        >
+          <h3 className="cute" style={{ fontSize: '18px', margin: '0 0 4px' }}>
+            3. ♱ การให้เครดิต (Credits · กดคัดลอกได้เลย)
+          </h3>
+          <p className="muted small" style={{ margin: '0 0 10px' }}>
+            {CONTACT_INFO.creditIntro}
+          </p>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            {CONTACT_INFO.credits.map((cr, idx) => {
+              const key = `credit-${idx}`;
+              const isCopied = copiedBoxKey === key;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  className={`jelly sm ${isCopied ? 'lav' : ''}`}
+                  onClick={() =>
+                    handleCopyText(cr, `เย้! คัดลอกเครดิต "${cr}" เรียบร้อยแล้ว ♡`, key)
+                  }
+                >
+                  <code>{cr}</code> · {isCopied ? '✦ คัดลอกแล้ว ♡' : '⧉ คัดลอก'}
+                </button>
+              );
+            })}
+          </div>
+          <p className="muted small" style={{ margin: '8px 0 0' }}>
+            {CONTACT_INFO.creditOutro}
+          </p>
+        </div>
+
+        {/* 4. Notes & 5. Rights */}
+        <div className="split" style={{ marginTop: '16px' }}>
+          <div
+            style={{
+              padding: '14px 16px',
+              borderRadius: '18px',
+              background: 'rgba(255, 255, 255, 0.55)',
+              border: '1px solid var(--paper-line)',
+            }}
+          >
+            <h3 className="cute" style={{ fontSize: '17.5px', margin: '0 0 6px' }}>
+              4. 📌 หมายเหตุเพิ่มเติม (Notes)
+            </h3>
+            <ul style={{ margin: 0, paddingLeft: '20px', lineHeight: 1.75, fontSize: '14px' }}>
+              {CONTACT_INFO.notes.map((n, i) => (
+                <li key={i}>{n}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div
+            style={{
+              padding: '14px 16px',
+              borderRadius: '18px',
+              background: 'rgba(255, 255, 255, 0.55)',
+              border: '1px solid var(--paper-line)',
+            }}
+          >
+            <h3 className="cute" style={{ fontSize: '17.5px', margin: '0 0 6px' }}>
+              5. ⚖️ สิทธิ์ของเจ้าของผลงาน (Rights)
+            </h3>
+            <ul style={{ margin: 0, paddingLeft: '20px', lineHeight: 1.75, fontSize: '14px' }}>
+              {CONTACT_INFO.rights.map((r, i) => (
+                <li key={i}>{r}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* A LITTLE NOTE FROM JU */}
+      <section className="welcome-letter lace" style={{ marginTop: '16px' }}>
+        <div>
+          <span className="cinzel-kicker">HEARTFELT MESSAGE</span>
+          <h2 className="cute" style={{ fontSize: '21px', margin: '4px 0 10px' }}>
+            💌 {CONTACT_INFO.noteTitle}
+          </h2>
+          {CONTACT_INFO.noteFromJu.map((p, i) => (
+            <p key={i} style={{ margin: '0 0 8px', lineHeight: 1.8 }}>
+              {p}
+            </p>
+          ))}
+          <div style={{ marginTop: '12px' }}>
+            <span className="signature-script">{CONTACT_INFO.signOff}</span>
+          </div>
+        </div>
+        <div style={{ textAlign: 'center' }}>
+          <img
+            src={ASSETS.juBook}
+            alt="จิบิจูกอดหนังสือ"
+            className="welcome-ju-img float"
+            style={{ width: '165px' }}
+          />
+        </div>
+      </section>
+    </>
+  );
+
+  // 8A. Login View (/login) — The Library Entrance (Arched Vintage Window)
+  const renderLoginView = () => (
+    <>
+      <div style={{ marginTop: '20px' }}>
+        <div className="ribbon">
+          <span>The Library Entrance</span>
+        </div>
+      </div>
+      <p className="lead" style={{ marginTop: '6px' }}>
+        ประตูทางเข้าห้องสมุดตุ๊กตาใต้แสงจันทร์ · เลือกเข้าสู่ระบบเพื่อลงโค้ด กดถูกใจ และเก็บโค้ดเข้าชั้นหนังสือ
+      </p>
+
+      <section className="arch-window glass pearl" aria-label="หน้าต่างโค้งทางเข้าห้องสมุด">
+        {/* Hanging Moon, Lantern, Bow & Vine Ornaments (Instant WebP Stickers) */}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            gap: '18px',
+            marginBottom: '12px',
+          }}
+          aria-hidden="true"
+        >
+          <img
+            src={ASSETS.crescentMoon}
+            alt=""
+            loading="eager"
+            decoding="sync"
+            className="float"
+            style={{ width: '48px', height: '48px', objectFit: 'contain' }}
+          />
+          <img
+            src={ASSETS.satinBow}
+            alt=""
+            loading="eager"
+            decoding="sync"
+            style={{ width: '54px', height: '54px', objectFit: 'contain' }}
+          />
+          <img
+            src={ASSETS.lantern}
+            alt=""
+            loading="eager"
+            decoding="sync"
+            className="floatB"
+            style={{ width: '48px', height: '48px', objectFit: 'contain' }}
+          />
+        </div>
+
+        <div className="heart-frame-wrap" style={{ width: '172px', marginBottom: '8px' }}>
+          <img
+            className="heart-frame-bg"
+            src={ASSETS.heartFrame}
+            alt=""
+            aria-hidden="true"
+            loading="eager"
+            decoding="sync"
+          />
+          <img
+            src={ASSETS.juBook}
+            alt="จิบิจูต้อนรับหน้าประตูห้องสมุด"
+            className="welcome-ju-img float"
+            loading="eager"
+            decoding="sync"
+          />
+        </div>
+
+        <span className="cinzel-kicker">MOONLIT DOLL ATELIER · GOOGLE AUTH</span>
+        <h1 className="cute" style={{ fontSize: '26px', margin: '4px 0 8px' }}>
+          เข้าสู่ระบบครีเอเตอร์ ♡
+        </h1>
+        <p className="muted small" style={{ margin: '0 0 18px', lineHeight: 1.7 }}>
+          ล็อกอินด้วย Google เพื่อลงโค้ด กดถูกใจ เซฟเก็บเข้าชั้นหนังสือ และคอมเมนต์พูดคุยในห้องสมุด
+        </p>
+
+        <div style={{ display: 'grid', gap: '12px', textAlign: 'left' }}>
+          <button
+            id="google"
+            type="button"
+            className="btn-google tap"
+            onClick={() => {
+              void signInWithGoogle('/me');
+            }}
+          >
+            <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true" style={{ flexShrink: 0 }}>
+              <path
+                fill="#EA4335"
+                d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+              />
+              <path
+                fill="#4285F4"
+                d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+              />
+              <path
+                fill="#34A853"
+                d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+              />
+            </svg>
+            <span>เข้าสู่ระบบด้วย Google</span>
+          </button>
+
+
+
+          <a
+            className="btn-glass"
+            href="#/"
+            style={{ width: '100%', justifyContent: 'center', textAlign: 'center' }}
+          >
+            📚 เดินชมห้องสมุดต่อในฐานะผู้เยี่ยมชม
+          </a>
+        </div>
+
+        <div style={{ marginTop: '18px' }}>
+          <span className="signature-script">immajuju</span>
+        </div>
+      </section>
+    </>
+  );
+
+  // 8B. My Collection View (/me) — My Little Collection
+  const renderAccountView = () => {
+    const createdList = codes.filter((c) => c.author === (currentUser?.id || 'ju'));
+    const savedList = codes.filter((c) => savedSlugs.has(c.slug));
+    const likedList = codes.filter((c) => likedSlugs.has(c.slug));
+    const activeList =
+      meTab === 'created' ? createdList : meTab === 'saved' ? savedList : likedList;
+
+    return (
+      <>
+        <div style={{ marginTop: '20px' }}>
+          <div className="ribbon">
+            <span>My Little Collection</span>
+          </div>
+        </div>
+        <p className="lead" style={{ marginTop: '6px' }}>
+          ชั้นหนังสือส่วนตัวของคุณ · จัดการโค้ดที่สร้างไว้ โค้ดที่น้องแพะเก็บเข้าชั้น และโค้ดที่กดหัวใจ
+        </p>
+
+        <section
+          className="glass pearl"
+          style={{
+            marginTop: '16px',
+            padding: '20px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '14px',
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+            {currentUser ? renderAvatar(currentUser, 68) : <span style={{ fontSize: '40px' }}>🔑</span>}
+            <div>
+              <span className="cinzel-kicker">PERSONAL ATELIER SHELF</span>
+              <h1 className="cute" style={{ margin: '2px 0', fontSize: '23px' }}>
+                {currentUser ? currentUser.name : 'ผู้เยี่ยมชม (ยังไม่ได้ล็อกอิน)'}
+              </h1>
+              <p className="muted small" style={{ margin: 0 }}>
+                {currentUser
+                  ? `${currentUser.handle} · ${currentUser.badge}`
+                  : 'เข้าสู่ระบบเพื่อบันทึกโค้ดลงชั้นหนังสือส่วนตัว'}
+              </p>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <a className="jelly sm" href={`#/u/${currentUser?.id || 'mochi'}`}>
+              🧚 โปรไฟล์ครีเอเตอร์ &amp; แก้ไขกติกา
+            </a>
+            <a className="btn-glass sm" href="#/ju">
+              🏰 หน้าหลักผู้พัฒนา (จู)
+            </a>
+            {currentUser ? (
+              <form
+                method="POST"
+                action="/auth/logout"
+                style={{ margin: 0 }}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void signOutAccount();
+                }}
+              >
+                <button type="submit" className="btn-glass sm">
+                  🚪 ออกจากระบบ
+                </button>
+              </form>
+            ) : (
+              <a className="jelly lav sm" href="#/login">
+                🔑 เข้าสู่ระบบ
+              </a>
+            )}
+          </div>
+        </section>
+
+        {/* Bookmark Tabs for Created / Saved / Liked */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '10px',
+            marginTop: '18px',
+          }}
+        >
+          <div className="chips" role="tablist" aria-label="หมวดชั้นหนังสือของฉัน">
+            <button
+              type="button"
+              className="chip"
+              aria-pressed={meTab === 'saved'}
+              onClick={() => setMeTab('saved')}
+            >
+              🔖 โค้ดที่เซฟเก็บไว้ ({savedList.length})
+            </button>
+            <button
+              type="button"
+              className="chip"
+              aria-pressed={meTab === 'liked'}
+              onClick={() => setMeTab('liked')}
+            >
+              ♡ โค้ดที่กดถูกใจ ({likedList.length})
+            </button>
+            <button
+              type="button"
+              className="chip"
+              aria-pressed={meTab === 'created'}
+              onClick={() => setMeTab('created')}
+            >
+              🪄 โค้ดที่สร้างโดยฉัน ({createdList.length})
+            </button>
+          </div>
+
+          <a className="jelly sm" href="#/submit">
+            ＋ ลงโค้ดใหม่
+          </a>
+        </div>
+
+        <div style={{ marginTop: '14px' }}>
+          {activeList.length > 0 ? (
+            <div className="grid-cards">{activeList.map((c) => renderCodeCard(c, false))}</div>
+          ) : (
+            <div className="glass pearl" style={{ padding: '28px 18px', textAlign: 'center' }}>
+              <img
+                src={ASSETS.goat}
+                alt="น้องแพะเฝ้าชั้นหนังสือ"
+                className="float"
+                style={{ width: '100px', margin: '0 auto 10px', objectFit: 'contain' }}
+              />
+              <p className="cute" style={{ fontSize: '18px', margin: '0 0 6px' }}>
+                ยังไม่มีโค้ดในชั้นหนังสือหมวดนี้เลยน้า
+              </p>
+              <a className="jelly sm" href="#/">
+                📚 ไปเลือกโค้ดจากห้องสมุด
+              </a>
+            </div>
+          )}
+        </div>
+
+        <section className="paper" style={{ marginTop: '20px' }}>
+          <h2 className="cute" style={{ fontSize: '18px' }}>
+            ⚙ ตั้งค่าโหมดห้องสมุด &amp; สลับบัญชีทดสอบ
+          </h2>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '10px',
+              flexWrap: 'wrap',
+              padding: '10px 0',
+              borderBottom: '1px dashed var(--paper-line)',
+            }}
+          >
+            <div>
+              <b>บัญชี Google & สถานะการเข้าสู่ระบบ</b>
+              <div className="muted small">
+                {authUserId && currentUser
+                  ? `เข้าสู่ระบบแล้วในชื่อ ${currentUser.name} (${isAdmin ? 'ผู้พัฒนา/แอดมิน' : 'ครีเอเตอร์'})`
+                  : 'เข้าสู่ระบบด้วย Google เพื่อโพสต์โค้ด กดถูกใจ เซฟโค้ด และรับแจ้งเตือนจริง'}
+              </div>
+            </div>
+            <div className="row" style={{ gap: '8px' }}>
+              {authUserId ? (
+                <button
+                  type="button"
+                  className="btn-glass sm"
+                  onClick={() => {
+                    void signOutAccount();
+                  }}
+                >
+                  ออกจากระบบ
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="jelly sm"
+                  onClick={() => {
+                    void signInWithGoogle('/me');
+                  }}
+                >
+                  ✦ เข้าสู่ระบบด้วย Google
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '10px',
+              flexWrap: 'wrap',
+              padding: '10px 0',
+              borderBottom: '1px dashed var(--paper-line)',
+            }}
+          >
+            <div>
+              <b>โหมดสีห้องสมุด (กลางคืน / กลางวัน)</b>
+              <div className="muted small">Moonlit Doll Atelier · Midnight Plum / Porcelain Ivory</div>
+            </div>
+            <div className="seg">
+              <button
+                type="button"
+                aria-pressed={theme === 'night'}
+                onClick={() => setTheme('night')}
+              >
+                ☾ กลางคืน
+              </button>
+              <button
+                type="button"
+                aria-pressed={theme === 'day'}
+                onClick={() => setTheme('day')}
+              >
+                ☀ กลางวัน
+              </button>
+            </div>
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '10px',
+              flexWrap: 'wrap',
+              paddingTop: '10px',
+            }}
+          >
+            <div>
+              <b>โหมดลดการเคลื่อนไหว (prefers-reduced-motion)</b>
+              <div className="muted small">พักแอนิเมชันลอยตัวสำหรับเวลาอ่านโค้ดยาว ๆ</div>
+            </div>
+            <button
+              type="button"
+              className="chip"
+              aria-pressed={calm}
+              onClick={() => {
+                setCalm(!calm);
+                addToast(!calm ? 'เปิดโหมดสงบ (พักแอนิเมชัน)' : 'เปิดแอนิเมชันปกติ', 'info');
+              }}
+            >
+              {calm ? 'เปิดโหมดสงบอยู่' : 'แอนิเมชันปกติ'}
+            </button>
+          </div>
+        </section>
+      </>
+    );
+  };
+
+  // 9. Rubii Code Doctor & Auto-Fixer View (#/doctor)
+  const renderCodeDoctorView = () => {
+    const diag = diagnoseAndFixRubiiCode(docHtmlInput, docCssInput);
+    return (
+      <>
+        <div style={{ marginTop: '20px' }}>
+          <div className="ribbon">
+            <span>หมอตรวจ & ซ่อมโค้ด Rubii</span>
+          </div>
+        </div>
+        <p className="lead" style={{ marginTop: '6px' }}>
+          วางโค้ดที่เพี้ยนหรือได้มาจาก AI เพื่อตรวจหาแท็ก <code>&lt;style&gt;</code> เกิน, ลบ{' '}
+          <code>```</code>, เช็กลิงก์รูป Pinterest/Tenor และอัปเกรดลิงก์ ImageKit เป็น WebP โหลดไวในคลิกเดียว
+        </p>
+
+        <section className={`doc-box ${diag.isHealthy ? '' : 'warn'}`} style={{ marginTop: '14px' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '10px',
+              flexWrap: 'wrap',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '26px' }}>{diag.isHealthy ? '🩺✨' : '🩺⚠️'}</span>
+              <div>
+                <b className="cute" style={{ fontSize: '17.5px', display: 'block' }}>
+                  {diag.isHealthy
+                    ? 'ผลตรวจสุขภาพโค้ด: สะอาด 100% พร้อมวางใน Rubii AI ได้เลย!'
+                    : `ผลตรวจสุขภาพโค้ด: พบจุดที่ควรซ่อม ${diag.issues.length} รายการ`}
+                </b>
+                <span className="small muted">
+                  กดปุ่มซ่อมอัตโนมัติเพื่อให้ระบบแยกช่องคำโปรย (HTML+JS) และ CSS ส่วนกลาง (ไม่มี &lt;style&gt;) ให้ทันที
+                </span>
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="btn-glass sm"
+                onClick={() => {
+                  setDocHtmlInput(
+                    '```html\n<style>\n.fairy-box { color: #f4b8d4; border: 1px solid #fff; }\n</style>\n<div class="fairy-box">ทดสอบการ์ด <img src="https://ik.imagekit.io/q3xhbnnn4/2AF7979E-8843-41F1-B088-F47CE7ECA323.png" /></div>\n```'
+                  );
+                  setDocCssInput('<style>\n.global-bub { background: #261235; padding: 12px; }\n</style>');
+                  addToast('โหลดตัวอย่างโค้ดที่มีปัญหาเพื่อทดสอบซ่อมแล้ว', 'info');
+                }}
+              >
+                🧪 โหลดตัวอย่างโค้ดที่มีปัญหา
+              </button>
+              <button
+                type="button"
+                className="jelly sm"
+                onClick={() => {
+                  setDocHtmlInput(diag.fixedHtml);
+                  setDocCssInput(diag.fixedCss);
+                  addToast(
+                    '✨ ซ่อมโค้ด แยก <style> ไปไว้ใน CSS ส่วนกลาง และแปลงลิงก์ WebP ให้เรียบร้อยแล้ว!',
+                    'ok'
+                  );
+                }}
+              >
+                🪄 ซ่อมโค้ดทั้งหมดอัตโนมัติใน 1 คลิก
+              </button>
+            </div>
+          </div>
+
+          {diag.issues.length > 0 && (
+            <div style={{ display: 'grid', gap: '8px', marginTop: '8px' }}>
+              {diag.issues.map((iss) => (
+                <div
+                  key={iss.id}
+                  className="paper"
+                  style={{
+                    padding: '10px 14px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '10px',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <div>
+                    <b style={{ color: iss.severity === 'warn' ? '#9e3b18' : '#4a2160' }}>
+                      {iss.severity === 'warn' ? '⚠️ ' : '💡 '}
+                      {iss.title}
+                    </b>
+                    <div className="muted small">{iss.detail}</div>
+                  </div>
+                  {iss.autoFixable && (
+                    <span className="badge" style={{ color: '#215c42', background: '#dcf7ea' }}>
+                      ✓ ซ่อมอัตโนมัติได้
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <div className="split" style={{ marginTop: '16px' }}>
+          <section className="paper lace">
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginBottom: '6px',
+              }}
+            >
+              <label className="lbl" htmlFor="docHtmlTextarea" style={{ margin: 0 }}>
+                ช่องที่ 1: HTML + JS (สำหรับวางในช่องคำโปรย / แท็ก)
+              </label>
+              <button
+                type="button"
+                className="jelly sm"
+                onClick={() => handleCopyText(docHtmlInput, '✓ คัดลอก HTML+JS ที่ซ่อมแล้ว!')}
+              >
+                ⧉ คัดลอกช่อง 1
+              </button>
+            </div>
+            <textarea
+              id="docHtmlTextarea"
+              className="field mono"
+              rows={11}
+              spellCheck={false}
+              value={docHtmlInput}
+              onChange={(e) => setDocHtmlInput(e.target.value)}
+            />
+          </section>
+
+          <section className="paper">
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginBottom: '6px',
+              }}
+            >
+              <label className="lbl" htmlFor="docCssTextarea" style={{ margin: 0 }}>
+                ช่องที่ 2: CSS ส่วนกลาง (ไม่มี &lt;style&gt;&lt;/style&gt;)
+              </label>
+              <button
+                type="button"
+                className="jelly sm"
+                onClick={() => handleCopyText(docCssInput, '✓ คัดลอก CSS ส่วนกลางที่ซ่อมแล้ว!')}
+              >
+                ⧉ คัดลอกช่อง 2
+              </button>
+            </div>
+            <textarea
+              id="docCssTextarea"
+              className="field mono"
+              rows={11}
+              spellCheck={false}
+              value={docCssInput}
+              onChange={(e) => setDocCssInput(e.target.value)}
+            />
+          </section>
+        </div>
+      </>
+    );
+  };
+
+  // Main router switch
+  const renderMainRoute = () => {
+    const p0 = routeParts[0];
+    const p1 = routeParts[1];
+    if (!p0) return renderCatalogView();
+    if (p0 === 'code' && p1) return renderCodeDetailView(p1);
+    if (p0 === 'submit') return renderSubmitView();
+    if (p0 === 'doctor') return renderCodeDoctorView();
+    if (p0 === 'requests') return renderRequestsView();
+    if (p0 === 'u') return renderCreatorProfileView(p1 || currentUser?.id || 'mochi');
+    if (p0 === 'ju') return renderDeveloperJuHubView();
+    if (p0 === 'guide') return renderGuideView();
+    if (p0 === 'contact') return renderContactView();
+    if (p0 === 'login') return renderLoginView();
+    if (p0 === 'me') return renderAccountView();
+    return renderCatalogView();
+  };
+
+  const quickPreviewCode = useMemo(
+    () => (quickPreviewSlug ? codes.find((c) => c.slug === quickPreviewSlug) || null : null),
+    [quickPreviewSlug, codes]
+  );
+
+  const shareModalCode = useMemo(
+    () => (shareModalSlug ? codes.find((c) => c.slug === shareModalSlug) || null : null),
+    [shareModalSlug, codes]
+  );
+
+  // Build combined bundle for all codes currently in the Magic Basket
+  const basketCodesList = useMemo(
+    () => codes.filter((c) => basketSlugs.has(c.slug)),
+    [codes, basketSlugs]
+  );
+
+  const combinedBasketBundle = useMemo(() => {
+    return buildCombinedCodeBundle(
+      basketCodesList.map((c) => {
+        const vals = getCodeVars(c);
+        return {
+          slug: c.slug,
+          title: c.title,
+          typeLabel: CODE_TYPES[c.type].label,
+          html: fillVars(c.html || '', vals),
+          css: fillVars(c.css || '', vals),
+          prompt: fillVars(c.prompt || '', vals),
+        };
+      })
+    );
+  }, [basketCodesList, customVars]);
+
+  return (
+    <>
+      {/* Twinkling Starfield Background */}
+      <div className="sky" aria-hidden="true">
+        {stars.map((s) => (
+          <i
+            key={s.id}
+            style={
+              {
+                left: s.left,
+                top: s.top,
+                fontSize: s.size,
+                '--d': s.d,
+                '--dl': s.dl,
+              } as React.CSSProperties
+            }
+          >
+            {s.char}
+          </i>
+        ))}
+      </div>
+
+      {/* Sticky Top Header */}
+      <div className="wrap">
+        <header className="topbar">
+          <a className="brand tap" href="#/" aria-label="immajuju หน้าแรก">
+            <img src={ASSETS.goat} alt="" loading="eager" />
+            <span>
+              <b>immajuju</b>
+              <small>Rubii Code Hub</small>
+            </span>
+          </a>
+
+          <nav className="topnav" aria-label="เมนูหลัก">
+            <a
+              href="#/"
+              aria-current={activeNavKey === 'lib' ? 'page' : undefined}
+            >
+              คลังโค้ด
+            </a>
+            <a
+              href="#/submit"
+              aria-current={routeParts[0] === 'submit' ? 'page' : undefined}
+            >
+              สร้างโค้ด
+            </a>
+            <a
+              href="#/doctor"
+              aria-current={routeParts[0] === 'doctor' ? 'page' : undefined}
+            >
+              🩺 หมอตรวจโค้ด
+            </a>
+            <a
+              href="#/requests"
+              aria-current={activeNavKey === 'req' ? 'page' : undefined}
+            >
+              รีเควส
+            </a>
+            <a
+              href={`#/u/${currentUser?.id || 'mochi'}`}
+              aria-current={routeParts[0] === 'u' ? 'page' : undefined}
+            >
+              โปรไฟล์ครีเอเตอร์
+            </a>
+            <a
+              href="#/ju"
+              aria-current={activeNavKey === 'ju' ? 'page' : undefined}
+            >
+              หน้าหลักจู (ผู้พัฒนา)
+            </a>
+          </nav>
+
+          <div className="top-actions">
+            <button
+              type="button"
+              className="btn-glass sm top-cta"
+              onClick={() => setBasketOpen(true)}
+              aria-label="เปิดตะกร้าเวทมนตร์รวมโค้ด"
+            >
+              🧺 ตะกร้า ({basketSlugs.size})
+            </button>
+            <a className="jelly sm top-cta" href="#/submit">
+              ✦ ลงโค้ด
+            </a>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => {
+                const next = theme === 'night' ? 'day' : 'night';
+                setTheme(next);
+                addToast(next === 'night' ? '☾ โหมดกลางคืน' : '☀ โหมดกลางวัน', 'info');
+              }}
+              aria-label="สลับโหมดกลางวัน/กลางคืน"
+              title="สลับโหมดกลางวัน/กลางคืน"
+            >
+              {theme === 'night' ? '☾' : '☀'}
+            </button>
+            <button
+              type="button"
+              className={`icon-btn bell ${unreadNotifCount > 0 ? 'ring' : ''}`}
+              onClick={() => {
+                setNotifOpen(!notifOpen);
+                setAcctOpen(false);
+              }}
+              aria-label="กระดิ่งแจ้งเตือน"
+              aria-expanded={notifOpen}
+            >
+              <span className="ic">🔔</span>
+              {unreadNotifCount > 0 && <span className="dot">{unreadNotifCount}</span>}
+            </button>
+
+            {currentUser ? (
+              <button
+                type="button"
+                className="acct tap"
+                onClick={() => {
+                  setAcctOpen(!acctOpen);
+                  setNotifOpen(false);
+                }}
+                aria-label="เมนูบัญชีผู้ใช้"
+                aria-expanded={acctOpen}
+              >
+                {renderAvatar(currentUser, 32)}
+                <span className="acct-name">{currentUser.name.split(' ')[0]}</span>
+              </button>
+            ) : (
+              <a className="top-login-btn tap" href="#/login">
+                <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true" style={{ flexShrink: 0 }}>
+                  <path
+                    fill="#EA4335"
+                    d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+                  />
+                  <path
+                    fill="#4285F4"
+                    d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+                  />
+                </svg>
+                <span>เข้าสู่ระบบ</span>
+              </a>
+            )}
+          </div>
+        </header>
+      </div>
+
+      {/* Account Dropdown Popover (when logged in) */}
+      {acctOpen && currentUser && (
+        <div className="notif" role="dialog" aria-label="เมนูบัญชีครีเอเตอร์" style={{ width: 'min(320px, calc(100vw - 24px))' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              padding: '8px 10px 12px',
+              borderBottom: '1px solid var(--edge)',
+              marginBottom: '6px',
+            }}
+          >
+            {renderAvatar(currentUser, 42)}
+            <div style={{ minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                <b className="cute" style={{ fontSize: '16px' }}>
+                  {currentUser.name}
+                </b>
+                {currentUser.role === 'admin' && <span className="badge admin">แอดมิน</span>}
+              </div>
+              <span className="muted small">เข้าสู่ระบบผ่าน Google แล้ว</span>
+            </div>
+          </div>
+
+          <a
+            className="n-item"
+            href="#/submit"
+            onClick={() => setAcctOpen(false)}
+          >
+            <span>➕</span>
+            <b>ลงโค้ดใหม่</b>
+          </a>
+          <a
+            className="n-item"
+            href="#/me"
+            onClick={() => setAcctOpen(false)}
+          >
+            <span>📚</span>
+            <b>โค้ดของฉัน / ที่เซฟไว้</b>
+          </a>
+          <a
+            className="n-item"
+            href={`#/u/${currentUser.id}`}
+            onClick={() => setAcctOpen(false)}
+          >
+            <span>🧚</span>
+            <b>หน้าโปรไฟล์ครีเอเตอร์</b>
+          </a>
+          <a
+            className="n-item"
+            href="#/login"
+            onClick={() => setAcctOpen(false)}
+          >
+            <span>🔑</span>
+            <span>สลับบัญชี Google</span>
+          </a>
+          <button
+            type="button"
+            className="n-item"
+            style={{ color: '#f3a1b0', borderTop: '1px solid var(--edge)', marginTop: '4px', paddingTop: '10px' }}
+            onClick={() => {
+              setAcctOpen(false);
+              void signOutAccount();
+            }}
+          >
+            <span>🚪</span>
+            <b>ออกจากระบบ</b>
+          </button>
+        </div>
+      )}
+
+      {/* Notification Bell Popover */}
+      {notifOpen && (
+        <div className="notif" role="dialog" aria-label="การแจ้งเตือนล่าสุด">
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '4px 6px 10px',
+            }}
+          >
+            <b className="cute" style={{ fontSize: '17px' }}>
+              🔔 แจ้งเตือนล่าสุด
+            </b>
+            <button
+              type="button"
+              className="btn-glass sm"
+              onClick={() => {
+                if (authUserId) void markAllNotifsReadDb(authUserId);
+                setNotifs((prev) => prev.map((n) => ({ ...n, read: true })));
+                addToast('อ่านแจ้งเตือนทั้งหมดแล้ว', 'ok');
+              }}
+            >
+              อ่านทั้งหมดแล้ว
+            </button>
+          </div>
+          {notifs.map((n) => {
+            const fromU = users[n.from] || users.mochi;
+            const targetCode = codes.find((c) => c.slug === n.code);
+            return (
+              <button
+                key={n.id}
+                type="button"
+                className={`n-item ${n.read ? '' : 'unread'}`}
+                onClick={() => {
+                  void markNotifReadDb(n.id);
+                  setNotifs((prev) =>
+                    prev.map((item) => (item.id === n.id ? { ...item, read: true } : item))
+                  );
+                  setNotifOpen(false);
+                  window.location.hash = `#/code/${n.code}`;
+                }}
+              >
+                {renderAvatar(fromU, 36)}
+                <span>
+                  <b>{fromU.name}</b>{' '}
+                  {n.kind === 'like' ? 'กดถูกใจ ♡' : 'แสดงความคิดเห็นใน'}{' '}
+                  <b>{targetCode?.title || 'โค้ดของคุณ'}</b>
+                  {n.text ? <div className="muted small">“{n.text}”</div> : null}
+                  <small className="muted">{timeAgo(n.t)}</small>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Main Content Container */}
+      <main className="wrap enter" tabIndex={-1}>
+        {renderMainRoute()}
+      </main>
+
+      {/* SECTION E — FOOTER (with ASSET 02 Little Black Goat, lace divider, Pinyon Script signature) */}
+      <footer
+        className="wrap"
+        style={{
+          padding: '28px 16px 44px',
+          textAlign: 'center',
+          color: 'var(--ink3)',
+          fontSize: '13.5px',
+        }}
+      >
+        <div
+          className="glass pearl lace"
+          style={{
+            position: 'relative',
+            padding: '26px 18px 22px',
+            borderRadius: '26px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '8px',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '14px',
+            }}
+          >
+            <img
+              src={ASSETS.lily}
+              alt=""
+              aria-hidden="true"
+              loading="eager"
+              decoding="sync"
+              style={{ width: '46px', height: '46px', objectFit: 'contain' }}
+            />
+            <img
+              src={ASSETS.goat}
+              alt="มาสคอตน้องแพะดำประจำห้องสมุด"
+              className="float"
+              loading="eager"
+              decoding="sync"
+              style={{ width: '74px', height: '74px', objectFit: 'contain' }}
+            />
+            <img
+              src={ASSETS.hydrangea}
+              alt=""
+              aria-hidden="true"
+              loading="eager"
+              decoding="sync"
+              style={{ width: '46px', height: '46px', objectFit: 'contain' }}
+            />
+          </div>
+          <span className="signature-script" style={{ fontSize: '30px' }}>
+            immajuju
+          </span>
+          <p className="tagline" style={{ fontSize: '16px', margin: 0 }}>
+            {CONTACT_INFO.footerEn}
+          </p>
+          <p className="muted small" style={{ margin: '0 0 6px' }}>
+            {CONTACT_INFO.footerTh}
+          </p>
+          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center' }}>
+            <a href="#/" style={{ textDecoration: 'underline' }}>
+              คลังโค้ด
+            </a>
+            <span>·</span>
+            <a href="#/guide" style={{ textDecoration: 'underline' }}>
+              คู่มือเวทมนตร์
+            </a>
+            <span>·</span>
+            <a href="#/contact" style={{ textDecoration: 'underline' }}>
+              ติดต่อ &amp; กติกาของจู
+            </a>
+            <span>·</span>
+            <a href="#/ju" style={{ textDecoration: 'underline' }}>
+              หน้าหลักผู้พัฒนา
+            </a>
+            <span>·</span>
+            <a href="#/me" style={{ textDecoration: 'underline' }}>
+              ชั้นหนังสือของฉัน
+            </a>
+          </div>
+        </div>
+      </footer>
+
+      {/* Floating Magic Combo Basket Pill */}
+      <button
+        type="button"
+        className="basket-fab"
+        onClick={() => setBasketOpen(true)}
+        aria-label="เปิดตะกร้าเวทมนตร์รวมโค้ดหลายชิ้น"
+      >
+        <span style={{ fontSize: '20px' }}>🧺</span>
+        <span>ตะกร้ารวมโค้ด</span>
+        <span className="basket-count">{basketSlugs.size}</span>
+      </button>
+
+      {/* Mobile Bottom Dock (4 Buttons) */}
+      <nav className="dock" aria-label="แถบเมนูด้านล่างบนมือถือ 4 ปุ่ม">
+        <a href="#/" aria-current={activeNavKey === 'lib' ? 'page' : undefined}>
+          <span className="ic">📚</span>
+          คลังโค้ด
+        </a>
+        <a href="#/submit" aria-current={routeParts[0] === 'submit' ? 'page' : undefined}>
+          <span className="ic">✦</span>
+          สร้างโค้ด
+        </a>
+        <a href="#/requests" aria-current={activeNavKey === 'req' ? 'page' : undefined}>
+          <span className="ic">🗳️</span>
+          รีเควส
+        </a>
+        <a
+          href={currentUser ? '#/me' : '#/login'}
+          aria-current={
+            routeParts[0] === 'login' || routeParts[0] === 'u' || routeParts[0] === 'ju' || activeNavKey === 'me'
+              ? 'page'
+              : undefined
+          }
+        >
+          <span className="ic">{currentUser ? '🧚' : '🔑'}</span>
+          {currentUser ? 'โปรไฟล์' : 'เข้าสู่ระบบ'}
+        </a>
+      </nav>
+
+      {/* Magic Combo Basket Modal (Multi-Code CSS & Prompt Merger) */}
+      {basketOpen && (
+        <div className="modal" role="dialog" aria-modal="true" aria-label="ตะกร้าเวทมนตร์รวมโค้ด">
+          <div className="modal-bg" onClick={() => setBasketOpen(false)} />
+          <div className="modal-dlg" style={{ maxWidth: '680px' }}>
+            <div className="grab" aria-hidden="true" />
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '10px',
+                marginBottom: '8px',
+              }}
+            >
+              <div>
+                <h2 className="cute" style={{ margin: 0, fontSize: '21px' }}>
+                  🧺 ตะกร้าเวทมนตร์รวมโค้ด ({basketCodesList.length} ชิ้น)
+                </h2>
+                <p className="muted small" style={{ margin: '2px 0 0' }}>
+                  รวม CSS ส่วนกลาง (ไม่มี &lt;style&gt;), คำโปรย HTML และ Prompt ของหลายโค้ดเข้าด้วยกันในคลิกเดียว
+                </p>
+              </div>
+              <button
+                type="button"
+                className="icon-btn sm"
+                onClick={() => setBasketOpen(false)}
+                aria-label="ปิดตะกร้าเวทมนตร์"
+              >
+                ✕
+              </button>
+            </div>
+
+            {basketCodesList.length > 0 ? (
+              <div style={{ display: 'grid', gap: '12px' }}>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  {basketCodesList.map((bc) => (
+                    <span
+                      key={bc.slug}
+                      className="chip"
+                      style={{ minHeight: '34px', padding: '0 12px', fontSize: '13px' }}
+                    >
+                      {CODE_TYPES[bc.type].icon} {bc.title}
+                      <button
+                        type="button"
+                        onClick={() => toggleBasketCode(bc.slug)}
+                        style={{ marginLeft: '6px', fontWeight: 700 }}
+                        aria-label={`นำ ${bc.title} ออกจากตะกร้า`}
+                      >
+                        ✕
+                      </button>
+                    </span>
+                  ))}
+                </div>
+
+                {combinedBasketBundle.mergedCss && (
+                  <div className="paper" style={{ padding: '12px 14px' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '8px',
+                        marginBottom: '6px',
+                      }}
+                    >
+                      <b style={{ fontSize: '14px', color: '#4a2160' }}>
+                        1. CSS ส่วนกลางรวมทุกชิ้น (ไม่มี &lt;style&gt; วางครั้งเดียวจบ)
+                      </b>
+                      <button
+                        type="button"
+                        className="jelly sm"
+                        onClick={() =>
+                          handleCopyText(
+                            combinedBasketBundle.mergedCss,
+                            '✓ คัดลอก CSS ส่วนกลางรวมทุกชิ้นแล้ว!'
+                          )
+                        }
+                      >
+                        ⧉ คัดลอก CSS รวม
+                      </button>
+                    </div>
+                    <pre className="codebox" style={{ maxHeight: '150px' }}>
+                      {combinedBasketBundle.mergedCss}
+                    </pre>
+                  </div>
+                )}
+
+                {combinedBasketBundle.mergedHtml && (
+                  <div className="paper" style={{ padding: '12px 14px' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '8px',
+                        marginBottom: '6px',
+                      }}
+                    >
+                      <b style={{ fontSize: '14px', color: '#4a2160' }}>
+                        2. HTML + JS รวม (คำโปรยตัวละคร / โค้ดสถานะ)
+                      </b>
+                      <button
+                        type="button"
+                        className="jelly sm"
+                        onClick={() =>
+                          handleCopyText(
+                            combinedBasketBundle.mergedHtml,
+                            '✓ คัดลอก HTML+JS รวมแล้ว!'
+                          )
+                        }
+                      >
+                        ⧉ คัดลอก HTML รวม
+                      </button>
+                    </div>
+                    <pre className="codebox" style={{ maxHeight: '140px' }}>
+                      {combinedBasketBundle.mergedHtml}
+                    </pre>
+                  </div>
+                )}
+
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    gap: '8px',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="btn-glass sm"
+                    onClick={() => {
+                      setBasketSlugs(new Set());
+                      addToast('ล้างตะกร้ารวมโค้ดแล้ว', 'info');
+                    }}
+                  >
+                    ล้างตะกร้า
+                  </button>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className="btn-glass sm"
+                      onClick={() =>
+                        downloadTextFile('immajuju-rubii-bundle.txt', combinedBasketBundle.fullTextReport)
+                      }
+                    >
+                      ⤓ ดาวน์โหลดไฟล์รวมโค้ด (.txt)
+                    </button>
+                    <button
+                      type="button"
+                      className="jelly sm"
+                      onClick={() =>
+                        handleCopyText(
+                          combinedBasketBundle.fullTextReport,
+                          '✨ คัดลอกแพ็กรวมโค้ดทั้งหมดแล้ว!'
+                        )
+                      }
+                    >
+                      ⧉ คัดลอกแพ็กรวมทั้งหมด
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="paper" style={{ textAlign: 'center', padding: '24px' }}>
+                <p style={{ margin: '0 0 10px' }}>
+                  ยังไม่มีโค้ดในตะกร้าเวทมนตร์ กดปุ่ม <b>🧺</b> บนการ์ดโค้ดที่ชอบเพื่อนำมารวมกันได้เลย!
+                </p>
+                <button
+                  type="button"
+                  className="jelly sm"
+                  onClick={() => {
+                    setBasketSlugs(new Set(['moonlit-profile-card', 'ponyo-bubble']));
+                    addToast('✨ ใส่ชุดโค้ดแนะนำ (การ์ดตัวละคร + บับเบิล) ลงตะกร้าให้แล้ว!', 'ok');
+                  }}
+                >
+                  ✨ ใส่ชุดโค้ดแนะนำ 2 ชิ้นทันที
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Quick Preview Modal (magnifying glass 🔍) */}
+      {quickPreviewCode && (
+        <div className="modal" role="dialog" aria-modal="true" aria-label="Quick Preview Modal">
+          <div className="modal-bg" onClick={() => setQuickPreviewSlug(null)} />
+          <div className="modal-dlg">
+            <div className="grab" aria-hidden="true" />
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                justifyContent: 'space-between',
+                gap: '10px',
+                marginBottom: '12px',
+              }}
+            >
+              <div>
+                <span className="type-pill static">
+                  {CODE_TYPES[quickPreviewCode.type].icon}{' '}
+                  {CODE_TYPES[quickPreviewCode.type].label}
+                </span>
+                <h2 className="cute" style={{ margin: '6px 0 4px', fontSize: '20px' }}>
+                  {quickPreviewCode.title}
+                </h2>
+                <a
+                  className="author"
+                  href={`#/u/${quickPreviewCode.author}`}
+                  onClick={() => setQuickPreviewSlug(null)}
+                >
+                  {renderAvatar(users[quickPreviewCode.author], 26)}
+                  <span>{users[quickPreviewCode.author]?.name}</span>
+                </a>
+              </div>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setQuickPreviewSlug(null)}
+                aria-label="ปิดหน้าต่างพรีวิว"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="pv-frame">
+              <iframe
+                srcDoc={buildPreviewSrcDoc(
+                  quickPreviewCode,
+                  getCodeVars(quickPreviewCode),
+                  'dark',
+                  simUser,
+                  simChar
+                )}
+                sandbox="allow-scripts"
+                title={`Quick Preview ${quickPreviewCode.title}`}
+              />
+            </div>
+
+            <div className="helps" style={{ marginTop: '12px' }}>
+              {quickPreviewCode.helps.map((h) =>
+                HELP_BADGES[h] ? (
+                  <span key={h} className={`help ${h}`}>
+                    {HELP_BADGES[h].i} {HELP_BADGES[h].t}
+                  </span>
+                ) : null
+              )}
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                gap: '10px',
+                marginTop: '14px',
+                flexWrap: 'wrap',
+              }}
+            >
+              <button
+                type="button"
+                className="btn-glass sm"
+                onClick={() => toggleBasketCode(quickPreviewCode.slug)}
+              >
+                🧺 {basketSlugs.has(quickPreviewCode.slug) ? 'นำออกจากตะกร้า' : 'ใส่ตะกร้ารวมโค้ด'}
+              </button>
+              <button
+                type="button"
+                className="btn-glass sm"
+                onClick={() => handleShareDirectLink(quickPreviewCode)}
+              >
+                🔗 คัดลอกลิงก์เฉพาะโค้ดนี้
+              </button>
+              <a
+                className="jelly sm"
+                href={`#/code/${quickPreviewCode.slug}`}
+                onClick={() => setQuickPreviewSlug(null)}
+              >
+                เปิดหน้าปรับแต่ง & คัดลอกโค้ด →
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Share Direct Code Link & Magic Share Card Modal */}
+      {shareModalCode && (
+        <div className="modal" role="dialog" aria-modal="true" aria-label="ลิงก์แชร์เฉพาะโค้ด">
+          <div className="modal-bg" onClick={() => setShareModalSlug(null)} />
+          <div className="modal-dlg">
+            <div className="grab" aria-hidden="true" />
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginBottom: '10px',
+              }}
+            >
+              <h2 className="cute" style={{ margin: 0, fontSize: '20px' }}>
+                🔗 การ์ดแชร์ผลงาน & ลิงก์ตรงเฉพาะโค้ด
+              </h2>
+              <button
+                type="button"
+                className="icon-btn sm"
+                onClick={() => setShareModalSlug(null)}
+                aria-label="ปิดหน้าต่างแชร์ลิงก์"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Ornate Visual Share Card Preview */}
+            <div className="share-card-preview" style={{ marginBottom: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                {shareModalCode.cover.img ? (
+                  <img
+                    src={toFastWebp(shareModalCode.cover.img)}
+                    alt=""
+                    style={{
+                      width: '64px',
+                      height: '64px',
+                      objectFit: 'contain',
+                      borderRadius: '16px',
+                      background: 'rgba(255,255,255,0.12)',
+                      padding: '4px',
+                    }}
+                  />
+                ) : null}
+                <div>
+                  <span className="badge admin">
+                    {CODE_TYPES[shareModalCode.type].icon} {CODE_TYPES[shareModalCode.type].label}
+                  </span>
+                  <h3 className="cute" style={{ margin: '4px 0 2px', fontSize: '19px' }}>
+                    {shareModalCode.title}
+                  </h3>
+                  <div style={{ fontSize: '12.5px', opacity: 0.88 }}>
+                    โดย {users[shareModalCode.author]?.name || 'จู (immajuju)'} · Soft wings. Sharp teeth. ♱
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p className="muted small" style={{ marginTop: 0 }}>
+              เวลาอัปเดตโค้ดใหม่ นำลิงก์นี้ไปโพสต์ใน Facebook / Discord ได้เลย คนกดลิงก์จะเด้งเข้าหน้าโค้ดชุดนี้ทันทีโดยไม่ต้องเลื่อนหาในคลัง
+            </p>
+            <div className="paper" style={{ padding: '12px' }}>
+              <label className="lbl" style={{ marginTop: 0 }}>
+                1. ลิงก์ตรงเด้งเข้าหน้าโค้ดทันที
+              </label>
+              <input
+                className="field sm mono"
+                readOnly
+                value={buildDirectCodeShareLink(window.location.origin, shareModalCode.slug)}
+                onFocus={(e) => e.currentTarget.select()}
+              />
+
+              <label className="lbl">2. ข้อความโพสต์โปรโมตพร้อมป้ายเครดิต</label>
+              <input
+                className="field sm"
+                readOnly
+                value={`✦ แจกโค้ด Rubii "${shareModalCode.title}" (${CODE_TYPES[shareModalCode.type].label}) กดลิงก์ตรงไปคัดลอกได้เลย: ${buildDirectCodeShareLink(window.location.origin, shareModalCode.slug)} · code by @immajuju`}
+              />
+
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'flex-end',
+                  gap: '8px',
+                  marginTop: '10px',
+                  flexWrap: 'wrap',
+                }}
+              >
+                <button
+                  type="button"
+                  className="btn-glass sm"
+                  onClick={() =>
+                    handleCopyText(
+                      `✦ แจกโค้ด Rubii "${shareModalCode.title}" (${CODE_TYPES[shareModalCode.type].label}) กดลิงก์ตรงไปคัดลอกได้เลย: ${buildDirectCodeShareLink(window.location.origin, shareModalCode.slug)} · code by @immajuju`,
+                      '✨ คัดลอกแคปชันโพสต์แจกโค้ดพร้อมลิงก์ตรงและเครดิตแล้ว!'
+                    )
+                  }
+                >
+                  📋 คัดลอกแคปชันโพสต์ + เครดิต
+                </button>
+                <button
+                  type="button"
+                  className="btn-glass sm"
+                  onClick={() => {
+                    setJumpHighlightSlug(shareModalCode.slug);
+                    setShareModalSlug(null);
+                    window.location.hash = `#/code/${shareModalCode.slug}`;
+                    addToast('⚡ ทดสอบเด้งเข้าหน้าโค้ดโดยตรงทันที!', 'ok');
+                  }}
+                >
+                  ⚡ ทดสอบกดลิงก์เด้งไปโค้ดนี้ทันที
+                </button>
+                <button
+                  type="button"
+                  className="jelly sm"
+                  onClick={() =>
+                    handleCopyText(
+                      buildDirectCodeShareLink(window.location.origin, shareModalCode.slug),
+                      '🔗 คัดลอกลิงก์เฉพาะโค้ดนี้เรียบร้อยแล้ว!'
+                    )
+                  }
+                >
+                  ⧉ คัดลอกลิงก์ตรง
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ASSET 05 — Goat Kiss FX on Like */}
+      {showKissFx && (
+        <div className="fx-kiss" aria-hidden="true">
+          <img src={ASSETS.goatKiss} alt="" />
+          {Array.from({ length: 10 }, (_, i) => (
+            <span
+              key={i}
+              className="heart"
+              style={
+                {
+                  '--x': `${(i - 4.5) * 32}px`,
+                  fontSize: `${18 + (i % 3) * 7}px`,
+                  color: i % 2 === 0 ? '#E9B8C3' : '#C8B5D1',
+                  animationDelay: `${i * 55}ms`,
+                } as React.CSSProperties
+              }
+            >
+              {i % 2 === 0 ? '♥' : '♡'}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* ASSET 04 — Upload Success Celebration FX (Chibi Ju Holding Star) */}
+      {showUploadFx && (
+        <div
+          className="fx-upload"
+          role="status"
+          aria-live="polite"
+          onClick={() => setShowUploadFx(false)}
+        >
+          <div className="fx-upload-card">
+            {Array.from({ length: 10 }, (_, i) => (
+              <span
+                key={i}
+                className="fx-star"
+                style={{
+                  left: `${10 + ((i * 19) % 80)}%`,
+                  top: `${8 + ((i * 23) % 75)}%`,
+                  animationDelay: `${i * 90}ms`,
+                  color: i % 2 === 0 ? '#FFF0D5' : '#C8B5D1',
+                }}
+              >
+                {i % 2 === 0 ? '✦' : '★'}
+              </span>
+            ))}
+            <img src={ASSETS.juStar} alt="จิบิจูถือดาวฉลองลงโค้ดสำเร็จ" />
+            <span className="cinzel-kicker" style={{ color: '#FFF0D5' }}>
+              SPELLBOOK UPDATED · NEW CODE ADDED
+            </span>
+            <h3 className="cute" style={{ margin: '4px 0 6px', fontSize: '22px', color: '#FFF5EE' }}>
+              เย้! โค้ดใหม่ถูกเก็บเข้าห้องสมุดแล้ว ♡
+            </h3>
+            <p style={{ margin: 0, fontSize: '14px', color: '#DDD2E4' }}>
+              เติมเวทมนตร์ให้ห้องสมุดอีกหนึ่งชิ้น!
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Toast Container */}
+      <div className="toasts" role="status" aria-live="polite">
+        {toasts.map((t) => (
+          <div key={t.id} className={`toast ${t.kind}`}>
+            <span className="ti">{t.kind === 'ok' ? '✓' : t.kind === 'err' ? '!' : '✦'}</span>
+            <span>{t.text}</span>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}

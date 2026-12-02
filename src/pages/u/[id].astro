@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RubiiHubApp from '../../components/RubiiHubApp';
+
+const id = Astro.params.id ?? 'ju';
+const initialUser = Astro.locals.user
+  ? { id: Astro.locals.user.id, email: Astro.locals.user.email }
+  : null;
+const initialProfile = Astro.locals.profile ?? null;
+---
+<BaseLayout title={`โปรไฟล์ครีเอเตอร์ · immajuju`}>
+  <RubiiHubApp
+    client:only="react"
+    initialUser={initialUser}
+    initialProfile={initialProfile}
+    initialHash={`#/u/${id}`}
+  />
+</BaseLayout>

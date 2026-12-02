@@ -1,76 +1,17 @@
 ---
-import Base from '../layouts/Base.astro';
-const u = Astro.locals.user!;
-const p = Astro.locals.profile;
-const sb = Astro.locals.supabase;
-const [{ data: mine }, { data: saved }] = await Promise.all([
-  sb.from('codes').select('slug,title,status,updated_at').eq('author_id', u.id).order('updated_at', { ascending: false }),
-  sb.from('reactions').select('code:codes(slug,title)').eq('user_id', u.id).eq('kind', 'save'),
-]);
-const myCodes = mine ?? [];
-const savedList = (saved ?? []).filter((r: any) => r.code);
-const name = p?.display_name ?? u.email ?? 'ครีเอเตอร์';
-const GOAT = 'https://ik.imagekit.io/q3xhbnnn4/0C40C862-3450-4349-BBC8-7CC465096F25.png';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RubiiHubApp from '../components/RubiiHubApp';
+
+const initialUser = Astro.locals.user
+  ? { id: Astro.locals.user.id, email: Astro.locals.user.email }
+  : null;
+const initialProfile = Astro.locals.profile ?? null;
 ---
-<Base title="โค้ดของฉัน">
-  <section class="me-card glass sheen" aria-labelledby="meTitle">
-    {p?.avatar_url
-      ? <img class="me-avatar" src={p.avatar_url} alt="" referrerpolicy="no-referrer" />
-      : <span class="me-avatar" aria-hidden="true">{name[0]}</span>}
-    <div class="me-info">
-      <p class="eyebrow" style="margin:0">me · บัญชีของฉัน</p>
-      <h1 id="meTitle">{name}</h1>
-      {u.email && <p class="muted small">{u.email}</p>}
-      <div class="stats">
-        {p?.role === 'admin' && <span class="badge">แอดมิน</span>}
-        {p?.badge && <span class="badge">💜 {p.badge}</span>}
-        <span class="stat">โค้ดของฉัน {myCodes.length}</span>
-        <span class="stat">ที่เซฟไว้ {savedList.length}</span>
-      </div>
-    </div>
-    <div class="me-actions">
-      <a class="btn btn-primary" href="/submit">＋ ลงโค้ดใหม่</a>
-      <form method="post" action="/auth/logout"><button type="submit" class="btn danger">ออกจากระบบ</button></form>
-    </div>
-  </section>
-
-  <section class="me-sec" aria-labelledby="mineTitle">
-    <h2 id="mineTitle"><img src={GOAT} alt="" width="40" style="height:auto" /> โค้ดของฉัน</h2>
-    <div class="glass">
-      {myCodes.length ? (
-        <ul class="me-list">
-          {myCodes.map((c: any) => (
-            <li class="me-row">
-              <a class="me-main" href={`/code/${c.slug}`}>
-                <span class="me-title">{c.title}</span>
-                {c.status === 'hidden' && <span class="badge danger">ซ่อน</span>}
-                <span class="muted mono small">{c.updated_at.slice(0, 10)}</span>
-              </a>
-              <a class="btn sm" href={`/code/${c.slug}/edit`} aria-label={`แก้ไข ${c.title}`}>✎ แก้ไข</a>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div class="pad"><p class="muted" style="margin:0 0 10px">ยังไม่มีโค้ด</p><a class="btn sm" href="/submit">＋ ลงโค้ดแรก</a></div>
-      )}
-    </div>
-  </section>
-
-  <section class="me-sec" aria-labelledby="savedTitle">
-    <h2 id="savedTitle">🔖 ที่เซฟไว้</h2>
-    <div class="glass">
-      {savedList.length ? (
-        <ul class="me-list">
-          {savedList.map((r: any) => (
-            <li class="me-row">
-              <a class="me-main" href={`/code/${r.code.slug}`}><span class="me-title">{r.code.title}</span></a>
-              <span class="muted" aria-hidden="true" style="padding-right:8px">→</span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div class="pad"><p class="muted" style="margin:0">ยังไม่ได้เซฟโค้ดไหน</p></div>
-      )}
-    </div>
-  </section>
-</Base>
+<BaseLayout title={'โปรไฟล์ของฉัน · immajuju'}>
+  <RubiiHubApp
+    client:only="react"
+    initialUser={initialUser}
+    initialProfile={initialProfile}
+    initialHash={'#/me'}
+  />
+</BaseLayout>

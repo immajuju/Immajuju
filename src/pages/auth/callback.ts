@@ -6,7 +6,7 @@ export const GET: APIRoute = async ({ url, locals, redirect }) => {
   if (!next.startsWith('/') || next.startsWith('//')) next = '/';
   if (code) {
     const { error } = await locals.supabase.auth.exchangeCodeForSession(code);
-    if (error) return redirect('/login?error=' + encodeURIComponent(error.message));
+    if (error) return redirect('/#/contact?error=' + encodeURIComponent(error.message));
   }
   return redirect(next);
 };

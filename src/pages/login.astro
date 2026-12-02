@@ -1,43 +1,17 @@
 ---
-import Base from '../layouts/Base.astro';
-const next = Astro.url.searchParams.get('next') || '/';
-if (Astro.locals.user) return Astro.redirect(next.startsWith('/') && !next.startsWith('//') ? next : '/');
-const error = Astro.url.searchParams.get('error');
-const JU = 'https://ik.imagekit.io/q3xhbnnn4/EA56CC97-E591-4D50-9F45-BB2060630AB1.png';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RubiiHubApp from '../components/RubiiHubApp';
+
+const initialUser = Astro.locals.user
+  ? { id: Astro.locals.user.id, email: Astro.locals.user.email }
+  : null;
+const initialProfile = Astro.locals.profile ?? null;
 ---
-<Base title="เข้าสู่ระบบ">
-  <section class="login paper sheen" aria-labelledby="loginTitle">
-    <img class="login-ju float-slow" src={JU} alt="" decoding="async" />
-    <p class="eyebrow" style="margin:0">creator login</p>
-    <h1 id="loginTitle">เข้าสู่ระบบครีเอเตอร์</h1>
-    <p class="muted">ล็อกอินด้วย Google เพื่อลงโค้ด กดถูกใจ เซฟ และคอมเมนต์</p>
-    {error && <p class="field-err" role="alert">{error}</p>}
-    <button id="google" type="button" class="btn btn-google btn-wide"><span class="g-mark" aria-hidden="true">G</span><span id="googleLabel">เข้าสู่ระบบด้วย Google</span></button>
-    <p id="loginStatus" class="small muted" role="status" aria-live="polite"></p>
-    <a class="back" href="/">← กลับไปดูคลังโค้ด</a>
-  </section>
-  <script>
-    import { supabaseBrowser } from '../lib/supabase-browser';
-    const btn = document.getElementById('google') as HTMLButtonElement;
-    const label = document.getElementById('googleLabel')!;
-    const status = document.getElementById('loginStatus')!;
-    btn.addEventListener('click', async () => {
-      if (btn.disabled) return;
-      btn.disabled = true;
-      btn.setAttribute('aria-busy', 'true');
-      label.textContent = 'กำลังพาไปหน้า Google…';
-      status.textContent = '';
-      const next = new URLSearchParams(location.search).get('next') || '/';
-      const { error } = await supabaseBrowser().auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
-      });
-      if (error) {
-        btn.disabled = false;
-        btn.removeAttribute('aria-busy');
-        label.textContent = 'เข้าสู่ระบบด้วย Google';
-        status.textContent = `เข้าสู่ระบบไม่สำเร็จ: ${error.message}`;
-      }
-    });
-  </script>
-</Base>
+<BaseLayout title={'เข้าสู่ระบบ · immajuju'}>
+  <RubiiHubApp
+    client:only="react"
+    initialUser={initialUser}
+    initialProfile={initialProfile}
+    initialHash={'#/login'}
+  />
+</BaseLayout>

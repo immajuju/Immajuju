@@ -1,8 +1,17 @@
 ---
-import Base from '../layouts/Base.astro';
-import CodeEditor from '../components/CodeEditor.svelte';
-const p = Astro.locals.profile!;
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RubiiHubApp from '../components/RubiiHubApp';
+
+const initialUser = Astro.locals.user
+  ? { id: Astro.locals.user.id, email: Astro.locals.user.email }
+  : null;
+const initialProfile = Astro.locals.profile ?? null;
 ---
-<Base title="ลงโค้ดใหม่">
-  <CodeEditor client:only="svelte" me={{ id: p.id }} />
-</Base>
+<BaseLayout title={'สร้างโค้ดแจก · immajuju'}>
+  <RubiiHubApp
+    client:only="react"
+    initialUser={initialUser}
+    initialProfile={initialProfile}
+    initialHash={'#/submit'}
+  />
+</BaseLayout>

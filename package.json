@@ -1,7 +1,7 @@
 {
   "name": "immajuju-rubii",
   "type": "module",
-  "version": "0.0.1",
+  "version": "2.0.0",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
@@ -9,16 +9,19 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/svelte": "^7.0.0",
+    "@astrojs/react": "^4.2.1",
     "@astrojs/vercel": "^8.0.0",
     "@resvg/resvg-js": "^2.6.2",
     "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.49.1",
     "astro": "^5.0.0",
-    "satori": "^0.12.0",
-    "svelte": "^5.0.0"
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "satori": "^0.12.0"
   },
   "devDependencies": {
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
     "typescript": "^5.7.0"
   }
 }

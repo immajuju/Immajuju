@@ -1,0 +1,373 @@
+import { supabaseBrowser } from './supabase-browser';
+import type {
+  CodeCategoryType,
+  CodeEntry,
+  CommentItem,
+  CreatorUser,
+  NotificationItem,
+  RequestBoardItem,
+  RequestStatusType,
+} from '../data/seedData';
+import { ASSETS } from '../data/seedData';
+
+export interface HydratedHubData {
+  users: Record<string, CreatorUser>;
+  codes: CodeEntry[];
+  codeIdBySlug: Record<string, string>;
+  comments: Record<string, CommentItem[]>;
+  requests: RequestBoardItem[];
+  notifs: NotificationItem[];
+  likedSlugs: string[];
+  savedSlugs: string[];
+  firedSlugs: string[];
+  votedReqIds: string[];
+}
+
+const VALID_TYPES = new Set<CodeCategoryType>(['card', 'status_single', 'tag_regex']);
+
+function normalizeCodeType(cat: string | null | undefined): CodeCategoryType {
+  if (cat && VALID_TYPES.has(cat as CodeCategoryType)) return cat as CodeCategoryType;
+  if (cat === 'profile' || cat === 'character') return 'card';
+  if (cat === 'status') return 'status_single';
+  return 'tag_regex';
+}
+
+export async function signInWithGoogle(nextPath = '/') {
+  const sb = supabaseBrowser();
+  if (!sb) return { error: new Error('Supabase client not configured') };
+  const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
+  return sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo },
+  });
+}
+
+export async function signOutAccount() {
+  const sb = supabaseBrowser();
+  if (sb) await sb.auth.signOut();
+  try {
+    await fetch('/auth/logout', { method: 'POST' });
+  } catch {
+    // ignore network error on redirect
+  }
+  window.location.href = '/';
+}
+
+export async function fetchHubSnapshot(authUserId: string | null): Promise<HydratedHubData | null> {
+  const sb = supabaseBrowser();
+  if (!sb) return null;
+
+  try {
+    // Separate queries (no PostgREST alias joins)
+    const [profilesRes, codesRes, reactionsRes, commentsRes, reqsRes, votesRes, notifsRes] =
+      await Promise.all([
+        sb
+          .from('profiles')
+          .select('id,display_name,avatar_url,badge,role,handle,bio,accent,emoji,rules,contacts'),
+        sb
+          .from('codes')
+          .select('*')
+          .eq('status', 'published')
+          .order('is_pinned', { ascending: false })
+          .order('created_at', { ascending: false })
+          .limit(120),
+        sb.from('reactions').select('code_id,user_id,kind'),
+        sb
+          .from('comments')
+          .select('id,code_id,user_id,body,created_at')
+          .order('created_at', { ascending: true }),
+        sb.from('requests').select('*').order('created_at', { ascending: false }).limit(80),
+        sb.from('request_votes').select('request_id,user_id'),
+        authUserId
+          ? sb
+              .from('notifications')
+              .select('*')
+              .eq('recipient_id', authUserId)
+              .order('created_at', { ascending: false })
+              .limit(40)
+          : Promise.resolve({ data: [], error: null }),
+      ]);
+
+    const users: Record<string, CreatorUser> = {};
+    for (const p of profilesRes.data ?? []) {
+      users[p.id] = {
+        id: p.id,
+        name: p.display_name || 'ครีเอเตอร์',
+        handle:
+          p.handle ||
+          `@${(p.display_name || 'creator').toLowerCase().replace(/[^a-z0-9ก-๙_]+/g, '')}`,
+        role: p.role === 'admin' ? 'admin' : 'user',
+        badge: p.badge || (p.role === 'admin' ? '🧚 ผู้พัฒนาคลัง' : '🦋 ครีเอเตอร์'),
+        avatar: p.avatar_url || '',
+        emoji: p.emoji || '🦋',
+        bio: p.bio || '',
+        accent: p.accent || 'pearl',
+        rules: Array.isArray(p.rules) ? p.rules : [],
+        contacts: Array.isArray(p.contacts) ? p.contacts : [],
+      };
+    }
+
+    const likeCounts: Record<string, number> = {};
+    const saveCounts: Record<string, number> = {};
+    const fireCounts: Record<string, number> = {};
+    const likedCodeIds = new Set<string>();
+    const savedCodeIds = new Set<string>();
+    const firedCodeIds = new Set<string>();
+
+    for (const r of reactionsRes.data ?? []) {
+      if (r.kind === 'like') {
+        likeCounts[r.code_id] = (likeCounts[r.code_id] || 0) + 1;
+        if (authUserId && r.user_id === authUserId) likedCodeIds.add(r.code_id);
+      } else if (r.kind === 'save') {
+        saveCounts[r.code_id] = (saveCounts[r.code_id] || 0) + 1;
+        if (authUserId && r.user_id === authUserId) savedCodeIds.add(r.code_id);
+      } else if (r.kind === 'fire') {
+        fireCounts[r.code_id] = (fireCounts[r.code_id] || 0) + 1;
+        if (authUserId && r.user_id === authUserId) firedCodeIds.add(r.code_id);
+      }
+    }
+
+    const codeIdBySlug: Record<string, string> = {};
+    const slugByCodeId: Record<string, string> = {};
+    const likedSlugs: string[] = [];
+    const savedSlugs: string[] = [];
+    const firedSlugs: string[] = [];
+
+    const codes: CodeEntry[] = (codesRes.data ?? []).map((c: any) => {
+      codeIdBySlug[c.slug] = c.id;
+      slugByCodeId[c.id] = c.slug;
+      if (likedCodeIds.has(c.id)) likedSlugs.push(c.slug);
+      if (savedCodeIds.has(c.id)) savedSlugs.push(c.slug);
+      if (firedCodeIds.has(c.id)) firedSlugs.push(c.slug);
+
+      return {
+        slug: c.slug,
+        title: c.title,
+        type: normalizeCodeType(c.category),
+        author: c.author_id,
+        pinned: Boolean(c.is_pinned),
+        desc: c.description || '',
+        helps: Array.isArray(c.helps) ? c.helps : [],
+        likes: likeCounts[c.id] || 0,
+        saves: saveCounts[c.id] || 0,
+        fires: fireCounts[c.id] || 0,
+        views: c.views || 0,
+        created: c.created_at ? new Date(c.created_at).getTime() : Date.now(),
+        updated: c.updated_at ? new Date(c.updated_at).getTime() : Date.now(),
+        cover: {
+          img: c.cover_url || ASSETS.juStar,
+          bg: c.cover_bg || 'linear-gradient(150deg,#3a1d4a,#7a4a92 60%,#f0b8d2)',
+        },
+        vars: Array.isArray(c.vars) ? c.vars : [],
+        html: c.html || '',
+        css: c.css || '',
+        prompt: c.system_prompt || '',
+        tags: Array.isArray(c.tags) ? c.tags : [],
+        rules: Array.isArray(c.regex_rules) ? c.regex_rules : [],
+        sample: c.preview_sample || '',
+        fillers: c.fillers && typeof c.fillers === 'object' ? c.fillers : {},
+      };
+    });
+
+    const comments: Record<string, CommentItem[]> = {};
+    for (const cm of commentsRes.data ?? []) {
+      const slug = slugByCodeId[cm.code_id];
+      if (!slug) continue;
+      if (!comments[slug]) comments[slug] = [];
+      comments[slug].push({
+        id: String(cm.id),
+        u: cm.user_id,
+        b: cm.body,
+        t: cm.created_at ? new Date(cm.created_at).getTime() : Date.now(),
+      });
+    }
+
+    const voteCounts: Record<string, number> = {};
+    const votedReqIds: string[] = [];
+    for (const v of votesRes.data ?? []) {
+      voteCounts[v.request_id] = (voteCounts[v.request_id] || 0) + 1;
+      if (authUserId && v.user_id === authUserId) votedReqIds.push(v.request_id);
+    }
+
+    const requests: RequestBoardItem[] = (reqsRes.data ?? []).map((r: any) => ({
+      id: r.id,
+      title: r.title,
+      detail: r.detail || '',
+      type: normalizeCodeType(r.category),
+      by: r.author_id,
+      status: (r.status || 'pending') as RequestStatusType,
+      votes: voteCounts[r.id] || 0,
+      link: r.code_link || '',
+      created: r.created_at ? new Date(r.created_at).getTime() : Date.now(),
+    }));
+
+    const notifs: NotificationItem[] = (notifsRes.data ?? []).map((n: any) => ({
+      id: Number(n.id),
+      to: n.recipient_id,
+      kind: n.kind === 'comment' ? 'comment' : n.kind === 'update' ? 'update' : 'like',
+      from: n.actor_id,
+      code: n.code_slug,
+      text: n.body || undefined,
+      t: n.created_at ? new Date(n.created_at).getTime() : Date.now(),
+      read: Boolean(n.read),
+    }));
+
+    return {
+      users,
+      codes,
+      codeIdBySlug,
+      comments,
+      requests,
+      notifs,
+      likedSlugs,
+      savedSlugs,
+      firedSlugs,
+      votedReqIds,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function toggleReactionDb(
+  codeId: string | undefined,
+  userId: string,
+  kind: 'like' | 'save' | 'fire',
+  currentlyActive: boolean
+) {
+  const sb = supabaseBrowser();
+  if (!sb || !codeId) return;
+  if (currentlyActive) {
+    await sb.from('reactions').delete().match({ code_id: codeId, user_id: userId, kind });
+  } else {
+    await sb.from('reactions').upsert({ code_id: codeId, user_id: userId, kind });
+  }
+}
+
+export async function createCommentDb(codeId: string | undefined, userId: string, body: string) {
+  const sb = supabaseBrowser();
+  if (!sb || !codeId) return;
+  await sb.from('comments').insert({ code_id: codeId, user_id: userId, body });
+}
+
+export async function createRequestDb(payload: {
+  title: string;
+  detail: string;
+  type: CodeCategoryType;
+  authorId: string;
+}): Promise<string | null> {
+  const sb = supabaseBrowser();
+  if (!sb) return null;
+  const { data } = await sb
+    .from('requests')
+    .insert({
+      title: payload.title,
+      detail: payload.detail,
+      category: payload.type,
+      author_id: payload.authorId,
+    })
+    .select('id')
+    .maybeSingle();
+  if (data?.id) {
+    await sb.from('request_votes').upsert({ request_id: data.id, user_id: payload.authorId });
+    return data.id;
+  }
+  return null;
+}
+
+export async function toggleRequestVoteDb(
+  requestId: string,
+  userId: string,
+  currentlyVoted: boolean
+) {
+  const sb = supabaseBrowser();
+  if (!sb || requestId.length < 10) return;
+  if (currentlyVoted) {
+    await sb.from('request_votes').delete().match({ request_id: requestId, user_id: userId });
+  } else {
+    await sb.from('request_votes').upsert({ request_id: requestId, user_id: userId });
+  }
+}
+
+export async function updateRequestStatusDb(requestId: string, status: RequestStatusType) {
+  const sb = supabaseBrowser();
+  if (!sb || requestId.length < 10) return;
+  await sb.from('requests').update({ status }).eq('id', requestId);
+}
+
+export async function publishCodeDb(
+  entry: CodeEntry,
+  authorId: string,
+  existingCodeId?: string
+): Promise<string | null> {
+  const sb = supabaseBrowser();
+  if (!sb) return null;
+  const payload = {
+    slug: entry.slug,
+    title: entry.title,
+    description: entry.desc,
+    category: entry.type,
+    status: 'published',
+    is_pinned: Boolean(entry.pinned),
+    helps: entry.helps,
+    vars: entry.vars,
+    html: entry.html || '',
+    css: entry.css || '',
+    system_prompt: entry.prompt || '',
+    tags: entry.tags || [],
+    regex_rules: entry.rules || [],
+    preview_sample: entry.sample || '',
+    fillers: entry.fillers || {},
+    cover_url: entry.cover.img || null,
+    cover_bg: entry.cover.bg || null,
+  };
+  if (existingCodeId) {
+    const { data } = await sb
+      .from('codes')
+      .update(payload)
+      .eq('id', existingCodeId)
+      .select('id')
+      .maybeSingle();
+    return data?.id ?? existingCodeId;
+  }
+  const { data } = await sb
+    .from('codes')
+    .insert({ ...payload, author_id: authorId })
+    .select('id')
+    .maybeSingle();
+  return data?.id ?? null;
+}
+
+export async function togglePinDb(codeId: string | undefined, pinned: boolean) {
+  const sb = supabaseBrowser();
+  if (!sb || !codeId) return;
+  await sb.from('codes').update({ is_pinned: pinned }).eq('id', codeId);
+}
+
+export async function updateProfileDb(
+  userId: string,
+  patch: {
+    display_name: string;
+    bio: string;
+    accent: string;
+    emoji: string;
+    rules: string[];
+    contacts: Array<{ id: string; label: string; url: string }>;
+  }
+) {
+  const sb = supabaseBrowser();
+  if (!sb) return;
+  await sb.from('profiles').update(patch).eq('id', userId);
+}
+
+export async function markNotifReadDb(notifId: number) {
+  const sb = supabaseBrowser();
+  if (!sb || !Number.isFinite(notifId)) return;
+  await sb.from('notifications').update({ read: true }).eq('id', notifId);
+}
+
+export async function markAllNotifsReadDb(userId: string) {
+  const sb = supabaseBrowser();
+  if (!sb) return;
+  await sb.from('notifications').update({ read: true }).eq('recipient_id', userId).eq('read', false);
+}
