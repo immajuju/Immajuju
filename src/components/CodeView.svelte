@@ -5,17 +5,15 @@
   import { renderMessage, previewDoc, extractUrls, extractPalette, customizeCode, checkImageUrl, buildAllText, sourceText, timeAgo } from '../lib/rubii';
   import { supabaseBrowser } from '../lib/supabase-browser';
 
-  const ART = {
+  const IMG = {
     goat: 'https://ik.imagekit.io/q3xhbnnn4/0C40C862-3450-4349-BBC8-7CC465096F25.png',
     kiss: 'https://ik.imagekit.io/q3xhbnnn4/D9582417-1C53-45D6-8D95-9F211EF8FE1C.png',
+    ribbon: 'https://ik.imagekit.io/q3xhbnnn4/617AC711-FA46-45D2-929A-8694F8576018.png',
   };
-  const HEARTS = Array.from({ length: 10 }, (_, i) => ({
-    x: (i % 2 ? 1 : -1) * (24 + ((i * 37) % 130)),
-    d: 1.1 + (i % 4) * 0.22,
-    delay: i * 0.07,
-    s: 16 + ((i * 7) % 16),
-    c: i % 3 === 0 ? '♡' : '♥',
-  }));
+  const HEARTS = [
+    { x: '-78px', d: '0ms', s: '18px' }, { x: '-40px', d: '140ms', s: '24px' }, { x: '-4px', d: '60ms', s: '20px' },
+    { x: '34px', d: '220ms', s: '26px' }, { x: '70px', d: '100ms', s: '16px' },
+  ];
 
   let { code, me = null } = $props();
   const author = code.author ?? {};
@@ -24,6 +22,7 @@
 
   const DEVICES = [{ id: '360', label: '360' }, { id: '390', label: '📱 390' }, { id: '430', label: '430' }, { id: '768', label: 'แท็บเล็ต' }, { id: 'pc', label: '🖥 คอม' }];
   const BGS = ['#ffffff', '#e8eefc', '#111118'];
+  const BG_NAMES: Record<string, string> = { '#ffffff': 'พื้นขาว', '#e8eefc': 'พื้นฟ้าอ่อน', '#111118': 'พื้นมืด' };
 
   let tab = $state('preview');
   let device = $state('390');
@@ -33,6 +32,7 @@
   let reloadKey = $state(0);
   let czOpen = $state(false);
   let toast = $state('');
+  let announce = $state('');
 
   const src = sourceText(code);
   const urls = extractUrls(src);
@@ -43,15 +43,20 @@
   const cz = $derived(customizeCode(code, custom));
   const doc = $derived(previewDoc(cz.global_css, renderMessage(sample, cz, vars), bg));
   const allText = $derived(buildAllText(cz, code.title));
+  const changed = $derived(
+    Object.values(custom.urls).some(Boolean) || Object.keys(custom.colors).length > 0 || Object.values(custom.texts).some(Boolean)
+  );
 
   let counts = $state({ like: 0, save: 0, fire: 0 } as Record<string, number>);
   let mine = $state({ like: false, save: false, fire: false } as Record<string, boolean>);
   let pending = $state({ like: false, save: false, fire: false } as Record<string, boolean>);
   let comments = $state<any[]>([]);
   let newComment = $state('');
+  let posting = $state(false);
+  let deleting = $state(false);
 
+  let kissShow = $state(false);
   let kissKey = $state(0);
-  let kissOn = $state(false);
   let kissTimer: ReturnType<typeof setTimeout> | undefined;
 
   onMount(async () => {
@@ -65,13 +70,14 @@
   });
 
   const flash = (t: string) => { toast = t; setTimeout(() => (toast = ''), 1600); };
+  const say = (t: string) => { announce = ''; setTimeout(() => (announce = t), 30); };
   const needLogin = () => (location.href = `/login?next=/code/${code.slug}`);
 
   function celebrateLike() {
     kissKey++;
-    kissOn = true;
+    kissShow = true;
     clearTimeout(kissTimer);
-    kissTimer = setTimeout(() => (kissOn = false), 1900);
+    kissTimer = setTimeout(() => (kissShow = false), 1900);
   }
 
   function setUrl(orig: string, v: string) {
@@ -81,6 +87,7 @@
   function reset() {
     custom.urls = {}; custom.colors = {}; custom.texts = {};
     urls.forEach(u => (urlInput[u] = u));
+    say('รีเซ็ตค่าปรับแต่งแล้ว');
   }
   async function react(kind: string) {
     if (!me) return needLogin();
@@ -89,12 +96,19 @@
     const sb = supabaseBrowser();
     const on = mine[kind];
     mine[kind] = !on; counts[kind] += on ? -1 : 1;
-    const { error } = on
-      ? await sb.from('reactions').delete().match({ code_id: code.id, user_id: me.id, kind })
-      : await sb.from('reactions').insert({ code_id: code.id, kind });
+    let failed = false;
+    try {
+      const { error } = on
+        ? await sb.from('reactions').delete().match({ code_id: code.id, user_id: me.id, kind })
+        : await sb.from('reactions').insert({ code_id: code.id, kind });
+      failed = !!error;
+    } catch { failed = true; }
     pending[kind] = false;
-    if (error) { mine[kind] = on; counts[kind] += on ? 1 : -1; flash('ทำรายการไม่สำเร็จ'); return; }
-    if (kind === 'like' && !on) celebrateLike();
+    if (failed) { mine[kind] = on; counts[kind] += on ? 1 : -1; flash('ทำรายการไม่สำเร็จ'); return; }
+    if (kind === 'like') {
+      if (!on) { celebrateLike(); say('ถูกใจแล้ว'); } else say('เลิกถูกใจแล้ว');
+    } else if (kind === 'save') say(on ? 'เอาออกจากที่เซฟแล้ว' : 'เซฟแล้ว ดูได้ที่หน้าโค้ดของฉัน');
+    else say(on ? 'ยกเลิกปังแล้ว' : 'กดปังแล้ว');
   }
   async function share() {
     const url = `${location.origin}/code/${code.slug}`;
@@ -106,43 +120,45 @@
     a.href = URL.createObjectURL(new Blob([allText], { type: 'text/plain;charset=utf-8' }));
     a.download = `${code.slug}.txt`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    say('ดาวน์โหลดไฟล์ .txt แล้ว');
   }
   async function del() {
     if (!confirm('ลบโค้ดนี้ถาวร?')) return;
+    deleting = true;
     const { error } = await supabaseBrowser().from('codes').delete().eq('id', code.id);
-    if (error) return flash(error.message);
+    if (error) { deleting = false; return flash(error.message); }
     location.href = '/';
   }
   async function postComment(e: Event) {
     e.preventDefault();
-    const body = newComment.trim(); if (!body) return;
+    const body = newComment.trim(); if (!body || posting) return;
+    posting = true;
     const { data, error } = await supabaseBrowser().from('comments').insert({ code_id: code.id, body })
       .select('id,body,created_at,user_id,profiles(display_name,avatar_url)').single();
+    posting = false;
     if (error) return flash(error.message);
     comments = [data, ...comments]; newComment = '';
+    say('ส่งคอมเมนต์แล้ว');
   }
   async function delComment(id: number) {
     const { error } = await supabaseBrowser().from('comments').delete().eq('id', id);
-    if (!error) comments = comments.filter(c => c.id !== id);
+    if (!error) { comments = comments.filter(c => c.id !== id); say('ลบคอมเมนต์แล้ว'); }
+    else flash('ลบคอมเมนต์ไม่สำเร็จ');
   }
   const fieldsOf = (r: any) => [['Name', r.name], ['Apply to', r.apply_to], ['Matches in', r.matches_in], ['Expression', r.expression], ['Replacement', r.replacement]];
 </script>
 
-<a class="back" href="/">← กลับคลังโค้ด</a>
+<a class="back muted" href="/">← กลับคลังโค้ด</a>
 
-<header class="glass code-head sheen">
-  <img class="deco peek-goat floaty" src={ART.goat} alt="" aria-hidden="true" decoding="async" />
-  <span class="deco star twinkle hs1" aria-hidden="true">✦</span>
-  <span class="deco star twinkle hs2" aria-hidden="true">✧</span>
-
-  <div class="row chips">
+<header class="glass code-head">
+  <img class="head-goat float-slow" src={IMG.goat} alt="" />
+  <div class="row badges">
     <span class="badge">{catLabel}</span>
     {#if code.rating === '18+'}<span class="badge danger">18+</span>{/if}
     {#if code.status === 'hidden'}<span class="badge danger">ซ่อนอยู่</span>{/if}
   </div>
-  <h1 class="code-title">{code.title}</h1>
-  {#if code.description}<p class="lead">{code.description}</p>{/if}
-
+  <h1>{code.title}</h1>
+  {#if code.description}<p class="desc">{code.description}</p>{/if}
   <div class="author">
     {#if author.avatar_url}<img class="avatar" src={author.avatar_url} alt="" referrerpolicy="no-referrer" />{/if}
     <b>{author.display_name}</b>
@@ -150,32 +166,40 @@
     <span class="muted small">· {timeAgo(code.created_at)}</span>
   </div>
 
-  <div class="hd-actions">
-    <div class="react-group" role="group" aria-label="แสดงความรู้สึกต่อโค้ดนี้">
-      <button type="button" class="btn sm" class:on={mine.like} aria-pressed={mine.like} aria-busy={pending.like} onclick={() => react('like')}>{mine.like ? '♥' : '♡'} ถูกใจ {counts.like}</button>
-      <button type="button" class="btn sm" class:on={mine.save} aria-pressed={mine.save} aria-busy={pending.save} onclick={() => react('save')}>🔖 เซฟ {counts.save}</button>
-      <button type="button" class="btn sm" class:on={mine.fire} aria-pressed={mine.fire} aria-busy={pending.fire} onclick={() => react('fire')}>🔥 ปัง! {counts.fire}</button>
-    </div>
-    {#if canEdit}
-      <div class="owner-tools" role="group" aria-label="จัดการโค้ด">
-        <span class="owner-lbl">จัดการ</span>
-        <a class="btn sm" href={`/code/${code.slug}/edit`}>✎ แก้ไข</a>
-        <button type="button" class="btn sm danger" onclick={del}>🗑 ลบ</button>
-      </div>
-    {/if}
+  <div class="react-row" role="group" aria-label="ความรู้สึกต่อโค้ดนี้">
+    <button type="button" class="btn sm" class:on={mine.like} aria-pressed={mine.like} aria-busy={pending.like} onclick={() => react('like')}>
+      <span aria-hidden="true">{mine.like ? '♥' : '♡'}</span> ถูกใจ <span class="count">{counts.like}</span>
+    </button>
+    <button type="button" class="btn sm" class:on={mine.save} aria-pressed={mine.save} aria-busy={pending.save} onclick={() => react('save')}>
+      <span aria-hidden="true">🔖</span> {mine.save ? 'เซฟแล้ว' : 'เซฟ'} <span class="count">{counts.save}</span>
+    </button>
+    <button type="button" class="btn sm" class:on={mine.fire} aria-pressed={mine.fire} aria-busy={pending.fire} onclick={() => react('fire')}>
+      <span aria-hidden="true">🔥</span> ปัง! <span class="count">{counts.fire}</span>
+    </button>
+    <button type="button" class="btn sm" onclick={() => (tab = 'comments')}>
+      <span aria-hidden="true">💬</span> คอมเมนต์ <span class="count">{comments.length}</span>
+    </button>
   </div>
+
+  {#if canEdit}
+    <div class="owner" role="group" aria-label="จัดการโค้ดของคุณ">
+      <span class="lbl-own">จัดการโค้ดนี้</span>
+      <a class="btn sm" href={`/code/${code.slug}/edit`}>✎ แก้ไข</a>
+      <button type="button" class="btn sm danger" onclick={del} disabled={deleting} aria-busy={deleting}>{deleting ? 'กำลังลบ…' : '🗑 ลบ'}</button>
+    </div>
+  {/if}
 </header>
 
 <div class="glass bar">
-  <div class="seg" role="group" aria-label="มุมมอง">
+  <div class="seg scroll" role="group" aria-label="มุมมอง">
     <button type="button" class:on={tab === 'preview'} aria-pressed={tab === 'preview'} onclick={() => (tab = 'preview')}>👁 ตัวอย่าง</button>
     <button type="button" class:on={tab === 'source'} aria-pressed={tab === 'source'} onclick={() => (tab = 'source')}>&lt;/&gt; วิธีติดตั้ง</button>
-    <button type="button" class:on={tab === 'split'} aria-pressed={tab === 'split'} onclick={() => (tab = 'split')}>◫ แสดงคู่กัน</button>
+    <button type="button" class:on={tab === 'split'} aria-pressed={tab === 'split'} onclick={() => (tab = 'split')}>◫ ดูคู่กัน</button>
     <button type="button" class:on={tab === 'comments'} aria-pressed={tab === 'comments'} onclick={() => (tab = 'comments')}>💬 คอมเมนต์ ({comments.length})</button>
   </div>
   <div class="bar-actions">
     <button type="button" class="icon-btn" title="แชร์ลิงก์โค้ดนี้" aria-label="แชร์ลิงก์โค้ดนี้" onclick={share}>↗</button>
-    <button type="button" class="icon-btn" title="ดาวน์โหลด .txt" aria-label="ดาวน์โหลดเป็นไฟล์ .txt" onclick={download}>⤓</button>
+    <button type="button" class="icon-btn" title="ดาวน์โหลด .txt" aria-label="ดาวน์โหลดไฟล์ .txt" onclick={download}>⤓</button>
     <CopyBtn text={allText} label="⧉ คัดลอกโค้ดทั้งหมด" cls="btn btn-primary" />
   </div>
 </div>
@@ -183,8 +207,10 @@
 {#snippet customizer()}
   <details class="glass customizer" bind:open={czOpen}>
     <summary>
-      <span class="cz-ic" aria-hidden="true">✦</span>
-      <span class="cz-title"><b>ปรับแต่งก่อนคัดลอก</b><span class="muted small">เปลี่ยนสีธีม คำในกรอบ หรือรูป แล้วโค้ดทุกขั้นด้านล่างจะเปลี่ยนตาม</span></span>
+      <span class="cz-title">
+        <b>✦ ปรับแต่งก่อนคัดลอก {#if changed}<span class="badge">ปรับแล้ว</span>{/if}</b>
+        <span class="muted small">เปลี่ยนรูป สีธีม หรือข้อความ แล้วโค้ดทุกขั้นจะเปลี่ยนตาม</span>
+      </span>
       <span class="cz-toggle" aria-hidden="true">{czOpen ? '−' : '+'}</span>
     </summary>
     <div class="cz-body">
@@ -193,12 +219,12 @@
         {#each urls as u, i}
           {@const st = checkImageUrl(urlInput[u])}
           <label class="lbl">รูปที่ {i + 1}<input class="input" inputmode="url" value={urlInput[u]} oninput={(e) => setUrl(u, e.currentTarget.value)} /></label>
-          <div class="url-row"><img class="mini" src={urlInput[u]} alt="" /><span class="small {st.level}" aria-live="polite">{st.msg}</span></div>
+          <div class="row"><img class="mini" src={urlInput[u]} alt="" /><span class="small {st.level}">{st.msg}</span></div>
         {:else}<p class="muted small">โค้ดนี้ไม่มีลิงก์รูป</p>{/each}
       </div>
       <div class="cz-col">
         <h4>🎨 สีธีม</h4>
-        <div class="swatches">
+        <div class="row">
           {#each palette as c, i}
             <label class="swatch-lbl">
               <input type="color" value={custom.colors[c] ?? c} oninput={(e) => (custom.colors[c] = e.currentTarget.value)} />
@@ -212,14 +238,14 @@
         {#each code.editable_texts ?? [] as t}
           <label class="lbl">เดิม: {t}<input class="input" value={custom.texts[t] ?? t} oninput={(e) => (custom.texts[t] = e.currentTarget.value)} /></label>
         {:else}<p class="muted small">ครีเอเตอร์ไม่ได้เปิดให้แก้ข้อความ</p>{/each}
-        <button type="button" class="btn sm" onclick={reset}>↺ รีเซ็ตเป็นค่าเดิม</button>
+        <button type="button" class="btn sm" onclick={reset} disabled={!changed}>↺ รีเซ็ตเป็นค่าเดิม</button>
       </div>
     </div>
   </details>
 {/snippet}
 
 {#snippet crumbs(path: string[])}
-  <div class="crumbs">{#each path as p, i}{#if i}<span aria-hidden="true">→</span>{/if}<span class="chip">{p}</span>{/each}</div>
+  <div class="crumbs" aria-label="เส้นทางเมนูใน Rubii">{#each path as p, i}{#if i}<span aria-hidden="true">→</span>{/if}<span class="chip">{p}</span>{/each}</div>
 {/snippet}
 {#snippet help(items: string[])}
   <details class="help"><summary>? กดดูวิธีเข้าเมนูใน Rubii</summary><ol>{#each items as h}<li>{h}</li>{/each}</ol></details>
@@ -227,42 +253,48 @@
 
 {#snippet preview()}
   <section class="glass preview-wrap" aria-label="ตัวอย่างการแสดงผล">
-    <div class="pv-tools">
-      <div class="seg" role="group" aria-label="ขนาดจอ">
-        {#each DEVICES as d}<button type="button" class:on={device === d.id} aria-pressed={device === d.id} onclick={() => (device = d.id)}>{d.label}</button>{/each}
+    <div class="ctrls">
+      <div class="ctrl">
+        <span class="ctrl-lbl">ขนาดจอ</span>
+        <div class="seg scroll" role="group" aria-label="ขนาดจอ">
+          {#each DEVICES as d}<button type="button" class:on={device === d.id} aria-pressed={device === d.id} onclick={() => (device = d.id)}>{d.label}</button>{/each}
+        </div>
       </div>
-      <div class="swatch-row">
-        {#each BGS as c}<button type="button" class="sw" class:on={bg === c} aria-pressed={bg === c} style:background={c} onclick={() => (bg = c)} aria-label={`สีพื้นหลัง ${c}`}></button>{/each}
-        <button type="button" class="icon-btn sm" onclick={() => reloadKey++} title="รีเฟรช" aria-label="รีเฟรชพรีวิว">↻</button>
+      <div class="ctrl">
+        <span class="ctrl-lbl">พื้นหลัง</span>
+        <div class="row">
+          {#each BGS as c}<button type="button" class="sw" class:on={bg === c} style:background={c} aria-pressed={bg === c} onclick={() => (bg = c)} aria-label={BG_NAMES[c]}></button>{/each}
+          <button type="button" class="icon-btn" onclick={() => reloadKey++} title="รีเฟรชพรีวิว" aria-label="รีเฟรชพรีวิว">↻</button>
+        </div>
       </div>
     </div>
     <div class="grid2">
       <label class="lbl">{'{{user}}'} =<input class="input" bind:value={vars.user} /></label>
       <label class="lbl">{'{{char}}'} =<input class="input" bind:value={vars.char} /></label>
     </div>
-    <label class="lbl">ทดลองพิมพ์ข้อความจำลองเพื่อดูผลลัพธ์สด<textarea class="input code" rows="3" bind:value={sample}></textarea></label>
+    <label class="lbl">ลองพิมพ์ข้อความจำลอง ผลลัพธ์จะเปลี่ยนทันที<textarea class="input code" rows="3" bind:value={sample}></textarea></label>
     <div class="frame" class:pc={device === 'pc'} style:width={device === 'pc' ? '100%' : `${+device + 16}px`}>
       {#key reloadKey}<iframe title="ตัวอย่างการแสดงผล" sandbox="" srcdoc={doc}></iframe>{/key}
     </div>
-    <p class="pv-note muted small">พรีวิวจำลอง หน้าตาในแอปจริงอาจต่างเล็กน้อย</p>
   </section>
 {/snippet}
 
 {#snippet copyCta()}
-  <div class="copy-cta paper">
-    <div><b>พร้อมคัดลอกแล้ว ✦</b><span class="muted small">โค้ดที่คัดลอกรวมสิ่งที่ปรับแต่งไว้แล้ว</span></div>
-    <div class="row">
-      <button type="button" class="btn" onclick={() => (tab = 'source')}>ดูวิธีติดตั้งทีละขั้น →</button>
-      <CopyBtn text={allText} label="⧉ คัดลอกโค้ดทั้งหมด" cls="btn btn-primary" />
-    </div>
+  <div class="glass copy-cta">
+    <div class="cta-text"><b>พร้อมใช้แล้ว?</b><span class="muted small">คัดลอกครบทุกขั้นในครั้งเดียว หรือดูวิธีติดตั้งทีละขั้น</span></div>
+    <button type="button" class="btn" onclick={() => (tab = 'source')}>ดูวิธีติดตั้ง</button>
+    <CopyBtn text={allText} label="⧉ คัดลอกโค้ดทั้งหมด" cls="btn btn-primary" />
   </div>
 {/snippet}
 
 {#snippet steps()}
+  <div class="sec-head">
+    <div class="ribbon"><img src={IMG.ribbon} alt="" /><h2>วิธีติดตั้ง 4 ขั้น</h2></div>
+  </div>
   <ol class="steps">
     <li class="step">
       <span class="num" aria-hidden="true">01</span>
-      <div class="step-body glass">
+      <div>
         <h3>{S.tag.title}</h3>{@render crumbs(S.tag.path)}
         <p class="muted">{S.tag.desc}</p>{@render help(S.tag.help)}
         {#each cz.tags as t, i}
@@ -277,7 +309,7 @@
     </li>
     <li class="step">
       <span class="num" aria-hidden="true">02</span>
-      <div class="step-body glass">
+      <div>
         <h3>{S.css.title}</h3>{@render crumbs(S.css.path)}
         <p class="muted">ใช้ได้ทั้งบนเว็บและแอปเวอร์ชัน {code.app_version || '—'} ขึ้นไป · {S.css.desc}</p>{@render help(S.css.help)}
         {#if cz.global_css.trim()}
@@ -288,7 +320,7 @@
     </li>
     <li class="step">
       <span class="num" aria-hidden="true">03</span>
-      <div class="step-body glass">
+      <div>
         <h3>{S.regex.title} {cz.regex_rules.length ? `${cz.regex_rules.length} กฎ` : ''}</h3>{@render crumbs(S.regex.path)}
         <p class="muted">{S.regex.desc}</p>{@render help(S.regex.help)}
         {#each cz.regex_rules as r, i}
@@ -303,7 +335,7 @@
     </li>
     <li class="step">
       <span class="num" aria-hidden="true">04</span>
-      <div class="step-body glass">
+      <div>
         <h3>{S.prompt.title}</h3>{@render crumbs(S.prompt.path)}
         <p class="muted">{S.prompt.desc}</p>{@render help(S.prompt.help)}
         {#if cz.prompt.trim()}
@@ -319,10 +351,13 @@
   <section class="glass comments" aria-label="คอมเมนต์">
     {#if me}
       <form class="comment-form" onsubmit={postComment}>
-        <label class="lbl">เขียนคอมเมนต์
-          <textarea class="input" rows="3" maxlength="1000" bind:value={newComment} placeholder="บอกจูหน่อยว่าชอบตรงไหน..."></textarea>
+        <label class="lbl" style="margin:0">เขียนคอมเมนต์
+          <textarea class="input" rows="3" maxlength="1000" bind:value={newComment} placeholder="บอกจูหน่อยว่าใช้แล้วเป็นยังไง..."></textarea>
         </label>
-        <button class="btn btn-primary sm" type="submit">ส่งคอมเมนต์</button>
+        <div class="row">
+          <span class="muted small">{newComment.length}/1000</span>
+          <button class="btn btn-primary sm" type="submit" disabled={posting || !newComment.trim()} aria-busy={posting}>{posting ? 'กำลังส่ง…' : 'ส่ง'}</button>
+        </div>
       </form>
     {:else}
       <p><a href={`/login?next=/code/${code.slug}`}>เข้าสู่ระบบ</a> เพื่อคอมเมนต์</p>
@@ -332,39 +367,43 @@
         {#if c.profiles?.avatar_url}<img src={c.profiles.avatar_url} alt="" referrerpolicy="no-referrer" />{/if}
         <div class="comment-body">
           <b>{c.profiles?.display_name}</b> <span class="muted small">{timeAgo(c.created_at)}</span>
-          <div class="comment-text">{c.body}</div>
+          <div class="txt">{c.body}</div>
         </div>
-        {#if me && (me.id === c.user_id || me.isAdmin)}<button type="button" class="icon-btn sm" onclick={() => delComment(c.id)} title="ลบ" aria-label="ลบคอมเมนต์">✕</button>{/if}
+        {#if me && (me.id === c.user_id || me.isAdmin)}<button type="button" class="icon-btn sm" onclick={() => delComment(c.id)} title="ลบคอมเมนต์" aria-label="ลบคอมเมนต์">✕</button>{/if}
       </div>
     {:else}<p class="muted">ยังไม่มีคอมเมนต์</p>{/each}
   </section>
 {/snippet}
 
-{#if tab === 'preview'}
-  {@render preview()}
-  {@render customizer()}
-  {@render copyCta()}
-{:else if tab === 'source'}
-  {@render customizer()}
-  {@render steps()}
-{:else if tab === 'split'}
-  <div class="split"><div class="sticky">{@render preview()}</div><div>{@render customizer()}{@render steps()}</div></div>
-{:else}
-  {@render commentsBox()}
-{/if}
-
-{#if kissOn}
-  {#key kissKey}
-    <div class="burst" role="status" aria-live="polite">
-      {#each HEARTS as h}
-        <span class="particle heart-up" aria-hidden="true" style="--x:{h.x}px;--d:{h.d}s;--delay:{h.delay}s;--s:{h.s}px">{h.c}</span>
-      {/each}
-      <div class="burst-card">
-        <img src={ART.kiss} alt="" />
-        <p class="burst-msg">ถูกใจแล้ว ♡ แพะส่งจุ๊บให้</p>
+{#key tab}
+  <div class="tab-panel">
+    {#if tab === 'preview'}
+      {@render preview()}
+      {@render customizer()}
+      {@render copyCta()}
+    {:else if tab === 'source'}
+      {@render customizer()}
+      {@render steps()}
+    {:else if tab === 'split'}
+      <div class="split">
+        <div class="sticky">{@render preview()}</div>
+        <div style="display:flex;flex-direction:column;gap:16px">{@render customizer()}{@render steps()}</div>
       </div>
+    {:else}
+      {@render commentsBox()}
+    {/if}
+  </div>
+{/key}
+
+{#if kissShow}
+  {#key kissKey}
+    <div class="fx-pop" aria-hidden="true">
+      {#each HEARTS as h}<span class="fx-heart" style:--x={h.x} style:--d={h.d} style:--s={h.s}>♥</span>{/each}
+      <img src={IMG.kiss} alt="" />
+      <span class="fx-caption">ถูกใจแล้ว ♡</span>
     </div>
   {/key}
 {/if}
 
-{#if toast}<div class="toast" role="status" aria-live="polite">{toast}</div>{/if}
+<div class="sr-only" aria-live="polite">{announce}</div>
+{#if toast}<div class="toast" role="status">{toast}</div>{/if}

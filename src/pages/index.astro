@@ -2,30 +2,46 @@
 import Base from '../layouts/Base.astro';
 import Catalog from '../components/Catalog.svelte';
 const { data: codes } = await Astro.locals.supabase.from('code_cards').select('*').order('created_at', { ascending: false });
-const BANNER = 'https://ik.imagekit.io/q3xhbnnn4/EE5D7C6B-F26E-4831-829A-ECB2C5E574D9.png';
+const IMG = {
+  banner: 'https://ik.imagekit.io/q3xhbnnn4/EE5D7C6B-F26E-4831-829A-ECB2C5E574D9.png',
+  juBook: 'https://ik.imagekit.io/q3xhbnnn4/EA56CC97-E591-4D50-9F45-BB2060630AB1.png',
+  goat: 'https://ik.imagekit.io/q3xhbnnn4/0C40C862-3450-4349-BBC8-7CC465096F25.png',
+  ribbon: 'https://ik.imagekit.io/q3xhbnnn4/617AC711-FA46-45D2-929A-8694F8576018.png',
+};
 ---
 <Base title="โค้ด">
-  <section class="hero" aria-label="CodeHub by immajuju">
-    <div class="hero-frame sheen">
-      <img
-        src={BANNER}
-        alt="CodeHub by immajuju — โค้ดสถานะ, Template การ์ดแนะนำ และคำสั่งหลังบ้าน · Discord: junjiisn · FB: Immaju JU"
-        width="1080" height="360" fetchpriority="high" decoding="async"
-      />
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero-banner">
+      <img src={IMG.banner} alt="แบนเนอร์ immajuju · Rubii Code Hub" fetchpriority="high" decoding="async" />
+      <span class="spark s1" aria-hidden="true">✦</span>
+      <span class="spark s2" aria-hidden="true">✧</span>
+      <span class="spark s3" aria-hidden="true">✦</span>
     </div>
-    <span class="deco star twinkle s1" aria-hidden="true">✦</span>
-    <span class="deco star twinkle s2" aria-hidden="true">✦</span>
-    <span class="deco star twinkle s3" aria-hidden="true">✧</span>
+    <div class="hero-card glass sheen">
+      <div class="hero-copy">
+        <p class="eyebrow">Rubii Code Hub</p>
+        <h1 id="heroTitle">ห้องสมุดโค้ดของจู <span class="accent">✦</span></h1>
+        <p class="muted">ดูพรีวิว ปรับสีและรูปก่อนคัดลอก แล้วทำตามวิธีติดตั้งทีละขั้น</p>
+        <div class="row">
+          <a class="btn btn-primary" href="#catalog" data-jump-search>⌕ ค้นหาโค้ด</a>
+          <a class="btn" href="/guide">อ่านวิธีใช้</a>
+        </div>
+      </div>
+      <img class="hero-ju float-slow" src={IMG.juBook} alt="" loading="lazy" decoding="async" />
+    </div>
   </section>
 
-  <section class="intro">
-    <div class="ribbon sm"><h1>คลังโค้ด Rubii</h1></div>
-    <p class="intro-text">เลือกโค้ด ดูตัวอย่าง ปรับสีให้เข้ากับตัวละคร แล้วคัดลอกไปวางใน Rubii ได้เลย</p>
-    <div class="row center intro-actions">
-      <a class="btn sm" href="/guide">📖 อ่านวิธีใช้</a>
-      <a class="btn sm btn-primary" href="/submit">＋ ลงโค้ด</a>
+  <section id="catalog" aria-labelledby="catTitle">
+    <div class="sec-head">
+      <div class="ribbon"><img src={IMG.ribbon} alt="" decoding="async" /><h2 id="catTitle">เลือกโค้ดที่ชอบ</h2></div>
+      <img class="sec-goat float" src={IMG.goat} alt="" loading="lazy" decoding="async" />
     </div>
+    <Catalog client:load codes={codes ?? []} />
   </section>
 
-  <Catalog client:load codes={codes ?? []} />
+  <script>
+    document.querySelector('[data-jump-search]')?.addEventListener('click', () => {
+      setTimeout(() => (document.getElementById('codeSearch') as HTMLInputElement | null)?.focus({ preventScroll: true }), 350);
+    });
+  </script>
 </Base>

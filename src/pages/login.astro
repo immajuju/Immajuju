@@ -3,29 +3,31 @@ import Base from '../layouts/Base.astro';
 const next = Astro.url.searchParams.get('next') || '/';
 if (Astro.locals.user) return Astro.redirect(next.startsWith('/') && !next.startsWith('//') ? next : '/');
 const error = Astro.url.searchParams.get('error');
-const GOAT = 'https://ik.imagekit.io/q3xhbnnn4/0C40C862-3450-4349-BBC8-7CC465096F25.png';
+const JU = 'https://ik.imagekit.io/q3xhbnnn4/EA56CC97-E591-4D50-9F45-BB2060630AB1.png';
 ---
 <Base title="เข้าสู่ระบบ">
-  <div class="login glass sheen">
-    <img class="deco login-goat floaty" src={GOAT} alt="" aria-hidden="true" decoding="async" />
-    <span class="deco star twinkle s1" aria-hidden="true">✦</span>
-    <span class="deco star twinkle s2" aria-hidden="true">✧</span>
-    <h1>เข้าสู่ระบบครีเอเตอร์</h1>
+  <section class="login paper sheen" aria-labelledby="loginTitle">
+    <img class="login-ju float-slow" src={JU} alt="" decoding="async" />
+    <p class="eyebrow" style="margin:0">creator login</p>
+    <h1 id="loginTitle">เข้าสู่ระบบครีเอเตอร์</h1>
     <p class="muted">ล็อกอินด้วย Google เพื่อลงโค้ด กดถูกใจ เซฟ และคอมเมนต์</p>
-    {error && <p class="field-err" role="alert">⚠ {error}</p>}
-    <button id="google" type="button" class="btn btn-google">G เข้าสู่ระบบด้วย Google</button>
-    <p id="loginMsg" class="login-msg small" role="status" aria-live="polite"></p>
-  </div>
+    {error && <p class="field-err" role="alert">{error}</p>}
+    <button id="google" type="button" class="btn btn-google btn-wide"><span class="g-mark" aria-hidden="true">G</span><span id="googleLabel">เข้าสู่ระบบด้วย Google</span></button>
+    <p id="loginStatus" class="small muted" role="status" aria-live="polite"></p>
+    <a class="back" href="/">← กลับไปดูคลังโค้ด</a>
+  </section>
   <script>
     import { supabaseBrowser } from '../lib/supabase-browser';
     const btn = document.getElementById('google') as HTMLButtonElement;
-    const msg = document.getElementById('loginMsg')!;
+    const label = document.getElementById('googleLabel')!;
+    const status = document.getElementById('loginStatus')!;
     btn.addEventListener('click', async () => {
-      const next = new URLSearchParams(location.search).get('next') || '/';
+      if (btn.disabled) return;
       btn.disabled = true;
       btn.setAttribute('aria-busy', 'true');
-      msg.className = 'login-msg small muted';
-      msg.textContent = 'กำลังพาไปหน้า Google...';
+      label.textContent = 'กำลังพาไปหน้า Google…';
+      status.textContent = '';
+      const next = new URLSearchParams(location.search).get('next') || '/';
       const { error } = await supabaseBrowser().auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
@@ -33,8 +35,8 @@ const GOAT = 'https://ik.imagekit.io/q3xhbnnn4/0C40C862-3450-4349-BBC8-7CC465096
       if (error) {
         btn.disabled = false;
         btn.removeAttribute('aria-busy');
-        msg.className = 'login-msg small err';
-        msg.textContent = `เข้าสู่ระบบไม่สำเร็จ: ${error.message}`;
+        label.textContent = 'เข้าสู่ระบบด้วย Google';
+        status.textContent = `เข้าสู่ระบบไม่สำเร็จ: ${error.message}`;
       }
     });
   </script>

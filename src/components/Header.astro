@@ -4,59 +4,52 @@ const profile = Astro.locals.profile;
 const path = Astro.url.pathname;
 const nav = [['/', '01', 'โค้ด'], ['/guide', '02', 'วิธีใช้'], ['/contact', '03', 'ติดต่อ']];
 const active = (h: string) => (h === '/' ? path === '/' || path.startsWith('/code') : path.startsWith(h));
-const GOAT = 'https://ik.imagekit.io/q3xhbnnn4/0C40C862-3450-4349-BBC8-7CC465096F25.png';
 ---
-<header class="site-header" data-menu="closed">
-  <a class="brand" href="/" aria-label={`${SITE.name}/${SITE.repo} หน้าแรก`}>
-    <img class="brand-goat" src={GOAT} alt="" width="40" height="40" decoding="async" />
-    <span class="brand-text"><b>{SITE.name}</b><span class="brand-repo">/{SITE.repo}</span></span>
-  </a>
+<header class="site-header" id="siteHeader" data-open="false">
+  <div class="header-inner">
+    <a class="brand" href="/" aria-label={`${SITE.name} หน้าแรก`}>
+      <span class="logo" aria-hidden="true"></span>
+      <span class="brand-text"><b>{SITE.name}</b><span class="brand-sub">/{SITE.repo}</span></span>
+    </a>
 
-  <nav id="site-nav" class="main-nav" aria-label="เมนูหลัก">
-    {nav.map(([h, n, l]) => (
-      <a href={h} class:list={[{ on: active(h) }]} aria-current={active(h) ? 'page' : undefined}><small>{n}</small>{l}</a>
-    ))}
-  </nav>
+    <nav class="main-nav" id="mainNav" aria-label="เมนูหลัก">
+      {nav.map(([h, n, l]) => (
+        <a href={h} class:list={[{ on: active(h) }]} aria-current={active(h) ? 'page' : undefined}><small>{n}</small>{l}</a>
+      ))}
+    </nav>
 
-  <div class="head-actions">
-    <details class="pop">
-      <summary class="icon-btn" aria-label="อัปเดตล่าสุด">🔔</summary>
-      <div class="pop-panel glass">
-        <p class="pop-title"><b>อัปเดตล่าสุด ✦</b></p>
-        <ul class="upd-list">{UPDATES.map(u => <li><span class="mono muted small">{u.date}</span><br />{u.text}</li>)}</ul>
-      </div>
-    </details>
-
-    <button class="icon-btn" id="themeToggle" type="button" aria-label="สลับโหมดกลางวัน/กลางคืน">
-      <span class="sun" aria-hidden="true">☀︎</span><span class="moon" aria-hidden="true">☾</span>
-    </button>
-
-    {profile ? (
+    <div class="head-actions">
       <details class="pop">
-        <summary class="avatar-btn" aria-label="เมนูบัญชี">
-          {profile.avatar_url ? <img src={profile.avatar_url} referrerpolicy="no-referrer" alt="" /> : <span>{(profile.display_name ?? '?')[0]}</span>}
-        </summary>
+        <summary class="icon-btn" aria-label="อัปเดตล่าสุด">🔔</summary>
         <div class="pop-panel glass">
-          <p class="pop-title"><b>{profile.display_name}</b> {profile.role === 'admin' && <span class="badge">แอดมิน</span>}</p>
-          <a class="pop-link" href="/submit">＋ ลงโค้ดใหม่</a>
-          <a class="pop-link" href="/me">โค้ดของฉัน / ที่เซฟไว้</a>
-          <form class="pop-logout" method="post" action="/auth/logout"><button type="submit">ออกจากระบบ</button></form>
+          <b>อัปเดตล่าสุด</b>
+          <ul>{UPDATES.map(u => <li><span class="mono muted small">{u.date}</span><br />{u.text}</li>)}</ul>
         </div>
       </details>
-    ) : (
-      <a class="btn btn-primary sm" href={`/login?next=${encodeURIComponent(path)}`}>เข้าสู่ระบบ</a>
-    )}
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="สลับโหมดกลางวัน/กลางคืน"><span class="sun" aria-hidden="true">☀︎</span><span class="moon" aria-hidden="true">☾</span></button>
+      {profile ? (
+        <details class="pop">
+          <summary class="avatar-btn" aria-label="เมนูบัญชี">
+            {profile.avatar_url ? <img src={profile.avatar_url} referrerpolicy="no-referrer" alt="" /> : <span>{(profile.display_name ?? '?')[0]}</span>}
+          </summary>
+          <div class="pop-panel glass">
+            <b style="padding:0 12px 4px">{profile.display_name} {profile.role === 'admin' && <span class="badge">แอดมิน</span>}</b>
+            <a href="/submit">＋ ลงโค้ดใหม่</a>
+            <a href="/me">โค้ดของฉัน / ที่เซฟไว้</a>
+            <form method="post" action="/auth/logout"><button type="submit" class="logout">ออกจากระบบ</button></form>
+          </div>
+        </details>
+      ) : (
+        <a class="btn btn-primary sm" href={`/login?next=${encodeURIComponent(path)}`}>เข้าสู่ระบบ</a>
+      )}
+    </div>
 
-    <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="เปิดเมนู">
-      <span class="burger" aria-hidden="true"></span>
+    <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="เปิดเมนู">
+      <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>
     </button>
   </div>
 </header>
-
 <script>
-  const header = document.querySelector<HTMLElement>('.site-header');
-  const menuBtn = document.getElementById('menuBtn');
-
   document.getElementById('themeToggle')?.addEventListener('click', () => {
     const r = document.documentElement;
     const t = r.dataset.theme === 'night' ? 'day' : 'night';
@@ -64,26 +57,27 @@ const GOAT = 'https://ik.imagekit.io/q3xhbnnn4/0C40C862-3450-4349-BBC8-7CC465096
     localStorage.setItem('theme', t);
   });
 
-  const setMenu = (open: boolean) => {
-    if (!header || !menuBtn) return;
-    header.dataset.menu = open ? 'open' : 'closed';
-    menuBtn.setAttribute('aria-expanded', String(open));
-    menuBtn.setAttribute('aria-label', open ? 'ปิดเมนู' : 'เปิดเมนู');
+  const header = document.getElementById('siteHeader') as HTMLElement | null;
+  const toggle = document.getElementById('navToggle') as HTMLButtonElement | null;
+  const setNav = (open: boolean) => {
+    if (!header || !toggle) return;
+    header.dataset.open = String(open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'ปิดเมนู' : 'เปิดเมนู');
   };
-  menuBtn?.addEventListener('click', () => setMenu(header?.dataset.menu !== 'open'));
+  toggle?.addEventListener('click', () => setNav(header?.dataset.open !== 'true'));
+  document.querySelectorAll('#mainNav a').forEach(a => a.addEventListener('click', () => setNav(false)));
 
-  document.addEventListener('keydown', (e) => {
+  document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    if (header?.dataset.menu === 'open') { setMenu(false); menuBtn?.focus(); }
+    if (header?.dataset.open === 'true') { setNav(false); toggle?.focus(); }
     document.querySelectorAll<HTMLDetailsElement>('details.pop[open]').forEach(d => {
-      d.open = false;
-      d.querySelector('summary')?.focus();
+      d.open = false; d.querySelector('summary')?.focus();
     });
   });
-
-  document.addEventListener('click', (e) => {
+  document.addEventListener('click', e => {
     const t = e.target as Node;
-    if (header && !header.contains(t)) setMenu(false);
     document.querySelectorAll<HTMLDetailsElement>('details.pop[open]').forEach(d => { if (!d.contains(t)) d.open = false; });
+    if (header?.dataset.open === 'true' && !header.contains(t)) setNav(false);
   });
 </script>

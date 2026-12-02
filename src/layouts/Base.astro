@@ -8,15 +8,9 @@ const { title, description = SITE.description, image } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.name}/${SITE.repo}` : `${SITE.name}/${SITE.repo}`;
 const ogImage = image ?? new URL('/og/_site.png', Astro.url).href;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
-
-const STARS = [
-  { l: '6%', t: '14%', s: 14, d: 0, tm: 4.2 },
-  { l: '88%', t: '9%', s: 18, d: 1.1, tm: 5 },
-  { l: '72%', t: '38%', s: 11, d: 2.3, tm: 4.6 },
-  { l: '14%', t: '58%', s: 16, d: 0.7, tm: 5.4 },
-  { l: '93%', t: '66%', s: 12, d: 1.8, tm: 4.1 },
-  { l: '40%', t: '86%', s: 14, d: 2.9, tm: 5.2 },
-  { l: '56%', t: '20%', s: 9, d: 3.4, tm: 4.4 },
+const stars = [
+  ['6%', '18%', '0s', '10px'], ['22%', '72%', '1.2s', '8px'], ['38%', '8%', '2.4s', '12px'], ['54%', '88%', '.6s', '9px'],
+  ['68%', '30%', '3s', '11px'], ['82%', '64%', '1.8s', '8px'], ['92%', '12%', '2.8s', '10px'], ['14%', '46%', '3.6s', '7px'],
 ];
 ---
 <!doctype html>
@@ -34,8 +28,8 @@ const STARS = [
   <meta property="og:image" content={ogImage} />
   <meta property="og:url" content={canonical} />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#d9c3e3" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#1c1323" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f5eef3" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1b1121" media="(prefers-color-scheme: dark)" />
   <script is:inline>
     (function () {
       var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day');
@@ -45,18 +39,19 @@ const STARS = [
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://ik.imagekit.io" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Mali:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Mali:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <noscript><style>.main-nav{position:static!important;opacity:1!important;visibility:visible!important;transform:none!important}.nav-toggle{display:none!important}</style></noscript>
 </head>
 <body>
-  <a class="skip" href="#main">ข้ามไปที่เนื้อหา</a>
+  <a class="skip-link" href="#main">ข้ามไปที่เนื้อหา</a>
   <div class="bg-blobs" aria-hidden="true"></div>
   <div class="bg-stars" aria-hidden="true">
-    {STARS.map(s => <span style={`left:${s.l};top:${s.t};--s:${s.s}px;--dl:${s.d}s;--t:${s.tm}s`}>✦</span>)}
+    {stars.map(([l, t, d, s]) => <span style={`left:${l};top:${t};animation-delay:${d};font-size:${s}`}>✦</span>)}
   </div>
   <Header />
   <main id="main" class="container" tabindex="-1"><slot /></main>
   <footer class="site-foot">
-    <span>© {new Date().getFullYear()} {SITE.name} · rubii code hub ✦</span>
+    <span>© {new Date().getFullYear()} {SITE.name} · rubii code hub</span>
     <span><a href="/submit">ลงโค้ด</a> · <a href="/login">creator login</a></span>
   </footer>
 </body>

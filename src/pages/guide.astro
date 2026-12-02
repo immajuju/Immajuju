@@ -1,90 +1,95 @@
 ---
 import Base from '../layouts/Base.astro';
-const JU_BOOK = 'https://ik.imagekit.io/q3xhbnnn4/EA56CC97-E591-4D50-9F45-BB2060630AB1.png';
-const toc = [['g1', '1', 'ระบบ 4 ชิ้น'], ['g2', '2', 'Regex แบบ Rubii'], ['g3', '3', 'ตัวแปร'], ['g4', '4', 'ลิงก์ GIF']];
+const IMG = {
+  juBook: 'https://ik.imagekit.io/q3xhbnnn4/EA56CC97-E591-4D50-9F45-BB2060630AB1.png',
+  ribbon: 'https://ik.imagekit.io/q3xhbnnn4/617AC711-FA46-45D2-929A-8694F8576018.png',
+};
 ---
 <Base title="วิธีใช้">
   <div class="prose">
-    <section class="glass guide-hero sheen">
-      <div>
-        <div class="ribbon left"><h1>คู่มือ Rubii</h1></div>
-        <p class="guide-intro">พื้นฐานระบบตกแต่งของ Rubii AI อ่านทีละหัวข้อ แล้วกลับไปลองโค้ดในคลังได้เลย</p>
-      </div>
-      <img class="guide-ju floaty" src={JU_BOOK} alt="จูจูกอดหนังสือคู่มือ" decoding="async" />
-      <span class="deco star twinkle gs1" aria-hidden="true">✦</span>
-      <span class="deco star twinkle gs2" aria-hidden="true">✧</span>
+    <div class="sec-head">
+      <div class="ribbon"><img src={IMG.ribbon} alt="" decoding="async" /><h1>วิธีใช้</h1></div>
+    </div>
+
+    <section class="guide-intro glass sheen">
+      <p class="eyebrow">02 · guide</p>
+      <p><b>พื้นฐานระบบตกแต่งของ Rubii AI</b></p>
+      <p class="muted small">อ่านตามลำดับ 1 → 4 กดปุ่มคัดลอกข้างตัวอย่างไปใช้ได้เลย</p>
+      <img class="guide-ju float-slow" src={IMG.juBook} alt="" decoding="async" />
     </section>
 
-    <nav class="toc" aria-label="สารบัญ">
-      {toc.map(([id, n, l]) => <a href={`#${id}`}><b>{n}</b>{l}</a>)}
-    </nav>
-
-    <section id="g1" class="glass guide-sec">
-      <h2><span class="sec-num" aria-hidden="true">1</span>ระบบตกแต่งมี 4 ชิ้น</h2>
-      <ul class="pieces">
-        <li class="piece"><b>แท็กตกแต่ง</b>ตั้งชื่อแท็ก เช่น <code>say</code> แล้วกำหนดว่าแท็กนี้หน้าตาเป็น HTML แบบไหน</li>
-        <li class="piece"><b>CSS ส่วนกลาง</b>เก็บ class และ animation ทั้งหมดไว้ที่เดียว</li>
-        <li class="piece"><b>Regex</b>แปลงข้อความที่บอทพิมพ์ให้เป็น HTML และล้างแท็กค้าง</li>
-        <li class="piece"><b>คำสั่งหลังบ้าน</b>บอกบอทว่าต้องพิมพ์แท็กไหน ตรงไหน เมื่อไหร่</li>
-      </ul>
-    </section>
-
-    <section id="g2" class="glass guide-sec">
-      <h2><span class="sec-num" aria-hidden="true">2</span>Regex แบบ Rubii</h2>
-      <p>รูปแบบ <code>/pattern/flags</code> แฟล็กที่ใช้ได้คือ g i m s u</p>
-      <p>ห้ามมี / ข้างใน แท็กปิด &lt;/say&gt; ให้เขียนเป็น <code>&lt;.say&gt;</code></p>
-      <div class="snippet">
-        <pre class="code-block" tabindex="0"><code>{'/<say>([\\s\\S]*?)<.say>/g'}</code></pre>
-        <button type="button" class="btn sm" data-copy={'/<say>([\\s\\S]*?)<.say>/g'}><span data-copy-label>คัดลอก</span></button>
-      </div>
-      <p>วางกฎล้างแท็กค้างไว้ท้ายสุด เช่น <code>/&lt;.?(say|ud)&gt;/gi</code> และปล่อย Replacement ว่าง</p>
-      <div class="snippet">
-        <pre class="code-block" tabindex="0"><code>{'/<.?(say|ud)>/gi'}</code></pre>
-        <button type="button" class="btn sm" data-copy={'/<.?(say|ud)>/gi'}><span data-copy-label>คัดลอก</span></button>
-      </div>
-    </section>
-
-    <section id="g3" class="glass guide-sec">
-      <h2><span class="sec-num" aria-hidden="true">3</span>ตัวแปรในโค้ด</h2>
-      <ul class="pieces">
-        <li class="piece"><b><code>{'{{user}}'}</code></b>ชื่อผู้เล่น</li>
-        <li class="piece"><b><code>{'{{char}}'}</code></b>ชื่อตัวละคร</li>
-        <li class="piece"><b><code>{'{{content}}'}</code></b>ข้อความในแท็ก (ในเทมเพลตแท็กตกแต่ง)</li>
-      </ul>
-    </section>
-
-    <section id="g4" class="glass guide-sec">
-      <h2><span class="sec-num" aria-hidden="true">4</span>ลิงก์ GIF ที่ถูกต้อง</h2>
-      <div class="good-bad">
-        <div class="gb ok-row">
-          <span class="ok" aria-hidden="true">✓</span>
-          <div><span class="sr-only">ถูกต้อง: </span><code>https://media.tenor.com/xxxx/abc.gif</code></div>
+    <ol class="guide-steps">
+      <li class="paper">
+        <span class="num" aria-hidden="true">1</span>
+        <div>
+          <h2>ระบบตกแต่งมี 4 ชิ้น</h2>
+          <ul>
+            <li><b>แท็กตกแต่ง</b> — ตั้งชื่อแท็ก เช่น <code>say</code> แล้วกำหนดว่าแท็กนี้หน้าตาเป็น HTML แบบไหน</li>
+            <li><b>CSS ส่วนกลาง</b> — เก็บ class และ animation ทั้งหมดไว้ที่เดียว</li>
+            <li><b>Regex</b> — แปลงข้อความที่บอทพิมพ์ให้เป็น HTML และล้างแท็กค้าง</li>
+            <li><b>คำสั่งหลังบ้าน</b> — บอกบอทว่าต้องพิมพ์แท็กไหน ตรงไหน เมื่อไหร่</li>
+          </ul>
         </div>
-        <div class="gb bad-row">
-          <span class="err" aria-hidden="true">✗</span>
-          <div><span class="sr-only">ไม่ถูกต้อง: </span><code>https://tenor.com/view/...</code> เป็นลิงก์หน้าเว็บ ให้กดค้างที่รูปแล้วเลือก “คัดลอกที่อยู่รูปภาพ”</div>
-        </div>
-      </div>
-    </section>
+      </li>
 
-    <p id="copyStatus" class="sr-only" role="status" aria-live="polite"></p>
+      <li class="paper">
+        <span class="num" aria-hidden="true">2</span>
+        <div>
+          <h2>Regex แบบ Rubii</h2>
+          <ul>
+            <li>รูปแบบ <code>/pattern/flags</code> แฟล็กที่ใช้ได้คือ g i m s u</li>
+            <li>ห้ามมี / ข้างใน แท็กปิด &lt;/say&gt; ให้เขียนเป็น <code>&lt;.say&gt;</code>
+              <div class="snippet"><code>{'<.say>'}</code><button type="button" class="snip-copy" data-copy={'<.say>'}><span data-copy-label>คัดลอก</span></button></div>
+            </li>
+            <li>วางกฎล้างแท็กค้างไว้ท้ายสุด เช่น <code>{'/<.?(say|ud)>/gi'}</code> และปล่อย Replacement ว่าง
+              <div class="snippet"><code>{'/<.?(say|ud)>/gi'}</code><button type="button" class="snip-copy" data-copy={'/<.?(say|ud)>/gi'}><span data-copy-label>คัดลอก</span></button></div>
+            </li>
+          </ul>
+        </div>
+      </li>
+
+      <li class="paper">
+        <span class="num" aria-hidden="true">3</span>
+        <div>
+          <h2>ตัวแปรในโค้ด</h2>
+          <p><code>{'{{user}}'}</code> ชื่อผู้เล่น · <code>{'{{char}}'}</code> ชื่อตัวละคร · <code>{'{{content}}'}</code> ข้อความในแท็ก (ในเทมเพลตแท็กตกแต่ง)</p>
+          <div class="snippet"><code>{'{{user}}'}</code><button type="button" class="snip-copy" data-copy={'{{user}}'}><span data-copy-label>คัดลอก</span></button></div>
+          <div class="snippet"><code>{'{{char}}'}</code><button type="button" class="snip-copy" data-copy={'{{char}}'}><span data-copy-label>คัดลอก</span></button></div>
+          <div class="snippet"><code>{'{{content}}'}</code><button type="button" class="snip-copy" data-copy={'{{content}}'}><span data-copy-label>คัดลอก</span></button></div>
+        </div>
+      </li>
+
+      <li class="paper">
+        <span class="num" aria-hidden="true">4</span>
+        <div>
+          <h2>ลิงก์ GIF ที่ถูกต้อง</h2>
+          <p>✓ ใช้แบบนี้</p>
+          <div class="snippet ok-ex"><code>https://media.tenor.com/xxxx/abc.gif</code></div>
+          <p style="margin-top:12px">✗ <code>https://tenor.com/view/...</code> เป็นลิงก์หน้าเว็บ ให้กดค้างที่รูปแล้วเลือก “คัดลอกที่อยู่รูปภาพ”</p>
+          <div class="snippet bad-ex"><code>https://tenor.com/view/...</code></div>
+        </div>
+      </li>
+    </ol>
+    <p class="sr-only" id="copyStatus" aria-live="polite"></p>
   </div>
 
   <script>
-    const live = document.getElementById('copyStatus');
+    const status = document.getElementById('copyStatus');
     document.querySelectorAll<HTMLElement>('[data-copy]').forEach(b =>
       b.addEventListener('click', async () => {
-        const text = b.dataset.copy ?? '';
-        try { await navigator.clipboard.writeText(text); }
-        catch {
-          const a = document.createElement('textarea'); a.value = text;
-          document.body.append(a); a.select(); document.execCommand('copy'); a.remove();
-        }
         const s = b.querySelector<HTMLElement>('[data-copy-label]');
-        if (s) { s.dataset.orig ??= s.textContent ?? ''; s.textContent = 'คัดลอกแล้ว ✓'; }
-        b.classList.add('is-ok');
-        if (live) live.textContent = 'คัดลอกแล้ว';
-        setTimeout(() => { if (s) s.textContent = s.dataset.orig ?? ''; b.classList.remove('is-ok'); }, 1400);
+        if (s && !s.dataset.orig) s.dataset.orig = s.textContent ?? '';
+        try {
+          await navigator.clipboard.writeText(b.dataset.copy!);
+          if (s) s.textContent = 'คัดลอกแล้ว ✓';
+          b.classList.add('is-ok');
+          if (status) status.textContent = 'คัดลอกแล้ว';
+        } catch {
+          if (s) s.textContent = 'คัดลอกไม่ได้';
+          b.classList.add('is-err');
+          if (status) status.textContent = 'คัดลอกไม่ได้ ลองกดค้างที่ข้อความแล้วคัดลอกเอง';
+        }
+        setTimeout(() => { if (s) s.textContent = s.dataset.orig ?? ''; b.classList.remove('is-ok', 'is-err'); }, 1400);
       }));
   </script>
 </Base>

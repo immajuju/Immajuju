@@ -3,130 +3,122 @@ import Base from '../layouts/Base.astro';
 import { CONTACT } from '../config';
 const home = CONTACT.rubiiHome;
 const t = CONTACT.terms;
-const GOAT = 'https://ik.imagekit.io/q3xhbnnn4/0C40C862-3450-4349-BBC8-7CC465096F25.png';
-const homeLines = home.subtitle.split('\n');
-const chars: any[] = (home as any).characters ?? [];
+const IMG = {
+  goat: 'https://ik.imagekit.io/q3xhbnnn4/0C40C862-3450-4349-BBC8-7CC465096F25.png',
+  ribbon: 'https://ik.imagekit.io/q3xhbnnn4/617AC711-FA46-45D2-929A-8694F8576018.png',
+};
 ---
 <Base title="ติดต่อ">
   <section class="contact">
-    <div class="contact-hero">
-      <div class="ribbon sm"><p>03 · contact</p></div>
-      <h1 class="big">มีอะไรสงสัย<br /><span class="accent">ทักมาคุยกันได้ ✦</span></h1>
-      <p class="muted">โค้ดใช้ไม่ได้ อยากขอระบบใหม่ หรืออยากชวนทำงาน ทักมาที่ช่องทางไหนก็ได้เลย</p>
-    </div>
+    <p class="eyebrow">03 · contact</p>
+    <h1 class="big">มีอะไรสงสัย<br /><span class="accent">ทักมาคุยกันได้ ✦</span></h1>
+    <p class="muted">โค้ดใช้ไม่ได้ อยากขอระบบใหม่ หรืออยากชวนทำงาน ทักมาที่ช่องทางไหนก็ได้เลย</p>
 
-    <div class="contact-cards">
-      <a class="contact-card glass" href={CONTACT.facebook.url} target="_blank" rel="noopener">
-        <span class="cc-ic fb" aria-hidden="true">f</span>
-        <span class="cc-txt"><span class="cc-k">facebook</span><span class="cc-v">{CONTACT.facebook.label}</span></span>
-        <span class="cc-act" aria-hidden="true">เปิด ↗</span>
+    <div class="contact-grid">
+      <a class="contact-card" href={CONTACT.facebook.url} target="_blank" rel="noopener">
+        <span class="ico" aria-hidden="true">f</span>
+        <span class="txt"><span class="muted small">Facebook</span><b>{CONTACT.facebook.label}</b></span>
+        <span class="act" aria-hidden="true">เปิด ↗</span>
       </a>
-      <button type="button" class="contact-card glass" data-copy={CONTACT.discord} aria-label={`คัดลอกชื่อ Discord ${CONTACT.discord}`}>
-        <span class="cc-ic dc" aria-hidden="true">@</span>
-        <span class="cc-txt"><span class="cc-k">discord</span><span class="cc-v">{CONTACT.discord}</span></span>
-        <span class="cc-act" data-copy-label>คัดลอก</span>
+      <button type="button" class="contact-card" data-copy={CONTACT.discord} aria-label={`คัดลอกชื่อ Discord ${CONTACT.discord}`}>
+        <span class="ico" aria-hidden="true">@</span>
+        <span class="txt"><span class="muted small">Discord</span><b>{CONTACT.discord}</b></span>
+        <span class="act" data-copy-label>คัดลอก</span>
       </button>
-      <a class="contact-card glass" href={CONTACT.discordServer.url} target="_blank" rel="noopener">
-        <span class="cc-ic sv" aria-hidden="true">✦</span>
-        <span class="cc-txt"><span class="cc-k">server</span><span class="cc-v">{CONTACT.discordServer.label}</span></span>
-        <span class="cc-act" aria-hidden="true">เข้า ↗</span>
+      <a class="contact-card" href={CONTACT.discordServer.url} target="_blank" rel="noopener">
+        <span class="ico" aria-hidden="true">✦</span>
+        <span class="txt"><span class="muted small">Server</span><b>{CONTACT.discordServer.label}</b></span>
+        <span class="act" aria-hidden="true">เข้าร่วม ↗</span>
       </a>
     </div>
 
     <div class="home-card">
-      <img class="deco home-goat floaty" src={GOAT} alt="" aria-hidden="true" loading="lazy" />
-      <div class="home-head">
+      <img class="home-goat float" src={IMG.goat} alt="" decoding="async" />
+      <div class="row" style="align-items:flex-start;gap:16px">
         {home.avatar && <img class="avatar" style="width:64px;height:64px" src={home.avatar} alt="" />}
-        <div style="flex:1;min-width:200px">
-          <p class="home-kicker">04 · rubii home</p>
-          <h2>{home.title} <span class="accent">✦</span></h2>
+        <div style="flex:1;min-width:0">
+          <p class="eyebrow">04 · rubii home</p>
+          <h2>{home.title} <span aria-hidden="true">✦</span></h2>
+          <p class="home-sub">{home.subtitle}</p>
+          <a class="btn btn-google" href={home.url} target="_blank" rel="noopener">ไปบ้านรูบี้ →</a>
         </div>
       </div>
-      <div class="home-lines">
-        {homeLines.map(line => (line.trim() ? <p>{line}</p> : <span class="home-gap" aria-hidden="true"></span>))}
-      </div>
-      <a class="btn btn-google" href={home.url} target="_blank" rel="noopener">ไปบ้านรูบี้ →</a>
-      {chars.length > 0 && (
-        <div class="home-chars">
-          {chars.map(c => (
-            <a class="home-char" href={c.url} target="_blank" rel="noopener">
-              {c.image && <img src={c.image} alt={c.name} loading="lazy" />}
-              <span><b>{c.name}</b><br />💬 {c.chats}</span>
-            </a>
-          ))}
-        </div>
-      )}
     </div>
 
-    <div class="glass terms">
-      <div class="terms-head">
+    <div class="sec-head">
+      <div class="ribbon"><img src={IMG.ribbon} alt="" decoding="async" /><h2>กติกาการใช้โค้ด</h2></div>
+    </div>
+
+    <article class="paper terms" aria-labelledby="termsTitle">
+      <div>
         <p class="eyebrow">{t.eyebrow}</p>
-        <h2>{t.title}</h2>
-        <p>{t.intro}</p>
+        <h2 id="termsTitle" style="margin:0 0 10px">{t.title}</h2>
+        <p class="muted" style="margin:0">{t.intro}</p>
       </div>
 
-      <section class="terms-sec">
-        <h3><span class="sec-num" aria-hidden="true">01</span><span class="ok">สิ่งที่อนุญาต ✓</span></h3>
+      <section class="term-sec">
+        <h3><span class="term-no" aria-hidden="true">01</span><span class="ok">สิ่งที่อนุญาต ✓</span></h3>
         <ul class="license">
-          {t.allowed.map(item => <li><span class="mk yes" aria-hidden="true">✓</span><span>{item}</span></li>)}
+          {t.allowed.map(item => <li><span class="ok" aria-hidden="true">✓</span><span>{item}</span></li>)}
         </ul>
       </section>
 
-      <section class="terms-sec">
-        <h3><span class="sec-num" aria-hidden="true">02</span><span class="err">สิ่งที่ไม่อนุญาต ✕</span></h3>
+      <section class="term-sec">
+        <h3><span class="term-no" aria-hidden="true">02</span><span class="err">สิ่งที่ไม่อนุญาต ✕</span></h3>
         <ul class="license">
-          {t.forbidden.map(item => <li><span class="mk no" aria-hidden="true">✕</span><span>{item}</span></li>)}
+          {t.forbidden.map(item => <li><span class="err" aria-hidden="true">✕</span><span>{item}</span></li>)}
         </ul>
       </section>
 
-      <section class="terms-sec">
-        <h3><span class="sec-num" aria-hidden="true">03</span>การให้เครดิต</h3>
+      <section class="term-sec">
+        <h3><span class="term-no" aria-hidden="true">03</span>การให้เครดิต</h3>
         <p class="muted" style="margin:0">{t.creditIntro}</p>
-        <div class="credit-list">
-          <button type="button" class="credit-btn" data-copy={t.creditBasic}><span class="mono">{t.creditBasic}</span><span data-copy-label>คัดลอก</span></button>
-          <button type="button" class="credit-btn" data-copy={t.creditModified}><span class="mono">{t.creditModified}</span><span data-copy-label>คัดลอก</span></button>
+        <div class="credit-row">
+          <button type="button" class="btn" data-copy={t.creditBasic}><span class="mono">{t.creditBasic}</span> <span class="small accent" data-copy-label>คัดลอก</span></button>
+          <button type="button" class="btn" data-copy={t.creditModified}><span class="mono">{t.creditModified}</span> <span class="small accent" data-copy-label>คัดลอก</span></button>
         </div>
         <p class="muted small" style="margin:0">{t.creditOutro}</p>
       </section>
 
-      <section class="terms-sec">
-        <h3><span class="sec-num" aria-hidden="true">04</span>ข้อควรทราบก่อนใช้งาน</h3>
+      <section class="term-sec">
+        <h3><span class="term-no" aria-hidden="true">04</span>ข้อควรทราบก่อนใช้งาน</h3>
         <ul class="license">
-          {t.notes.map(item => <li><span class="mk dot" aria-hidden="true">·</span><span>{item}</span></li>)}
+          {t.notes.map(item => <li><span class="accent" aria-hidden="true">·</span><span>{item}</span></li>)}
         </ul>
       </section>
 
-      <section class="terms-sec">
-        <h3><span class="sec-num" aria-hidden="true">05</span>สิทธิ์ในการใช้งาน</h3>
+      <section class="term-sec">
+        <h3><span class="term-no" aria-hidden="true">05</span>สิทธิ์ในการใช้งาน</h3>
         {t.rights.map(p => <p class="muted" style="margin:0 0 8px">{p}</p>)}
       </section>
 
-      <article class="letter">
-        <div class="ribbon sm"><h2>{t.letterTitle}</h2></div>
+      <section class="letter" aria-labelledby="letterTitle">
+        <p id="letterTitle" class="eyebrow" style="margin-bottom:12px">{t.letterTitle}</p>
         {t.letterBody.map(p => <p>{p}</p>)}
-        <p class="letter-sign">{t.signOff}</p>
-        <p class="letter-foot mono">{t.footerEn}<br />{t.footerTh}</p>
-      </article>
-    </div>
-
-    <p id="copyStatus" class="sr-only" role="status" aria-live="polite"></p>
+        <p class="sign">{t.signOff}</p>
+        <p class="mono small muted" style="margin:0">{t.footerEn}<br />{t.footerTh}</p>
+      </section>
+    </article>
+    <p class="sr-only" id="copyStatus" aria-live="polite"></p>
   </section>
 
   <script>
-    const live = document.getElementById('copyStatus');
+    const status = document.getElementById('copyStatus');
     document.querySelectorAll<HTMLElement>('[data-copy]').forEach(b =>
       b.addEventListener('click', async () => {
-        const text = b.dataset.copy ?? '';
-        try { await navigator.clipboard.writeText(text); }
-        catch {
-          const a = document.createElement('textarea'); a.value = text;
-          document.body.append(a); a.select(); document.execCommand('copy'); a.remove();
-        }
         const s = b.querySelector<HTMLElement>('[data-copy-label]');
-        if (s) { s.dataset.orig ??= s.textContent ?? ''; s.textContent = 'คัดลอกแล้ว ✓'; }
-        b.classList.add('is-ok');
-        if (live) live.textContent = `คัดลอกแล้ว: ${text}`;
-        setTimeout(() => { if (s) s.textContent = s.dataset.orig ?? ''; b.classList.remove('is-ok'); }, 1400);
+        if (s && !s.dataset.orig) s.dataset.orig = s.textContent ?? '';
+        try {
+          await navigator.clipboard.writeText(b.dataset.copy!);
+          if (s) s.textContent = 'คัดลอกแล้ว ✓';
+          b.classList.add('is-ok');
+          if (status) status.textContent = 'คัดลอกแล้ว';
+        } catch {
+          if (s) s.textContent = 'คัดลอกไม่ได้';
+          b.classList.add('is-err');
+          if (status) status.textContent = 'คัดลอกไม่ได้';
+        }
+        setTimeout(() => { if (s) s.textContent = s.dataset.orig ?? ''; b.classList.remove('is-ok', 'is-err'); }, 1400);
       }));
   </script>
 </Base>

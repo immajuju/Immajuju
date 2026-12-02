@@ -19,72 +19,78 @@
     return l;
   });
   const catLabel = (id: string) => CATEGORIES.find(c => c.id === id)?.label ?? id;
+  const catIcon = (id: string) => CATEGORIES.find(c => c.id === id)?.icon ?? '✦';
+
   function onKey(e: KeyboardEvent) {
     const tag = (document.activeElement as HTMLElement)?.tagName;
     if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') { e.preventDefault(); search?.focus(); }
   }
+  function clearQuery() { q = ''; search?.focus(); }
   function clearAll() { q = ''; cat = 'all'; search?.focus(); }
 </script>
 
 <svelte:window onkeydown={onKey} />
 
-<section class="glass finder sheen" aria-label="ค้นหาโค้ด">
-  <img class="deco finder-goat floaty" src={GOAT} alt="" aria-hidden="true" decoding="async" loading="lazy" />
-
-  <label class="search">
+<div class="cat-tools">
+  <div class="search" role="search">
     <span class="search-ic" aria-hidden="true">⌕</span>
-    <span class="sr-only">ค้นหาโค้ด</span>
-    <input bind:this={search} bind:value={q} type="search" placeholder="ค้นหาชื่อโค้ด คำอธิบาย หรือคนลง..." enterkeyhint="search" />
-    <kbd aria-hidden="true">/</kbd>
-  </label>
+    <label for="codeSearch" class="sr-only">ค้นหาโค้ด</label>
+    <input id="codeSearch" type="search" bind:this={search} bind:value={q} placeholder="ค้นหาชื่อโค้ด คำอธิบาย หรือครีเอเตอร์" autocomplete="off" enterkeyhint="search" />
+    {#if q}
+      <button type="button" class="search-clear" onclick={clearQuery} aria-label="ล้างคำค้น">✕</button>
+    {:else}
+      <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+    {/if}
+  </div>
 
-  <div class="filters" role="group" aria-label="หมวดโค้ด">
-    <button type="button" class="filter" class:on={cat === 'all'} aria-pressed={cat === 'all'} onclick={() => (cat = 'all')}>
-      ทั้งหมด <span class="filter-count">{codes.length}</span>
+  <div class="chips" role="group" aria-label="กรองตามประเภทโค้ด">
+    <button type="button" class="chip-btn" class:on={cat === 'all'} aria-pressed={cat === 'all'} onclick={() => (cat = 'all')}>
+      <span>ทั้งหมด</span><span class="n">{codes.length}</span>
     </button>
     {#each CATEGORIES as c}
-      <button type="button" class="filter" class:on={cat === c.id} aria-pressed={cat === c.id} onclick={() => (cat = c.id)}>
-        {c.label} <span class="filter-count">{counts[c.id]}</span>
+      <button type="button" class="chip-btn" class:on={cat === c.id} aria-pressed={cat === c.id} onclick={() => (cat = c.id)} title={c.desc}>
+        <span class="ic" aria-hidden="true">{c.icon}</span><span>{c.label}</span><span class="n">{counts[c.id]}</span>
       </button>
     {/each}
   </div>
 
-  <div class="finder-foot">
-    <span role="status" aria-live="polite">พบ <b>{list.length}</b> โค้ด{q.trim() ? ` จาก “${q.trim()}”` : ''}</span>
+  <div class="meta-line">
+    <span aria-live="polite">พบ <b>{list.length}</b> โค้ด{cat !== 'all' ? ` ใน ${catLabel(cat)}` : ''}</span>
     <label class="sort">
       <span>เรียง</span>
-      <select class="input" bind:value={sort}><option value="new">ล่าสุด</option><option value="top">ยอดถูกใจ</option></select>
+      <select bind:value={sort}><option value="new">ล่าสุด</option><option value="top">ยอดถูกใจ</option></select>
     </label>
   </div>
-</section>
+</div>
 
 <div class="grid">
   {#each list as c (c.id)}
-    <a class="code-card glass" href={`/code/${c.slug}`}>
+    <a class="code-card glass" href={`/code/${c.slug}`} aria-label={`${c.title} — เปิดดูพรีวิว`}>
       <div class="thumb">
         {#if isNew(c.created_at)}<span class="new">NEW</span>{/if}
         {#if c.rating === '18+'}<span class="r18">18+</span>{/if}
         {#if c.cover_url}
-          <img src={c.cover_url} alt="" loading="lazy" decoding="async" />
+          <img src={c.cover_url} alt="" loading="lazy" />
         {:else}
           <iframe src={`/embed/${c.slug}`} title={c.title} loading="lazy" sandbox="" tabindex="-1" aria-hidden="true"></iframe>
         {/if}
       </div>
       <div class="body">
-        <div class="cat">{catLabel(c.category)}</div>
-        <h3 class="card-title">{c.title}</h3>
-        {#if c.description}<p class="card-desc">{c.description}</p>{/if}
+        <div class="cat"><i aria-hidden="true">{catIcon(c.category)}</i>{catLabel(c.category)}</div>
+        <h3>{c.title}</h3>
+        {#if c.description}<p>{c.description}</p>{/if}
         <div class="foot">
-          <span class="mono">{fmtK(c.char_count)} chars · {c.created_at.slice(0, 10)}{c.author_name ? ` · ${c.author_name}` : ''}</span>
-          <span class="open-pill" aria-hidden="true">เปิดดู →</span>
+          <span class="mono">{fmtK(c.char_count)} chars · {c.created_at.slice(0, 10)}</span>
+          <span class="card-cta" aria-hidden="true">ดูพรีวิว →</span>
         </div>
       </div>
     </a>
   {:else}
     <div class="empty glass">
-      <img src={GOAT} alt="" aria-hidden="true" loading="lazy" />
-      <p class="muted">ไม่พบโค้ด ลองคำอื่นหรือเปลี่ยนหมวดดูนะ</p>
-      <button type="button" class="btn sm" onclick={clearAll}>ล้างการค้นหา</button>
+      <img src={GOAT} alt="" />
+      <b>ไม่พบโค้ด</b>
+      <p class="muted small" style="margin:0">ลองเปลี่ยนคำค้น หรือดูทุกประเภท</p>
+      {#if q || cat !== 'all'}<button type="button" class="btn sm" onclick={clearAll}>↺ ล้างตัวกรอง</button>{/if}
     </div>
   {/each}
 </div>
