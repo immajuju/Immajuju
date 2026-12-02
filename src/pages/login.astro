@@ -3,23 +3,39 @@ import Base from '../layouts/Base.astro';
 const next = Astro.url.searchParams.get('next') || '/';
 if (Astro.locals.user) return Astro.redirect(next.startsWith('/') && !next.startsWith('//') ? next : '/');
 const error = Astro.url.searchParams.get('error');
+const GOAT = 'https://ik.imagekit.io/q3xhbnnn4/0C40C862-3450-4349-BBC8-7CC465096F25.png';
 ---
 <Base title="เข้าสู่ระบบ">
-  <div class="login glass">
-    <span class="logo" style="width:34px;height:34px"></span>
-    <h1 style="margin:0">เข้าสู่ระบบครีเอเตอร์</h1>
+  <div class="login glass sheen">
+    <img class="deco login-goat floaty" src={GOAT} alt="" aria-hidden="true" decoding="async" />
+    <span class="deco star twinkle s1" aria-hidden="true">✦</span>
+    <span class="deco star twinkle s2" aria-hidden="true">✧</span>
+    <h1>เข้าสู่ระบบครีเอเตอร์</h1>
     <p class="muted">ล็อกอินด้วย Google เพื่อลงโค้ด กดถูกใจ เซฟ และคอมเมนต์</p>
-    {error && <p class="err">{error}</p>}
-    <button id="google" class="btn btn-google">G เข้าสู่ระบบด้วย Google</button>
+    {error && <p class="field-err" role="alert">⚠ {error}</p>}
+    <button id="google" type="button" class="btn btn-google">G เข้าสู่ระบบด้วย Google</button>
+    <p id="loginMsg" class="login-msg small" role="status" aria-live="polite"></p>
   </div>
   <script>
     import { supabaseBrowser } from '../lib/supabase-browser';
-    document.getElementById('google')!.addEventListener('click', async () => {
+    const btn = document.getElementById('google') as HTMLButtonElement;
+    const msg = document.getElementById('loginMsg')!;
+    btn.addEventListener('click', async () => {
       const next = new URLSearchParams(location.search).get('next') || '/';
-      await supabaseBrowser().auth.signInWithOAuth({
+      btn.disabled = true;
+      btn.setAttribute('aria-busy', 'true');
+      msg.className = 'login-msg small muted';
+      msg.textContent = 'กำลังพาไปหน้า Google...';
+      const { error } = await supabaseBrowser().auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
       });
+      if (error) {
+        btn.disabled = false;
+        btn.removeAttribute('aria-busy');
+        msg.className = 'login-msg small err';
+        msg.textContent = `เข้าสู่ระบบไม่สำเร็จ: ${error.message}`;
+      }
     });
   </script>
 </Base>

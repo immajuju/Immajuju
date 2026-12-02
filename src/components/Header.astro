@@ -4,43 +4,86 @@ const profile = Astro.locals.profile;
 const path = Astro.url.pathname;
 const nav = [['/', '01', 'โค้ด'], ['/guide', '02', 'วิธีใช้'], ['/contact', '03', 'ติดต่อ']];
 const active = (h: string) => (h === '/' ? path === '/' || path.startsWith('/code') : path.startsWith(h));
+const GOAT = 'https://ik.imagekit.io/q3xhbnnn4/0C40C862-3450-4349-BBC8-7CC465096F25.png';
 ---
-<header class="site-header">
-  <a class="brand" href="/"><span class="logo"></span><b>{SITE.name}</b><span class="muted">/{SITE.repo}</span><span class="caret"></span></a>
-  <nav class="main-nav">
-    {nav.map(([h, n, l]) => <a href={h} class:list={[{ on: active(h) }]}><small>{n}</small>{l}</a>)}
+<header class="site-header" data-menu="closed">
+  <a class="brand" href="/" aria-label={`${SITE.name}/${SITE.repo} หน้าแรก`}>
+    <img class="brand-goat" src={GOAT} alt="" width="40" height="40" decoding="async" />
+    <span class="brand-text"><b>{SITE.name}</b><span class="brand-repo">/{SITE.repo}</span></span>
+  </a>
+
+  <nav id="site-nav" class="main-nav" aria-label="เมนูหลัก">
+    {nav.map(([h, n, l]) => (
+      <a href={h} class:list={[{ on: active(h) }]} aria-current={active(h) ? 'page' : undefined}><small>{n}</small>{l}</a>
+    ))}
   </nav>
+
   <div class="head-actions">
     <details class="pop">
       <summary class="icon-btn" aria-label="อัปเดตล่าสุด">🔔</summary>
       <div class="pop-panel glass">
-        <b>อัปเดตล่าสุด</b>
-        <ul>{UPDATES.map(u => <li><span class="mono muted small">{u.date}</span><br />{u.text}</li>)}</ul>
+        <p class="pop-title"><b>อัปเดตล่าสุด ✦</b></p>
+        <ul class="upd-list">{UPDATES.map(u => <li><span class="mono muted small">{u.date}</span><br />{u.text}</li>)}</ul>
       </div>
     </details>
-    <button class="icon-btn" id="themeToggle" aria-label="สลับโหมดกลางวัน/กลางคืน"><span class="sun">☀︎</span><span class="moon">☾</span></button>
+
+    <button class="icon-btn" id="themeToggle" type="button" aria-label="สลับโหมดกลางวัน/กลางคืน">
+      <span class="sun" aria-hidden="true">☀︎</span><span class="moon" aria-hidden="true">☾</span>
+    </button>
+
     {profile ? (
       <details class="pop">
-        <summary class="avatar-btn">
+        <summary class="avatar-btn" aria-label="เมนูบัญชี">
           {profile.avatar_url ? <img src={profile.avatar_url} referrerpolicy="no-referrer" alt="" /> : <span>{(profile.display_name ?? '?')[0]}</span>}
         </summary>
         <div class="pop-panel glass">
-          <b>{profile.display_name} {profile.role === 'admin' && <span class="badge">แอดมิน</span>}</b>
-          <a href="/submit">＋ ลงโค้ดใหม่</a>
-          <a href="/me">โค้ดของฉัน / ที่เซฟไว้</a>
-          <form method="post" action="/auth/logout"><button type="submit">ออกจากระบบ</button></form>
+          <p class="pop-title"><b>{profile.display_name}</b> {profile.role === 'admin' && <span class="badge">แอดมิน</span>}</p>
+          <a class="pop-link" href="/submit">＋ ลงโค้ดใหม่</a>
+          <a class="pop-link" href="/me">โค้ดของฉัน / ที่เซฟไว้</a>
+          <form class="pop-logout" method="post" action="/auth/logout"><button type="submit">ออกจากระบบ</button></form>
         </div>
       </details>
     ) : (
       <a class="btn btn-primary sm" href={`/login?next=${encodeURIComponent(path)}`}>เข้าสู่ระบบ</a>
     )}
+
+    <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="เปิดเมนู">
+      <span class="burger" aria-hidden="true"></span>
+    </button>
   </div>
 </header>
+
 <script>
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const menuBtn = document.getElementById('menuBtn');
+
   document.getElementById('themeToggle')?.addEventListener('click', () => {
     const r = document.documentElement;
     const t = r.dataset.theme === 'night' ? 'day' : 'night';
     r.dataset.theme = t;
     localStorage.setItem('theme', t);
+  });
+
+  const setMenu = (open: boolean) => {
+    if (!header || !menuBtn) return;
+    header.dataset.menu = open ? 'open' : 'closed';
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'ปิดเมนู' : 'เปิดเมนู');
+  };
+  menuBtn?.addEventListener('click', () => setMenu(header?.dataset.menu !== 'open'));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (header?.dataset.menu === 'open') { setMenu(false); menuBtn?.focus(); }
+    document.querySelectorAll<HTMLDetailsElement>('details.pop[open]').forEach(d => {
+      d.open = false;
+      d.querySelector('summary')?.focus();
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    const t = e.target as Node;
+    if (header && !header.contains(t)) setMenu(false);
+    document.querySelectorAll<HTMLDetailsElement>('details.pop[open]').forEach(d => { if (!d.contains(t)) d.open = false; });
   });
 </script>
