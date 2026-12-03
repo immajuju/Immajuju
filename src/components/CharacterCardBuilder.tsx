@@ -269,15 +269,17 @@ export const CharacterCardBuilder: React.FC<CharacterCardBuilderProps> = ({
               {images.map((img, idx) => (
                 <div
                   key={img.id}
+                  className="ccb-img-row"
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: '64px 1fr auto',
+                    gridTemplateColumns: '56px minmax(0, 1fr) auto',
                     gap: '10px',
                     alignItems: 'center',
                     padding: '10px',
                     borderRadius: '18px',
                     border: '1.5px solid var(--paper-line)',
                     background: '#fffdfb',
+                    minWidth: 0,
                   }}
                 >
                   <img
@@ -293,7 +295,7 @@ export const CharacterCardBuilder: React.FC<CharacterCardBuilderProps> = ({
                       border: '2px solid #ead7e6',
                     }}
                   />
-                  <div style={{ display: 'grid', gap: '6px' }}>
+                  <div style={{ display: 'grid', gap: '6px', minWidth: 0 }}>
                     <input
                       className="field sm"
                       value={img.url}
@@ -362,7 +364,7 @@ export const CharacterCardBuilder: React.FC<CharacterCardBuilderProps> = ({
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))',
                 gap: '10px',
                 marginTop: '12px',
               }}
@@ -432,7 +434,7 @@ export const CharacterCardBuilder: React.FC<CharacterCardBuilderProps> = ({
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))',
                 gap: '10px',
                 marginTop: '10px',
               }}
@@ -523,11 +525,13 @@ export const CharacterCardBuilder: React.FC<CharacterCardBuilderProps> = ({
               {contacts.map((ct, idx) => (
                 <div
                   key={ct.id}
+                  className="ccb-contact-row"
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: '1fr 1.4fr auto',
+                    gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.4fr) auto',
                     gap: '8px',
                     alignItems: 'center',
+                    minWidth: 0,
                   }}
                 >
                   <input

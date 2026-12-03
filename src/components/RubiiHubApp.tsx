@@ -1664,7 +1664,7 @@ export default function RubiiHubApp({
             flexWrap: 'wrap',
           }}
         >
-          <div style={{ minWidth: '220px', flex: 1 }}>
+          <div style={{ minWidth: 0, flex: 1 }}>
             <b style={{ fontSize: '13.5px', color: '#4a2160' }}>
               ✦ ลิงก์ตรงเฉพาะโค้ดนี้ (เวลาอัปเดตโค้ดใหม่ โพสต์ลิงก์นี้แล้วคนกดจะเด้งมาหน้านี้ทันที ไม่ต้องเลื่อนหา)
             </b>
@@ -1901,7 +1901,7 @@ export default function RubiiHubApp({
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
                 gap: '8px',
                 marginBottom: '10px',
               }}
@@ -2326,10 +2326,11 @@ export default function RubiiHubApp({
               <label className="lbl" htmlFor="subSlugInput">
                 ตั้งชื่อลิงก์เฉพาะโค้ด (โพสต์ลิงก์แล้วเด้งมาทันที)
               </label>
-              <div style={{ display: 'flex', gap: '8px' }}>
+              <div className="slug-input-row" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'stretch' }}>
                 <input
                   id="subSlugInput"
                   className="field sm mono"
+                  style={{ flex: '1 1 180px', minWidth: 0 }}
                   value={submitSlug}
                   onChange={(e) => setSubmitSlug(e.target.value)}
                   placeholder="kael-night-card"
@@ -2527,7 +2528,7 @@ export default function RubiiHubApp({
                         <div
                           style={{
                             display: 'grid',
-                            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
                             gap: '10px',
                           }}
                         >
@@ -2785,7 +2786,7 @@ export default function RubiiHubApp({
                         <div
                           style={{
                             display: 'grid',
-                            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
                             gap: '10px',
                           }}
                         >
@@ -3675,7 +3676,7 @@ export default function RubiiHubApp({
             padding: '24px',
             display: 'grid',
             gap: '20px',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
             alignItems: 'center',
           }}
         >
@@ -3964,7 +3965,7 @@ export default function RubiiHubApp({
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
               gap: '10px',
             }}
           >
@@ -4083,7 +4084,7 @@ export default function RubiiHubApp({
               className="float"
               style={{ width: '84px', height: '84px', objectFit: 'contain' }}
             />
-            <div style={{ flex: 1, minWidth: '220px' }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
               <b className="cute" style={{ fontSize: '17px', color: '#40343F', display: 'block' }}>
                 น้องแพะกำลังจัดชั้นวางตุ๊กตาตัวละครเซ็ตใหม่อยู่น้า ♡
               </b>
