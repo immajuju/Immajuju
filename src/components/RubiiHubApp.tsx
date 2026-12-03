@@ -176,13 +176,21 @@ function buildPreviewSrcDoc(
     bodyContent = `<style>${cleanCss}</style><div class="chat">${t.replace(/\n/g, '<br>')}</div>`;
   }
 
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;min-height:100%}body{display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:${
+  if (code.type === 'card') {
+    return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><style>*,*::before,*::after{box-sizing:border-box}html,body{margin:0;padding:0;width:100%;max-width:100%;min-height:100%;overflow-x:hidden;background:${
+      isDark ? '#160c1f' : '#fff8fc'
+    };color:${
+      isDark ? '#f6eaf5' : '#3a1d4a'
+    };font-family:'IBM Plex Sans Thai',sans-serif}</style></head><body>${bodyContent}</body></html>`;
+  }
+
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><style>*,*::before,*::after{box-sizing:border-box}html,body{margin:0;padding:0;width:100%;max-width:100%;min-height:100%;overflow-x:hidden}body{display:flex;align-items:flex-start;justify-content:center;padding:12px;background:${
     isDark
       ? 'radial-gradient(circle at 30% 10%,#3b1f4f,#160c1f 75%)'
       : 'radial-gradient(circle at 30% 10%,#fff,#f3e2ea 82%)'
   };color:${
     isDark ? '#f6eaf5' : '#3a1d4a'
-  };font-family:'IBM Plex Sans Thai',sans-serif}.chat{width:100%;max-width:440px;padding:16px 18px;border-radius:18px;background:${
+  };font-family:'IBM Plex Sans Thai',sans-serif}.chat{width:100%;max-width:440px;padding:14px 16px;border-radius:18px;background:${
     isDark ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.88)'
   };line-height:1.75;font-size:14px;border:1px solid ${
     isDark ? 'rgba(255,255,255,.14)' : '#ead6e3'
@@ -2252,7 +2260,7 @@ export default function RubiiHubApp({
                   <span className="device-pill" />
                   <span>100% ✦</span>
                 </div>
-                <div className="pv-frame" style={{ borderRadius: 0, border: 0 }}>
+                <div className={`pv-frame ${code.type === 'card' ? 'is-card' : ''}`} style={{ borderRadius: 0, border: 0 }}>
                   <iframe
                     srcDoc={buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar)}
                     sandbox="allow-scripts"
