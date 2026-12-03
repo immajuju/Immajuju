@@ -2435,24 +2435,7 @@ export default function RubiiHubApp({
                       หรือโครงสร้างตาราง)
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    className="jelly sm"
-                    onClick={() => {
-                      const nextIdx = submitTags.length + 1;
-                      setSubmitTags((prev) => [
-                        ...prev,
-                        {
-                          name: `tag${nextIdx}`,
-                          target: 'char',
-                          html: `<div class="tag${nextIdx}-box"><span class="tag${nextIdx}-content">$1</span></div>`,
-                        },
-                      ]);
-                      addToast('＋ เพิ่มแท็กตกแต่งใหม่แล้ว', 'ok');
-                    }}
-                  >
-                    ＋ เพิ่มแท็กตกแต่ง
-                  </button>
+
                 </div>
 
                 <div style={{ display: 'grid', gap: '12px' }}>
@@ -2600,6 +2583,22 @@ export default function RubiiHubApp({
                     );
                   })}
                 </div>
+                <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'flex-start' }}>
+                  <button
+                    type="button"
+                    className="jelly sm"
+                    style={{ width: '100%', justifyContent: 'center' }}
+                    onClick={() => {
+                      setSubmitTags((prev) => [
+                        ...prev,
+                        { name: '', target: 'char', html: '' },
+                      ]);
+                      addToast('＋ เพิ่มช่องแท็กตกแต่งใหม่แล้ว', 'ok');
+                    }}
+                  >
+                    ＋ เพิ่มแท็กตกแต่ง
+                  </button>
+                </div>
               </div>
 
               {/* 2. CSS ส่วนกลาง รวมทุกโค้ด มีคอมเมนต์แยกพาร์ทชัดเจน */}
@@ -2686,28 +2685,7 @@ export default function RubiiHubApp({
                       HTML), นิพจน์ <code>/pattern/flags</code> ช่องเดียว และข้อความแทนที่
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    className="jelly sm"
-                    onClick={() => {
-                      const nextIdx = submitRules.length + 1;
-                      setSubmitRules((prev) => [
-                        ...prev,
-                        {
-                          name: `กฎ Regex #${nextIdx}`,
-                          target: 'char',
-                          searchIn: 'raw_html',
-                          expression: `/<tag${nextIdx}>([\\s\\S]*?)<\\/tag${nextIdx}>/g`,
-                          find: `<tag${nextIdx}>([\\s\\S]*?)<\\/tag${nextIdx}>`,
-                          flags: 'g',
-                          replace: `<div class="tag${nextIdx}-box"><span class="tag${nextIdx}-content">$1</span></div>`,
-                        },
-                      ]);
-                      addToast('＋ เพิ่มกฎ Regex ใหม่แล้ว', 'ok');
-                    }}
-                  >
-                    ＋ เพิ่ม Regex
-                  </button>
+
                 </div>
 
                 <div style={{ display: 'grid', gap: '12px' }}>
@@ -2884,6 +2862,30 @@ export default function RubiiHubApp({
                       </div>
                     );
                   })}
+                </div>
+                <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'flex-start' }}>
+                  <button
+                    type="button"
+                    className="jelly sm"
+                    style={{ width: '100%', justifyContent: 'center' }}
+                    onClick={() => {
+                      setSubmitRules((prev) => [
+                        ...prev,
+                        {
+                          name: '',
+                          target: 'char',
+                          searchIn: 'raw_html',
+                          expression: '',
+                          find: '',
+                          flags: 'g',
+                          replace: '',
+                        },
+                      ]);
+                      addToast('＋ เพิ่มช่อง Regex ใหม่แล้ว', 'ok');
+                    }}
+                  >
+                    ＋ เพิ่ม Regex
+                  </button>
                 </div>
               </div>
 
@@ -3513,13 +3515,7 @@ export default function RubiiHubApp({
               <span className="lbl" style={{ margin: 0 }}>
                 📜 กติกาการใช้งานโค้ดของตัวเอง (เพิ่ม/แก้ไขได้อิสระ)
               </span>
-              <button
-                type="button"
-                className="btn-glass sm"
-                onClick={() => setProfRules((prev) => [...prev, 'กติกาข้อใหม่...'])}
-              >
-                ＋ เพิ่มข้อกติกา
-              </button>
+
             </div>
             <div style={{ display: 'grid', gap: '8px' }}>
               {profRules.map((rule, idx) => (
@@ -3548,6 +3544,16 @@ export default function RubiiHubApp({
                   </button>
                 </div>
               ))}
+            </div>
+            <div style={{ marginTop: '10px' }}>
+              <button
+                type="button"
+                className="btn-glass sm"
+                style={{ width: '100%', justifyContent: 'center' }}
+                onClick={() => setProfRules((prev) => [...prev, ''])}
+              >
+                ＋ เพิ่มข้อกติกา
+              </button>
             </div>
 
             <div

@@ -121,8 +121,8 @@ export const CharacterCardBuilder: React.FC<CharacterCardBuilderProps> = ({
       ...images,
       {
         id: 'img-' + Date.now(),
-        url: ASSETS.goatKiss,
-        caption: `ภาพที่ ${images.length + 1}`,
+        url: '',
+        caption: '',
       },
     ];
     setImages(next);
@@ -267,9 +267,7 @@ export const CharacterCardBuilder: React.FC<CharacterCardBuilderProps> = ({
                   ระบบแปลงลิงก์ ImageKit เป็น WebP ทันที โหลดไวไม่ต้องรอ และสร้างปุ่มเลื่อนรูปในการ์ดให้อัตโนมัติ
                 </p>
               </div>
-              <button type="button" className="jelly sm" onClick={addImageSlot}>
-                ＋ เพิ่มรูปตัวละคร
-              </button>
+
             </div>
 
             <div style={{ display: 'grid', gap: '10px' }}>
@@ -348,6 +346,16 @@ export const CharacterCardBuilder: React.FC<CharacterCardBuilderProps> = ({
                   </button>
                 </div>
               ))}
+            </div>
+            <div style={{ marginTop: '10px' }}>
+              <button
+                type="button"
+                className="jelly sm"
+                style={{ width: '100%', justifyContent: 'center' }}
+                onClick={addImageSlot}
+              >
+                ＋ เพิ่มรูปตัวละคร
+              </button>
             </div>
           </div>
 
@@ -542,9 +550,7 @@ export const CharacterCardBuilder: React.FC<CharacterCardBuilderProps> = ({
               <span className="lbl" style={{ margin: 0 }}>
                 🔗 3. ช่องทางการติดต่อครีเอเตอร์ (แปะลิงก์เพื่อให้ผู้เล่นกดไปได้ทันที)
               </span>
-              <button type="button" className="btn-glass sm" onClick={addContactSlot}>
-                ＋ เพิ่มลิงก์ติดต่อ
-              </button>
+
             </div>
 
             <div style={{ display: 'grid', gap: '8px' }}>
@@ -584,6 +590,16 @@ export const CharacterCardBuilder: React.FC<CharacterCardBuilderProps> = ({
                   </button>
                 </div>
               ))}
+            </div>
+            <div style={{ marginTop: '10px' }}>
+              <button
+                type="button"
+                className="btn-glass sm"
+                style={{ width: '100%', justifyContent: 'center' }}
+                onClick={addContactSlot}
+              >
+                ＋ เพิ่มลิงก์ติดต่อ
+              </button>
             </div>
 
             {/* 1-Click Magic Palette Presets */}
