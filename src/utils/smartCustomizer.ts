@@ -1,4 +1,4 @@
-import type { CodeEntry } from '../data/seedData';
+import type { CodeEntry, CodeVariable, TagItem, RegexRuleItem } from '../data/seedData';
 import { toFastWebp } from './rubiiHelpers';
 
 export interface SmartColorToken {
@@ -356,4 +356,299 @@ export function clearSmartOverridesLocal(slug: string) {
   } catch {
     // ignore
   }
+}
+
+/* ============================================================================
+   PER-CARD CUSTOM BLUEPRINT EXTRACTOR & APPLIER (ตรงตามโค้ดการ์ดนั้นเป๊ะๆ)
+   ============================================================================ */
+
+export const BLUEPRINT_GROUPS = [
+  '🎨 โทนสี',
+  '🖼️ รูปภาพหลัก',
+  '🎀 ภาพตกแต่ง / GIF',
+  '👤 ข้อมูลตัวละคร',
+  '💬 หัวข้อ & ข้อความ',
+  '⚙️ ตั้งค่าอื่นๆ',
+] as const;
+
+export function hasCustomBlueprint(code?: CodeEntry | null): boolean {
+  if (!code || !Array.isArray(code.vars) || code.vars.length === 0) return false;
+  return code.vars.some((v) => Boolean((v.target && v.target.trim()) || (v.group && v.group.trim())));
+}
+
+function stripTagsClean(raw: string): string {
+  return raw
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function extractBlueprintFromRawCode(input: {
+  html?: string;
+  css?: string;
+  prompt?: string;
+  tags?: TagItem[];
+  rules?: RegexRuleItem[];
+  sample?: string;
+}): CodeVariable[] {
+  const html = String(input.html || '');
+  const css = String(input.css || '');
+  const tagsJoined = (input.tags || []).map((t) => t.html || '').join('\n');
+  const rulesJoined = (input.rules || []).map((r) => r.replace || '').join('\n');
+  const fullHtml = `${html}\n${tagsJoined}\n${rulesJoined}`;
+  const allCode = `${css}\n${fullHtml}`;
+
+  const fields: CodeVariable[] = [];
+  const seenTargets = new Set<string>();
+  let keyCounter = 1;
+  const makeKey = (prefix: string) => `${prefix}_${keyCounter++}`;
+
+  // 1) CSS Custom Properties (Theme Colors) — e.g. --pk:#ff4fa3, --siren-red:#ff3b6b, --red:#a5262a
+  const cssVarRe = /(--[a-zA-Z0-9_-]+)\s*:\s*(#[0-9a-fA-F]{3,6})/g;
+  const seenColors = new Set<string>();
+  let m: RegExpExecArray | null;
+  while ((m = cssVarRe.exec(allCode)) !== null) {
+    const varName = m[1];
+    const rawHex = m[2];
+    const norm = normalizeHex6(rawHex);
+    if (!norm || seenColors.has(norm)) continue;
+    if (norm === '#000000' || norm === '#ffffff') continue;
+    seenColors.add(norm);
+    const { label } = classifyHexRole(norm);
+    fields.push({
+      key: makeKey('color'),
+      label: `${label} (${varName})`,
+      type: 'color',
+      value: norm,
+      target: rawHex,
+      group: '🎨 โทนสี',
+    });
+    if (seenColors.size >= 8) break;
+  }
+
+  // Fallback to general hex colors if no CSS variables found
+  if (seenColors.size === 0) {
+    const hexCounts = new Map<string, string>();
+    const hexRe = /#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])/g;
+    while ((m = hexRe.exec(allCode)) !== null) {
+      const norm = normalizeHex6(m[0]);
+      if (!norm || norm === '#000000' || norm === '#ffffff') continue;
+      if (!hexCounts.has(norm)) hexCounts.set(norm, m[0]);
+      if (hexCounts.size >= 6) break;
+    }
+    let cIdx = 1;
+    for (const [norm, rawHex] of hexCounts.entries()) {
+      const { label } = classifyHexRole(norm);
+      fields.push({
+        key: makeKey('color'),
+        label: `${label} #${cIdx++}`,
+        type: 'color',
+        value: norm,
+        target: rawHex,
+        group: '🎨 โทนสี',
+      });
+    }
+  }
+
+  // 2) Images & Decorative GIFs from <img src / data-src> + JS media objects
+  const seenUrls = new Set<string>();
+  const addImageField = (url: string, labelHint: string, isDecoHint = false) => {
+    const cleanUrl = url.trim();
+    if (!cleanUrl || seenUrls.has(cleanUrl)) return;
+    if (/fonts\.googleapis|gstatic\.com/i.test(cleanUrl)) return;
+    seenUrls.add(cleanUrl);
+    const isGifOrDeco =
+      isDecoHint ||
+      /\.gif(\?|$)/i.test(cleanUrl) ||
+      /(sticker|deco|credit|fire|doll|door|truck|airfryer|ext|icon|logo|ลายเซ็น|เปลวไฟ|ตุ๊กตา|ตกแต่ง)/i.test(labelHint);
+    const group = isGifOrDeco ? '🎀 ภาพตกแต่ง / GIF' : '🖼️ รูปภาพหลัก';
+    const countInGroup = fields.filter((f) => f.group === group).length + 1;
+    fields.push({
+      key: makeKey(isGifOrDeco ? 'gif' : 'img'),
+      label: labelHint && labelHint.length >= 2 ? labelHint.slice(0, 48) : `${isGifOrDeco ? 'ภาพตกแต่ง' : 'รูปภาพ'} #${countInGroup}`,
+      type: isGifOrDeco ? 'gif' : 'image',
+      value: cleanUrl,
+      target: cleanUrl,
+      group,
+      placeholder: 'วางลิงก์รูปภาพใหม่ (https://...)',
+    });
+  };
+
+  // Scan <figure> with <img> + optional data-caption / figcaption
+  const figRe = /<figure([^>]*)>([\s\S]*?)<\/figure>/gi;
+  while ((m = figRe.exec(fullHtml)) !== null) {
+    const figAttrs = m[1] || '';
+    const figInner = m[2] || '';
+    const capAttr = figAttrs.match(/data-caption=["']([^"']+)["']/i)?.[1] || '';
+    const figCap = figInner.match(/<figcaption[^>]*>([\s\S]*?)<\/figcaption>/i)?.[1] || '';
+    const imgM = figInner.match(/<img[^>]*(?:src|data-src)=["'](https?:\/\/[^"']+)["'][^>]*>/i);
+    if (imgM) {
+      const alt = imgM[0].match(/alt=["']([^"']*)["']/i)?.[1] || '';
+      const label = stripTagsClean(figCap) || stripTagsClean(capAttr) || stripTagsClean(alt);
+      addImageField(imgM[1], label, /sticker|credit|deco/i.test(figAttrs + figInner));
+    }
+  }
+
+  // Scan all remaining <img> tags (both src and data-src)
+  const imgTagRe = /<img[^>]*(?:src|data-src)=["'](https?:\/\/[^"']+)["'][^>]*>/gi;
+  while ((m = imgTagRe.exec(fullHtml)) !== null) {
+    const tag = m[0];
+    const url = m[1];
+    const alt = tag.match(/alt=["']([^"']*)["']/i)?.[1] || '';
+    const isDeco = /sticker|deco|credit|fire|doll/i.test(tag);
+    addImageField(url, stripTagsClean(alt), isDeco);
+  }
+
+  // Scan JS media maps: "key": "https://...png/jpg/webp/gif"
+  const jsMediaRe = /["']([a-zA-Z0-9_-]{2,28})["']\s*:\s*["'](https?:\/\/[^"']+\.(?:png|jpe?g|webp|gif)(?:\?[^"']*)?)["']/gi;
+  while ((m = jsMediaRe.exec(allCode)) !== null) {
+    const keyName = m[1];
+    const url = m[2];
+    const isDeco = /\.gif(\?|$)/i.test(url) || /(fire|doll|truck|door|ext|airfryer|credit|sticker)/i.test(keyName);
+    addImageField(url, `รูปในสคริปต์ (${keyName})`, isDeco);
+  }
+
+  // Any remaining standalone image URLs (e.g. showimg.link or catbox)
+  const rawImgRe = /https?:\/\/[^\s"'`<>)]+\.(?:png|jpe?g|webp|gif)(?:\?[^\s"'`<>)]*)?/gi;
+  while ((m = rawImgRe.exec(allCode)) !== null) {
+    addImageField(m[0], '', /\.gif(\?|$)/i.test(m[0]));
+  }
+
+  // 3) Character Profile Key-Value Stats
+  const addTextField = (label: string, val: string, group: string, multiline = false) => {
+    const cleanVal = val.trim();
+    if (!cleanVal || cleanVal.length < 1 || cleanVal.length > 260) return;
+    if (seenTargets.has(cleanVal)) return;
+    if (/^https?:\/\//i.test(cleanVal)) return;
+    seenTargets.add(cleanVal);
+    fields.push({
+      key: makeKey('txt'),
+      label: label.slice(0, 46),
+      type: multiline || cleanVal.length > 68 ? 'textarea' : 'text',
+      value: cleanVal,
+      target: cleanVal,
+      group,
+    });
+  };
+
+  // Pattern A: <div class="k">Label</div><div class="v">Value</div> (Dutchmill Strawberry & Neon)
+  const kvDivRe = /<div[^>]*class=["'][^"']*k[^"']*["'][^>]*>([\s\S]*?)<\/div>\s*<div[^>]*class=["'][^"']*v[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi;
+  while ((m = kvDivRe.exec(fullHtml)) !== null) {
+    const k = stripTagsClean(m[1]);
+    const v = stripTagsClean(m[2]);
+    if (k && v) addTextField(k, v, '👤 ข้อมูลตัวละคร');
+  }
+
+  // Pattern B: <div class="dossier-cell"><small>Label</small><strong>Value</strong></div> (Phop)
+  const dossierRe = /<small[^>]*>([\s\S]*?)<\/small>\s*<strong[^>]*>([\s\S]*?)<\/strong>/gi;
+  while ((m = dossierRe.exec(fullHtml)) !== null) {
+    const k = stripTagsClean(m[1]);
+    const v = stripTagsClean(m[2]);
+    if (k && v) addTextField(k, v, '👤 ข้อมูลตัวละคร');
+  }
+
+  // Pattern C: <dt>Label</dt><dd>Value</dd> (Chol 1707)
+  const dtddRe = /<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/gi;
+  while ((m = dtddRe.exec(fullHtml)) !== null) {
+    const k = stripTagsClean(m[1]);
+    const v = stripTagsClean(m[2]);
+    if (k && v) addTextField(k, v, '👤 ข้อมูลตัวละคร');
+  }
+
+  // 4) Titles, Hero Name, Quotes & Bracket Placeholders
+  const titleM = fullHtml.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  if (titleM) {
+    const t = stripTagsClean(titleM[1]);
+    if (t) addTextField('ชื่อหน้าการ์ด (Title)', t, '💬 หัวข้อ & ข้อความ');
+  }
+
+  const h1Re = /<h1[^>]*>([\s\S]*?)<\/h1>/gi;
+  let h1Count = 0;
+  while ((m = h1Re.exec(fullHtml)) !== null && h1Count < 2) {
+    const txt = stripTagsClean(m[1]);
+    if (txt && txt.length >= 2) {
+      h1Count++;
+      addTextField(h1Count === 1 ? 'หัวข้อหลัก (H1)' : `หัวข้อหลัก #${h1Count}`, txt, '💬 หัวข้อ & ข้อความ');
+    }
+  }
+
+  const quoteRe = /<(?:div|p)[^>]*class=["'][^"']*(?:say|bubble|r-first-quote|hero-real|r-fullname)[^"']*["'][^>]*>([\s\S]*?)<\/(?:div|p)>/gi;
+  let qIdx = 0;
+  while ((m = quoteRe.exec(fullHtml)) !== null && qIdx < 6) {
+    const txt = stripTagsClean(m[1]);
+    if (txt && txt.length >= 4) {
+      qIdx++;
+      addTextField(`คำพูด / คำโปรย #${qIdx}`, txt, '💬 หัวข้อ & ข้อความ');
+    }
+  }
+
+  // Bracket placeholders like [ชื่อเล่น], [คำพูด]
+  const bracketRe = /\[([^\[\]
+<>]{1,42})\]/g;
+  let brCount = 0;
+  while ((m = bracketRe.exec(allCode)) !== null && brCount < 10) {
+    const token = m[0];
+    const inner = m[1].trim();
+    if (/^(?:https?:|data:|0-9|a-z|A-Z|\d|\w|\s|\^)/i.test(inner)) continue;
+    brCount++;
+    addTextField(inner, token, '💬 หัวข้อ & ข้อความ');
+  }
+
+  // Special Vault Passcode (const CODE='011269')
+  const codePinM = allCode.match(/const\s+CODE\s*=\s*['"]([0-9A-Za-z]{3,12})['"]/);
+  if (codePinM) {
+    addTextField('รหัสปลดล็อกลับ (Vault Code)', codePinM[1], '⚙️ ตั้งค่าอื่นๆ');
+  }
+
+  return fields;
+}
+
+export function applyBlueprintOverrides(
+  code: CodeEntry,
+  customVals: Record<string, string>
+): CodeEntry {
+  if (!hasCustomBlueprint(code)) return code;
+  const activeVars = (code.vars || []).filter((v) => {
+    const nextVal = customVals[v.key];
+    return typeof nextVal === 'string' && nextVal.trim() !== '' && nextVal !== v.value;
+  });
+  if (activeVars.length === 0) return code;
+
+  const applyStr = (raw?: string, isCss = false): string | undefined => {
+    if (typeof raw !== 'string') return raw;
+    let out = raw;
+    for (const v of activeVars) {
+      const nextVal = customVals[v.key];
+      const targetStr = (v.target || v.value || '').trim();
+      if (!targetStr) continue;
+      if (v.type === 'color') {
+        const re = new RegExp(escapeRegExp(targetStr), 'gi');
+        out = out.replace(re, nextVal);
+      } else if (v.type === 'image' || v.type === 'gif') {
+        const finalUrl = !isCss && /\.gif(\?|$)/i.test(nextVal) ? nextVal : toFastWebp(nextVal);
+        out = out.split(targetStr).join(finalUrl);
+      } else {
+        out = out.split(targetStr).join(nextVal);
+      }
+      // Also replace {{key}} if author used template placeholders
+      if (v.key) {
+        out = out.split(`{{${v.key}}}`).join(nextVal);
+      }
+    }
+    return out;
+  };
+
+  return {
+    ...code,
+    html: applyStr(code.html, false),
+    css: applyStr(code.css, true),
+    prompt: applyStr(code.prompt, false),
+    sample: applyStr(code.sample, false),
+    tags: (code.tags || []).map((t) => ({ ...t, html: applyStr(t.html, false) || t.html })),
+    rules: (code.rules || []).map((r) => ({ ...r, replace: applyStr(r.replace, false) || r.replace })),
+  };
 }

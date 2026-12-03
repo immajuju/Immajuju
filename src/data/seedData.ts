@@ -294,8 +294,11 @@ export const INITIAL_USERS: Record<string, CreatorUser> = {
 export interface CodeVariable {
   key: string;
   label: string;
-  type: 'color' | 'gif' | 'text';
+  type: 'color' | 'gif' | 'text' | 'image' | 'textarea';
   value: string;
+  group?: string;
+  target?: string;
+  placeholder?: string;
 }
 
 export type RubiiMessageTarget = 'char' | 'user' | 'all';

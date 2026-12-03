@@ -52,9 +52,13 @@ import {
   parseRubiiHelperHtml,
 } from '../utils/htmlCodeImporter';
 import {
+  applyBlueprintOverrides,
   applySmartOverrides,
+  BLUEPRINT_GROUPS,
   buildPresetColorPatch,
   clearSmartOverridesLocal,
+  extractBlueprintFromRawCode,
+  hasCustomBlueprint,
   countActiveOverrides,
   EMPTY_SMART_OVERRIDES,
   loadSavedSmartOverrides,
@@ -286,6 +290,8 @@ export default function RubiiHubApp({
   const [customVars, setCustomVars] = useState<Record<string, Record<string, string>>>({});
   const [smartOverrides, setSmartOverrides] = useState<Record<string, SmartOverrides>>({});
   const [smartTab, setSmartTab] = useState<'colors' | 'images' | 'texts'>('colors');
+  const [blueprintFilterGroup, setBlueprintFilterGroup] = useState<string>('all');
+  const [detailBlueprintGroup, setDetailBlueprintGroup] = useState<string>('all');
   const [pvBg, setPvBg] = useState<'dark' | 'light'>('dark');
   const [deviceFrame, setDeviceFrame] = useState<'mobile' | 'ipad' | 'full'>('full');
   const [simUser, setSimUser] = useState<string>('คุณ');
@@ -397,6 +403,8 @@ export default function RubiiHubApp({
     setSubmitTagRegexCss('');
     setSubmitTagRegexPrompt('');
     setSubmitSample('');
+    setSubmitVars([]);
+    setBlueprintFilterGroup('all');
     setSubmitFormResetKey((k) => k + 1);
   };
 
@@ -524,10 +532,7 @@ export default function RubiiHubApp({
       window.location.hash = '#/';
     }
   };
-  const [submitVars, setSubmitVars] = useState<CodeVariable[]>([
-    { key: 'accent', label: 'สีหลัก', type: 'color', value: '#f4b8d4' },
-    { key: 'accent2', label: 'สีรอง', type: 'color', value: '#b9a5dc' },
-  ]);
+  const [submitVars, setSubmitVars] = useState<CodeVariable[]>([]);
 
   const currentUser = useMemo<CreatorUser | null>(() => {
     if (authUserId && users[authUserId]) return users[authUserId];
@@ -769,9 +774,8 @@ export default function RubiiHubApp({
       setSubmitTagRegexPrompt(code.prompt || '');
       setSubmitSample(code.sample || '');
     }
-    if (code.vars && code.vars.length > 0) {
-      setSubmitVars(code.vars);
-    }
+    setSubmitVars(Array.isArray(code.vars) ? code.vars : []);
+    setBlueprintFilterGroup('all');
     addToast(`✎ เปิดโหมดแก้ไขโค้ด "${code.title}" แล้ว`, 'info');
     window.location.hash = '#/submit';
   };
@@ -1782,11 +1786,19 @@ export default function RubiiHubApp({
     const author = users[code.author] || users.ju;
     const typeInfo = CODE_TYPES[code.type];
     const vals = getCodeVars(code);
+    const isBlueprint = hasCustomBlueprint(code);
     const currentOverrides =
       smartOverrides[code.slug] ?? loadSavedSmartOverrides(code.slug);
     const smartScan = scanCodeForSmartCustomize(code, vals);
-    const effectiveCode = applySmartOverrides(code, currentOverrides);
-    const activeEditCount = countActiveOverrides(currentOverrides);
+    const blueprintCode = isBlueprint ? applyBlueprintOverrides(code, vals) : code;
+    const effectiveCode = applySmartOverrides(blueprintCode, currentOverrides);
+    const blueprintEditCount = isBlueprint
+      ? (code.vars || []).filter((v) => {
+          const cur = (customVars[code.slug] || {})[v.key];
+          return typeof cur === 'string' && cur.trim() !== '' && cur !== v.value;
+        }).length
+      : 0;
+    const activeEditCount = blueprintEditCount + countActiveOverrides(currentOverrides);
     const steps = getInstallSteps(effectiveCode, vals);
     const totalCodeChars = steps.reduce(
       (sum, s) => sum + s.boxes.reduce((bSum, b) => bSum + b.content.length, 0),
@@ -2240,6 +2252,283 @@ export default function RubiiHubApp({
               </button>
             </div>
 
+            {isBlueprint ? (
+              (() => {
+                const bpVars = code.vars || [];
+                const bpGroups = Array.from(
+                  new Set(bpVars.map((v) => v.group || '⚙️ ตั้งค่าอื่นๆ'))
+                );
+                const activeGroup =
+                  detailBlueprintGroup !== 'all' && bpGroups.includes(detailBlueprintGroup)
+                    ? detailBlueprintGroup
+                    : 'all';
+                const visibleVars =
+                  activeGroup === 'all'
+                    ? bpVars
+                    : bpVars.filter((v) => (v.group || '⚙️ ตั้งค่าอื่นๆ') === activeGroup);
+                const colorVars = bpVars.filter((v) => v.type === 'color');
+
+                const setBlueprintVal = (key: string, nextVal: string) => {
+                  setCustomVars((prev) => ({
+                    ...prev,
+                    [code.slug]: {
+                      ...(prev[code.slug] || {}),
+                      [key]: nextVal,
+                    },
+                  }));
+                };
+
+                return (
+                  <div style={{ marginTop: '12px', display: 'grid', gap: '12px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                      <span
+                        className="chip"
+                        style={{
+                          fontSize: '12px',
+                          background: 'rgba(185,165,220,.22)',
+                          borderColor: 'rgba(185,165,220,.5)',
+                          cursor: 'default',
+                        }}
+                      >
+                        ✨ ฟอร์มตรงตามการ์ดนี้เป๊ะ ({bpVars.length} ช่อง)
+                      </span>
+                    </div>
+
+                    {/* Dynamic Group Filter Pills matching THIS card's exact categories */}
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className="chip"
+                        aria-pressed={activeGroup === 'all'}
+                        onClick={() => setDetailBlueprintGroup('all')}
+                        style={{
+                          fontSize: '12.5px',
+                          background: activeGroup === 'all' ? 'linear-gradient(135deg,#e9b8c3,#b9a5dc)' : undefined,
+                          color: activeGroup === 'all' ? '#2c172e' : undefined,
+                        }}
+                      >
+                        ทั้งหมด ({bpVars.length})
+                      </button>
+                      {bpGroups.map((g) => {
+                        const cnt = bpVars.filter((v) => (v.group || '⚙️ ตั้งค่าอื่นๆ') === g).length;
+                        return (
+                          <button
+                            key={g}
+                            type="button"
+                            className="chip"
+                            aria-pressed={activeGroup === g}
+                            onClick={() => setDetailBlueprintGroup(g)}
+                            style={{
+                              fontSize: '12.5px',
+                              background: activeGroup === g ? 'linear-gradient(135deg,#e9b8c3,#b9a5dc)' : undefined,
+                              color: activeGroup === g ? '#2c172e' : undefined,
+                            }}
+                          >
+                            {g} ({cnt})
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* 1-Click Theme Presets when card has color fields */}
+                    {colorVars.length > 0 && (activeGroup === 'all' || activeGroup.includes('สี')) && (
+                      <div>
+                        <div className="small muted" style={{ marginBottom: '6px', fontWeight: 700 }}>
+                          เลือกโทนสีสำเร็จรูป (เปลี่ยนครบทุกสีในคลิกเดียว)
+                        </div>
+                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                          {SMART_THEME_PRESETS.map((preset) => (
+                            <button
+                              key={preset.id}
+                              type="button"
+                              className="chip"
+                              style={{ fontSize: '12.5px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                              onClick={() => {
+                                const patch: Record<string, string> = {};
+                                colorVars.forEach((cv, idx) => {
+                                  patch[cv.key] =
+                                    idx === 0
+                                      ? preset.accent
+                                      : idx === 1
+                                      ? preset.accent2
+                                      : idx % 2 === 0
+                                      ? preset.lightBg
+                                      : preset.darkBg;
+                                });
+                                setCustomVars((prev) => ({
+                                  ...prev,
+                                  [code.slug]: {
+                                    ...(prev[code.slug] || {}),
+                                    ...patch,
+                                  },
+                                }));
+                                addToast(`🎨 เปลี่ยนเป็นโทนสี "${preset.label}" แล้ว!`, 'ok');
+                              }}
+                            >
+                              <span
+                                style={{
+                                  width: '12px',
+                                  height: '12px',
+                                  borderRadius: '50%',
+                                  background: `linear-gradient(135deg, ${preset.accent}, ${preset.accent2})`,
+                                  display: 'inline-block',
+                                  border: '1px solid rgba(0,0,0,0.18)',
+                                }}
+                              />
+                              {preset.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Render Blueprint Fields */}
+                    <div style={{ display: 'grid', gap: '10px', maxHeight: '440px', overflowY: 'auto', paddingRight: '2px' }}>
+                      {visibleVars.map((v) => {
+                        const currentVal = (customVars[code.slug] || {})[v.key] ?? v.value;
+                        const isEdited =
+                          typeof (customVars[code.slug] || {})[v.key] === 'string' &&
+                          (customVars[code.slug] || {})[v.key] !== v.value;
+
+                        if (v.type === 'color') {
+                          return (
+                            <div
+                              key={v.key}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '10px',
+                                padding: '8px 10px',
+                                borderRadius: '14px',
+                                background: 'rgba(255,255,255,.48)',
+                                border: '1px solid rgba(90,60,110,.12)',
+                              }}
+                            >
+                              <input
+                                type="color"
+                                value={/^#[0-9a-f]{6}$/i.test(currentVal) ? currentVal : '#f4b8d4'}
+                                onChange={(e) => setBlueprintVal(v.key, e.target.value)}
+                                style={{
+                                  width: '36px',
+                                  height: '36px',
+                                  borderRadius: '10px',
+                                  border: '1px solid rgba(0,0,0,0.15)',
+                                  padding: '2px',
+                                  background: '#fff',
+                                  cursor: 'pointer',
+                                  flexShrink: 0,
+                                }}
+                              />
+                              <div style={{ flex: 1, minWidth: 0 }}>
+                                <div style={{ fontSize: '13px', fontWeight: 700 }}>{v.label}</div>
+                                <div className="muted" style={{ fontSize: '11.5px', fontFamily: 'var(--mono)' }}>
+                                  {currentVal}
+                                </div>
+                              </div>
+                              {isEdited && (
+                                <button
+                                  type="button"
+                                  className="btn-glass sm"
+                                  onClick={() => setBlueprintVal(v.key, v.value)}
+                                >
+                                  ↺
+                                </button>
+                              )}
+                            </div>
+                          );
+                        }
+
+                        if (v.type === 'image' || v.type === 'gif') {
+                          return (
+                            <div
+                              key={v.key}
+                              style={{
+                                display: 'grid',
+                                gridTemplateColumns: '52px 1fr',
+                                gap: '10px',
+                                alignItems: 'center',
+                                padding: '8px 10px',
+                                borderRadius: '14px',
+                                background: 'rgba(255,255,255,.48)',
+                                border: '1px solid rgba(90,60,110,.12)',
+                              }}
+                            >
+                              <img
+                                src={currentVal || v.value}
+                                alt={v.label}
+                                style={{
+                                  width: '52px',
+                                  height: '52px',
+                                  objectFit: 'cover',
+                                  borderRadius: '10px',
+                                  border: '1px solid rgba(90,60,110,.18)',
+                                  background: 'rgba(64,52,63,.12)',
+                                }}
+                              />
+                              <div style={{ minWidth: 0 }}>
+                                <label
+                                  className="small"
+                                  style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, marginBottom: '4px' }}
+                                >
+                                  <span>{v.label}</span>
+                                  <span className="muted" style={{ fontSize: '11px' }}>{v.group || ''}</span>
+                                </label>
+                                <input
+                                  className="field"
+                                  style={{ fontSize: '13px', padding: '7px 10px' }}
+                                  value={isEdited ? currentVal : ''}
+                                  onChange={(e) => setBlueprintVal(v.key, e.target.value || v.value)}
+                                  placeholder={v.placeholder || `วางลิงก์รูปใหม่แทน: ${v.value.slice(0, 38)}...`}
+                                />
+                              </div>
+                            </div>
+                          );
+                        }
+
+                        return (
+                          <div
+                            key={v.key}
+                            style={{
+                              padding: '8px 10px',
+                              borderRadius: '14px',
+                              background: 'rgba(255,255,255,.48)',
+                              border: '1px solid rgba(90,60,110,.12)',
+                            }}
+                          >
+                            <label
+                              className="small"
+                              style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, marginBottom: '4px' }}
+                            >
+                              <span>{v.label}</span>
+                              <span className="muted" style={{ fontSize: '11px' }}>{v.group || ''}</span>
+                            </label>
+                            {v.type === 'textarea' ? (
+                              <textarea
+                                className="field"
+                                rows={2}
+                                style={{ fontSize: '13.5px', padding: '7px 10px' }}
+                                value={isEdited ? currentVal : ''}
+                                onChange={(e) => setBlueprintVal(v.key, e.target.value || v.value)}
+                                placeholder={v.value}
+                              />
+                            ) : (
+                              <input
+                                className="field"
+                                style={{ fontSize: '13.5px', padding: '7px 10px' }}
+                                value={isEdited ? currentVal : ''}
+                                onChange={(e) => setBlueprintVal(v.key, e.target.value || v.value)}
+                                placeholder={v.value}
+                              />
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()
+            ) : (
+              <>
             {/* 3 Universal Tabs: Colors / Images / Texts */}
             <div className="seg" role="tablist" aria-label="หมวดปรับแต่งโค้ด" style={{ marginTop: '12px', width: '100%' }}>
               <button
@@ -2452,6 +2741,8 @@ export default function RubiiHubApp({
                   </p>
                 )}
               </div>
+            )}
+              </>
             )}
           </section>
         </div>
@@ -3561,6 +3852,228 @@ export default function RubiiHubApp({
             </div>
           </section>
         )}
+
+        {/* Per-Card Blueprint Studio: Extract fields from pasted code, rename & categorize */}
+        <section className="paper lace" style={{ marginTop: '18px' }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+            <div>
+              <h2 className="cute" style={{ fontSize: '18.5px', margin: '0 0 3px' }}>
+                ✨ จัดฟอร์มปรับแต่งเฉพาะโค้ดนี้ (ดึงช่องจากโค้ดมาตั้งชื่อ/จัดหมวดเองได้)
+              </h2>
+              <p className="muted small" style={{ margin: 0 }}>
+                กดปุ่มด้านขวาเพื่อดูดสี รูปภาพ ภาพตกแต่ง GIF และข้อมูลตัวละครจากการ์ดนี้มาจัดเป็นฟอร์มเป๊ะๆ · ถ้าไม่ตั้งค่า เว็บจะสแกนอัตโนมัติให้แทนค่ะ
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="jelly sm"
+                onClick={() => {
+                  const extracted = extractBlueprintFromRawCode({
+                    html: submitType === 'card' ? submitHtmlJs : submitStatusHtml,
+                    css: submitType === 'tag_regex' ? submitTagRegexCss : submitGlobalCss,
+                    prompt: submitType === 'tag_regex' ? submitTagRegexPrompt : submitPrompt,
+                    tags: submitTags,
+                    rules: submitRules,
+                    sample: submitSample,
+                  });
+                  if (extracted.length === 0) {
+                    addToast('ยังไม่มีโค้ดให้ดึงช่อง ลองวางโค้ดหรือโยนไฟล์ .html ด้านบนก่อนนะ', 'err');
+                    return;
+                  }
+                  setSubmitVars(extracted);
+                  setBlueprintFilterGroup('all');
+                  addToast(`✨ ดึงช่องจากโค้ดนี้สำเร็จ ${extracted.length} ช่อง! แก้ชื่อหรือจัดหมวดต่อได้เลย`, 'ok');
+                }}
+              >
+                ✨ ดึงช่องจากโค้ดนี้อัตโนมัติ
+              </button>
+              {submitVars.length > 0 && (
+                <button
+                  type="button"
+                  className="btn-glass sm"
+                  onClick={() => {
+                    setSubmitVars([]);
+                    setBlueprintFilterGroup('all');
+                    addToast('ล้างรายการช่องปรับแต่งแล้ว', 'info');
+                  }}
+                >
+                  🗑 ล้างทั้งหมด
+                </button>
+              )}
+            </div>
+          </div>
+
+          {submitVars.length > 0 && (
+            <>
+              {/* Group filter pills inside Studio */}
+              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '12px' }}>
+                <button
+                  type="button"
+                  className="chip"
+                  onClick={() => setBlueprintFilterGroup('all')}
+                  style={{
+                    fontSize: '12px',
+                    background: blueprintFilterGroup === 'all' ? 'linear-gradient(135deg,#e9b8c3,#b9a5dc)' : undefined,
+                    color: blueprintFilterGroup === 'all' ? '#2c172e' : undefined,
+                  }}
+                >
+                  ทั้งหมด ({submitVars.length})
+                </button>
+                {BLUEPRINT_GROUPS.map((g) => {
+                  const cnt = submitVars.filter((v) => (v.group || '⚙️ ตั้งค่าอื่นๆ') === g).length;
+                  if (cnt === 0) return null;
+                  return (
+                    <button
+                      key={g}
+                      type="button"
+                      className="chip"
+                      onClick={() => setBlueprintFilterGroup(g)}
+                      style={{
+                        fontSize: '12px',
+                        background: blueprintFilterGroup === g ? 'linear-gradient(135deg,#e9b8c3,#b9a5dc)' : undefined,
+                        color: blueprintFilterGroup === g ? '#2c172e' : undefined,
+                      }}
+                    >
+                      {g} ({cnt})
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Editable list of blueprint fields */}
+              <div style={{ display: 'grid', gap: '10px', marginTop: '12px', maxHeight: '420px', overflowY: 'auto', paddingRight: '2px' }}>
+                {submitVars.map((v, idx) => {
+                  const g = v.group || '⚙️ ตั้งค่าอื่นๆ';
+                  if (blueprintFilterGroup !== 'all' && g !== blueprintFilterGroup) return null;
+                  const updateField = (patch: Partial<CodeVariable>) => {
+                    setSubmitVars((prev) =>
+                      prev.map((item, i) => (i === idx ? { ...item, ...patch } : item))
+                    );
+                  };
+                  return (
+                    <div
+                      key={`${v.key}-${idx}`}
+                      style={{
+                        padding: '10px 12px',
+                        borderRadius: '14px',
+                        background: 'rgba(255,255,255,.55)',
+                        border: '1px solid rgba(90,60,110,.15)',
+                        display: 'grid',
+                        gap: '8px',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        {(v.type === 'image' || v.type === 'gif') && (
+                          <img
+                            src={v.value}
+                            alt={v.label}
+                            style={{
+                              width: '38px',
+                              height: '38px',
+                              borderRadius: '8px',
+                              objectFit: 'cover',
+                              border: '1px solid rgba(90,60,110,.2)',
+                              flexShrink: 0,
+                            }}
+                          />
+                        )}
+                        {v.type === 'color' && (
+                          <span
+                            style={{
+                              width: '28px',
+                              height: '28px',
+                              borderRadius: '8px',
+                              background: v.value,
+                              border: '1px solid rgba(0,0,0,.2)',
+                              display: 'inline-block',
+                              flexShrink: 0,
+                            }}
+                          />
+                        )}
+                        <input
+                          className="field"
+                          style={{ flex: '1 1 160px', fontSize: '13px', padding: '6px 10px' }}
+                          value={v.label}
+                          onChange={(e) => updateField({ label: e.target.value })}
+                          placeholder="ชื่อช่องที่คนใช้จะเห็น เช่น รูปปก, ชื่อเล่น"
+                        />
+                        <select
+                          className="field"
+                          style={{ flex: '0 1 165px', fontSize: '12.5px', padding: '6px 8px' }}
+                          value={g}
+                          onChange={(e) => updateField({ group: e.target.value })}
+                        >
+                          {BLUEPRINT_GROUPS.map((bg) => (
+                            <option key={bg} value={bg}>
+                              {bg}
+                            </option>
+                          ))}
+                        </select>
+                        <select
+                          className="field"
+                          style={{ flex: '0 1 130px', fontSize: '12.5px', padding: '6px 8px' }}
+                          value={v.type}
+                          onChange={(e) =>
+                            updateField({
+                              type: e.target.value as CodeVariable['type'],
+                            })
+                          }
+                        >
+                          <option value="text">ข้อความสั้น</option>
+                          <option value="textarea">ข้อความยาว</option>
+                          <option value="image">รูปภาพ</option>
+                          <option value="gif">GIF / ตกแต่ง</option>
+                          <option value="color">สีธีม</option>
+                        </select>
+                        <button
+                          type="button"
+                          className="btn-glass sm"
+                          onClick={() =>
+                            setSubmitVars((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          title="ลบช่องนี้"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                      <input
+                        className="field"
+                        style={{ fontSize: '12px', padding: '5px 9px', fontFamily: 'var(--mono)' }}
+                        value={v.target ?? v.value}
+                        onChange={(e) => updateField({ target: e.target.value, value: e.target.value })}
+                        placeholder="คำหรือลิงก์เดิมในโค้ดที่จะถูกแทนที่เมื่อคนใช้กรอกค่าใหม่"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
+
+          {/* + Add Custom Field button placed below list */}
+          <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'flex-start' }}>
+            <button
+              type="button"
+              className="btn-glass sm"
+              onClick={() => {
+                setSubmitVars((prev) => [
+                  ...prev,
+                  {
+                    key: `custom_${Date.now().toString(36)}`,
+                    label: `ช่องปรับแต่งใหม่ #${prev.length + 1}`,
+                    type: 'text',
+                    value: '',
+                    target: '',
+                    group: blueprintFilterGroup !== 'all' ? blueprintFilterGroup : '👤 ข้อมูลตัวละคร',
+                  },
+                ]);
+              }}
+            >
+              + เพิ่มช่องปรับแต่งเอง
+            </button>
+          </div>
+        </section>
 
         <div
           className="glass"
