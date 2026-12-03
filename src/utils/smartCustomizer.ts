@@ -408,7 +408,7 @@ export function extractBlueprintFromRawCode(input: {
   const makeKey = (prefix: string) => `${prefix}_${keyCounter++}`;
 
   // 1) CSS Custom Properties (Theme Colors) — e.g. --pk:#ff4fa3, --siren-red:#ff3b6b, --red:#a5262a
-  const cssVarRe = /(--[a-zA-Z0-9_-]+)\s*:\s*(#[0-9a-fA-F]{3,6})/g;
+  const cssVarRe = /(--[a-zA-Z0-9_-]+)\s*:\s*(#[0-9a-fA-F]{3,6})\b/g;
   const seenColors = new Set<string>();
   let m: RegExpExecArray | null;
   while ((m = cssVarRe.exec(allCode)) !== null) {
@@ -479,13 +479,13 @@ export function extractBlueprintFromRawCode(input: {
   };
 
   // Scan <figure> with <img> + optional data-caption / figcaption
-  const figRe = /<figure([^>]*)>([\s\S]*?)<\/figure>/gi;
+  const figRe = /<figure\b([^>]*)>([\s\S]*?)<\/figure>/gi;
   while ((m = figRe.exec(fullHtml)) !== null) {
     const figAttrs = m[1] || '';
     const figInner = m[2] || '';
     const capAttr = figAttrs.match(/data-caption=["']([^"']+)["']/i)?.[1] || '';
     const figCap = figInner.match(/<figcaption[^>]*>([\s\S]*?)<\/figcaption>/i)?.[1] || '';
-    const imgM = figInner.match(/<img[^>]*(?:src|data-src)=["'](https?:\/\/[^"']+)["'][^>]*>/i);
+    const imgM = figInner.match(/<img\b[^>]*\b(?:src|data-src)=["'](https?:\/\/[^"']+)["'][^>]*>/i);
     if (imgM) {
       const alt = imgM[0].match(/alt=["']([^"']*)["']/i)?.[1] || '';
       const label = stripTagsClean(figCap) || stripTagsClean(capAttr) || stripTagsClean(alt);
@@ -494,7 +494,7 @@ export function extractBlueprintFromRawCode(input: {
   }
 
   // Scan all remaining <img> tags (both src and data-src)
-  const imgTagRe = /<img[^>]*(?:src|data-src)=["'](https?:\/\/[^"']+)["'][^>]*>/gi;
+  const imgTagRe = /<img\b[^>]*\b(?:src|data-src)=["'](https?:\/\/[^"']+)["'][^>]*>/gi;
   while ((m = imgTagRe.exec(fullHtml)) !== null) {
     const tag = m[0];
     const url = m[1];
@@ -536,7 +536,7 @@ export function extractBlueprintFromRawCode(input: {
   };
 
   // Pattern A: <div class="k">Label</div><div class="v">Value</div> (Dutchmill Strawberry & Neon)
-  const kvDivRe = /<div[^>]*class=["'][^"']*k[^"']*["'][^>]*>([\s\S]*?)<\/div>\s*<div[^>]*class=["'][^"']*v[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi;
+  const kvDivRe = /<div\b[^>]*class=["'][^"']*\bk\b[^"']*["'][^>]*>([\s\S]*?)<\/div>\s*<div\b[^>]*class=["'][^"']*\bv\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi;
   while ((m = kvDivRe.exec(fullHtml)) !== null) {
     const k = stripTagsClean(m[1]);
     const v = stripTagsClean(m[2]);
@@ -576,7 +576,7 @@ export function extractBlueprintFromRawCode(input: {
     }
   }
 
-  const quoteRe = /<(?:div|p)[^>]*class=["'][^"']*(?:say|bubble|r-first-quote|hero-real|r-fullname)[^"']*["'][^>]*>([\s\S]*?)<\/(?:div|p)>/gi;
+  const quoteRe = /<(?:div|p)\b[^>]*class=["'][^"']*(?:say|bubble|r-first-quote|hero-real|r-fullname)[^"']*["'][^>]*>([\s\S]*?)<\/(?:div|p)>/gi;
   let qIdx = 0;
   while ((m = quoteRe.exec(fullHtml)) !== null && qIdx < 6) {
     const txt = stripTagsClean(m[1]);
@@ -587,8 +587,7 @@ export function extractBlueprintFromRawCode(input: {
   }
 
   // Bracket placeholders like [ชื่อเล่น], [คำพูด]
-  const bracketRe = /\[([^\[\]
-<>]{1,42})\]/g;
+  const bracketRe = /\[([^\[\]\n<>]{1,42})\]/g;
   let brCount = 0;
   while ((m = bracketRe.exec(allCode)) !== null && brCount < 10) {
     const token = m[0];
