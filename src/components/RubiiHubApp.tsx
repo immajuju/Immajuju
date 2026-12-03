@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState, useCallback} from 'react';
+import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import {
   ACCENT_THEMES,
   ASSETS,
@@ -205,6 +205,72 @@ function timeAgo(ts: number): string {
   if (h < 24) return `${h} ชม.ที่แล้ว`;
   return `${Math.round(h / 24)} วันที่แล้ว`;
 }
+
+
+interface LazyLiveCoverProps {
+  code: CodeEntry;
+  vars: Record<string, string>;
+  themeMode: 'light' | 'dark';
+  simUser: string;
+  simChar: string;
+  title: string;
+  typeIcon: string;
+}
+
+const LazyLiveCover = React.memo(function LazyLiveCover({
+  code,
+  vars,
+  themeMode,
+  simUser,
+  simChar,
+  title,
+  typeIcon,
+}: LazyLiveCoverProps) {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        setInView(entry.isIntersecting);
+      },
+      { rootMargin: '240px 0px', threshold: 0 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  const srcDoc = useMemo(() => {
+    if (!inView) return '';
+    return buildPreviewSrcDoc(code, vars, themeMode, simUser, simChar);
+  }, [inView, code, vars, themeMode, simUser, simChar]);
+
+  return (
+    <div ref={hostRef} className="cover-live-wrap" aria-hidden="true">
+      {inView ? (
+        <iframe
+          className="cover-live-iframe"
+          srcDoc={srcDoc}
+          sandbox="allow-scripts"
+          loading="lazy"
+          tabIndex={-1}
+          title={title}
+        />
+      ) : (
+        <div className="cover-lazy-placeholder">
+          <span className="cover-lazy-icon">{typeIcon}</span>
+        </div>
+      )}
+    </div>
+  );
+});
 
 export default function RubiiHubApp({
   initialUser = null,
@@ -932,31 +998,25 @@ export default function RubiiHubApp({
     const u = users[c.author] || users.ju;
     const t = CODE_TYPES[c.type];
     const inBasket = basketSlugs.has(c.slug);
-    const liveSrcDoc = buildPreviewSrcDoc(
-      c,
-      getCodeVars(c),
-      theme === 'day' ? 'light' : 'dark',
-      simUser,
-      simChar
-    );
+    const cardVars = getCodeVars(c);
     return (
       <article key={c.slug} className={`ccard glass ${big ? 'big pearl' : ''}`}>
         <div
           className="cover"
           style={{ background: c.cover.bg }}
           onClick={() => {
-            window.location.hash = `#/code/${c.slug}`;
+            navigateTo(`#/code/${c.slug}`);
           }}
         >
-          <div className="cover-live-wrap" aria-hidden="true">
-            <iframe
-              className="cover-live-iframe"
-              srcDoc={liveSrcDoc}
-              sandbox="allow-scripts"
-              tabIndex={-1}
-              title={`พรีวิวจริงของโค้ด ${c.title}`}
-            />
-          </div>
+          <LazyLiveCover
+            code={c}
+            vars={cardVars}
+            themeMode={theme === 'day' ? 'light' : 'dark'}
+            simUser={simUser}
+            simChar={simChar}
+            title={`พรีวิวจริงของโค้ด ${c.title}`}
+            typeIcon={t.icon}
+          />
           <span className="type-pill">
             {t.icon} {t.label}
           </span>

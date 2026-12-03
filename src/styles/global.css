@@ -134,8 +134,7 @@ body::after {
     radial-gradient(rgba(215, 190, 164, 0.08) 1px, transparent 2px);
   background-size: 28px 28px, 14px 14px;
   background-position: 0 0, 7px 7px;
-  -webkit-mask-image: linear-gradient(180deg, #000, rgba(0, 0, 0, 0.45) 75%, transparent);
-  mask-image: linear-gradient(180deg, #000, rgba(0, 0, 0, 0.45) 75%, transparent);
+  opacity: 0.55;
 }
 
 img {
@@ -3174,4 +3173,92 @@ pre,
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   cursor: pointer;
+}
+
+
+/* ==========================================================================
+   iPad / iOS Safari Fast-Scroll & GPU Tile Stability Pack (v17)
+   Prevents blank/white checkerboarding when scrolling fast on WebKit
+   ========================================================================== */
+body::before,
+.sky {
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.cover-lazy-placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 30% 25%, rgba(255, 240, 213, 0.18), transparent 60%),
+    linear-gradient(160deg, rgba(64, 52, 63, 0.35), rgba(32, 22, 33, 0.55));
+}
+
+.cover-lazy-icon {
+  font-size: 32px;
+  opacity: 0.62;
+}
+
+.ccard {
+  contain: layout style;
+}
+
+/* On touch / iPad / mobile devices, avoid per-card backdrop-filter GPU readbacks
+   and 60fps main-thread conic-gradient repaints that cause Safari blank flashes */
+@media (hover: none), (max-width: 1180px) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .glass {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: rgba(68, 55, 69, 0.84);
+  }
+
+  [data-theme='day'] .glass {
+    background: rgba(255, 245, 238, 0.92);
+  }
+
+  .btn-glass {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: rgba(78, 63, 79, 0.86);
+  }
+
+  [data-theme='day'] .btn-glass {
+    background: rgba(255, 245, 238, 0.94);
+  }
+
+  /* Keep subtle glass feel on fixed topbar & dock with cheaper 8px blur */
+  .topbar-in,
+  .dock {
+    -webkit-backdrop-filter: blur(8px) !important;
+    backdrop-filter: blur(8px) !important;
+    background: rgba(64, 52, 63, 0.92);
+  }
+
+  [data-theme='day'] .topbar-in,
+  [data-theme='day'] .dock {
+    background: rgba(255, 245, 238, 0.94);
+  }
+
+  /* Stop 60fps main-thread conic-gradient repaint on Safari while keeping pearl border */
+  .pearl::before {
+    animation: none !important;
+  }
+
+  /* Show scrolled cards immediately without opacity-0 fade delay */
+  .ccard {
+    animation: none !important;
+  }
+
+  /* Lighten fixed background star layer during fast momentum scroll */
+  .sky i {
+    text-shadow: none !important;
+    animation-duration: 7s !important;
+  }
 }
