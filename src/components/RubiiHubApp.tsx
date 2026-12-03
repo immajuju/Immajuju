@@ -416,8 +416,12 @@ export default function RubiiHubApp({
     setSubmitDesc(item.desc);
     setSubmitHelps(item.helps.length ? item.helps : ['custom', 'mobile']);
     if (item.type === 'card') {
+      const cleanCss = (item.css || '').replace(/<\/?style[^>]*>/gi, '').trim();
       setSubmitHtmlJs(item.html);
-      setSubmitGlobalCss(item.css);
+      setSubmitGlobalCss(cleanCss);
+      const autoFields = extractBlueprintFromRawCode({ html: item.html, css: cleanCss });
+      setSubmitVars(autoFields);
+      setBlueprintFilterGroup('all');
       setSubmitFormResetKey((k) => k + 1);
     } else if (item.type === 'status_single') {
       setSubmitStatusHtml(item.html);
@@ -3186,19 +3190,164 @@ export default function RubiiHubApp({
           </h2>
 
           {submitType === 'card' && (
-            <CharacterCardBuilder
-              key={submitFormResetKey}
-              htmlJs={submitHtmlJs}
-              globalCss={submitGlobalCss}
-              onUpdateTwoChannels={(nextHtmlJs, nextCss, meta) => {
-                setSubmitHtmlJs(nextHtmlJs);
-                setSubmitGlobalCss(nextCss);
-                if (!submitTitle.trim() && meta.profile.name) {
-                  setSubmitTitle(`การ์ดตัวละคร · ${meta.profile.name}`);
-                }
-              }}
-              onToast={addToast}
-            />
+            <div style={{ display: 'grid', gap: '14px' }}>
+              {/* Creator How-To Guide for Character Card Upload */}
+              <div className="paper lace" style={{ padding: '14px 16px' }}>
+                <div style={{ fontWeight: 700, fontSize: '15px', color: '#4a2160', marginBottom: '6px' }}>
+                  📖 วิธีลงโค้ดการ์ดแนะนำตัวละคร (สำหรับครีเอเตอร์)
+                </div>
+                <ol
+                  className="small"
+                  style={{
+                    margin: 0,
+                    paddingLeft: '20px',
+                    display: 'grid',
+                    gap: '4px',
+                    color: '#5a3b69',
+                    lineHeight: 1.55,
+                  }}
+                >
+                  <li>
+                    เตรียมไฟล์ <code>.html</code> การ์ดตัวละครของคุณ (ที่มี HTML + <code>&lt;style&gt;</code> + <code>&lt;script&gt;</code> รวมอยู่ในไฟล์เดียวได้เลย)
+                  </li>
+                  <li>
+                    แตะปุ่ม <b>📥 อัปโหลดไฟล์ .html การ์ดตัวละคร</b> ด้านล่าง — ระบบจะแยก <b>ช่อง 1 (HTML+JS คำโปรย)</b> และ <b>ช่อง 2 (CSS ส่วนกลาง ตัด &lt;style&gt; ออกอัตโนมัติ)</b> พร้อมดูดช่องสี รูปภาพ ภาพตกแต่ง และข้อมูลตัวละครลงกล่องจัดฟอร์มด้านล่างให้ทันที
+                  </li>
+                  <li>
+                    ตรวจพรีวิวสด + แก้ชื่อช่องหรือจัดหมวดที่อยากให้คนอื่นปรับแก้ก่อนคัดลอก แล้วกด <b>🚀 เผยแพร่โค้ด</b> ได้เลยค่ะ
+                  </li>
+                </ol>
+              </div>
+
+              {/* Main .html Card Upload Box */}
+              <div className="paper">
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+                  <div>
+                    <h3 className="cute" style={{ fontSize: '17px', margin: '0 0 2px' }}>
+                      📥 อัปโหลดไฟล์ .html การ์ดตัวละคร
+                    </h3>
+                    <p className="muted small" style={{ margin: 0 }}>
+                      แยกไฟล์ HTML+JS และ CSS ส่วนกลาง (ไม่มี <code>&lt;style&gt;</code>) + ดึงช่องปรับแต่งให้อัตโนมัติในคลิกเดียว
+                    </p>
+                  </div>
+                  <label className="jelly sm" style={{ cursor: 'pointer', margin: 0 }}>
+                    📥 อัปโหลดไฟล์ .html การ์ดตัวละคร
+                    <input
+                      type="file"
+                      accept=".html,.htm"
+                      style={{ display: 'none' }}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          void file.text().then((rawText) => {
+                            const parsed = parseRubiiHelperHtml(rawText, file.name);
+                            const first = parsed.items[0];
+                            if (!first) {
+                              addToast('อ่านไฟล์ .html ไม่สำเร็จ ลองเช็กไฟล์อีกครั้งนะ', 'err');
+                              return;
+                            }
+                            const cleanCss = (first.css || '').replace(/<\/?style[^>]*>/gi, '').trim();
+                            setSubmitType('card');
+                            if (!submitTitle.trim()) setSubmitTitle(first.title);
+                            if (!submitSlug.trim()) setSubmitSlug(first.slug);
+                            if (!submitDesc.trim()) setSubmitDesc(first.desc);
+                            setSubmitHtmlJs(first.html);
+                            setSubmitGlobalCss(cleanCss);
+                            const autoFields = extractBlueprintFromRawCode({
+                              html: first.html,
+                              css: cleanCss,
+                            });
+                            setSubmitVars(autoFields);
+                            setBlueprintFilterGroup('all');
+                            addToast(
+                              `✨ แยกไฟล์ HTML+JS / CSS ส่วนกลาง และดึงช่องปรับแต่ง ${autoFields.length} ช่องเรียบร้อย!`,
+                              'ok'
+                            );
+                          });
+                        }
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                </div>
+
+                {/* Live Split Status Pills */}
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '12px' }}>
+                  <span className="chip" style={{ fontSize: '12px', cursor: 'default' }}>
+                    {submitHtmlJs.trim()
+                      ? `✓ ช่อง 1 HTML+JS: ${submitHtmlJs.length.toLocaleString()} ตัวอักษร`
+                      : '○ ช่อง 1 HTML+JS: รออัปโหลดไฟล์ .html'}
+                  </span>
+                  <span className="chip" style={{ fontSize: '12px', cursor: 'default' }}>
+                    {submitGlobalCss.trim()
+                      ? `✓ ช่อง 2 CSS ส่วนกลาง (ไม่มี <style>): ${submitGlobalCss.length.toLocaleString()} ตัวอักษร`
+                      : '○ ช่อง 2 CSS ส่วนกลาง: รออัปโหลดไฟล์ .html'}
+                  </span>
+                  <span className="chip" style={{ fontSize: '12px', cursor: 'default' }}>
+                    {submitVars.length > 0
+                      ? `✨ ดึงช่องปรับแต่งแล้ว ${submitVars.length} ช่อง`
+                      : '○ ยังไม่ได้ดึงช่องปรับแต่ง'}
+                  </span>
+                </div>
+
+                {/* Separated 2-Channel Code Preview & Quick Copy / Edit */}
+                {(submitHtmlJs.trim() || submitGlobalCss.trim()) && (
+                  <div className="split" style={{ marginTop: '14px' }}>
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '4px' }}>
+                        <label className="lbl" style={{ margin: 0 }}>
+                          ช่องที่ 1 · HTML + JS (สำหรับวางในช่องคำโปรย)
+                        </label>
+                        <button
+                          type="button"
+                          className="btn-glass sm"
+                          onClick={() =>
+                            handleCopyText(submitHtmlJs, '✓ คัดลอกช่องที่ 1 (HTML + JS) แล้ว!')
+                          }
+                        >
+                          ⧉ คัดลอก
+                        </button>
+                      </div>
+                      <textarea
+                        className="field mono"
+                        rows={7}
+                        value={submitHtmlJs}
+                        onChange={(e) => setSubmitHtmlJs(e.target.value)}
+                        placeholder="โค้ด HTML + JS ที่แยกออกมาจะแสดงที่นี่..."
+                      />
+                    </div>
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '4px' }}>
+                        <label className="lbl" style={{ margin: 0 }}>
+                          ช่องที่ 2 · CSS ส่วนกลาง (ตัด &lt;style&gt; ออกแล้ว)
+                        </label>
+                        <button
+                          type="button"
+                          className="btn-glass sm"
+                          onClick={() =>
+                            handleCopyText(
+                              submitGlobalCss.replace(/<\/?style[^>]*>/gi, ''),
+                              '✓ คัดลอกช่องที่ 2 (CSS ส่วนกลาง ไม่มี <style>) แล้ว!'
+                            )
+                          }
+                        >
+                          ⧉ คัดลอก
+                        </button>
+                      </div>
+                      <textarea
+                        className="field mono"
+                        rows={7}
+                        value={submitGlobalCss}
+                        onChange={(e) =>
+                          setSubmitGlobalCss(e.target.value.replace(/<\/?style[^>]*>/gi, ''))
+                        }
+                        placeholder="โค้ด CSS ส่วนกลาง (ไม่มีแท็ก <style>) จะแสดงที่นี่..."
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
           )}
 
           {submitType === 'status_single' && (

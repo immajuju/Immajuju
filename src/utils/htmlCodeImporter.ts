@@ -165,9 +165,10 @@ export function parseRubiiHelperHtml(htmlText: string, filename = ''): HtmlImpor
     return '';
   });
 
+  const fontLinks = (raw.match(/<link[^>]*fonts\.googleapis\.com[^>]*>/gi) || []).join('\n');
   const bodyMatch = stripped.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
   if (bodyMatch?.[1]) {
-    stripped = bodyMatch[1].trim();
+    stripped = (fontLinks ? fontLinks + '\n' : '') + bodyMatch[1].trim();
   } else {
     stripped = stripped
       .replace(/<!doctype[^>]*>/gi, '')
