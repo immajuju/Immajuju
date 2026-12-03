@@ -35,20 +35,27 @@ export const CharacterCardBuilder: React.FC<CharacterCardBuilderProps> = ({
   onToast,
 }) => {
   const [builderMode, setBuilderMode] = useState<'wizard' | 'raw'>('wizard');
-  const [rawMasterInput, setRawMasterInput] = useState<string>(DEFAULT_MASTER_PROFILE_RAW);
-  const [profile, setProfile] = useState<ParsedMasterProfile>(() =>
-    parseMasterProfileText(DEFAULT_MASTER_PROFILE_RAW)
-  );
+  const [rawMasterInput, setRawMasterInput] = useState<string>('');
+  const [profile, setProfile] = useState<ParsedMasterProfile>(() => ({
+    name: '',
+    age: '',
+    heightWeight: '',
+    gender: '',
+    species: '',
+    mbti: '',
+    occupation: '',
+    personality: '',
+    likes: '',
+    dislikes: '',
+    backstory: '',
+    extraTags: [],
+  }));
   const [images, setImages] = useState<CharacterImageItem[]>([
-    { id: 'img-1', url: ASSETS.juStar, caption: 'ร่างห้องสมุดรัตติกาล' },
-    { id: 'img-2', url: ASSETS.juBook, caption: 'คืนจันทร์เต็มดวง' },
+    { id: 'img-1', url: '', caption: '' },
   ]);
-  const [creatorNote, setCreatorNote] = useState<string>(
-    'ขอบคุณที่แวะมาเล่นกับน้องคาเอลนะคะ ถ้าชอบบอทแนวนี้ แวะไปคุยหรือส่องบอทตัวอื่นของจูได้ตามลิงก์ด้านล่างเลยน้า ♡'
-  );
+  const [creatorNote, setCreatorNote] = useState<string>('');
   const [contacts, setContacts] = useState<ContactLinkItem[]>([
-    { id: 'ct-1', label: 'FB : Immajuju JU', url: 'https://www.facebook.com/profile.php?id=61595230921945' },
-    { id: 'ct-2', label: 'แท็กบ้าน #immajuju', url: 'https://s.rubii.ai/uzrM9wUj' },
+    { id: 'ct-1', label: '', url: '' },
   ]);
   const [cardTheme, setCardTheme] = useState<'dark-coquette' | 'ivory-lace'>('dark-coquette');
   const [accentColor, setAccentColor] = useState<string>('#f4b8d4');
@@ -282,19 +289,38 @@ export const CharacterCardBuilder: React.FC<CharacterCardBuilderProps> = ({
                     minWidth: 0,
                   }}
                 >
-                  <img
-                    src={toFastWebp(img.url)}
-                    alt={img.caption || `รูปที่ ${idx + 1}`}
-                    loading="eager"
-                    style={{
-                      width: '64px',
-                      height: '64px',
-                      borderRadius: '14px',
-                      objectFit: 'cover',
-                      objectPosition: 'center top',
-                      border: '2px solid #ead7e6',
-                    }}
-                  />
+                  {img.url.trim() ? (
+                    <img
+                      src={toFastWebp(img.url)}
+                      alt={img.caption || `รูปที่ ${idx + 1}`}
+                      loading="eager"
+                      style={{
+                        width: '56px',
+                        height: '56px',
+                        borderRadius: '14px',
+                        objectFit: 'cover',
+                        objectPosition: 'center top',
+                        border: '2px solid #ead7e6',
+                      }}
+                    />
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        width: '56px',
+                        height: '56px',
+                        borderRadius: '14px',
+                        display: 'grid',
+                        placeItems: 'center',
+                        background: '#f7eef5',
+                        border: '1.5px dashed #d7bfd3',
+                        color: '#9a7b97',
+                        fontSize: '20px',
+                      }}
+                    >
+                      🖼
+                    </div>
+                  )}
                   <div style={{ display: 'grid', gap: '6px', minWidth: 0 }}>
                     <input
                       className="field sm"
@@ -782,6 +808,12 @@ export const CharacterCardBuilder: React.FC<CharacterCardBuilderProps> = ({
             className="field mono"
             rows={12}
             spellCheck={false}
+            placeholder={'วางโค้ดช่องที่ 1 (HTML + JS คำโปรย) ที่นี่...
+ตัวอย่าง:
+<div class="my-card">
+  <h3>ชื่อตัวละคร</h3>
+  <p>คำโปรยแนะนำตัวละคร...</p>
+</div>'}
             value={htmlJs}
             onChange={(e) =>
               onUpdateTwoChannels(e.target.value, globalCss, {
@@ -819,6 +851,13 @@ export const CharacterCardBuilder: React.FC<CharacterCardBuilderProps> = ({
             className="field mono"
             rows={12}
             spellCheck={false}
+            placeholder={'วางโค้ดช่องที่ 2 (CSS ส่วนกลาง ห้ามใส่ <style>) ที่นี่...
+ตัวอย่าง:
+.my-card {
+  border-radius: 18px;
+  padding: 16px;
+  background: rgba(36, 20, 48, 0.9);
+}'}
             value={globalCss}
             onChange={(e) =>
               onUpdateTwoChannels(htmlJs, e.target.value.replace(/<\/?style[^>]*>/gi, ''), {

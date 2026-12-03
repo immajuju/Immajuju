@@ -337,107 +337,46 @@ export default function RubiiHubApp({
     });
   }, []);
 
+  const [submitFormResetKey, setSubmitFormResetKey] = useState<number>(0);
   const [submitType, setSubmitType] = useState<CodeCategoryType>('card');
   const [submitTitle, setSubmitTitle] = useState<string>('');
-  const [submitSlug, setSubmitSlug] = useState<string>('kael-night-card');
+  const [submitSlug, setSubmitSlug] = useState<string>('');
   const [submitDesc, setSubmitDesc] = useState<string>('');
   const [submitHelps, setSubmitHelps] = useState<string[]>(['beginner', 'custom', 'mobile']);
   const [submitPinned, setSubmitPinned] = useState<boolean>(false);
-  const [submitHtmlJs, setSubmitHtmlJs] = useState<string>(initialCardGenerated.htmlJs);
-  const [submitGlobalCss, setSubmitGlobalCss] = useState<string>(initialCardGenerated.globalCss);
-  const [submitPrompt, setSubmitPrompt] = useState<string>(
-    'ปิดท้ายทุกข้อความด้วยกล่องสถานะด้านล่าง\nเติม [ ] ให้ตรงเนื้อเรื่อง ห้ามใส่ ``` ครอบโค้ด\n\n[รูปแบบสถานะ]'
-  );
-  const [submitStatusHtml, setSubmitStatusHtml] = useState<string>(
-    `<div style="padding:12px 14px;border-radius:16px;border:1.5px solid {{accent}};background:#2a1638;color:#fbeef6;font-family:sans-serif;font-size:13px;line-height:1.8">\n<b style="color:{{accent}}">{{name}} · status</b><br>\n📍 สถานที่: [สถานที่]<br>\n💭 ความคิด: [ความคิด]\n</div>`
-  );
+  const [submitHtmlJs, setSubmitHtmlJs] = useState<string>('');
+  const [submitGlobalCss, setSubmitGlobalCss] = useState<string>('');
+  const [submitPrompt, setSubmitPrompt] = useState<string>('');
+  const [submitStatusHtml, setSubmitStatusHtml] = useState<string>('');
   const [submitTags, setSubmitTags] = useState<TagItem[]>([
-    {
-      name: 'ponyo',
-      target: 'char',
-      html: '<div class="ponyo-wrap"><div class="ponyo-box"><span class="ponyo-body">$1</span></div></div>',
-    },
-    {
-      name: 'whisper',
-      target: 'all',
-      html: '<div class="whisper-pill"><span class="whisper-ic">✦</span><span class="whisper-txt">$1</span></div>',
-    },
+    { name: '', target: 'char', html: '' },
   ]);
   const [submitRules, setSubmitRules] = useState<RegexRuleItem[]>([
-    {
-      name: 'แปลงแท็ก <ponyo>',
-      target: 'char',
-      searchIn: 'raw_html',
-      expression: '/<ponyo>([\\s\\S]*?)<\\/ponyo>/g',
-      find: '<ponyo>([\\s\\S]*?)<\\/ponyo>',
-      replace: '<div class="ponyo-wrap"><div class="ponyo-box"><span class="ponyo-body">$1</span></div></div>',
-      flags: 'g',
-    },
-    {
-      name: 'ไฮไลต์คำพูดในเครื่องหมาย “...”',
-      target: 'char',
-      searchIn: 'display_text',
-      expression: '/“([^”]+)”/g',
-      find: '“([^”]+)”',
-      replace: '<span class="dlg-quote">“$1”</span>',
-      flags: 'g',
-    },
+    { name: '', target: 'char', searchIn: 'raw_html', expression: '', find: '', replace: '', flags: 'g' },
   ]);
-  const [submitTagRegexCss, setSubmitTagRegexCss] = useState<string>(
-    `/* =========================================================
- * [CSS ส่วนกลางรวมทุกโค้ด · มีคอมเมนต์แยกพาร์ทชัดเจน]
- * วางในเมนู: สไตล์และ Regex → CSS ส่วนกลาง (ห้ามใส่ <style>)
- * ========================================================= */
+  const [submitTagRegexCss, setSubmitTagRegexCss] = useState<string>('');
+  const [submitTagRegexPrompt, setSubmitTagRegexPrompt] = useState<string>('');
+  const [submitSample, setSubmitSample] = useState<string>('');
 
-/* ===== [พาร์ทที่ 1: แท็กตกแต่ง <ponyo> บับเบิลคำพูด] ===== */
-.ponyo-wrap {
-  margin: 8px 0;
-  padding: 3px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, {{accent}}, {{accent2}});
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
-}
-.ponyo-box {
-  background: rgba(255, 250, 253, 0.96);
-  color: #3a1d4a;
-  padding: 12px 15px;
-  border-radius: 15px;
-  line-height: 1.75;
-}
-.ponyo-body {
-  display: block;
-}
-
-/* ===== [พาร์ทที่ 2: แท็กตกแต่ง <whisper> ข้อความกระซิบ] ===== */
-.whisper-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 4px 0;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(185, 165, 220, 0.18);
-  border: 1px dashed {{accent}};
-  color: #f6eaf5;
-  font-size: 13px;
-}
-
-/* ===== [พาร์ทที่ 3: Regex ไฮไลต์คำพูด “...”] ===== */
-.dlg-quote {
-  color: {{accent}};
-  font-weight: 600;
-}`
-  );
-  const [submitTagRegexPrompt, setSubmitTagRegexPrompt] = useState<string>(
-    `[คำสั่งหลังบ้านใช้คู่กับระบบแท็กตกแต่งและ Regex]
-1. เมื่อตัวละครพูดประโยคสำคัญ ให้ครอบข้อความด้วยแท็ก <ponyo>ข้อความ</ponyo>
-2. เมื่อมีเสียงกระซิบหรือความคิดสั้น ๆ ให้ครอบด้วยแท็ก <whisper>ข้อความ</whisper>
-3. บทพูดทั่วไปให้ใช้เครื่องหมาย “...” เพื่อให้ Regex ไฮไลต์สีคำพูดอัตโนมัติ
-4. ห้ามใส่ \`\`\`html ครอบแท็ก ให้พิมพ์แท็กปนในเนื้อหาตอบกลับตามปกติ`
-  );
-  const [submitSample, setSubmitSample] = useState<string>(
-    '{{char}} ยิ้มมุมปาก “ยินดีต้อนรับสู่ห้องสมุดเวทมนตร์นะ {{user}}”\n<ponyo>คืนนี้ลองเลือกโค้ดที่ชอบจากหน้ารวมได้เลยนะ ♡</ponyo>\n<whisper>กระซิบเบา ๆ ข้างหู</whisper>'
-  );
+  const resetSubmitForm = () => {
+    setEditingCodeSlug(null);
+    setSubmitTitle('');
+    setSubmitSlug('');
+    setSubmitDesc('');
+    setSubmitPinned(false);
+    setSubmitHtmlJs('');
+    setSubmitGlobalCss('');
+    setSubmitPrompt('');
+    setSubmitStatusHtml('');
+    setSubmitTags([{ name: '', target: 'char', html: '' }]);
+    setSubmitRules([
+      { name: '', target: 'char', searchIn: 'raw_html', expression: '', find: '', replace: '', flags: 'g' },
+    ]);
+    setSubmitTagRegexCss('');
+    setSubmitTagRegexPrompt('');
+    setSubmitSample('');
+    setSubmitFormResetKey((k) => k + 1);
+  };
   const [submitVars, setSubmitVars] = useState<CodeVariable[]>([
     { key: 'accent', label: 'สีหลัก', type: 'color', value: '#f4b8d4' },
     { key: 'accent2', label: 'สีรอง', type: 'color', value: '#b9a5dc' },
@@ -1018,6 +957,7 @@ export default function RubiiHubApp({
         }
       }
       for (const r of submitRules) {
+        if (!r.name.trim() && !(r.expression || '').trim() && !r.find.trim() && !r.replace.trim()) continue;
         const expr = r.expression || formatSingleBoxRegex(r.find, r.flags || 'g');
         const parsed = parseSingleBoxRegex(expr);
         if (!parsed.valid) {
@@ -1041,7 +981,11 @@ export default function RubiiHubApp({
           (submitSlug.trim() || 'code') + '-' + Math.random().toString(36).slice(2, 6)
         );
 
-    const normalizedRules: RegexRuleItem[] = submitRules.map((r) => {
+    const nonEmptyTags = submitTags.filter((tg) => tg.name.trim() || tg.html.trim());
+    const nonEmptyRules = submitRules.filter(
+      (r) => r.name.trim() || (r.expression || '').trim() || r.find.trim() || r.replace.trim()
+    );
+    const normalizedRules: RegexRuleItem[] = nonEmptyRules.map((r) => {
       const expr = r.expression || formatSingleBoxRegex(r.find, r.flags || 'g');
       const parsed = parseSingleBoxRegex(expr);
       return {
@@ -1091,7 +1035,7 @@ export default function RubiiHubApp({
           ? submitTagRegexCss.replace(/<\/?style[^>]*>/gi, '')
           : submitGlobalCss,
       prompt: submitType === 'tag_regex' ? submitTagRegexPrompt : submitPrompt,
-      tags: submitTags,
+      tags: nonEmptyTags,
       rules: normalizedRules,
       sample: submitSample,
       fillers: existingItem?.fillers || {
@@ -1115,7 +1059,7 @@ export default function RubiiHubApp({
         }
       });
     }
-    setEditingCodeSlug(null);
+    resetSubmitForm();
     setJumpHighlightSlug(cleanSlug);
     if (!calm) {
       setShowUploadFx(true);
@@ -2298,9 +2242,21 @@ export default function RubiiHubApp({
             <span>สร้างโค้ด / ลงผลงานใหม่</span>
           </div>
         </div>
-        <p className="lead" style={{ marginTop: '6px' }}>
-          สลับเลือกได้ทั้ง 3 ประเภท · สำหรับการ์ดแนะนำตัวละคร กรอกข้อมูลแล้วระบบแยกโค้ด 2 ช่องให้ทันที
-        </p>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap', marginTop: '6px' }}>
+          <p className="lead" style={{ margin: 0 }}>
+            สลับเลือกได้ทั้ง 3 ประเภท · ทุกช่องเริ่มว่างพร้อมเงาตัวอย่าง วางโค้ดทับได้ทันที
+          </p>
+          <button
+            type="button"
+            className="btn-glass sm"
+            onClick={() => {
+              resetSubmitForm();
+              addToast('🧹 ล้างช่องกรอกทั้งหมดเรียบร้อยแล้ว', 'info');
+            }}
+          >
+            🧹 ล้างช่องทั้งหมด
+          </button>
+        </div>
 
         {/* Section 1: Pick 3 Code Types */}
         <section style={{ marginTop: '18px' }}>
@@ -2402,6 +2358,7 @@ export default function RubiiHubApp({
 
           {submitType === 'card' && (
             <CharacterCardBuilder
+              key={submitFormResetKey}
               htmlJs={submitHtmlJs}
               globalCss={submitGlobalCss}
               onUpdateTwoChannels={(nextHtmlJs, nextCss, meta) => {
@@ -2427,6 +2384,12 @@ export default function RubiiHubApp({
                   rows={8}
                   value={submitStatusHtml}
                   onChange={(e) => setSubmitStatusHtml(e.target.value)}
+                  placeholder={'วางโค้ด HTML สถานะก้อนเดียวที่นี่...
+ตัวอย่าง:
+<div style="padding:12px;border-radius:16px;background:#2a1638;color:#fbeef6">
+  <b>{{char}} · Status</b><br>
+  📍 สถานที่: [สถานที่]
+</div>'}
                 />
                 <label className="lbl">คำสั่งหลังบ้าน (Prompt)</label>
                 <textarea
@@ -2434,6 +2397,9 @@ export default function RubiiHubApp({
                   rows={6}
                   value={submitPrompt}
                   onChange={(e) => setSubmitPrompt(e.target.value)}
+                  placeholder={'วางคำสั่งหลังบ้าน (Prompt) ที่นี่...
+ตัวอย่าง:
+ปิดท้ายทุกข้อความด้วยกล่องสถานะด้านล่าง เติม [ ] ให้ตรงเนื้อเรื่อง ห้ามใส่ ``` ครอบโค้ด'}
                 />
               </div>
               <div className="glass" style={{ padding: '16px' }}>
@@ -2979,6 +2945,8 @@ export default function RubiiHubApp({
                     rows={3}
                     value={submitSample}
                     onChange={(e) => setSubmitSample(e.target.value)}
+                    placeholder={'ตัวอย่างข้อความจำลองแชทสำหรับพรีวิวสด...
+เช่น {{char}} ยิ้มมุมปาก “ยินดีต้อนรับ {{user}}” <ponyo>ข้อความในแท็ก</ponyo>'}
                   />
                 </div>
 
