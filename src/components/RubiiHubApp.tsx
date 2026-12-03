@@ -5712,20 +5712,20 @@ export default function RubiiHubApp({
                   left: `${10 + ((i * 19) % 80)}%`,
                   top: `${8 + ((i * 23) % 75)}%`,
                   animationDelay: `${i * 90}ms`,
-                  color: i % 2 === 0 ? '#FFF0D5' : '#C8B5D1',
+                  color: i % 2 === 0 ? '#D88AA8' : '#9B7DB8',
                 }}
               >
                 {i % 2 === 0 ? '✦' : '★'}
               </span>
             ))}
             <img src={ASSETS.juStar} alt="จิบิจูถือดาวฉลองลงโค้ดสำเร็จ" />
-            <span className="cinzel-kicker" style={{ color: '#FFF0D5' }}>
+            <span className="cinzel-kicker" style={{ color: '#9A637C', fontWeight: 700 }}>
               SPELLBOOK UPDATED · NEW CODE ADDED
             </span>
-            <h3 className="cute" style={{ margin: '4px 0 6px', fontSize: '22px', color: '#FFF5EE' }}>
+            <h3 className="cute" style={{ margin: '4px 0 6px', fontSize: '21px', color: '#3A1F3E' }}>
               เย้! โค้ดใหม่ถูกเก็บเข้าห้องสมุดแล้ว ♡
             </h3>
-            <p style={{ margin: 0, fontSize: '14px', color: '#DDD2E4' }}>
+            <p style={{ margin: 0, fontSize: '14px', color: '#6B526E', fontWeight: 500 }}>
               เติมเวทมนตร์ให้ห้องสมุดอีกหนึ่งชิ้น!
             </p>
           </div>
