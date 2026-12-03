@@ -250,10 +250,11 @@ export default function RubiiHubApp({
     }
     return baseUsers;
   });
-  const [codes, setCodes] = useState<CodeEntry[]>(INITIAL_CODES);
-  const [comments, setComments] = useState<Record<string, CommentItem[]>>(INITIAL_COMMENTS);
-  const [requests, setRequests] = useState<RequestBoardItem[]>(INITIAL_REQUESTS);
-  const [notifs, setNotifs] = useState<NotificationItem[]>(INITIAL_NOTIFS);
+  const [codes, setCodes] = useState<CodeEntry[]>([]);
+  const [comments, setComments] = useState<Record<string, CommentItem[]>>({});
+  const [requests, setRequests] = useState<RequestBoardItem[]>([]);
+  const [notifs, setNotifs] = useState<NotificationItem[]>([]);
+  const [isHydrating, setIsHydrating] = useState<boolean>(true);
   const [notifOpen, setNotifOpen] = useState<boolean>(false);
   const [acctOpen, setAcctOpen] = useState<boolean>(false);
 
@@ -270,10 +271,10 @@ export default function RubiiHubApp({
   const [filterBeginner, setFilterBeginner] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortMode, setSortMode] = useState<'new' | 'pop'>('new');
-  const [likedSlugs, setLikedSlugs] = useState<Set<string>>(() => new Set(['ponyo-bubble']));
-  const [savedSlugs, setSavedSlugs] = useState<Set<string>>(() => new Set(['fairy-heartbeat-status']));
+  const [likedSlugs, setLikedSlugs] = useState<Set<string>>(() => new Set());
+  const [savedSlugs, setSavedSlugs] = useState<Set<string>>(() => new Set());
   const [firedSlugs, setFiredSlugs] = useState<Set<string>>(() => new Set());
-  const [votedReqs, setVotedReqs] = useState<Set<string>>(() => new Set(['r2']));
+  const [votedReqs, setVotedReqs] = useState<Set<string>>(() => new Set());
   const [reqFilter, setReqFilter] = useState<'all' | RequestStatusType>('all');
 
   // Customizer & Device Simulator state
@@ -286,9 +287,7 @@ export default function RubiiHubApp({
   const [simChar, setSimChar] = useState<string>('Kael Noctis');
 
   // Magic Combo Basket (Multi-Code CSS & Prompt Bundler)
-  const [basketSlugs, setBasketSlugs] = useState<Set<string>>(
-    () => new Set(['moonlit-profile-card', 'ponyo-bubble'])
-  );
+  const [basketSlugs, setBasketSlugs] = useState<Set<string>>(() => new Set());
   const [basketOpen, setBasketOpen] = useState<boolean>(false);
 
   // Interactive Rubii Code Doctor standalone state (#/doctor)
@@ -403,31 +402,28 @@ export default function RubiiHubApp({
     return null;
   }, [authUserId, role, users]);
 
-  // Hydrate live Supabase data on client mount
+  // Hydrate strictly live Supabase data on client mount (no demo starter codes)
   useEffect(() => {
     let active = true;
-    fetchHubSnapshot(authUserId).then((snap) => {
-      if (!active || !snap) return;
-      setUsers((prev) => ({ ...prev, ...snap.users }));
-      setCodeIdBySlug(snap.codeIdBySlug);
-      if (snap.codes.length > 0) {
-        const dbSlugs = new Set(snap.codes.map((c) => c.slug));
-        setCodes([...snap.codes, ...INITIAL_CODES.filter((c) => !dbSlugs.has(c.slug))]);
-      }
-      if (Object.keys(snap.comments).length > 0) {
-        setComments((prev) => ({ ...prev, ...snap.comments }));
-      }
-      if (snap.requests.length > 0) {
-        setRequests([...snap.requests, ...INITIAL_REQUESTS]);
-      }
-      if (authUserId) {
-        setNotifs(snap.notifs);
-        setLikedSlugs(new Set(snap.likedSlugs));
-        setSavedSlugs(new Set(snap.savedSlugs));
-        setFiredSlugs(new Set(snap.firedSlugs));
-        setVotedReqs(new Set(snap.votedReqIds));
-      }
-    });
+    fetchHubSnapshot(authUserId)
+      .then((snap) => {
+        if (!active || !snap) return;
+        setUsers((prev) => ({ ...prev, ...snap.users }));
+        setCodeIdBySlug(snap.codeIdBySlug);
+        setCodes(snap.codes);
+        setComments(snap.comments);
+        setRequests(snap.requests);
+        if (authUserId) {
+          setNotifs(snap.notifs);
+          setLikedSlugs(new Set(snap.likedSlugs));
+          setSavedSlugs(new Set(snap.savedSlugs));
+          setFiredSlugs(new Set(snap.firedSlugs));
+          setVotedReqs(new Set(snap.votedReqIds));
+        }
+      })
+      .finally(() => {
+        if (active) setIsHydrating(false);
+      });
     return () => {
       active = false;
     };
@@ -607,6 +603,11 @@ export default function RubiiHubApp({
   };
 
   const handleDeleteCode = (slug: string) => {
+    const targetCode = codes.find((c) => c.slug === slug);
+    if (!currentUser || !targetCode || currentUser.id !== targetCode.author) {
+      addToast('ลบได้เฉพาะโค้ดที่บัญชีของคุณเป็นผู้โพสต์เท่านั้น', 'err');
+      return;
+    }
     if (authUserId && codeIdBySlug[slug]) {
       void deleteCodeDb(codeIdBySlug[slug]).then((res) => {
         if (res.error) addToast('⚠️ ลบจากฐานข้อมูลไม่สำเร็จ: ' + res.error, 'err');
@@ -628,6 +629,10 @@ export default function RubiiHubApp({
   };
 
   const togglePinCode = (slug: string) => {
+    if (!isAdmin) {
+      addToast('เฉพาะแอดมินเท่านั้นที่สามารถปักหมุดโค้ดได้', 'err');
+      return;
+    }
     setCodes((prev) =>
       prev.map((c) => {
         if (c.slug !== slug) return c;
@@ -1534,7 +1539,13 @@ export default function RubiiHubApp({
           <span className="muted small">พบ {filteredCodes.length} รายการ</span>
         </div>
 
-        {mainList.length > 0 ? (
+        {isHydrating && codes.length === 0 ? (
+          <div className="glass" style={{ padding: '28px', textAlign: 'center', marginTop: '14px' }}>
+            <p className="cute" style={{ margin: 0, fontSize: '18px' }}>
+              ✦ กำลังเปิดชั้นหนังสือเวทมนตร์...
+            </p>
+          </div>
+        ) : mainList.length > 0 ? (
           <div className="grid-cards">{mainList.map((c) => renderCodeCard(c, false))}</div>
         ) : (
           <div className="glass pearl" style={{ padding: '36px 20px', textAlign: 'center' }}>
@@ -1827,7 +1838,17 @@ export default function RubiiHubApp({
               >
                 🧺 {inBasket ? 'อยู่ในตะกร้าแล้ว' : 'ใส่ตะกร้ารวมโค้ด'}
               </button>
-              {(isAdmin || currentUser?.id === code.author) && (
+              {isAdmin && (
+                <button
+                  type="button"
+                  className="btn-glass sm"
+                  aria-pressed={code.pinned}
+                  onClick={() => togglePinCode(code.slug)}
+                >
+                  📌 {code.pinned ? 'เลิกปักหมุด' : 'ปักหมุดโค้ด'}
+                </button>
+              )}
+              {currentUser?.id === code.author && (
                 <>
                   <button
                     type="button"
