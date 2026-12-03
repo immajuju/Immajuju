@@ -47,6 +47,18 @@ import {
 } from '../utils/rubiiHelpers';
 import { CharacterCardBuilder } from './CharacterCardBuilder';
 import {
+  applySmartOverrides,
+  buildPresetColorPatch,
+  clearSmartOverridesLocal,
+  countActiveOverrides,
+  EMPTY_SMART_OVERRIDES,
+  loadSavedSmartOverrides,
+  saveSmartOverridesLocal,
+  scanCodeForSmartCustomize,
+  SMART_THEME_PRESETS,
+  SmartOverrides,
+} from '../utils/smartCustomizer';
+import {
   createCommentDb,
   createRequestDb,
   deleteCodeDb,
@@ -266,6 +278,8 @@ export default function RubiiHubApp({
 
   // Customizer & Device Simulator state
   const [customVars, setCustomVars] = useState<Record<string, Record<string, string>>>({});
+  const [smartOverrides, setSmartOverrides] = useState<Record<string, SmartOverrides>>({});
+  const [smartTab, setSmartTab] = useState<'colors' | 'images' | 'texts'>('colors');
   const [pvBg, setPvBg] = useState<'dark' | 'light'>('dark');
   const [deviceFrame, setDeviceFrame] = useState<'mobile' | 'ipad' | 'full'>('full');
   const [simUser, setSimUser] = useState<string>('คุณ');
@@ -1583,7 +1597,51 @@ export default function RubiiHubApp({
     const author = users[code.author] || users.ju;
     const typeInfo = CODE_TYPES[code.type];
     const vals = getCodeVars(code);
-    const steps = getInstallSteps(code, vals);
+    const currentOverrides =
+      smartOverrides[code.slug] ?? loadSavedSmartOverrides(code.slug);
+    const smartScan = scanCodeForSmartCustomize(code, vals);
+    const effectiveCode = applySmartOverrides(code, currentOverrides);
+    const activeEditCount = countActiveOverrides(currentOverrides);
+    const steps = getInstallSteps(effectiveCode, vals);
+    const totalCodeChars = steps.reduce(
+      (sum, s) => sum + s.boxes.reduce((bSum, b) => bSum + b.content.length, 0),
+      0
+    );
+    const estTokens = Math.max(1, Math.round(totalCodeChars / 3.2));
+
+    const updateSmartOverride = (
+      section: 'colors' | 'images' | 'texts',
+      key: string,
+      value: string
+    ) => {
+      setSmartOverrides((prev) => {
+        const baseOv = prev[code.slug] ?? loadSavedSmartOverrides(code.slug);
+        const nextOv: SmartOverrides = {
+          ...baseOv,
+          [section]: {
+            ...baseOv[section],
+            [key]: value,
+          },
+        };
+        saveSmartOverridesLocal(code.slug, nextOv);
+        return { ...prev, [code.slug]: nextOv };
+      });
+    };
+
+    const applySmartColorBatch = (patch: Record<string, string>) => {
+      setSmartOverrides((prev) => {
+        const baseOv = prev[code.slug] ?? loadSavedSmartOverrides(code.slug);
+        const nextOv: SmartOverrides = {
+          ...baseOv,
+          colors: {
+            ...baseOv.colors,
+            ...patch,
+          },
+        };
+        saveSmartOverridesLocal(code.slug, nextOv);
+        return { ...prev, [code.slug]: nextOv };
+      });
+    };
     const codeComments = comments[code.slug] || [];
     const directShareUrl = buildDirectCodeShareLink(window.location.origin, code.slug);
     const isHighlighted = jumpHighlightSlug === code.slug;
@@ -1909,7 +1967,7 @@ export default function RubiiHubApp({
                 </div>
                 <div className="pv-frame" style={{ borderRadius: 0, border: 0 }}>
                   <iframe
-                    srcDoc={buildPreviewSrcDoc(code, vals, pvBg, simUser, simChar)}
+                    srcDoc={buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar)}
                     sandbox="allow-scripts"
                     title={`พรีวิว ${code.title}`}
                   />
@@ -1919,130 +1977,286 @@ export default function RubiiHubApp({
           </section>
 
           <section className="paper lace">
-            <h2 className="cute" style={{ fontSize: '19px', marginBottom: '2px' }}>
-              🎨 ช่องปรับแต่งสี & จานสีเวทมนตร์ 1 คลิก
-            </h2>
-            <p className="muted small" style={{ margin: 0 }}>
-              เลือกจานสีสำเร็จรูปหรือปรับสีเอง ทั้งพรีวิวด้านซ้ายและโค้ดทุกช่องจะเปลี่ยนตามทันที
-            </p>
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+              <div>
+                <h2 className="cute" style={{ fontSize: '18.5px', margin: '0 0 2px' }}>
+                  ✦ ปรับแต่งก่อนคัดลอก (ใช้ได้กับทุกโค้ด)
+                </h2>
+                <p className="muted small" style={{ margin: 0 }}>
+                  เปลี่ยนสีธีม ลิงก์รูป หรือข้อความตัวละครได้เองทันที · ช่องที่เว้นว่างจะใช้ของเดิม
+                </p>
+              </div>
+              <span className="chip" style={{ fontSize: '12px', cursor: 'default' }}>
+                ~{estTokens.toLocaleString()} โทเคน · ปรับแล้ว {activeEditCount} ช่อง
+              </span>
+            </div>
 
-            {/* 1-Click Magic Palette Swatches for any code with color variables */}
-            {code.vars.some((v) => v.type === 'color') && (
-              <div style={{ marginTop: '10px', marginBottom: '12px' }}>
-                <span style={{ display: 'block', fontSize: '12.5px', fontWeight: 700, color: '#4a2160', marginBottom: '6px' }}>
-                  ✦ จานสีเวทมนตร์ (กด 1 คลิกเปลี่ยนโทนสี):
-                </span>
-                <div className="swatch-row">
-                  {MAGIC_PALETTE_PRESETS.map((preset: MagicPalettePreset) => (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      className="swatch-pill"
-                      onClick={() => {
-                        const colorVars = code.vars.filter((v) => v.type === 'color');
-                        const patch: Record<string, string> = {};
-                        if (colorVars[0]) patch[colorVars[0].key] = preset.accent;
-                        if (colorVars[1]) patch[colorVars[1].key] = preset.glow;
-                        if (colorVars[2]) patch[colorVars[2].key] = preset.bg;
-                        setCustomVars((prev) => ({
-                          ...prev,
-                          [code.slug]: { ...(prev[code.slug] || {}), ...patch },
-                        }));
-                        setPvBg(preset.theme === 'ivory-lace' ? 'light' : 'dark');
-                        addToast(`🎨 เปลี่ยนเป็นโทนสี "${preset.label}" แล้ว!`, 'ok');
-                      }}
-                    >
-                      <span
-                        className="swatch-dot"
-                        style={{
-                          background: `linear-gradient(135deg, ${preset.accent}, ${preset.glow})`,
+            {/* Quick Action Bar: Copy Customized / Download .html / Reset */}
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '10px' }}>
+              <button
+                type="button"
+                className="jelly sm"
+                onClick={() => {
+                  const allTxt = steps
+                    .map(
+                      (s, i) =>
+                        `===== ${i + 1}) ${s.title} =====\n(${s.where})\n` +
+                        s.boxes.map((b) => b.content).join('\n\n')
+                    )
+                    .join('\n\n');
+                  handleCopyText(
+                    allTxt,
+                    activeEditCount > 0
+                      ? '⧉ คัดลอกโค้ดที่ปรับแต่งแล้วทั้งหมดเรียบร้อย!'
+                      : '⧉ คัดลอกโค้ดทั้งหมดเรียบร้อยแล้ว!'
+                  );
+                }}
+              >
+                ⧉ Copy โค้ดของฉัน
+              </button>
+              <button
+                type="button"
+                className="btn-glass sm"
+                onClick={() => {
+                  const fullHtml = buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar);
+                  downloadTextFile(`${code.slug}-custom.html`, fullHtml);
+                }}
+              >
+                ⤓ .html
+              </button>
+              <button
+                type="button"
+                className="btn-glass sm"
+                onClick={() => {
+                  clearSmartOverridesLocal(code.slug);
+                  setSmartOverrides((prev) => ({
+                    ...prev,
+                    [code.slug]: EMPTY_SMART_OVERRIDES,
+                  }));
+                  setCustomVars((prev) => {
+                    const next = { ...prev };
+                    delete next[code.slug];
+                    return next;
+                  });
+                  addToast('↺ ล้างข้อมูลกลับเป็นต้นฉบับแล้ว', 'info');
+                }}
+              >
+                ↺ ล้างข้อมูล
+              </button>
+            </div>
+
+            {/* 3 Universal Tabs: Colors / Images / Texts */}
+            <div className="seg" role="tablist" aria-label="หมวดปรับแต่งโค้ด" style={{ marginTop: '12px', width: '100%' }}>
+              <button
+                type="button"
+                role="tab"
+                aria-pressed={smartTab === 'colors'}
+                style={{ flex: 1 }}
+                onClick={() => setSmartTab('colors')}
+              >
+                🎨 สีธีม ({smartScan.colors.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-pressed={smartTab === 'images'}
+                style={{ flex: 1 }}
+                onClick={() => setSmartTab('images')}
+              >
+                🖼 รูปภาพ ({smartScan.images.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-pressed={smartTab === 'texts'}
+                style={{ flex: 1 }}
+                onClick={() => setSmartTab('texts')}
+              >
+                ✏️ ข้อมูล ({smartScan.texts.length})
+              </button>
+            </div>
+
+            {/* TAB 1: COLORS & 1-CLICK THEME PRESETS */}
+            {smartTab === 'colors' && (
+              <div style={{ display: 'grid', gap: '12px', marginTop: '12px' }}>
+                <div>
+                  <span style={{ display: 'block', fontSize: '12.5px', fontWeight: 700, color: '#4a2160', marginBottom: '6px' }}>
+                    ✦ เลือกโทนสีสำเร็จรูป (กด 1 คลิกเปลี่ยนทั้งการ์ด):
+                  </span>
+                  <div className="swatch-row">
+                    {SMART_THEME_PRESETS.map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        className="swatch-pill"
+                        onClick={() => {
+                          const patch = buildPresetColorPatch(smartScan.colors, preset);
+                          applySmartColorBatch(patch);
+                          if (code.vars.some((v) => v.type === 'color')) {
+                            const colorVars = code.vars.filter((v) => v.type === 'color');
+                            const vPatch: Record<string, string> = {};
+                            if (colorVars[0]) vPatch[colorVars[0].key] = preset.accent;
+                            if (colorVars[1]) vPatch[colorVars[1].key] = preset.accent2;
+                            if (colorVars[2]) vPatch[colorVars[2].key] = preset.darkBg;
+                            setCustomVars((prev) => ({
+                              ...prev,
+                              [code.slug]: { ...(prev[code.slug] || {}), ...vPatch },
+                            }));
+                          }
+                          addToast(`🎨 เปลี่ยนเป็นโทนสี "${preset.label}" แล้ว!`, 'ok');
                         }}
-                      />
-                      <span>
-                        {preset.emoji} {preset.label}
-                      </span>
-                    </button>
-                  ))}
+                      >
+                        <span
+                          className="swatch-dot"
+                          style={{
+                            background: `linear-gradient(135deg, ${preset.accent}, ${preset.accent2})`,
+                          }}
+                        />
+                        <span>
+                          {preset.emoji} {preset.label}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
+
+                {smartScan.colors.length > 0 ? (
+                  <div style={{ display: 'grid', gap: '8px', maxHeight: '340px', overflowY: 'auto', paddingRight: '2px' }}>
+                    {smartScan.colors.map((c) => {
+                      const curHex = currentOverrides.colors[c.hex] || c.hex;
+                      return (
+                        <div
+                          key={c.hex}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            padding: '8px 10px',
+                            borderRadius: '14px',
+                            background: '#fffdfb',
+                            border: '1px solid var(--paper-line)',
+                          }}
+                        >
+                          <input
+                            type="color"
+                            value={curHex}
+                            onChange={(e) => updateSmartOverride('colors', c.hex, e.target.value)}
+                            aria-label={c.label}
+                            style={{
+                              width: '40px',
+                              height: '36px',
+                              borderRadius: '10px',
+                              border: '1px solid var(--paper-line)',
+                              cursor: 'pointer',
+                              flex: 'none',
+                            }}
+                          />
+                          <div style={{ minWidth: 0, flex: 1 }}>
+                            <div style={{ fontSize: '13px', fontWeight: 700, color: '#4a2160' }}>
+                              {c.label}
+                            </div>
+                            <input
+                              className="field sm mono"
+                              value={curHex}
+                              onChange={(e) => updateSmartOverride('colors', c.hex, e.target.value)}
+                              style={{ marginTop: '3px', minHeight: '32px', padding: '4px 8px', fontSize: '12.5px' }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="muted small" style={{ margin: 0 }}>
+                    ไม่พบรหัสสีแบบ #HEX ในโค้ดนี้
+                  </p>
+                )}
               </div>
             )}
 
-            {code.vars.length > 0 ? (
-              <div style={{ display: 'grid', gap: '12px', marginTop: '12px' }}>
-                {code.vars.map((v) => {
-                  const curVal = vals[v.key];
-                  return (
-                    <label key={v.key} style={{ display: 'grid', gap: '5px' }}>
-                      <span style={{ fontWeight: 700, fontSize: '14px', color: '#4a2160' }}>
-                        {v.label}
-                      </span>
-                      {v.type === 'color' ? (
-                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            {/* TAB 2: AUTO-DETECTED IMAGES */}
+            {smartTab === 'images' && (
+              <div style={{ display: 'grid', gap: '10px', marginTop: '12px', maxHeight: '380px', overflowY: 'auto', paddingRight: '2px' }}>
+                {smartScan.images.length > 0 ? (
+                  smartScan.images.map((img) => {
+                    const curUrl = currentOverrides.images[img.url] || '';
+                    const previewSrc = curUrl.trim() ? toFastWebp(curUrl.trim()) : img.url;
+                    return (
+                      <div
+                        key={img.url}
+                        className="ccb-img-row"
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: '52px minmax(0, 1fr)',
+                          gap: '10px',
+                          alignItems: 'center',
+                          padding: '8px',
+                          borderRadius: '14px',
+                          background: '#fffdfb',
+                          border: '1px solid var(--paper-line)',
+                        }}
+                      >
+                        <img
+                          src={previewSrc}
+                          alt={img.label}
+                          style={{
+                            width: '52px',
+                            height: '52px',
+                            borderRadius: '12px',
+                            objectFit: 'cover',
+                            border: '1px solid var(--paper-line)',
+                          }}
+                        />
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#4a2160', marginBottom: '4px' }}>
+                            {img.label}
+                          </div>
                           <input
-                            type="color"
-                            value={curVal}
-                            onChange={(e) =>
-                              setCustomVars((prev) => ({
-                                ...prev,
-                                [code.slug]: { ...(prev[code.slug] || {}), [v.key]: e.target.value },
-                              }))
-                            }
-                            style={{
-                              width: '50px',
-                              height: '44px',
-                              borderRadius: '12px',
-                              border: '1.5px solid var(--paper-line)',
-                              cursor: 'pointer',
-                            }}
-                          />
-                          <input
-                            className="field sm mono"
-                            value={curVal}
-                            onChange={(e) =>
-                              setCustomVars((prev) => ({
-                                ...prev,
-                                [code.slug]: { ...(prev[code.slug] || {}), [v.key]: e.target.value },
-                              }))
-                            }
+                            className="field sm"
+                            value={curUrl}
+                            onChange={(e) => updateSmartOverride('images', img.url, e.target.value)}
+                            placeholder="วางลิงก์รูปใหม่ (เว้นว่างจะใช้รูปเดิม)"
+                            style={{ minHeight: '36px', fontSize: '13px' }}
                           />
                         </div>
-                      ) : (
+                      </div>
+                    );
+                  })
+                ) : (
+                  <p className="muted small" style={{ margin: 0 }}>
+                    ไม่พบลิงก์รูปภาพในโค้ดนี้ (ถ้าโค้ดมีแท็ก &lt;img&gt; หรือ url(...) ระบบจะดึงมาให้เปลี่ยนรูปอัตโนมัติค่ะ)
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* TAB 3: AUTO-DETECTED CHARACTER INFO & TEXTS */}
+            {smartTab === 'texts' && (
+              <div style={{ display: 'grid', gap: '10px', marginTop: '12px', maxHeight: '380px', overflowY: 'auto', paddingRight: '2px' }}>
+                {smartScan.texts.length > 0 ? (
+                  smartScan.texts.map((t) => {
+                    const curTxt = currentOverrides.texts[t.original] || '';
+                    return (
+                      <label key={t.original} style={{ display: 'grid', gap: '4px' }}>
+                        <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#4a2160' }}>
+                          {t.label}
+                        </span>
                         <input
                           className="field sm"
-                          value={curVal}
-                          onChange={(e) =>
-                            setCustomVars((prev) => ({
-                              ...prev,
-                              [code.slug]: {
-                                ...(prev[code.slug] || {}),
-                                [v.key]: v.type === 'gif' ? toFastWebp(e.target.value) : e.target.value,
-                              },
-                            }))
-                          }
+                          value={curTxt}
+                          onChange={(e) => updateSmartOverride('texts', t.original, e.target.value)}
+                          placeholder={t.original}
+                          style={{ minHeight: '38px', fontSize: '13.5px' }}
                         />
-                      )}
-                    </label>
-                  );
-                })}
-                <button
-                  type="button"
-                  className="btn-glass sm"
-                  onClick={() => {
-                    setCustomVars((prev) => {
-                      const next = { ...prev };
-                      delete next[code.slug];
-                      return next;
-                    });
-                    addToast('↺ คืนค่าเริ่มต้นให้แล้ว', 'info');
-                  }}
-                >
-                  ↺ คืนค่าเริ่มต้น
-                </button>
+                      </label>
+                    );
+                  })
+                ) : (
+                  <p className="muted small" style={{ margin: 0 }}>
+                    ไม่พบข้อความที่แก้ไขได้ในโค้ดนี้ กดคัดลอกด้านล่างได้เลยค่ะ
+                  </p>
+                )}
               </div>
-            ) : (
-              <p className="muted" style={{ marginTop: '12px' }}>
-                โค้ดนี้พร้อมใช้งานทันที กดคัดลอกด้านล่างได้เลย
-              </p>
             )}
           </section>
         </div>
