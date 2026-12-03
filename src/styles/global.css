@@ -527,9 +527,11 @@ main {
   transition: transform 0.26s var(--ease), box-shadow 0.26s, filter 0.26s;
 }
 
-.jelly:hover {
-  filter: brightness(1.05) saturate(1.08);
-  transform: translateY(-1.5px);
+@media (hover: hover) and (pointer: fine) {
+  .jelly:hover {
+    filter: brightness(1.05) saturate(1.08);
+    transform: translateY(-1.5px);
+  }
 }
 
 .jelly:active {
@@ -574,10 +576,12 @@ main {
   transition: transform 0.26s var(--ease), box-shadow 0.26s, border-color 0.26s, background 0.26s;
 }
 
-.btn-glass:hover {
-  border-color: var(--edge2);
-  box-shadow: 0 0 0 3px rgba(244, 194, 218, 0.2), 0 8px 20px -10px var(--pearl);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .btn-glass:hover {
+    border-color: var(--edge2);
+    box-shadow: 0 0 0 3px rgba(244, 194, 218, 0.2), 0 8px 20px -10px var(--pearl);
+    transform: translateY(-1px);
+  }
 }
 
 .btn-glass:active {
@@ -601,14 +605,16 @@ main {
   box-shadow: inset 0 1px 0 #ffffff, 0 6px 14px -8px rgba(64, 52, 63, 0.35);
 }
 
-.paper .btn-glass:hover,
-.welcome-letter .btn-glass:hover,
-.arch-window .btn-glass:hover,
-.caution-box .btn-glass:hover,
-.fx-upload-card .btn-glass:hover {
-  background: linear-gradient(180deg, #fff5fa, #e5d2e4);
-  color: #2b1d2b;
-  border-color: #9c879f;
+@media (hover: hover) and (pointer: fine) {
+  .paper .btn-glass:hover,
+  .welcome-letter .btn-glass:hover,
+  .arch-window .btn-glass:hover,
+  .caution-box .btn-glass:hover,
+  .fx-upload-card .btn-glass:hover {
+    background: linear-gradient(180deg, #fff5fa, #e5d2e4);
+    color: #2b1d2b;
+    border-color: #9c879f;
+  }
 }
 
 .icon-btn {
@@ -625,9 +631,11 @@ main {
   transition: transform 0.26s var(--ease), box-shadow 0.26s, background 0.26s;
 }
 
-.icon-btn:hover {
-  box-shadow: 0 0 0 3px rgba(244, 194, 218, 0.22);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover {
+    box-shadow: 0 0 0 3px rgba(244, 194, 218, 0.22);
+    transform: translateY(-1px);
+  }
 }
 
 .icon-btn:active {
@@ -709,10 +717,12 @@ main {
   transition: all 0.28s var(--ease);
 }
 
-.chip:hover {
-  color: var(--ink);
-  border-color: var(--edge2);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover {
+    color: var(--ink);
+    border-color: var(--edge2);
+    transform: translateY(-1px);
+  }
 }
 
 .chip:active {
@@ -867,14 +877,16 @@ textarea.field {
   font: 13px/1.68 var(--mono);
   padding: 15px 18px;
   border-radius: 18px;
-  overflow-x: auto;
+  overflow-x: hidden;
   overflow-y: auto;
-  max-height: 340px;
-  white-space: pre;
+  overscroll-behavior: contain;
+  max-height: 320px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
   tab-size: 2;
   border: 1.5px solid rgba(215, 190, 164, 0.48);
   box-shadow: inset 0 2px 14px rgba(24, 16, 25, 0.55);
-  -webkit-overflow-scrolling: touch;
 }
 
 /* Header & Navigation */
@@ -1166,10 +1178,12 @@ textarea.field {
   transition: transform 0.26s var(--ease), box-shadow 0.26s, border-color 0.26s;
 }
 
-.btn-google:hover {
-  transform: translateY(-2px);
-  border-color: #b592a8;
-  box-shadow: 0 16px 34px -10px rgba(64, 52, 63, 0.45), 0 0 0 4px rgba(233, 184, 195, 0.32);
+@media (hover: hover) and (pointer: fine) {
+  .btn-google:hover {
+    transform: translateY(-2px);
+    border-color: #b592a8;
+    box-shadow: 0 16px 34px -10px rgba(64, 52, 63, 0.45), 0 0 0 4px rgba(233, 184, 195, 0.32);
+  }
 }
 
 .btn-google:active {
@@ -1195,9 +1209,11 @@ textarea.field {
   transition: transform 0.25s var(--ease), filter 0.25s;
 }
 
-.top-login-btn:hover {
-  filter: brightness(1.05);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .top-login-btn:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+  }
 }
 
 .top-login-btn:active {
@@ -1517,7 +1533,6 @@ main.enter {
   overflow-x: auto;
   padding: 4px 2px 6px;
   scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
 }
 
 .chips .chip {
@@ -1609,9 +1624,11 @@ main.enter {
   animation: fadeUp 0.45s var(--soft) both;
 }
 
-.ccard:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 26px 50px -24px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--edge2);
+@media (hover: hover) and (pointer: fine) {
+  .ccard:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 26px 50px -24px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--edge2);
+  }
 }
 
 .cover {
@@ -1661,8 +1678,10 @@ main.enter {
   transition: transform 0.55s var(--ease);
 }
 
-.ccard:hover .cover-img {
-  transform: scale(1.06) rotate(-2deg);
+@media (hover: hover) and (pointer: fine) {
+  .ccard:hover .cover-img {
+    transform: scale(1.06) rotate(-2deg);
+  }
 }
 
 .type-pill,
@@ -1709,8 +1728,10 @@ main.enter {
   transition: transform 0.28s var(--ease);
 }
 
-.qv:hover {
-  transform: scale(1.08);
+@media (hover: hover) and (pointer: fine) {
+  .qv:hover {
+    transform: scale(1.08);
+  }
 }
 
 .qv:active {
@@ -1733,8 +1754,10 @@ main.enter {
   border-radius: 8px;
 }
 
-.ctitle:hover {
-  color: var(--pearl);
+@media (hover: hover) and (pointer: fine) {
+  .ctitle:hover {
+    color: var(--pearl);
+  }
 }
 
 .cdesc {
@@ -1796,8 +1819,10 @@ main.enter {
   white-space: nowrap;
 }
 
-.author:hover {
-  background: var(--glass2);
+@media (hover: hover) and (pointer: fine) {
+  .author:hover {
+    background: var(--glass2);
+  }
 }
 
 .author:active {
@@ -1944,8 +1969,10 @@ main.enter {
   line-height: 1.5;
 }
 
-.n-item:hover {
-  background: var(--glass2);
+@media (hover: hover) and (pointer: fine) {
+  .n-item:hover {
+    background: var(--glass2);
+  }
 }
 
 .n-item:active {
@@ -2326,10 +2353,12 @@ main.enter {
   transition: transform 0.3s var(--ease), box-shadow 0.3s, border-color 0.3s;
 }
 
-.magic-tool-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--edge2);
-  box-shadow: 0 18px 34px -16px rgba(244, 194, 218, 0.48), inset 0 1px 0 #fff;
+@media (hover: hover) and (pointer: fine) {
+  .magic-tool-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--edge2);
+    box-shadow: 0 18px 34px -16px rgba(244, 194, 218, 0.48), inset 0 1px 0 #fff;
+  }
 }
 
 .magic-tool-card:active {
@@ -2373,9 +2402,11 @@ main.enter {
   transition: transform 0.26s var(--ease), box-shadow 0.26s, border-color 0.26s;
 }
 
-.swatch-pill:hover {
-  transform: translateY(-1.5px);
-  border-color: #c58bd0;
+@media (hover: hover) and (pointer: fine) {
+  .swatch-pill:hover {
+    transform: translateY(-1.5px);
+    border-color: #c58bd0;
+  }
 }
 
 .swatch-pill:active {
@@ -2473,8 +2504,10 @@ main.enter {
   animation: popIn 0.45s var(--ease);
 }
 
-.basket-fab:hover {
-  transform: translateY(-3px) scale(1.03);
+@media (hover: hover) and (pointer: fine) {
+  .basket-fab:hover {
+    transform: translateY(-3px) scale(1.03);
+  }
 }
 
 .basket-fab:active {
@@ -2767,9 +2800,11 @@ main.enter {
   transition: transform 0.28s var(--ease), box-shadow 0.28s;
 }
 
-.sticker-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 20px 36px -16px rgba(64, 52, 63, 0.42), 0 0 0 1.5px var(--doll-blush);
+@media (hover: hover) and (pointer: fine) {
+  .sticker-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 20px 36px -16px rgba(64, 52, 63, 0.42), 0 0 0 1.5px var(--doll-blush);
+  }
 }
 
 .sticker-thumb-box {
@@ -2794,8 +2829,10 @@ main.enter {
   transition: transform 0.35s var(--ease);
 }
 
-.sticker-card:hover .sticker-thumb-box img {
-  transform: scale(1.08) rotate(-2deg);
+@media (hover: hover) and (pointer: fine) {
+  .sticker-card:hover .sticker-thumb-box img {
+    transform: scale(1.08) rotate(-2deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2872,7 +2909,6 @@ pre,
 .code-pre {
   max-width: 100%;
   overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
 }
 
 .pv-frame,
@@ -3261,4 +3297,98 @@ body::before,
     text-shadow: none !important;
     animation-duration: 7s !important;
   }
+}
+
+
+/* ==========================================================================
+   iPad / iOS Safari Single-Tap Card & Link Fix (v18)
+   Eliminates double-tap delay on code cards, covers, titles, and buttons
+   ========================================================================== */
+a,
+button,
+.cover,
+.ccard,
+.ctitle,
+.cdesc,
+.author,
+.qv,
+.n-item,
+.type-card,
+.sticker-card,
+.magic-tool-card,
+.swatch-pill {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cover-hit-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cover .type-pill,
+.cover .pin-pill,
+.cover .qv {
+  z-index: 3;
+}
+
+
+/* ==========================================================================
+   Large Code Detail Page Stability Pack (v19)
+   Prevents iPad Safari GPU layer crash / touch-freeze on 30KB+ Character Cards
+   ========================================================================== */
+.cv-cover-lite {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px;
+  text-align: center;
+  background: radial-gradient(circle at 30% 20%, rgba(255, 240, 213, 0.22), transparent 62%),
+    linear-gradient(155deg, rgba(64, 52, 63, 0.42), rgba(28, 18, 30, 0.68));
+  color: #fff5ee;
+}
+
+.cv-cover-lite-img {
+  max-width: 84%;
+  max-height: 68%;
+  object-fit: contain;
+  border-radius: 14px;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+}
+
+.cv-cover-lite-icon {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.cv-cover-lite-cta {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 245, 238, 0.16);
+  border: 1px solid rgba(255, 240, 213, 0.45);
+  color: #fff5ee;
+}
+
+.codebox-expand-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(64, 52, 63, 0.38);
+  border: 1px dashed rgba(215, 190, 164, 0.45);
+  font-size: 12px;
+  color: var(--ink2);
 }

@@ -384,6 +384,7 @@ export default function RubiiHubApp({
   const [showKissFx, setShowKissFx] = useState<boolean>(false);
   const [showUploadFx, setShowUploadFx] = useState<boolean>(false);
   const [copiedBoxKey, setCopiedBoxKey] = useState<string | null>(null);
+  const [expandedCodeBoxes, setExpandedCodeBoxes] = useState<Record<string, boolean>>({});
   const [editingCodeSlug, setEditingCodeSlug] = useState<string | null>(null);
   const [confirmDeleteSlug, setConfirmDeleteSlug] = useState<string | null>(null);
   const [meTab, setMeTab] = useState<'created' | 'saved' | 'liked'>('saved');
@@ -847,7 +848,7 @@ export default function RubiiHubApp({
     setSubmitVars(Array.isArray(code.vars) ? code.vars : []);
     setBlueprintFilterGroup('all');
     addToast(`✎ เปิดโหมดแก้ไขโค้ด "${code.title}" แล้ว`, 'info');
-    window.location.hash = '#/submit';
+    navigateTo('#/submit');
   };
 
   const handleDeleteCode = (slug: string) => {
@@ -1017,6 +1018,7 @@ export default function RubiiHubApp({
             title={`พรีวิวจริงของโค้ด ${c.title}`}
             typeIcon={t.icon}
           />
+          <div className="cover-hit-overlay" aria-hidden="true" />
           <span className="type-pill">
             {t.icon} {t.label}
           </span>
@@ -1036,10 +1038,20 @@ export default function RubiiHubApp({
         </div>
 
         <div className="cbody">
-          <a className="ctitle" href={`#/code/${c.slug}`}>
+          <a
+            className="ctitle"
+            href={`#/code/${c.slug}`}
+            onClick={(e) => navigateTo(`#/code/${c.slug}`, e)}
+          >
             {c.title}
           </a>
-          <p className="cdesc">{c.desc}</p>
+          <p
+            className="cdesc"
+            style={{ cursor: 'pointer' }}
+            onClick={() => navigateTo(`#/code/${c.slug}`)}
+          >
+            {c.desc}
+          </p>
           <div className="helps">
             {c.helps.map((h) =>
               HELP_BADGES[h] ? (
@@ -1050,7 +1062,7 @@ export default function RubiiHubApp({
             )}
           </div>
           <div className="cfoot">
-            <a className="author" href={`#/u/${u.id}`}>
+            <a className="author" href={`#/u/${u.id}`} onClick={(e) => navigateTo(`#/u/${u.id}`, e)}>
               {renderAvatar(u, 26)}
               <span>{u.name}</span>
             </a>
@@ -1327,7 +1339,7 @@ export default function RubiiHubApp({
       setTimeout(() => setShowUploadFx(false), 2800);
     }
     addToast('เย้! โค้ดใหม่ถูกเก็บเข้าห้องสมุดแล้ว ♡', 'ok');
-    window.location.hash = `#/code/${cleanSlug}`;
+    navigateTo(`#/code/${cleanSlug}`);
   };
 
   // Start editing creator profile
@@ -1993,14 +2005,18 @@ export default function RubiiHubApp({
             onClick={() => setQuickPreviewSlug(code.slug)}
             title="กดขยายดูพรีวิวเต็มจอ"
           >
-            <div className="cover-live-wrap" aria-hidden="true">
-              <iframe
-                className="cover-live-iframe"
-                srcDoc={buildPreviewSrcDoc(code, vals, pvBg, simUser, simChar)}
-                sandbox="allow-scripts"
-                tabIndex={-1}
-                title={`พรีวิวจริง ${code.title}`}
-              />
+            <div className="cv-cover-lite">
+              {code.cover.img ? (
+                <img
+                  className="cv-cover-lite-img"
+                  src={code.cover.img}
+                  alt={code.title}
+                  loading="lazy"
+                />
+              ) : (
+                <span className="cv-cover-lite-icon">{typeInfo.icon}</span>
+              )}
+              <span className="cv-cover-lite-cta">🔍 กดดูพรีวิวเต็มจอ</span>
             </div>
           </div>
           <div style={{ minWidth: 0 }}>
@@ -2877,9 +2893,40 @@ export default function RubiiHubApp({
                           {isCopied ? '✦ คัดลอกแล้ว ♡' : '⧉ คัดลอกช่องนี้'}
                         </button>
                       </div>
-                      <pre className="codebox" tabIndex={0}>
-                        {b.content}
-                      </pre>
+                      {(() => {
+                        const isHuge = b.content.length > 3500;
+                        const isExpanded = !!expandedCodeBoxes[boxKey];
+                        const displayText =
+                          isHuge && !isExpanded
+                            ? `${b.content.slice(0, 2400)}\n\n/* ... ย่อการแสดงผลเพื่อให้ลื่นบน iPad/มือถือ (กด "⧉ คัดลอกช่องนี้" ด้านบนจะได้โค้ดครบทั้ง ${b.content.length.toLocaleString()} ตัวอักษร 100%) ... */`
+                            : b.content;
+                        return (
+                          <>
+                            <pre className="codebox" tabIndex={0}>
+                              {displayText}
+                            </pre>
+                            {isHuge && (
+                              <div className="codebox-expand-bar">
+                                <span>
+                                  📦 โค้ดขนาดใหญ่ ({b.content.length.toLocaleString()} ตัวอักษร) — กดปุ่มคัดลอกด้านบนได้โค้ดครบ 100%
+                                </span>
+                                <button
+                                  type="button"
+                                  className="btn-glass sm"
+                                  onClick={() =>
+                                    setExpandedCodeBoxes((prev) => ({
+                                      ...prev,
+                                      [boxKey]: !prev[boxKey],
+                                    }))
+                                  }
+                                >
+                                  {isExpanded ? '▲ ย่อโค้ด (เลื่อนลื่นกว่า)' : '👁 แสดงโค้ดทั้งหมด'}
+                                </button>
+                              </div>
+                            )}
+                          </>
+                        );
+                      })()}
                     </div>
                   );
                 })}
@@ -6361,7 +6408,7 @@ export default function RubiiHubApp({
                     prev.map((item) => (item.id === n.id ? { ...item, read: true } : item))
                   );
                   setNotifOpen(false);
-                  window.location.hash = `#/code/${n.code}`;
+                  navigateTo(`#/code/${n.code}`);
                 }}
               >
                 {renderAvatar(fromU, 36)}
@@ -6902,7 +6949,7 @@ export default function RubiiHubApp({
                   onClick={() => {
                     setJumpHighlightSlug(shareModalCode.slug);
                     setShareModalSlug(null);
-                    window.location.hash = `#/code/${shareModalCode.slug}`;
+                    navigateTo(`#/code/${shareModalCode.slug}`);
                     addToast('⚡ ทดสอบเด้งเข้าหน้าโค้ดโดยตรงทันที!', 'ok');
                   }}
                 >
