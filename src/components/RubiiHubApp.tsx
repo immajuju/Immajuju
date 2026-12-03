@@ -2384,12 +2384,7 @@ export default function RubiiHubApp({
                   rows={8}
                   value={submitStatusHtml}
                   onChange={(e) => setSubmitStatusHtml(e.target.value)}
-                  placeholder={'วางโค้ด HTML สถานะก้อนเดียวที่นี่...
-ตัวอย่าง:
-<div style="padding:12px;border-radius:16px;background:#2a1638;color:#fbeef6">
-  <b>{{char}} · Status</b><br>
-  📍 สถานที่: [สถานที่]
-</div>'}
+                  placeholder={'วางโค้ด HTML สถานะก้อนเดียวที่นี่...\nตัวอย่าง:\n<div style="padding:12px;border-radius:16px;background:#2a1638;color:#fbeef6">\n  <b>{{char}} · Status</b><br>\n  📍 สถานที่: [สถานที่]\n</div>'}
                 />
                 <label className="lbl">คำสั่งหลังบ้าน (Prompt)</label>
                 <textarea
@@ -2397,9 +2392,7 @@ export default function RubiiHubApp({
                   rows={6}
                   value={submitPrompt}
                   onChange={(e) => setSubmitPrompt(e.target.value)}
-                  placeholder={'วางคำสั่งหลังบ้าน (Prompt) ที่นี่...
-ตัวอย่าง:
-ปิดท้ายทุกข้อความด้วยกล่องสถานะด้านล่าง เติม [ ] ให้ตรงเนื้อเรื่อง ห้ามใส่ ``` ครอบโค้ด'}
+                  placeholder={'วางคำสั่งหลังบ้าน (Prompt) ที่นี่...\nตัวอย่าง:\nปิดท้ายทุกข้อความด้วยกล่องสถานะด้านล่าง เติม [ ] ให้ตรงเนื้อเรื่อง ห้ามใส่ ``` ครอบโค้ด'}
                 />
               </div>
               <div className="glass" style={{ padding: '16px' }}>
@@ -2945,8 +2938,7 @@ export default function RubiiHubApp({
                     rows={3}
                     value={submitSample}
                     onChange={(e) => setSubmitSample(e.target.value)}
-                    placeholder={'ตัวอย่างข้อความจำลองแชทสำหรับพรีวิวสด...
-เช่น {{char}} ยิ้มมุมปาก “ยินดีต้อนรับ {{user}}” <ponyo>ข้อความในแท็ก</ponyo>'}
+                    placeholder={'ตัวอย่างข้อความจำลองแชทสำหรับพรีวิวสด...\nเช่น {{char}} ยิ้มมุมปาก “ยินดีต้อนรับ {{user}}” <ponyo>ข้อความในแท็ก</ponyo>'}
                   />
                 </div>
 

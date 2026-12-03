@@ -808,12 +808,7 @@ export const CharacterCardBuilder: React.FC<CharacterCardBuilderProps> = ({
             className="field mono"
             rows={12}
             spellCheck={false}
-            placeholder={'วางโค้ดช่องที่ 1 (HTML + JS คำโปรย) ที่นี่...
-ตัวอย่าง:
-<div class="my-card">
-  <h3>ชื่อตัวละคร</h3>
-  <p>คำโปรยแนะนำตัวละคร...</p>
-</div>'}
+            placeholder={'วางโค้ดช่องที่ 1 (HTML + JS คำโปรย) ที่นี่...\nตัวอย่าง:\n<div class="my-card">\n  <h3>ชื่อตัวละคร</h3>\n  <p>คำโปรยแนะนำตัวละคร...</p>\n</div>'}
             value={htmlJs}
             onChange={(e) =>
               onUpdateTwoChannels(e.target.value, globalCss, {
@@ -851,13 +846,7 @@ export const CharacterCardBuilder: React.FC<CharacterCardBuilderProps> = ({
             className="field mono"
             rows={12}
             spellCheck={false}
-            placeholder={'วางโค้ดช่องที่ 2 (CSS ส่วนกลาง ห้ามใส่ <style>) ที่นี่...
-ตัวอย่าง:
-.my-card {
-  border-radius: 18px;
-  padding: 16px;
-  background: rgba(36, 20, 48, 0.9);
-}'}
+            placeholder={'วางโค้ดช่องที่ 2 (CSS ส่วนกลาง ห้ามใส่ <style>) ที่นี่...\nตัวอย่าง:\n.my-card {\n  border-radius: 18px;\n  padding: 16px;\n  background: rgba(36, 20, 48, 0.9);\n}'}
             value={globalCss}
             onChange={(e) =>
               onUpdateTwoChannels(htmlJs, e.target.value.replace(/<\/?style[^>]*>/gi, ''), {
