@@ -142,30 +142,100 @@ function decodeBasicHtmlEntities(s: string): string {
     .replace(/&#39;/gi, "'");
 }
 
+function convertRegexFieldsToRules(fields: any[]): any[] {
+  if (!Array.isArray(fields) || fields.length === 0) return [];
+  const rules: any[] = [];
+  let cur: any = {};
+  const flush = () => {
+    if (cur.expression || cur.find || cur.replacement !== undefined) {
+      rules.push(cur);
+    }
+    cur = {};
+  };
+  for (const f of fields) {
+    if (!f || typeof f !== 'object') continue;
+    const lbl = String(f.label || f.key || '').toLowerCase();
+    const val = String(f.value ?? '');
+    if (lbl.includes('ชื่อ') || lbl.includes('name')) {
+      if (cur.expression || cur.name) flush();
+      cur.name = val;
+    } else if (lbl.includes('ใช้กับ') || lbl.includes('apply') || lbl.includes('target')) {
+      cur.applyTo = val;
+    } else if (lbl.includes('ค้นหา') || lbl.includes('search') || lbl.includes('find')) {
+      cur.findIn = val;
+    } else if (
+      lbl.includes('นิพจน์') ||
+      lbl.includes('นิพนธ์') ||
+      lbl.includes('pattern') ||
+      lbl.includes('expression') ||
+      lbl.includes('regex')
+    ) {
+      cur.expression = val;
+    } else if (lbl.includes('แทนที่') || lbl.includes('replace')) {
+      cur.replacement = val;
+    }
+  }
+  flush();
+  return rules;
+}
+
 function parseJsStudioHelperHtml(raw: string, baseName: string): HtmlImportResult | null {
   const scriptMatches = Array.from(
-    raw.matchAll(/<script(?![^>]*type=["']application\/json["'])[^>]*>([\s\S]*?)<\/script>/gi)
+    raw.matchAll(/<script(?![^>]*type=["']application\/json["'])(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)
   ).map((m) => m[1] || '');
 
-  const scriptBody = scriptMatches.find((s) =>
-    /\b(DECORATIVE_TAGS|REGEX_RULES|DECORATIVE_TAG)\b/.test(s) ||
-    (/\bGLOBAL_CSS\b/.test(s) && /\b(htmlTemplate|expression|replacement)\b/.test(s))
+  const scriptBody = scriptMatches.find(
+    (s) =>
+      /\b(DECORATIVE_TAGS|DECORATION_TAGS|REGEX_RULES|REGEX_FIELDS|DECORATIVE_TAG|generateGlobalCSS)\b/.test(s) ||
+      (/\bGLOBAL_CSS\b/.test(s) && /\b(htmlTemplate|template|expression|replacement)\b/.test(s))
   );
   if (!scriptBody) return null;
 
   try {
+    // Pre-read initial <input id="..." value="..."> and <pre id="...">...</pre> from raw HTML
+    const domValues: Record<string, string> = {};
+    const domTexts: Record<string, string> = {};
+    for (const m of raw.matchAll(/<(?:input|textarea)\b([^>]*)>/gi)) {
+      const attrs = m[1] || '';
+      const idM = attrs.match(/\bid=["']([^"']+)["']/i);
+      const valM = attrs.match(/\bvalue=["']([^"']*)["']/i);
+      if (idM?.[1]) domValues[idM[1]] = valM ? decodeBasicHtmlEntities(valM[1]) : '';
+    }
+    for (const m of raw.matchAll(/<pre\b[^>]*\bid=["']([^"']+)["'][^>]*>([\s\S]*?)<\/pre>/gi)) {
+      if (m[1]) domTexts[m[1]] = decodeBasicHtmlEntities((m[2] || '').replace(/<[^>]+>/g, '')).trim();
+    }
+
     const noop = () => {};
-    const makeStub = (): any => {
+    const elCache: Record<string, any> = {};
+    const makeElStub = (id?: string): any => {
+      if (id && elCache[id]) return elCache[id];
+      const state = {
+        value: (id && domValues[id]) || '',
+        textContent: (id && domTexts[id]) || '',
+        innerHTML: '',
+        style: {},
+        dataset: {},
+      };
       const fn = function () {
         return stub;
       };
       const stub: any = new Proxy(fn, {
         get(_target, prop) {
-          if (prop === Symbol.toPrimitive) return () => '';
+          if (prop === Symbol.toPrimitive) return () => state.value || state.textContent || '';
           if (prop === Symbol.iterator) return function* () {};
-          if (prop === 'value') return '';
+          if (prop === 'value') return state.value;
+          if (prop === 'textContent') return state.textContent;
+          if (prop === 'innerHTML') return state.innerHTML;
+          if (prop === 'style') return state.style;
+          if (prop === 'dataset') return state.dataset;
           if (prop === 'length') return 0;
           if (prop === 'forEach' || prop === 'map' || prop === 'filter') return () => [];
+          if (prop === 'getElementById') return (eid: string) => makeElStub(eid);
+          if (prop === 'querySelector' || prop === 'querySelectorAll') return () => makeElStub('');
+          if (prop === 'createElement' || prop === 'createDocumentFragment') return () => makeElStub('');
+          if (prop === 'classList') {
+            return { add: noop, remove: noop, toggle: () => false, contains: () => false };
+          }
           if (
             prop === 'addEventListener' ||
             prop === 'removeEventListener' ||
@@ -173,20 +243,29 @@ function parseJsStudioHelperHtml(raw: string, baseName: string): HtmlImportResul
             prop === 'append' ||
             prop === 'replaceChildren' ||
             prop === 'remove' ||
-            prop === 'add'
+            prop === 'add' ||
+            prop === 'focus' ||
+            prop === 'select' ||
+            prop === 'setSelectionRange'
           ) {
             return noop;
           }
-          if (prop === 'classList') {
-            return { add: noop, remove: noop, toggle: () => false, contains: () => false };
-          }
-          if (prop === 'style' || prop === 'dataset') return {};
           return stub;
         },
-        set() {
+        set(_target, prop, val) {
+          if (prop === 'value') {
+            state.value = String(val ?? '');
+            if (id) domValues[id] = state.value;
+          } else if (prop === 'textContent') {
+            state.textContent = String(val ?? '');
+            if (id) domTexts[id] = state.textContent;
+          } else if (prop === 'innerHTML') {
+            state.innerHTML = String(val ?? '');
+          }
           return true;
         },
       });
+      if (id) elCache[id] = stub;
       return stub;
     };
 
@@ -199,27 +278,58 @@ function parseJsStudioHelperHtml(raw: string, baseName: string): HtmlImportResul
       const alert = () => {}, confirm = () => false, prompt = () => '', fetch = () => Promise.resolve(), setTimeout = () => 0, setInterval = () => 0, clearTimeout = () => {}, clearInterval = () => {};
       class Option { constructor(t, v) { this.text = t; this.value = v; } }
       ${cleanedBody}
-      const __tags = typeof DECORATIVE_TAGS !== 'undefined' ? DECORATIVE_TAGS : (typeof TAGS !== 'undefined' ? TAGS : (typeof DECORATIVE_TAG !== 'undefined' && DECORATIVE_TAG ? [DECORATIVE_TAG] : []));
-      const __rules = typeof REGEX_RULES !== 'undefined' ? REGEX_RULES : (typeof RULES !== 'undefined' ? RULES : []);
-      const __css = typeof GLOBAL_CSS !== 'undefined' ? GLOBAL_CSS : (typeof CSS_CODE !== 'undefined' ? CSS_CODE : (typeof STYLE_CSS !== 'undefined' ? STYLE_CSS : ''));
+      try { if (typeof updatePreview === 'function') updatePreview(); } catch {}
+      try { if (typeof updateBgUrl === 'function') updateBgUrl(); } catch {}
+      const __tags =
+        typeof DECORATIVE_TAGS !== 'undefined' ? DECORATIVE_TAGS :
+        typeof DECORATION_TAGS !== 'undefined' ? DECORATION_TAGS :
+        typeof TAG_LIST !== 'undefined' ? TAG_LIST :
+        typeof TAGS !== 'undefined' ? TAGS :
+        (typeof DECORATIVE_TAG !== 'undefined' && DECORATIVE_TAG ? [DECORATIVE_TAG] : []);
+      const __rules =
+        typeof REGEX_RULES !== 'undefined' ? REGEX_RULES :
+        typeof RULES !== 'undefined' ? RULES :
+        typeof REGEX_LIST !== 'undefined' ? REGEX_LIST : [];
+      const __regexFields = typeof REGEX_FIELDS !== 'undefined' ? REGEX_FIELDS : [];
+      const __css =
+        typeof GLOBAL_CSS !== 'undefined' ? GLOBAL_CSS :
+        typeof generateGlobalCSS === 'function' ? generateGlobalCSS(typeof DEFAULT_BG_URL !== 'undefined' ? DEFAULT_BG_URL : '') :
+        typeof CSS_CODE !== 'undefined' ? CSS_CODE :
+        typeof STYLE_CSS !== 'undefined' ? STYLE_CSS : '';
       const __prompt = typeof buildReplyInstructions === 'function'
         ? buildReplyInstructions()
         : (typeof REPLY_INSTRUCTIONS !== 'undefined' ? REPLY_INSTRUCTIONS : (typeof PROMPT !== 'undefined' ? PROMPT : (typeof SYSTEM_PROMPT !== 'undefined' ? SYSTEM_PROMPT : '')));
       const __sample = (typeof buildRawMessage === 'function' && typeof SAMPLE !== 'undefined')
         ? buildRawMessage(SAMPLE, false)
         : (typeof TEST_MESSAGE !== 'undefined' ? TEST_MESSAGE : (typeof SAMPLE_MESSAGE !== 'undefined' ? SAMPLE_MESSAGE : ''));
-      return { tags: __tags, rules: __rules, css: __css, prompt: __prompt, sample: __sample };
+      return { tags: __tags, rules: __rules, regexFields: __regexFields, css: __css, prompt: __prompt, sample: __sample };
       `
     );
 
-    const extracted = runner(makeStub());
+    const extracted = runner(makeElStub('__doc__'));
     if (!extracted) return null;
 
     const rawTags = Array.isArray(extracted.tags) ? extracted.tags : [];
-    const rawRules = Array.isArray(extracted.rules) ? extracted.rules : [];
-    const css = String(extracted.css || '').replace(/<\/?style[^>]*>/gi, '').trim();
-    const prompt = String(extracted.prompt || '').trim();
-    const sample = String(extracted.sample || '').trim();
+    const rawRules = Array.isArray(extracted.rules) && extracted.rules.length > 0
+      ? extracted.rules
+      : convertRegexFieldsToRules(extracted.regexFields || []);
+
+    let css = String(extracted.css || '').replace(/<\/?style[^>]*>/gi, '').trim();
+    let prompt = String(extracted.prompt || '').trim();
+    let sample = String(extracted.sample || '').trim();
+
+    if (!prompt) {
+      const pKey = Object.keys(domTexts).find((k) => /prompt|reply/i.test(k) && domTexts[k]);
+      if (pKey) prompt = domTexts[pKey];
+    }
+    if (!sample) {
+      const sKey = Object.keys(domTexts).find((k) => /test|sample/i.test(k) && domTexts[k]);
+      if (sKey) sample = domTexts[sKey];
+    }
+    if (!css) {
+      const cKey = Object.keys(domTexts).find((k) => /css/i.test(k) && domTexts[k]);
+      if (cKey) css = domTexts[cKey].replace(/<\/?style[^>]*>/gi, '').trim();
+    }
 
     if (rawTags.length === 0 && rawRules.length === 0) return null;
 
@@ -228,7 +338,7 @@ function parseJsStudioHelperHtml(raw: string, baseName: string): HtmlImportResul
       .map((tg: any) => ({
         name: String(tg.name).trim(),
         target: mapApplyTo(tg.applyTo || tg.target),
-        html: String(tg.htmlTemplate || tg.html || ''),
+        html: String(tg.htmlTemplate || tg.template || tg.html || ''),
       }));
 
     const rules: RegexRuleItem[] = rawRules
