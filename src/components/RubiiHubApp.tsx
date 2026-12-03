@@ -4901,14 +4901,16 @@ export default function RubiiHubApp({
             <a
               href={`#/u/${currentUser?.id || 'mochi'}`}
               aria-current={routeParts[0] === 'u' ? 'page' : undefined}
+              title="โปรไฟล์ครีเอเตอร์"
             >
-              โปรไฟล์ครีเอเตอร์
+              โปรไฟล์
             </a>
             <a
               href="#/ju"
               aria-current={activeNavKey === 'ju' ? 'page' : undefined}
+              title="หน้าหลักจู (ผู้พัฒนา)"
             >
-              หน้าหลักจู (ผู้พัฒนา)
+              หน้าหลักจู
             </a>
           </nav>
 
