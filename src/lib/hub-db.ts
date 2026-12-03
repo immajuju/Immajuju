@@ -8,7 +8,7 @@ import type {
   RequestBoardItem,
   RequestStatusType,
 } from '../data/seedData';
-import { ASSETS } from '../data/seedData';
+import { ASSETS, INITIAL_USERS } from '../data/seedData';
 
 export interface HydratedHubData {
   users: Record<string, CreatorUser>;
@@ -30,6 +30,21 @@ function normalizeCodeType(cat: string | null | undefined): CodeCategoryType {
   if (cat === 'profile' || cat === 'character') return 'card';
   if (cat === 'status') return 'status_single';
   return 'tag_regex';
+}
+
+/** Matches Supabase constraint: check (slug ~ '^[a-z0-9][a-z0-9-]{1,60}$') */
+export function sanitizeDbSlug(raw: string): string {
+  const cleaned = raw
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 52);
+  if (cleaned.length >= 2 && /^[a-z0-9]/.test(cleaned)) {
+    return cleaned;
+  }
+  const suffix = Math.random().toString(36).slice(2, 7);
+  return `code-${suffix}`;
 }
 
 export async function signInWithGoogle(nextPath = '/') {
@@ -58,7 +73,6 @@ export async function fetchHubSnapshot(authUserId: string | null): Promise<Hydra
   if (!sb) return null;
 
   try {
-    // Separate queries (no PostgREST alias joins)
     const [profilesRes, codesRes, reactionsRes, commentsRes, reqsRes, votesRes, notifsRes] =
       await Promise.all([
         sb
@@ -88,22 +102,36 @@ export async function fetchHubSnapshot(authUserId: string | null): Promise<Hydra
           : Promise.resolve({ data: [], error: null }),
       ]);
 
+    const juDef = INITIAL_USERS.ju;
     const users: Record<string, CreatorUser> = {};
     for (const p of profilesRes.data ?? []) {
+      const isAdm = p.role === 'admin';
       users[p.id] = {
         id: p.id,
-        name: p.display_name || 'ครีเอเตอร์',
+        name: p.display_name || (isAdm ? juDef.name : 'ครีเอเตอร์'),
         handle:
           p.handle ||
-          `@${(p.display_name || 'creator').toLowerCase().replace(/[^a-z0-9ก-๙_]+/g, '')}`,
-        role: p.role === 'admin' ? 'admin' : 'user',
-        badge: p.badge || (p.role === 'admin' ? '🧚 ผู้พัฒนาคลัง' : '🦋 ครีเอเตอร์'),
-        avatar: p.avatar_url || '',
+          (isAdm
+            ? juDef.handle
+            : `@${(p.display_name || 'creator').toLowerCase().replace(/[^a-z0-9ก-๙_]+/g, '')}`),
+        role: isAdm ? 'admin' : 'user',
+        badge: p.badge || (isAdm ? juDef.badge : '🦋 ครีเอเตอร์'),
+        avatar: p.avatar_url || (isAdm ? juDef.avatar || '' : ''),
         emoji: p.emoji || '🦋',
-        bio: p.bio || '',
+        bio: p.bio || (isAdm ? juDef.bio : ''),
         accent: p.accent || 'pearl',
-        rules: Array.isArray(p.rules) ? p.rules : [],
-        contacts: Array.isArray(p.contacts) ? p.contacts : [],
+        rules:
+          Array.isArray(p.rules) && p.rules.length > 0
+            ? p.rules
+            : isAdm
+            ? juDef.rules
+            : [],
+        contacts:
+          Array.isArray(p.contacts) && p.contacts.length > 0
+            ? p.contacts
+            : isAdm
+            ? juDef.contacts
+            : [],
       };
     }
 
@@ -160,11 +188,11 @@ export async function fetchHubSnapshot(authUserId: string | null): Promise<Hydra
         },
         vars: Array.isArray(c.vars) ? c.vars : [],
         html: c.html || '',
-        css: c.css || '',
-        prompt: c.system_prompt || '',
+        css: c.global_css || '',
+        prompt: c.prompt || '',
         tags: Array.isArray(c.tags) ? c.tags : [],
         rules: Array.isArray(c.regex_rules) ? c.regex_rules : [],
-        sample: c.preview_sample || '',
+        sample: c.sample_input || '',
         fillers: c.fillers && typeof c.fillers === 'object' ? c.fillers : {},
       };
     });
@@ -247,7 +275,7 @@ export async function toggleReactionDb(
 export async function createCommentDb(codeId: string | undefined, userId: string, body: string) {
   const sb = supabaseBrowser();
   if (!sb || !codeId) return;
-  await sb.from('comments').insert({ code_id: codeId, user_id: userId, body });
+  await sb.from('comments').insert({ code_id: codeId, user_id: userId, body: body.slice(0, 1000) });
 }
 
 export async function createRequestDb(payload: {
@@ -261,8 +289,8 @@ export async function createRequestDb(payload: {
   const { data } = await sb
     .from('requests')
     .insert({
-      title: payload.title,
-      detail: payload.detail,
+      title: payload.title.slice(0, 160),
+      detail: payload.detail.slice(0, 1000),
       category: payload.type,
       author_id: payload.authorId,
     })
@@ -299,43 +327,56 @@ export async function publishCodeDb(
   entry: CodeEntry,
   authorId: string,
   existingCodeId?: string
-): Promise<string | null> {
+): Promise<{ id: string | null; error: string | null }> {
   const sb = supabaseBrowser();
-  if (!sb) return null;
+  if (!sb) return { id: null, error: 'ยังไม่ได้เชื่อมต่อ Supabase' };
+
+  const safeSlug = sanitizeDbSlug(entry.slug);
   const payload = {
-    slug: entry.slug,
-    title: entry.title,
-    description: entry.desc,
+    slug: safeSlug,
+    title: (entry.title || 'โค้ดใหม่').slice(0, 120),
+    description: (entry.desc || '').slice(0, 300),
     category: entry.type,
     status: 'published',
     is_pinned: Boolean(entry.pinned),
-    helps: entry.helps,
-    vars: entry.vars,
+    helps: entry.helps || [],
+    vars: entry.vars || [],
     html: entry.html || '',
-    css: entry.css || '',
-    system_prompt: entry.prompt || '',
+    global_css: (entry.css || '').slice(0, 150000),
+    prompt: (entry.prompt || '').slice(0, 50000),
     tags: entry.tags || [],
     regex_rules: entry.rules || [],
-    preview_sample: entry.sample || '',
+    sample_input: entry.sample || '',
     fillers: entry.fillers || {},
-    cover_url: entry.cover.img || null,
-    cover_bg: entry.cover.bg || null,
+    cover_url: entry.cover?.img || null,
+    cover_bg: entry.cover?.bg || 'linear-gradient(150deg,#3a1d4a,#7a4a92 60%,#f0b8d2)',
   };
+
   if (existingCodeId) {
-    const { data } = await sb
+    const { data, error } = await sb
       .from('codes')
       .update(payload)
       .eq('id', existingCodeId)
       .select('id')
       .maybeSingle();
-    return data?.id ?? existingCodeId;
+    if (error) return { id: null, error: error.message };
+    return { id: data?.id ?? existingCodeId, error: null };
   }
-  const { data } = await sb
+
+  const { data, error } = await sb
     .from('codes')
     .insert({ ...payload, author_id: authorId })
     .select('id')
     .maybeSingle();
-  return data?.id ?? null;
+  if (error) return { id: null, error: error.message };
+  return { id: data?.id ?? null, error: null };
+}
+
+export async function deleteCodeDb(codeId: string | undefined): Promise<{ error: string | null }> {
+  const sb = supabaseBrowser();
+  if (!sb || !codeId) return { error: null };
+  const { error } = await sb.from('codes').delete().eq('id', codeId);
+  return { error: error ? error.message : null };
 }
 
 export async function togglePinDb(codeId: string | undefined, pinned: boolean) {

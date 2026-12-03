@@ -49,7 +49,9 @@ import { CharacterCardBuilder } from './CharacterCardBuilder';
 import {
   createCommentDb,
   createRequestDb,
+  deleteCodeDb,
   fetchHubSnapshot,
+  sanitizeDbSlug,
   markAllNotifsReadDb,
   markNotifReadDb,
   publishCodeDb,
@@ -199,23 +201,40 @@ export default function RubiiHubApp({
   const [users, setUsers] = useState<Record<string, CreatorUser>>(() => {
     const baseUsers = { ...INITIAL_USERS };
     if (initialUser) {
+      const isAdm = initialProfile?.role === 'admin';
+      const juDef = INITIAL_USERS.ju;
       baseUsers[initialUser.id] = {
         id: initialUser.id,
-        name: initialProfile?.display_name || initialUser.email?.split('@')[0] || 'ครีเอเตอร์',
+        name:
+          initialProfile?.display_name ||
+          (isAdm ? juDef.name : initialUser.email?.split('@')[0] || 'ครีเอเตอร์'),
         handle:
           initialProfile?.handle ||
-          `@${(initialProfile?.display_name || 'creator').toLowerCase().replace(/[^a-z0-9ก-๙_]+/g, '')}`,
-        role: initialProfile?.role === 'admin' ? 'admin' : 'user',
-        badge:
-          initialProfile?.badge ||
-          (initialProfile?.role === 'admin' ? '🧚 ผู้พัฒนาคลัง' : '🦋 ครีเอเตอร์'),
-        avatar: initialProfile?.avatar_url || '',
+          (isAdm
+            ? juDef.handle
+            : `@${(initialProfile?.display_name || 'creator').toLowerCase().replace(/[^a-z0-9ก-๙_]+/g, '')}`),
+        role: isAdm ? 'admin' : 'user',
+        badge: initialProfile?.badge || (isAdm ? juDef.badge : '🦋 ครีเอเตอร์'),
+        avatar: initialProfile?.avatar_url || (isAdm ? juDef.avatar || '' : ''),
         emoji: initialProfile?.emoji || '🦋',
-        bio: initialProfile?.bio || '',
+        bio: initialProfile?.bio || (isAdm ? juDef.bio : ''),
         accent: initialProfile?.accent || 'pearl',
-        rules: Array.isArray(initialProfile?.rules) ? initialProfile!.rules! : [],
-        contacts: Array.isArray(initialProfile?.contacts) ? initialProfile!.contacts! : [],
+        rules:
+          Array.isArray(initialProfile?.rules) && initialProfile!.rules!.length > 0
+            ? initialProfile!.rules!
+            : isAdm
+            ? juDef.rules
+            : [],
+        contacts:
+          Array.isArray(initialProfile?.contacts) && initialProfile!.contacts!.length > 0
+            ? initialProfile!.contacts!
+            : isAdm
+            ? juDef.contacts
+            : [],
       };
+      if (isAdm) {
+        baseUsers.ju = { ...baseUsers[initialUser.id], id: 'ju' };
+      }
     }
     return baseUsers;
   });
@@ -635,6 +654,11 @@ export default function RubiiHubApp({
   };
 
   const handleDeleteCode = (slug: string) => {
+    if (authUserId && codeIdBySlug[slug]) {
+      void deleteCodeDb(codeIdBySlug[slug]).then((res) => {
+        if (res.error) addToast('⚠️ ลบจากฐานข้อมูลไม่สำเร็จ: ' + res.error, 'err');
+      });
+    }
     setCodes((prev) => prev.filter((c) => c.slug !== slug));
     setConfirmDeleteSlug(null);
     addToast('🗑 ลบโค้ดออกจากห้องสมุดเรียบร้อยแล้ว', 'info');
@@ -1013,9 +1037,9 @@ export default function RubiiHubApp({
     );
     const cleanSlug = isEditingExisting
       ? editingCodeSlug!
-      : (submitSlug.trim().toLowerCase().replace(/[^a-z0-9ก-๙_-]+/g, '-') || 'code') +
-        '-' +
-        Math.random().toString(36).slice(2, 5);
+      : sanitizeDbSlug(
+          (submitSlug.trim() || 'code') + '-' + Math.random().toString(36).slice(2, 6)
+        );
 
     const normalizedRules: RegexRuleItem[] = submitRules.map((r) => {
       const expr = r.expression || formatSingleBoxRegex(r.find, r.flags || 'g');
@@ -1083,8 +1107,12 @@ export default function RubiiHubApp({
     }
     if (authUserId) {
       const existingId = isEditingExisting ? codeIdBySlug[cleanSlug] : undefined;
-      void publishCodeDb(newEntry, authUserId, existingId).then((newId) => {
-        if (newId) setCodeIdBySlug((prev) => ({ ...prev, [cleanSlug]: newId }));
+      void publishCodeDb(newEntry, authUserId, existingId).then((res) => {
+        if (res.error) {
+          addToast('⚠️ บันทึกลงฐานข้อมูลไม่สำเร็จ: ' + res.error, 'err');
+        } else if (res.id) {
+          setCodeIdBySlug((prev) => ({ ...prev, [cleanSlug]: res.id! }));
+        }
       });
     }
     setEditingCodeSlug(null);
