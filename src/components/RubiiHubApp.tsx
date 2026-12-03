@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useCallback} from 'react';
 import {
   ACCENT_THEMES,
   ASSETS,
@@ -582,7 +582,35 @@ export default function RubiiHubApp({
     document.body.classList.toggle('calm', calm);
   }, [calm]);
 
-  // Listen to hashchange and support ?jump=slug instant deep-link
+  // Reliable instant navigation helper (prevents iOS/iPadOS Safari double-tap & hash-stall bugs)
+  const navigateTo = useCallback(
+    (targetHash: string, e?: { preventDefault: () => void; metaKey?: boolean; ctrlKey?: boolean; shiftKey?: boolean; altKey?: boolean; button?: number }) => {
+      if (e && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (typeof e.button === 'number' && e.button !== 0))) {
+        return;
+      }
+      if (e) e.preventDefault();
+      const normalized = targetHash.startsWith('#') ? targetHash : `#${targetHash.startsWith('/') ? '' : '/'}${targetHash}`;
+      setHash(normalized);
+      setNotifOpen(false);
+      setAcctOpen(false);
+      setQuickPreviewSlug(null);
+      setBasketOpen(false);
+      setShareModalSlug(null);
+      if (typeof window !== 'undefined') {
+        try {
+          if (window.location.hash !== normalized) {
+            window.history.pushState(null, '', normalized);
+          }
+        } catch {
+          window.location.hash = normalized;
+        }
+        window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+      }
+    },
+    [calm]
+  );
+
+  // Listen to hashchange, popstate, ?jump=slug, and delegated internal #/ anchor clicks
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const jumpSlug = params.get('jump');
@@ -593,23 +621,39 @@ export default function RubiiHubApp({
       setJumpHighlightSlug(jumpSlug);
     }
 
-    const onHash = () => {
+    const syncFromLocation = () => {
       setHash(window.location.hash || '#/');
       setNotifOpen(false);
       setAcctOpen(false);
       setQuickPreviewSlug(null);
       window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
     };
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
-  }, [calm]);
 
-  // Global tactile ripple effect on pointerdown
+    const onInternalLinkClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      const anchor = (e.target as HTMLElement | null)?.closest('a[href^="#/"]') as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const href = anchor.getAttribute('href');
+      if (!href) return;
+      navigateTo(href, e);
+    };
+
+    window.addEventListener('hashchange', syncFromLocation);
+    window.addEventListener('popstate', syncFromLocation);
+    document.addEventListener('click', onInternalLinkClick);
+    return () => {
+      window.removeEventListener('hashchange', syncFromLocation);
+      window.removeEventListener('popstate', syncFromLocation);
+      document.removeEventListener('click', onInternalLinkClick);
+    };
+  }, [calm, navigateTo]);
+
+  // Tactile ripple on click (NOT pointerdown, so iOS/iPadOS Safari never cancels taps on links/buttons)
   useEffect(() => {
     if (calm) return;
-    const onPointerDown = (e: PointerEvent) => {
+    const onClickRipple = (e: MouseEvent) => {
       const target = (e.target as HTMLElement | null)?.closest(
-        '.jelly,.btn-glass,.chip,.icon-btn,.react,.seg button,.dock a,.type-card,.vote,.qv,.topnav a,.n-item'
+        '.jelly,.btn-glass,.chip,.icon-btn,.react,.seg button,.type-card,.vote,.qv,.n-item'
       ) as HTMLElement | null;
       if (!target) return;
       const rect = target.getBoundingClientRect();
@@ -620,15 +664,11 @@ export default function RubiiHubApp({
       span.style.height = `${size}px`;
       span.style.left = `${e.clientX - rect.left - size / 2}px`;
       span.style.top = `${e.clientY - rect.top - size / 2}px`;
-      if (getComputedStyle(target).position === 'static') {
-        target.style.position = 'relative';
-      }
-      target.style.overflow = 'hidden';
       target.appendChild(span);
       setTimeout(() => span.remove(), 620);
     };
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
+    document.addEventListener('click', onClickRipple);
+    return () => document.removeEventListener('click', onClickRipple);
   }, [calm]);
 
   // Warm-cache all 11 WebP decorative stickers immediately in browser memory so they render with zero loading delay

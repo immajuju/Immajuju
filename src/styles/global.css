@@ -942,7 +942,7 @@ textarea.field {
   margin-left: 4px;
   overflow-x: auto;
   scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x manipulation;
 }
 
 .topnav::-webkit-scrollbar {
@@ -950,6 +950,7 @@ textarea.field {
 }
 
 .topnav a {
+  position: relative;
   flex: 0 0 auto;
   min-height: 38px;
   display: inline-flex;
@@ -960,12 +961,19 @@ textarea.field {
   font-size: 13.5px;
   color: var(--ink2);
   white-space: nowrap;
-  transition: all 0.28s var(--ease);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: transform 0.2s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease);
 }
 
-.topnav a:hover {
-  color: var(--ink);
-  background: var(--glass2);
+@media (hover: hover) and (pointer: fine) {
+  .topnav a:hover {
+    color: var(--ink);
+    background: var(--glass2);
+  }
 }
 
 .topnav a:active {
@@ -3149,4 +3157,21 @@ pre,
   .ccb-img-row img {
     display: none;
   }
+}
+
+/* iOS / iPadOS Safari instant single-tap responsiveness */
+.brand,
+.dock a,
+.acct,
+.top-login-btn,
+.top-actions button,
+.top-actions a,
+.jelly,
+.btn-glass,
+.chip,
+.icon-btn,
+.n-item {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
 }
