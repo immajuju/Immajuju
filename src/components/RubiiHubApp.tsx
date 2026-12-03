@@ -47,6 +47,11 @@ import {
 } from '../utils/rubiiHelpers';
 import { CharacterCardBuilder } from './CharacterCardBuilder';
 import {
+  HtmlImportResult,
+  ImportedCodeDraft,
+  parseRubiiHelperHtml,
+} from '../utils/htmlCodeImporter';
+import {
   applySmartOverrides,
   buildPresetColorPatch,
   clearSmartOverridesLocal,
@@ -351,6 +356,10 @@ export default function RubiiHubApp({
   }, []);
 
   const [submitFormResetKey, setSubmitFormResetKey] = useState<number>(0);
+  const [importedResult, setImportedResult] = useState<HtmlImportResult | null>(null);
+  const [selectedImportIds, setSelectedImportIds] = useState<Set<string>>(() => new Set());
+  const [isBulkPublishing, setIsBulkPublishing] = useState<boolean>(false);
+  const [bulkProgress, setBulkProgress] = useState<string>('');
   const [submitType, setSubmitType] = useState<CodeCategoryType>('card');
   const [submitTitle, setSubmitTitle] = useState<string>('');
   const [submitSlug, setSubmitSlug] = useState<string>('');
@@ -389,6 +398,131 @@ export default function RubiiHubApp({
     setSubmitTagRegexPrompt('');
     setSubmitSample('');
     setSubmitFormResetKey((k) => k + 1);
+  };
+
+  const applyImportedDraft = (item: ImportedCodeDraft) => {
+    setEditingCodeSlug(null);
+    setSubmitType(item.type);
+    setSubmitTitle(item.title);
+    setSubmitSlug(item.slug);
+    setSubmitDesc(item.desc);
+    setSubmitHelps(item.helps.length ? item.helps : ['custom', 'mobile']);
+    if (item.type === 'card') {
+      setSubmitHtmlJs(item.html);
+      setSubmitGlobalCss(item.css);
+      setSubmitFormResetKey((k) => k + 1);
+    } else if (item.type === 'status_single') {
+      setSubmitStatusHtml(item.html);
+      setSubmitPrompt(item.prompt);
+    } else {
+      setSubmitTags(item.tags.length ? item.tags : [{ name: '', target: 'char', html: '' }]);
+      setSubmitRules(
+        item.rules.length
+          ? item.rules
+          : [{ name: '', target: 'char', searchIn: 'raw_html', expression: '', find: '', replace: '', flags: 'g' }]
+      );
+      setSubmitTagRegexCss(item.css);
+      setSubmitTagRegexPrompt(item.prompt);
+      setSubmitSample(item.sample);
+    }
+    addToast(`✨ เติมข้อมูล "${item.title}" ลงทุกช่องเรียบร้อย! ตรวจพรีวิวแล้วกดเผยแพร่ได้เลย`, 'ok');
+  };
+
+  const handleImportHtmlFile = async (file: File | null | undefined) => {
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = parseRubiiHelperHtml(text, file.name);
+      if (!parsed.items.length) {
+        addToast('ไม่พบข้อมูลโค้ดในไฟล์นี้', 'err');
+        return;
+      }
+      setImportedResult(parsed);
+      setSelectedImportIds(new Set(parsed.items.map((x) => x.id)));
+      if (parsed.items.length === 1) {
+        applyImportedDraft(parsed.items[0]);
+      } else {
+        addToast(`⚡ พบ ${parsed.items.length} โค้ดในไฟล์! เลือกเติมทีละอัน หรือกดลงทั้งหมดทีเดียวได้เลย`, 'ok');
+      }
+    } catch {
+      addToast('อ่านไฟล์ไม่สำเร็จ ลองเลือกไฟล์ .html อีกครั้งนะ', 'err');
+    }
+  };
+
+  const handleBulkPublishImported = async () => {
+    if (!currentUser || !authUserId) {
+      addToast('เข้าสู่ระบบด้วย Google ก่อนลงโค้ดนะ', 'err');
+      return;
+    }
+    if (!importedResult) return;
+    const targets = importedResult.items.filter((x) => selectedImportIds.has(x.id));
+    if (targets.length === 0) {
+      addToast('เลือกอย่างน้อย 1 โค้ดก่อนกดเผยแพร่นะ', 'err');
+      return;
+    }
+
+    setIsBulkPublishing(true);
+    let okCount = 0;
+    let errCount = 0;
+    const createdEntries: CodeEntry[] = [];
+    const newIdMap: Record<string, string> = {};
+
+    for (let i = 0; i < targets.length; i += 1) {
+      const item = targets[i];
+      setBulkProgress(`กำลังลงโค้ด ${i + 1}/${targets.length} · ${item.title}`);
+      const uniqueSlug = sanitizeDbSlug(
+        `${item.slug}-${Math.random().toString(36).slice(2, 6)}`
+      );
+      const entry: CodeEntry = {
+        slug: uniqueSlug,
+        title: item.title,
+        type: item.type,
+        author: currentUser.id,
+        pinned: false,
+        desc: item.desc,
+        helps: item.helps.length ? item.helps : ['custom', 'mobile'],
+        likes: 0,
+        saves: 0,
+        fires: 0,
+        views: 1,
+        created: Date.now() + i,
+        updated: Date.now() + i,
+        cover: {
+          img: ASSETS.juStar,
+          bg: 'linear-gradient(150deg,#3a1d4a,#7a4a92 60%,#f0b8d2)',
+        },
+        vars: [],
+        html: item.html,
+        css: item.css,
+        prompt: item.prompt,
+        tags: item.tags,
+        rules: item.rules,
+        sample: item.sample,
+        fillers: {},
+      };
+      const res = await publishCodeDb(entry, authUserId);
+      if (res.error) {
+        errCount += 1;
+      } else {
+        okCount += 1;
+        createdEntries.push(entry);
+        if (res.id) newIdMap[uniqueSlug] = res.id;
+      }
+    }
+
+    if (createdEntries.length > 0) {
+      setCodes((prev) => [...createdEntries.reverse(), ...prev]);
+      setCodeIdBySlug((prev) => ({ ...prev, ...newIdMap }));
+    }
+    setIsBulkPublishing(false);
+    setBulkProgress('');
+    if (errCount > 0) {
+      addToast(`ลงสำเร็จ ${okCount} โค้ด (ไม่สำเร็จ ${errCount} โค้ด)`, 'err');
+    } else {
+      addToast(`🚀 เผยแพร่ครบทั้ง ${okCount} โค้ดลงห้องสมุดเรียบร้อยแล้ว ♡`, 'ok');
+      setImportedResult(null);
+      window.location.hash = '#/';
+    }
   };
   const [submitVars, setSubmitVars] = useState<CodeVariable[]>([
     { key: 'accent', label: 'สีหลัก', type: 'color', value: '#f4b8d4' },
@@ -2492,6 +2626,135 @@ export default function RubiiHubApp({
             🧹 ล้างช่องทั้งหมด
           </button>
         </div>
+
+        {/* Quick Auto-Import from HTML Helper File (Rubii_Header_Studio.html or any HTML) */}
+        <section className="paper lace" style={{ marginTop: '14px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+            <div>
+              <h2 className="cute" style={{ fontSize: '18px', margin: '0 0 2px' }}>
+                ⚡ โยนไฟล์ HTML ตัวช่วยกรอก (แตกเข้าทุกช่องอัตโนมัติ / ลงทีเดียวทั้งชุด)
+              </h2>
+              <p className="muted small" style={{ margin: 0 }}>
+                รองรับไฟล์ <code>Rubii_Header_Studio.html</code> (ดึงได้ครบทุกแบบในไฟล์เดียว) และไฟล์การ์ด <code>.html</code> ทั่วไป ไม่ต้องก๊อปวางทีละช่อง
+              </p>
+            </div>
+            <label className="jelly sm" style={{ cursor: 'pointer', margin: 0 }}>
+              📥 เลือกไฟล์ .html จากเครื่อง
+              <input
+                type="file"
+                accept=".html,.htm,.txt,.json"
+                style={{ display: 'none' }}
+                onChange={(e) => {
+                  void handleImportHtmlFile(e.target.files?.[0]);
+                  e.target.value = '';
+                }}
+              />
+            </label>
+          </div>
+
+          {importedResult && (
+            <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px dashed var(--paper-line)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
+                <b style={{ color: '#4a2160', fontSize: '14.5px' }}>
+                  ✦ พบ {importedResult.items.length} โค้ดใน "{importedResult.sourceTitle}"
+                </b>
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                  {importedResult.items.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        className="btn-glass sm"
+                        onClick={() =>
+                          setSelectedImportIds(
+                            selectedImportIds.size === importedResult.items.length
+                              ? new Set()
+                              : new Set(importedResult.items.map((x) => x.id))
+                          )
+                        }
+                      >
+                        {selectedImportIds.size === importedResult.items.length ? 'ยกเลิกเลือกทั้งหมด' : 'เลือกทั้งหมด'}
+                      </button>
+                      <button
+                        type="button"
+                        className="jelly sm"
+                        disabled={isBulkPublishing || selectedImportIds.size === 0}
+                        onClick={() => void handleBulkPublishImported()}
+                      >
+                        {isBulkPublishing
+                          ? bulkProgress || 'กำลังเผยแพร่...'
+                          : `🚀 ลงทีเดียว ${selectedImportIds.size} โค้ดที่เลือก`}
+                      </button>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    className="btn-glass sm"
+                    onClick={() => setImportedResult(null)}
+                  >
+                    ✕ ปิด
+                  </button>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 220px), 1fr))',
+                  gap: '8px',
+                  maxHeight: '260px',
+                  overflowY: 'auto',
+                  paddingRight: '2px',
+                }}
+              >
+                {importedResult.items.map((item) => {
+                  const checked = selectedImportIds.has(item.id);
+                  return (
+                    <div
+                      key={item.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '8px',
+                        padding: '8px 10px',
+                        borderRadius: '14px',
+                        background: checked ? '#fdf1f7' : '#fffdfb',
+                        border: checked ? '1.5px solid #d88aa8' : '1px solid var(--paper-line)',
+                      }}
+                    >
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1, cursor: 'pointer', margin: 0 }}>
+                        {importedResult.items.length > 1 && (
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => {
+                              setSelectedImportIds((prev) => {
+                                const next = new Set(prev);
+                                next.has(item.id) ? next.delete(item.id) : next.add(item.id);
+                                return next;
+                              });
+                            }}
+                          />
+                        )}
+                        <span style={{ fontSize: '13px', fontWeight: 700, color: '#4a2160', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {item.title}
+                        </span>
+                      </label>
+                      <button
+                        type="button"
+                        className="btn-glass sm"
+                        style={{ flex: 'none', padding: '4px 9px', minHeight: '30px', fontSize: '12px' }}
+                        onClick={() => applyImportedDraft(item)}
+                      >
+                        เติมฟอร์ม
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </section>
 
         {/* Section 1: Pick 3 Code Types */}
         <section style={{ marginTop: '18px' }}>
