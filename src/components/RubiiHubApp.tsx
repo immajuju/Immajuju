@@ -1274,12 +1274,42 @@ export default function RubiiHubApp({
     addToast(`⤓ ดาวน์โหลดไฟล์ ${filename} เรียบร้อยแล้ว!`, 'ok');
   };
 
+  const newCodeSlugs = useMemo(() => {
+    const sorted = [...codes].sort((a, b) => (b.updated || 0) - (a.updated || 0));
+    const topRecent = new Set(sorted.slice(0, 6).map((x) => x.slug));
+    const fourteenDaysMs = 14 * 86400000;
+    const now = Date.now();
+    for (const item of codes) {
+      const latestTs = Math.max(item.updated || 0, item.created || 0);
+      if (latestTs > 0 && now - latestTs <= fourteenDaysMs) {
+        topRecent.add(item.slug);
+      }
+    }
+    return topRecent;
+  }, [codes]);
+
+  const calcCodeCharStats = (c: CodeEntry) => {
+    const tagsLen = (c.tags || []).reduce((acc, tg) => acc + (tg.name?.length || 0) + (tg.html?.length || 0), 0);
+    const rulesLen = (c.rules || []).reduce(
+      (acc, r) => acc + (r.expression?.length || r.find?.length || 0) + (r.replace?.length || 0),
+      0
+    );
+    const totalChars =
+      (c.html?.length || 0) + (c.css?.length || 0) + (c.prompt?.length || 0) + tagsLen + rulesLen;
+    const estTokens = Math.max(1, Math.round(totalChars / 3.2));
+    const charLabel =
+      totalChars >= 1000 ? `${(totalChars / 1000).toFixed(1)}k ตัวอักษร` : `${totalChars} ตัวอักษร`;
+    return { totalChars, estTokens, charLabel };
+  };
+
   const renderCodeCard = (c: CodeEntry, big = false) => {
     const u = users[c.author] || users.ju;
     const t = CODE_TYPES[c.type];
     const inBasket = basketSlugs.has(c.slug);
     const cardVars = getCodeVars(c);
     const detailHref = `#/code/${c.slug}`;
+    const isNew = newCodeSlugs.has(c.slug);
+    const charStats = calcCodeCharStats(c);
     return (
       <article key={c.slug} className={`ccard glass ${big ? 'big pearl' : ''}`}>
         <div
@@ -1310,6 +1340,7 @@ export default function RubiiHubApp({
           <span className="type-pill">
             {t.icon} {t.label}
           </span>
+          {isNew && <span className="new-pill">✦ NEW</span>}
           {c.pinned && <span className="pin-pill">📌 ปักหมุด</span>}
           <button
             type="button"
@@ -1344,6 +1375,12 @@ export default function RubiiHubApp({
           <p className="cdesc">
             {c.desc}
           </p>
+          <div className="code-spec-row">
+            <span className="code-spec-pill">
+              📏 {charStats.charLabel} · ≈ {charStats.estTokens.toLocaleString()} โทเคน
+            </span>
+            <span className="code-spec-pill">🗓 {fmtDate(c.updated)}</span>
+          </div>
           <div className="helps">
             {c.helps.map((h) =>
               HELP_BADGES[h] ? (
@@ -1431,17 +1468,23 @@ export default function RubiiHubApp({
     return notifs.filter((n) => n.to === currentUser.id && !n.read).length;
   }, [notifs, currentUser]);
 
-  // Step generator for Code Detail view (strictly 2 channels for 'card')
+  // Step generator for Code Detail view (strictly 2 channels for 'card', with 01 / 02 / 03 signposts & Rubii menu breadcrumbs)
   const getInstallSteps = (code: CodeEntry, vals: Record<string, string>) => {
     if (code.type === 'card') {
       const cleanCss = fillVars(code.css || '', vals).replace(/<\/?style[^>]*>/gi, '');
       return [
         {
+          stepNo: '01',
+          shortNav: 'วางช่องคำโปรย (HTML+JS)',
+          pathCrumbs: ['หน้าแก้ไขตัวละคร', 'ช่องคำโปรย (Character Bio)', 'วางโค้ดช่องที่ 1'],
           title: 'ช่องที่ 1: HTML + JS (สำหรับวางในช่องคำโปรย)',
           where: 'คัดลอกไปวางใน “ช่องคำโปรย” (Character Bio / Blurb) ของตัวละครได้เลย',
           boxes: [{ label: '1. HTML + JS (วางในช่องคำโปรย)', content: fillVars(code.html || '', vals) }],
         },
         {
+          stepNo: '02',
+          shortNav: 'วาง CSS ส่วนกลาง',
+          pathCrumbs: ['สไตล์และ Regex', 'CSS ส่วนกลาง', 'วางต่อท้ายได้เลย (ไม่มี <style>)'],
           title: 'ช่องที่ 2: CSS ส่วนกลาง (ไม่มี <style></style>)',
           where: 'คัดลอกไปวางในเมนู “สไตล์และ Regex → CSS ส่วนกลาง” (ไม่มีแท็ก <style> ครอบ วางต่อท้ายได้เลย)',
           boxes: [{ label: '2. CSS ส่วนกลาง (ไม่มี <style>)', content: cleanCss }],
@@ -1451,35 +1494,51 @@ export default function RubiiHubApp({
     if (code.type === 'status_single') {
       return [
         {
+          stepNo: '01',
+          shortNav: 'วางคำสั่งหลังบ้าน (Prompt)',
+          pathCrumbs: ['แก้ไขโมเมนต์ / ตัวละคร', 'การตั้งค่าโมเมนต์ (Prompt)', 'วางคำสั่งหลังบ้าน'],
           title: 'ขั้นที่ 1: คำสั่งหลังบ้าน (Prompt)',
           where: 'วางในช่องการตั้งค่าโมเมนต์ / Prompt ของบอท',
           boxes: [{ label: 'Prompt', content: fillVars(code.prompt || '', vals) }],
         },
         {
+          stepNo: '02',
+          shortNav: 'วางโค้ดสถานะก้อนเดียว',
+          pathCrumbs: ['แก้ไขโมเมนต์ / ตัวละคร', 'การตั้งค่าโมเมนต์ (Prompt)', 'วางต่อท้ายใต้ [รูปแบบสถานะ]'],
           title: 'ขั้นที่ 2: โค้ดสถานะก้อนเดียวสำหรับมือใหม่',
           where: 'วางต่อท้าย Prompt ใต้ [รูปแบบสถานะ] · ไม่ต้องตั้ง Tag หรือ Regex',
           boxes: [{ label: 'HTML สถานะก้อนเดียว', content: fillVars(code.html || '', vals) }],
         },
       ];
     }
-    // tag_regex (ครบทั้ง 4 ส่วน: 1. แท็กตกแต่ง / 2. CSS ส่วนกลางแยกพาร์ท / 3. Regex / 4. คำสั่งหลังบ้าน)
-    const steps: { title: string; where: string; boxes: { label: string; content: string }[] }[] = [];
+    // tag_regex (ครบทั้ง 4 ส่วน พร้อมป้ายบอกทาง 01 / 02 / 03 ชัดเจน)
+    const rawSteps: {
+      shortNav: string;
+      pathCrumbs: string[];
+      title: string;
+      where: string;
+      boxes: { label: string; content: string }[];
+    }[] = [];
 
     for (const [idx, tg] of (code.tags || []).entries()) {
       const targetLabel = MESSAGE_TARGET_LABELS[tg.target || 'char'];
-      steps.push({
+      rawSteps.push({
+        shortNav: `แท็กตกแต่ง <${tg.name}>`,
+        pathCrumbs: ['สไตล์และ Regex', 'แท็กตกแต่ง', '+ เพิ่มแท็กตกแต่งใหม่'],
         title: `ส่วนที่ 1.${idx + 1} · แท็กตกแต่ง: <${tg.name}>`,
         where: `เมนู แท็กตกแต่ง · ใช้กับ: ${targetLabel} · ($1 อยู่ในเนื้อหาปกติ ไม่อยู่ในแอตทริบิวต์/<pre>/<code>/<style>/<script>/ตาราง)`,
         boxes: [
-          { label: 'ชื่อแท็ก', content: tg.name },
-          { label: 'ใช้กับ', content: targetLabel },
+          { label: 'ชื่อแท็ก (Tag Name)', content: tg.name },
+          { label: 'ใช้กับ (Apply to)', content: targetLabel },
           { label: `Template HTML ของแท็ก <${tg.name}> (มี $1)`, content: fillVars(tg.html, vals) },
         ],
       });
     }
 
     if (code.css) {
-      steps.push({
+      rawSteps.push({
+        shortNav: 'วาง CSS ส่วนกลาง',
+        pathCrumbs: ['สไตล์และ Regex', 'CSS ส่วนกลาง', 'วางโค้ด CSS ล้วน (ไม่มี <style>)'],
         title: 'ส่วนที่ 2 · CSS ส่วนกลาง (รวมทุกโค้ด มีคอมเมนต์แยกพาร์ทชัดเจน)',
         where: 'วางในช่อง สไตล์และ Regex → CSS ส่วนกลาง (ไม่มี <style></style>)',
         boxes: [
@@ -1495,26 +1554,34 @@ export default function RubiiHubApp({
       const targetLabel = MESSAGE_TARGET_LABELS[r.target || 'char'];
       const scopeLabel = REGEX_SEARCH_SCOPE_LABELS[r.searchIn || 'raw_html'];
       const singleExpr = r.expression || formatSingleBoxRegex(r.find, r.flags || 'g');
-      steps.push({
+      rawSteps.push({
+        shortNav: `เพิ่มกฎ Regex (${r.name})`,
+        pathCrumbs: ['สไตล์และ Regex', 'Regex', '+ เพิ่มกฎ Regex'],
         title: `ส่วนที่ 3.${idx + 1} · Regex: ${r.name}`,
         where: `เมนู Regex · ใช้กับ: ${targetLabel} · ค้นหาใน: ${scopeLabel}`,
         boxes: [
-          { label: 'ชื่อ Regex', content: r.name },
+          { label: 'ชื่อ Regex (Name)', content: r.name },
           { label: 'ตั้งค่า ใช้กับ & ค้นหาใน', content: `ใช้กับ: ${targetLabel} | ค้นหาใน: ${scopeLabel}` },
-          { label: 'นิพจน์ /pattern/flags (ช่องเดียว)', content: singleExpr },
+          { label: 'นิพจน์ /pattern/flags (Expression ช่องเดียว)', content: singleExpr },
           { label: 'ข้อความแทนที่ (Replacement)', content: fillVars(r.replace, vals) || '(เว้นว่าง)' },
         ],
       });
     }
 
     if (code.prompt) {
-      steps.push({
+      rawSteps.push({
+        shortNav: 'วางคำสั่งหลังบ้าน (Prompt)',
+        pathCrumbs: ['แก้ไขโมเมนต์', 'การตั้งค่าโมเมนต์ (Prompt)', 'วางต่อท้ายข้อความเดิม'],
         title: 'ส่วนที่ 4 · คำสั่งหลังบ้าน (ใช้คู่กับระบบแท็กตกแต่งและ Regex)',
         where: 'วางในช่องการตั้งค่าโมเมนต์ / Prompt หลังบ้านของบอท',
         boxes: [{ label: 'คำสั่งหลังบ้าน (Prompt)', content: fillVars(code.prompt, vals) }],
       });
     }
-    return steps;
+
+    return rawSteps.map((s, idx) => ({
+      ...s,
+      stepNo: String(idx + 1).padStart(2, '0'),
+    }));
   };
 
   // Publish new code from /submit
@@ -2450,6 +2517,9 @@ export default function RubiiHubApp({
               <span className="type-pill static">
                 {typeInfo.icon} {typeInfo.label} · {typeInfo.sub}
               </span>
+              {newCodeSlugs.has(code.slug) && (
+                <span className="new-pill static">✦ NEW</span>
+              )}
               {code.pinned && (
                 <span
                   className="type-pill static"
@@ -2461,6 +2531,9 @@ export default function RubiiHubApp({
                   📌 ปักหมุด
                 </span>
               )}
+              <span className="code-spec-pill">
+                📏 {totalCodeChars.toLocaleString()} ตัวอักษร · ≈ {estTokens.toLocaleString()} โทเคน
+              </span>
             </div>
             <h1 className="cute" style={{ fontSize: 'clamp(22px, 4vw, 30px)', margin: '8px 0 4px' }}>
               {code.title}
@@ -3285,8 +3358,8 @@ export default function RubiiHubApp({
         <div className="sec-head">
           <h2 className="sec-title">
             {code.type === 'card'
-              ? 'โค้ดการ์ดแนะนำตัวละคร (แยก 2 ช่องพร้อมวาง)'
-              : 'วิธีติดตั้งทีละขั้น (ก๊อปวางตามเลขช่องได้เลย)'}
+              ? 'โค้ดการ์ดแนะนำตัวละคร (ป้ายบอกทาง 01 / 02 พร้อมวาง)'
+              : 'วิธีติดตั้งทีละขั้น (ก๊อปวางตามป้ายบอกทาง 01 / 02 / 03 ได้เลย)'}
           </h2>
           <button
             type="button"
@@ -3294,8 +3367,8 @@ export default function RubiiHubApp({
             onClick={() => {
               const allTxt = steps
                 .map(
-                  (s, i) =>
-                    `===== ${i + 1}) ${s.title} =====\n(${s.where})\n` +
+                  (s) =>
+                    `===== [${s.stepNo}] ${s.title} =====\n(${s.where})\n` +
                     s.boxes.map((b) => b.content).join('\n\n')
                 )
                 .join('\n\n');
@@ -3306,33 +3379,84 @@ export default function RubiiHubApp({
           </button>
         </div>
 
+        {/* Quick 01 / 02 / 03 Step Roadmap Bar */}
+        <nav className="step-roadmap" aria-label="แผนผังป้ายบอกทางขั้นตอนการวางโค้ด">
+          <span className="step-roadmap-label">🧭 ลำดับการก๊อปวาง ({steps.length} ขั้น):</span>
+          {steps.map((st, idx) => (
+            <button
+              key={st.stepNo}
+              type="button"
+              className="step-road-chip"
+              onClick={() => {
+                const el = document.getElementById(`install-step-${st.stepNo}`);
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+            >
+              <span className="step-road-num">{st.stepNo}</span>
+              <span>{st.shortNav}</span>
+              {idx < steps.length - 1 && (
+                <span style={{ opacity: 0.55, marginLeft: '2px' }} aria-hidden="true">
+                  →
+                </span>
+              )}
+            </button>
+          ))}
+        </nav>
+
         <div className="steps">
           {steps.map((st, idx) => (
-            <article key={idx} className="step glass">
-              <div className="step-n">{idx + 1}</div>
+            <article
+              key={idx}
+              id={`install-step-${st.stepNo}`}
+              className="step step-guided glass"
+            >
+              <div className="step-guided-head">
+                <div className="step-guided-title-wrap">
+                  <div className="step-num-pill" aria-label={`ขั้นตอนที่ ${st.stepNo}`}>
+                    <small>STEP</small>
+                    <b>{st.stepNo}</b>
+                  </div>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <h3 className="cute" style={{ margin: '0 0 4px', fontSize: '17.5px', color: 'var(--ink)' }}>
+                      {st.title}
+                    </h3>
+                    <p style={{ margin: 0, fontSize: '13px', color: 'var(--ink2)' }}>
+                      📍 {st.where}
+                    </p>
+                    <div className="rubii-path-bar" aria-label="ป้ายบอกทางเมนูในแอป Rubii">
+                      <span className="rubii-path-tag">🧭 กดตามนี้ในรูบี้:</span>
+                      {st.pathCrumbs.map((crumb, cIdx) => (
+                        <span key={cIdx} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                          {cIdx > 0 && (
+                            <span className="rubii-arrow" aria-hidden="true">
+                              →
+                            </span>
+                          )}
+                          <span
+                            className={`rubii-crumb ${
+                              cIdx === st.pathCrumbs.length - 1 ? 'is-dest' : ''
+                            }`}
+                          >
+                            {crumb}
+                          </span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <div style={{ minWidth: 0 }}>
-                <h3 style={{ margin: '4px 0 2px', fontSize: '16.5px' }}>{st.title}</h3>
-                <p style={{ margin: '0 0 10px', fontSize: '13px', color: 'var(--ink3)' }}>
-                  📍 {st.where}
-                </p>
                 {st.boxes.map((b, bIdx) => {
                   const boxKey = `${code.slug}-${idx}-${bIdx}`;
                   const isCopied = copiedBoxKey === boxKey;
                   return (
-                    <div key={bIdx} style={{ marginTop: '8px' }}>
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: '8px',
-                          marginBottom: '6px',
-                          fontSize: '12.5px',
-                          fontWeight: 700,
-                          color: 'var(--ink2)',
-                        }}
-                      >
-                        <span>{b.label}</span>
+                    <div key={bIdx} className="step-box-card">
+                      <div className="step-box-head">
+                        <span className="step-box-label">
+                          <span className="step-road-num">{st.stepNo}</span>
+                          <span>{b.label}</span>
+                        </span>
                         <button
                           type="button"
                           className={`jelly sm ${isCopied ? 'lav' : ''}`}
@@ -3344,7 +3468,7 @@ export default function RubiiHubApp({
                             )
                           }
                         >
-                          {isCopied ? '✦ คัดลอกแล้ว ♡' : '⧉ คัดลอกช่องนี้'}
+                          {isCopied ? '✦ คัดลอกแล้ว ♡' : `⧉ คัดลอกช่อง ${st.stepNo}`}
                         </button>
                       </div>
                       {(() => {
