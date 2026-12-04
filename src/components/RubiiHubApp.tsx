@@ -2285,19 +2285,29 @@ export default function RubiiHubApp({
             onClick={() => setQuickPreviewSlug(code.slug)}
             title="กดขยายดูพรีวิวเต็มจอ"
           >
-            <div className="cv-cover-lite">
-              {code.cover.img ? (
-                <img
-                  className="cv-cover-lite-img"
-                  src={code.cover.img}
-                  alt={code.title}
-                  loading="lazy"
-                />
-              ) : (
+            {code.type === 'card' && ((code.html?.length || 0) + (code.css?.length || 0)) > 15000 ? (
+              <div className="cv-cover-lite">
                 <span className="cv-cover-lite-icon">{typeInfo.icon}</span>
-              )}
-              <span className="cv-cover-lite-cta">🔍 กดดูพรีวิวเต็มจอ</span>
-            </div>
+                <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#fff5ee', lineHeight: 1.35 }}>
+                  {code.title}
+                </div>
+                <span className="cv-cover-lite-cta">🔍 กดขยายดูพรีวิวเต็มจอ</span>
+                <span style={{ fontSize: '11px', opacity: 0.78 }}>
+                  (หรือเลื่อนลงเล่นพรีวิวจริงในห้องลองชุดด้านล่าง)
+                </span>
+              </div>
+            ) : (
+              <div className="cover-live-wrap" aria-hidden="true">
+                <iframe
+                  className="cover-live-iframe"
+                  srcDoc={buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar)}
+                  sandbox="allow-scripts"
+                  tabIndex={-1}
+                  title={`พรีวิวจริง ${code.title}`}
+                />
+                <div className="cover-hit-overlay" aria-hidden="true" />
+              </div>
+            )}
           </div>
           <div style={{ minWidth: 0 }}>
             <div className="helps">
