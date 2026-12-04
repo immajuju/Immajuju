@@ -395,6 +395,12 @@ export default function RubiiHubApp({
   const [expandedCodeBoxes, setExpandedCodeBoxes] = useState<Record<string, boolean>>({});
   const [editingCodeSlug, setEditingCodeSlug] = useState<string | null>(null);
   const [confirmDeleteSlug, setConfirmDeleteSlug] = useState<string | null>(null);
+  const [bulkManageOpen, setBulkManageOpen] = useState(false);
+  const [bulkSelectedSlugs, setBulkSelectedSlugs] = useState<string[]>([]);
+  const [bulkFilterType, setBulkFilterType] = useState<'all' | CodeCategoryType>('all');
+  const [bulkSearch, setBulkSearch] = useState('');
+  const [bulkConfirming, setBulkConfirming] = useState(false);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
   const [meTab, setMeTab] = useState<'created' | 'saved' | 'liked'>('saved');
 
   // Comment input
@@ -873,7 +879,63 @@ export default function RubiiHubApp({
     setCodes((prev) => prev.filter((c) => c.slug !== slug));
     setConfirmDeleteSlug(null);
     addToast('🗑 ลบโค้ดออกจากห้องสมุดเรียบร้อยแล้ว', 'info');
-    window.location.hash = '#/';
+    navigateTo('#/');
+  };
+
+  const toggleBulkSelectSlug = (slug: string) => {
+    setBulkConfirming(false);
+    setBulkSelectedSlugs((prev) =>
+      prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]
+    );
+  };
+
+  const handleBulkDeleteCodes = async (targetSlugs: string[]) => {
+    if (!currentUser || targetSlugs.length === 0 || bulkDeleting) return;
+    const allowedSlugs = targetSlugs.filter((slug) => {
+      const c = codes.find((item) => item.slug === slug);
+      return c && c.author === currentUser.id;
+    });
+    if (allowedSlugs.length === 0) {
+      addToast('ลบได้เฉพาะโค้ดที่บัญชีของคุณเป็นผู้โพสต์เท่านั้น', 'err');
+      return;
+    }
+
+    setBulkDeleting(true);
+    let failedCount = 0;
+    const deletedSet = new Set<string>();
+
+    try {
+      await Promise.all(
+        allowedSlugs.map(async (slug) => {
+          const dbId = codeIdBySlug[slug];
+          if (authUserId && dbId) {
+            const res = await deleteCodeDb(dbId);
+            if (res.error) {
+              failedCount += 1;
+              return;
+            }
+          }
+          deletedSet.add(slug);
+        })
+      );
+
+      if (deletedSet.size > 0) {
+        setCodes((prev) => prev.filter((c) => !deletedSet.has(c.slug)));
+        setBulkSelectedSlugs((prev) => prev.filter((s) => !deletedSet.has(s)));
+      }
+      setBulkConfirming(false);
+
+      if (failedCount > 0) {
+        addToast(
+          `⚠️ ลบสำเร็จ ${deletedSet.size} ชิ้น แต่มี ${failedCount} ชิ้นลบจากฐานข้อมูลไม่สำเร็จ`,
+          'err'
+        );
+      } else {
+        addToast(`🧹 ลบโค้ดที่เลือกเรียบร้อยแล้ว ${deletedSet.size} ชิ้น!`, 'ok');
+      }
+    } finally {
+      setBulkDeleting(false);
+    }
   };
 
   const handleShareDirectLink = (code: CodeEntry) => {
@@ -4932,10 +4994,213 @@ export default function RubiiHubApp({
           <h2 className="sec-title">
             ผลงานโค้ดของ {u.name} ({userCodes.length})
           </h2>
-          <a className="jelly sm" href="#/submit">
-            ＋ ลงโค้ดใหม่
-          </a>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            {currentUser?.id === u.id && userCodes.length > 0 && (
+              <button
+                type="button"
+                className={`btn-glass sm ${bulkManageOpen ? 'active' : ''}`}
+                onClick={() => {
+                  setBulkManageOpen((v) => !v);
+                  setBulkConfirming(false);
+                }}
+              >
+                {bulkManageOpen ? '✕ ปิดโหมดลบหลายชิ้น' : '🧹 ลบโค้ดหลายชิ้น'}
+              </button>
+            )}
+            <a className="jelly sm" href="#/submit" onClick={(e) => navigateTo('#/submit', e)}>
+              ＋ ลงโค้ดใหม่
+            </a>
+          </div>
         </div>
+
+        {currentUser?.id === u.id && bulkManageOpen && userCodes.length > 0 && (() => {
+          const q = bulkSearch.trim().toLowerCase();
+          const filteredOwn = userCodes.filter((c) => {
+            if (bulkFilterType !== 'all' && c.type !== bulkFilterType) return false;
+            if (q && !c.title.toLowerCase().includes(q) && !c.slug.toLowerCase().includes(q)) return false;
+            return true;
+          });
+          const filteredSlugs = filteredOwn.map((c) => c.slug);
+          const allFilteredSelected =
+            filteredSlugs.length > 0 && filteredSlugs.every((s) => bulkSelectedSlugs.includes(s));
+
+          return (
+            <section className="paper lace" style={{ marginBottom: '18px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                <div>
+                  <h3 className="cute" style={{ margin: 0, fontSize: '18px' }}>
+                    🧹 ตัวจัดการ & ลบโค้ดหลายชิ้น (เฉพาะโค้ดของบัญชีคุณ)
+                  </h3>
+                  <p className="muted small" style={{ margin: '2px 0 0' }}>
+                    แตะที่รายการเพื่อติ๊กเลือกหลายชิ้นพร้อมกัน แล้วกดลบทีเดียวจากฐานข้อมูลจริงได้เลย
+                  </p>
+                </div>
+                <span className="chip" style={{ cursor: 'default', fontSize: '12px' }}>
+                  เลือกแล้ว {bulkSelectedSlugs.length} / {userCodes.length} ชิ้น
+                </span>
+              </div>
+
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '12px' }}>
+                <input
+                  className="field sm"
+                  style={{ flex: '1 1 200px', minHeight: '38px' }}
+                  value={bulkSearch}
+                  onChange={(e) => setBulkSearch(e.target.value)}
+                  placeholder="🔍 ค้นหาชื่อโค้ดที่ต้องการลบ..."
+                />
+                {([
+                  ['all', `ทั้งหมด (${userCodes.length})`],
+                  ['card', 'การ์ดตัวละคร'],
+                  ['tag_regex', 'แท็ก+Regex'],
+                  ['status_single', 'กล่องสถานะ'],
+                ] as const).map(([val, label]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    className={`chip ${bulkFilterType === val ? 'active' : ''}`}
+                    aria-pressed={bulkFilterType === val}
+                    onClick={() => setBulkFilterType(val)}
+                    style={{ minHeight: '36px' }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '10px' }}>
+                <button
+                  type="button"
+                  className="btn-glass sm"
+                  onClick={() => {
+                    setBulkConfirming(false);
+                    if (allFilteredSelected) {
+                      setBulkSelectedSlugs((prev) => prev.filter((s) => !filteredSlugs.includes(s)));
+                    } else {
+                      setBulkSelectedSlugs((prev) => Array.from(new Set([...prev, ...filteredSlugs])));
+                    }
+                  }}
+                >
+                  {allFilteredSelected
+                    ? `☐ ยกเลิกเลือกชุดนี้ (${filteredSlugs.length})`
+                    : `☑ เลือกทั้งหมดในรายการนี้ (${filteredSlugs.length})`}
+                </button>
+                {bulkSelectedSlugs.length > 0 && (
+                  <button
+                    type="button"
+                    className="btn-glass sm"
+                    onClick={() => {
+                      setBulkSelectedSlugs([]);
+                      setBulkConfirming(false);
+                    }}
+                  >
+                    ล้างที่เลือกทั้งหมด
+                  </button>
+                )}
+              </div>
+
+              <div className="bulk-clean-list">
+                {filteredOwn.length === 0 ? (
+                  <p className="muted small" style={{ textAlign: 'center', padding: '14px 0' }}>
+                    ไม่พบโค้ดที่ตรงกับตัวกรอง
+                  </p>
+                ) : (
+                  filteredOwn.map((c) => {
+                    const checked = bulkSelectedSlugs.includes(c.slug);
+                    const t = CODE_TYPES[c.type];
+                    return (
+                      <div
+                        key={c.slug}
+                        role="checkbox"
+                        aria-checked={checked}
+                        tabIndex={0}
+                        className={`bulk-clean-row ${checked ? 'is-selected' : ''}`}
+                        onClick={() => toggleBulkSelectSlug(c.slug)}
+                        onKeyDown={(e) => {
+                          if (e.key === ' ' || e.key === 'Enter') {
+                            e.preventDefault();
+                            toggleBulkSelectSlug(c.slug);
+                          }
+                        }}
+                      >
+                        <span className="bulk-clean-check" aria-hidden="true">
+                          {checked ? '✓' : ''}
+                        </span>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ fontWeight: 700, fontSize: '14px', wordBreak: 'break-word' }}>
+                            {t.icon} {c.title}
+                          </div>
+                          <div className="muted small" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '2px' }}>
+                            <span>{t.label}</span>
+                            {c.pinned && <span>📌 ปักหมุด</span>}
+                            <span>อัปเดต {fmtDate(c.updated)}</span>
+                          </div>
+                        </div>
+                        <a
+                          className="btn-glass sm"
+                          href={`#/code/${c.slug}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigateTo(`#/code/${c.slug}`, e);
+                          }}
+                        >
+                          เปิดดู
+                        </a>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              <div className="bulk-clean-bar">
+                {!bulkConfirming ? (
+                  <button
+                    type="button"
+                    className="jelly sm"
+                    disabled={bulkSelectedSlugs.length === 0 || bulkDeleting}
+                    style={{
+                      background:
+                        bulkSelectedSlugs.length > 0
+                          ? 'linear-gradient(180deg,#ff8fa3,#d9385a)'
+                          : undefined,
+                      color: bulkSelectedSlugs.length > 0 ? '#fff' : undefined,
+                      opacity: bulkSelectedSlugs.length === 0 ? 0.5 : 1,
+                    }}
+                    onClick={() => setBulkConfirming(true)}
+                  >
+                    🗑 ลบโค้ดที่เลือก ({bulkSelectedSlugs.length} ชิ้น)
+                  </button>
+                ) : (
+                  <>
+                    <span style={{ fontSize: '13px', fontWeight: 700, color: '#b4233d' }}>
+                      ⚠️ ยืนยันลบถาวร {bulkSelectedSlugs.length} ชิ้นออกจากฐานข้อมูล?
+                    </span>
+                    <button
+                      type="button"
+                      className="jelly sm"
+                      disabled={bulkDeleting}
+                      style={{
+                        background: 'linear-gradient(180deg,#ff5c7a,#b81d3d)',
+                        color: '#fff',
+                      }}
+                      onClick={() => void handleBulkDeleteCodes(bulkSelectedSlugs)}
+                    >
+                      {bulkDeleting ? 'กำลังลบ...' : `✓ ยืนยันลบจริง (${bulkSelectedSlugs.length} ชิ้น)`}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-glass sm"
+                      disabled={bulkDeleting}
+                      onClick={() => setBulkConfirming(false)}
+                    >
+                      ยกเลิก
+                    </button>
+                  </>
+                )}
+              </div>
+            </section>
+          );
+        })()}
+
         {userCodes.length > 0 ? (
           <div className="grid-cards">{userCodes.map((c) => renderCodeCard(c, false))}</div>
         ) : (

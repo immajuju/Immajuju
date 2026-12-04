@@ -3419,3 +3419,65 @@ button,
     height: clamp(500px, 72vh, 640px);
   }
 }
+
+
+/* ==========================================================================
+   Bulk Code Cleaner UI (v23)
+   ========================================================================== */
+.bulk-clean-list {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 440px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.bulk-clean-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1.5px solid rgba(156, 135, 159, 0.34);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.16s, border-color 0.16s;
+}
+
+.bulk-clean-row.is-selected {
+  background: rgba(255, 224, 232, 0.85);
+  border-color: #d94a6a;
+}
+
+.bulk-clean-check {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 2px solid #9c879f;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.bulk-clean-row.is-selected .bulk-clean-check {
+  background: #d9385a;
+  border-color: #d9385a;
+}
+
+.bulk-clean-bar {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(156, 135, 159, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
