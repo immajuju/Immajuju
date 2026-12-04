@@ -403,6 +403,322 @@ function parseJsStudioHelperHtml(raw: string, baseName: string): HtmlImportResul
   }
 }
 
+
+function stripCodeFences(s: string): string {
+  const t = s.trim();
+  const m = t.match(/^```[a-zA-Z0-9_-]*\r?\n([\s\S]*?)\r?\n?```$/);
+  return m ? m[1].trim() : t;
+}
+
+function stripMdLine(line: string): string {
+  return line
+    .replace(/^\s*(?:[-*•]+|#+\s*)\s*/, '')
+    .replace(/\*\*/g, '')
+    .trim();
+}
+
+function parseStructuredTextDraft(raw: string, baseName = ''): HtmlImportResult | null {
+  const text = raw.replace(/\r\n/g, '\n').trim();
+  // Require at least 2 of the structured Thai/Rubii share-sheet markers
+  const hasTagSec = /(?:^|\n)\s*(?:#+\s*)?(?:\*\*)?(?:1\.\s*)?แท็กตกแต่ง/i.test(text);
+  const hasCssSec = /(?:^|\n)\s*(?:#+\s*)?(?:\*\*)?(?:2\.\s*)?CSS\s*ส่วนกลาง/i.test(text);
+  const hasRegexSec = /(?:^|\n)\s*(?:#+\s*)?(?:\*\*)?(?:3\.\s*)?Regex/i.test(text);
+  const hasPromptSec = /(?:^|\n)\s*(?:#+\s*)?(?:\*\*)?(?:4\.\s*)?(?:คำสั่งหลังบ้าน|System\s*Prompt|คำสั่งตอบกลับ)/i.test(text);
+  const hasTestSec = /(?:^|\n)\s*(?:#+\s*)?(?:\*\*)?(?:5\.\s*)?(?:ข้อความเทสต์|ข้อความทดสอบ|Test\s*Text)/i.test(text);
+  const markerCount = [hasTagSec, hasCssSec, hasRegexSec, hasPromptSec, hasTestSec].filter(Boolean).length;
+  if (markerCount < 2) return null;
+
+  const lines = text.split('\n');
+  type SecKey = 'meta' | 'tags' | 'css' | 'regex' | 'prompt' | 'sample';
+  const sections: Record<SecKey, string[]> = {
+    meta: [],
+    tags: [],
+    css: [],
+    regex: [],
+    prompt: [],
+    sample: [],
+  };
+
+  let cur: SecKey = 'meta';
+  for (const line of lines) {
+    const clean = stripMdLine(line);
+    if (/^(?:1\.\s*)?แท็กตกแต่ง(?:\s*\(|$)/i.test(clean)) {
+      cur = 'tags';
+      continue;
+    }
+    if (/^(?:2\.\s*)?CSS\s*ส่วนกลาง(?:\s*\(|$)/i.test(clean)) {
+      cur = 'css';
+      continue;
+    }
+    if (/^(?:3\.\s*)?Regex(?:\s*\(|$)/i.test(clean)) {
+      cur = 'regex';
+      continue;
+    }
+    if (/^(?:4\.\s*)?(?:คำสั่งหลังบ้าน|System\s*Prompt|คำสั่งตอบกลับ)(?:\s*\(|$)/i.test(clean)) {
+      cur = 'prompt';
+      continue;
+    }
+    if (/^(?:5\.\s*)?(?:ข้อความเทสต์|ข้อความทดสอบ|Test\s*Text)(?:\s*\(|$)/i.test(clean)) {
+      cur = 'sample';
+      continue;
+    }
+    sections[cur].push(line);
+  }
+
+  // 1) Parse Metadata (ชื่อการ์ด, ชื่อลิงก์ (Slug), คำอธิบายสั้นๆ)
+  let title = '';
+  let slug = '';
+  let desc = '';
+  let metaMode: '' | 'title' | 'slug' | 'desc' = '';
+  const descLines: string[] = [];
+
+  for (const rawLine of sections.meta) {
+    const clean = stripMdLine(rawLine);
+    if (!clean) continue;
+    if (/^ข้อมูลสำหรับลงหน้าเว็บ/i.test(clean)) continue;
+
+    const titleM = clean.match(/^(?:ชื่อการ์ด|ชื่อโค้ด|ชื่อผลงาน)(?:\s*[:：]\s*(.*))?$/i);
+    if (titleM) {
+      metaMode = 'title';
+      if (titleM[1]?.trim()) {
+        title = titleM[1].trim();
+        metaMode = '';
+      }
+      continue;
+    }
+    const slugM = clean.match(/^(?:ชื่อลิงก์\s*(?:\(Slug\))?|Slug)(?:\s*[:：]\s*(.*))?$/i);
+    if (slugM) {
+      metaMode = 'slug';
+      if (slugM[1]?.trim()) {
+        slug = slugM[1].trim();
+        metaMode = '';
+      }
+      continue;
+    }
+    const descM = clean.match(/^(?:คำอธิบายสั้น\s*ๆ|คำอธิบายสั้นๆ|คำอธิบาย)(?:\s*[:：]\s*(.*))?$/i);
+    if (descM) {
+      metaMode = 'desc';
+      if (descM[1]?.trim()) descLines.push(descM[1].trim());
+      continue;
+    }
+
+    if (metaMode === 'title' && !title) {
+      title = clean;
+      metaMode = '';
+    } else if (metaMode === 'slug' && !slug) {
+      slug = clean;
+      metaMode = '';
+    } else if (metaMode === 'desc') {
+      descLines.push(clean);
+    }
+  }
+  desc = descLines.join(' ').trim();
+
+  // 2) Parse Tags
+  const tags: TagItem[] = [];
+  const tagText = sections.tags.join('\n').trim();
+  if (tagText) {
+    const tagBlocks = tagText
+      .split(/(?=(?:^|\n)\s*(?:#+\s*)?(?:\*\*)?แท็กที่\s*\d+)/i)
+      .map((b) => b.trim())
+      .filter(Boolean);
+
+    for (const blk of tagBlocks) {
+      const bLines = blk.split('\n');
+      let target: RubiiMessageTarget = 'char';
+      let name = '';
+      const htmlLines: string[] = [];
+      let fieldMode: '' | 'target' | 'name' | 'html' = '';
+
+      for (const rl of bLines) {
+        const cl = stripMdLine(rl);
+        if (/^แท็กที่\s*\d+/i.test(cl)) continue;
+
+        const mTarget = cl.match(/^(?:ใช้กับ|Apply\s*To)\s*[:：]\s*(.*)$/i);
+        if (mTarget) {
+          fieldMode = 'target';
+          if (mTarget[1]?.trim()) {
+            target = mapApplyTo(mTarget[1].trim());
+            fieldMode = '';
+          }
+          continue;
+        }
+        const mName = cl.match(/^(?:ชื่อแท็ก|Tag\s*Name)\s*[:：]\s*(.*)$/i);
+        if (mName) {
+          fieldMode = 'name';
+          if (mName[1]?.trim()) {
+            name = mName[1].trim().replace(/^[<`]+|[>`]+$/g, '');
+            fieldMode = '';
+          }
+          continue;
+        }
+        const mHtml = cl.match(/^(?:Template\s*HTML|HTML\s*Template|Template)\s*[:：]\s*(.*)$/i);
+        if (mHtml) {
+          fieldMode = 'html';
+          if (mHtml[1]?.trim()) htmlLines.push(mHtml[1].trim());
+          continue;
+        }
+
+        if (fieldMode === 'target' && cl) {
+          target = mapApplyTo(cl);
+          fieldMode = '';
+        } else if (fieldMode === 'name' && cl && !name) {
+          name = cl.replace(/^[<`]+|[>`]+$/g, '');
+          fieldMode = '';
+        } else if (fieldMode === 'html') {
+          htmlLines.push(rl);
+        }
+      }
+
+      const html = stripCodeFences(htmlLines.join('\n'));
+      if (name || html) {
+        tags.push({ name: name.trim(), target, html });
+      }
+    }
+  }
+
+  // 3) Parse Global CSS
+  const css = stripCodeFences(sections.css.join('\n')).replace(/<\/?style[^>]*>/gi, '').trim();
+
+  // 4) Parse Regex Rules (supports 1 or multiple rules)
+  const rules: RegexRuleItem[] = [];
+  const regexText = sections.regex.join('\n').trim();
+  if (regexText) {
+    const ruleBlocks = regexText
+      .split(/(?=(?:^|\n)\s*(?:#+\s*)?(?:\*\*)?(?:กฎที่|Regex\s*ที่)\s*\d+)/i)
+      .map((b) => b.trim())
+      .filter(Boolean);
+
+    for (const blk of ruleBlocks) {
+      const bLines = blk.split('\n');
+      let target: RubiiMessageTarget = 'char';
+      let searchIn: RubiiRegexSearchScope = 'raw_html';
+      let name = '';
+      let expression = '';
+      const replaceLines: string[] = [];
+      let fieldMode: '' | 'target' | 'searchIn' | 'name' | 'expr' | 'replace' = '';
+
+      for (const rl of bLines) {
+        const cl = stripMdLine(rl);
+        if (/^(?:กฎที่|Regex\s*ที่)\s*\d+/i.test(cl)) continue;
+
+        const mTarget = cl.match(/^(?:ใช้กับ|Apply\s*To)\s*[:：]\s*(.*)$/i);
+        if (mTarget) {
+          fieldMode = 'target';
+          if (mTarget[1]?.trim()) {
+            target = mapApplyTo(mTarget[1].trim());
+            fieldMode = '';
+          }
+          continue;
+        }
+        const mSearch = cl.match(/^(?:ค้นหาใน|Search\s*In|Find\s*In)\s*[:：]\s*(.*)$/i);
+        if (mSearch) {
+          fieldMode = 'searchIn';
+          if (mSearch[1]?.trim()) {
+            searchIn = mapFindIn(mSearch[1].trim());
+            fieldMode = '';
+          }
+          continue;
+        }
+        const mName = cl.match(/^(?:ชื่อกฎ|ชื่อ(?:\s*\(Name\))?|Name)\s*[:：]\s*(.*)$/i);
+        if (mName) {
+          fieldMode = 'name';
+          if (mName[1]?.trim()) {
+            name = mName[1].trim();
+            fieldMode = '';
+          }
+          continue;
+        }
+        const mExpr = cl.match(/^(?:นิพจน์|นิพนธ์|Expression|Pattern)(?:\s*\([^)]*\))?\s*[:：]\s*(.*)$/i);
+        if (mExpr) {
+          fieldMode = 'expr';
+          if (mExpr[1]?.trim()) {
+            expression = mExpr[1].trim().replace(/^`|`$/g, '');
+            fieldMode = '';
+          }
+          continue;
+        }
+        const mRep = cl.match(/^(?:ข้อความแทนที่|Replace(?:\s*With)?|Replacement)\s*[:：]\s*(.*)$/i);
+        if (mRep) {
+          fieldMode = 'replace';
+          if (mRep[1]?.trim()) replaceLines.push(mRep[1].trim());
+          continue;
+        }
+
+        if (fieldMode === 'target' && cl) {
+          target = mapApplyTo(cl);
+          fieldMode = '';
+        } else if (fieldMode === 'searchIn' && cl) {
+          searchIn = mapFindIn(cl);
+          fieldMode = '';
+        } else if (fieldMode === 'name' && cl && !name) {
+          name = cl;
+          fieldMode = '';
+        } else if (fieldMode === 'expr' && cl && !expression) {
+          expression = cl.replace(/^`|`$/g, '');
+          fieldMode = '';
+        } else if (fieldMode === 'replace') {
+          replaceLines.push(rl);
+        }
+      }
+
+      const replace = stripCodeFences(replaceLines.join('\n'));
+      if (expression || name || replace) {
+        const parsed = expression
+          ? parseSingleBoxRegex(expression)
+          : { valid: true, find: '', flags: 'g', expression: '' };
+        rules.push({
+          name: name || 'กฎ Regex',
+          target,
+          searchIn,
+          expression: expression || parsed.expression,
+          find: parsed.find || '',
+          flags: parsed.flags || 'g',
+          replace,
+        });
+      }
+    }
+  }
+
+  // 5) Parse Prompt & Sample
+  const prompt = stripCodeFences(sections.prompt.join('\n'));
+  const sample = stripCodeFences(sections.sample.join('\n'));
+
+  if (tags.length === 0 && rules.length === 0 && !css && !prompt) return null;
+
+  const finalTitle = title || baseName || 'ชุดโค้ด Tag & Regex';
+  const finalSlug =
+    (slug || finalTitle)
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'rubii-tag-regex';
+  const finalDesc =
+    desc ||
+    `ชุด Tag & Regex (${tags.length} แท็กตกแต่ง · ${rules.length} กฎ Regex) พร้อม CSS ส่วนกลางและคำสั่งหลังบ้านครบชุด`;
+
+  return {
+    sourceTitle: finalTitle,
+    mode: 'single',
+    items: [
+      {
+        id: finalSlug,
+        title: finalTitle,
+        slug: finalSlug,
+        desc: finalDesc,
+        type: 'tag_regex',
+        html: '',
+        css,
+        prompt,
+        sample,
+        tags,
+        rules,
+        helps: ['custom', 'mobile'],
+      },
+    ],
+  };
+}
+
 export function parseRubiiHelperHtml(htmlText: string, filename = ''): HtmlImportResult {
   const raw = htmlText.trim();
   const baseName = filename.replace(/\.(html?|txt|json)$/i, '').trim();
@@ -421,6 +737,10 @@ export function parseRubiiHelperHtml(htmlText: string, filename = ''): HtmlImpor
     const catRes = parseCatalogJson(catalogScriptMatch[1].trim(), baseName);
     if (catRes) return catRes;
   }
+
+  // 2c) Try Structured Share-Sheet Text (ชื่อการ์ด / 1. แท็กตกแต่ง / 2. CSS ส่วนกลาง / 3. Regex / 4. คำสั่งหลังบ้าน / 5. ข้อความเทสต์)
+  const textDraftRes = parseStructuredTextDraft(raw, baseName);
+  if (textDraftRes) return textDraftRes;
 
   // 2b) Try JS-driven Rubii Tag & Regex Studio Helper HTML (e.g. Footer iOS Glass studio with DECORATIVE_TAGS / REGEX_RULES / GLOBAL_CSS)
   const jsStudioRes = parseJsStudioHelperHtml(raw, baseName);

@@ -444,6 +444,7 @@ export default function RubiiHubApp({
 
   const [submitFormResetKey, setSubmitFormResetKey] = useState<number>(0);
   const [importedResult, setImportedResult] = useState<HtmlImportResult | null>(null);
+  const [pasteAutoFillText, setPasteAutoFillText] = useState('');
   const [selectedImportIds, setSelectedImportIds] = useState<Set<string>>(() => new Set());
   const [isBulkPublishing, setIsBulkPublishing] = useState<boolean>(false);
   const [bulkProgress, setBulkProgress] = useState<string>('');
@@ -519,6 +520,26 @@ export default function RubiiHubApp({
       setSubmitSample(item.sample);
     }
     addToast(`✨ เติมข้อมูล "${item.title}" ลงทุกช่องเรียบร้อย! ตรวจพรีวิวแล้วกดเผยแพร่ได้เลย`, 'ok');
+  };
+
+  const handleParsePastedText = () => {
+    const raw = pasteAutoFillText.trim();
+    if (!raw) {
+      addToast('วางข้อความชุดโค้ดลงในช่องก่อนนะ', 'err');
+      return;
+    }
+    const parsed = parseRubiiHelperHtml(raw, 'pasted-code');
+    if (parsed.items.length === 1) {
+      setImportedResult(parsed);
+      applyImportedDraft(parsed.items[0]);
+      setPasteAutoFillText('');
+    } else if (parsed.items.length > 1) {
+      setImportedResult(parsed);
+      setSelectedImportIds(parsed.items.map((x) => x.id));
+      addToast(`✨ ดึงข้อมูลได้ ${parsed.items.length} โค้ด! เลือกลงทีเดียวได้เลย`, 'ok');
+    } else {
+      addToast('ไม่พบข้อมูลโค้ดที่แยกได้ ลองเช็กหัวข้อ 1. แท็กตกแต่ง / 2. CSS ส่วนกลาง / 3. Regex', 'err');
+    }
   };
 
   const handleImportHtmlFile = async (file: File | null | undefined) => {
@@ -3351,6 +3372,40 @@ export default function RubiiHubApp({
                 }}
               />
             </label>
+          </div>
+
+          <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px dashed var(--paper-line)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
+              <b style={{ fontSize: '13.5px', color: '#4a2160' }}>
+                📋 หรือวางข้อความชุดโค้ด (ชื่อการ์ด · แท็กตกแต่ง · CSS ส่วนกลาง · Regex · คำสั่งหลังบ้าน · ข้อความเทสต์)
+              </b>
+              {pasteAutoFillText.trim() && (
+                <button
+                  type="button"
+                  className="btn-glass sm"
+                  onClick={() => setPasteAutoFillText('')}
+                >
+                  ล้างช่องวาง
+                </button>
+              )}
+            </div>
+            <textarea
+              className="field"
+              rows={4}
+              value={pasteAutoFillText}
+              onChange={(e) => setPasteAutoFillText(e.target.value)}
+              placeholder={"วางข้อความสรุปชุดโค้ดทั้งหมดที่นี่...\nเช่น:\nชื่อการ์ด\niOS Notification Bubble · G4\nชื่อลิงก์ (Slug)\nios-notification-g4\n1. แท็กตกแต่ง ...\n2. CSS ส่วนกลาง ...\n3. Regex ...\n4. คำสั่งหลังบ้าน ...\n5. ข้อความเทสต์ ..."}
+              style={{ fontFamily: 'var(--mono)', fontSize: '12px', lineHeight: 1.5 }}
+            />
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
+              <button
+                type="button"
+                className="jelly sm"
+                onClick={handleParsePastedText}
+              >
+                ✨ แยกและเติมข้อมูลลงทุกช่องอัตโนมัติ
+              </button>
+            </div>
           </div>
 
           {importedResult && (
