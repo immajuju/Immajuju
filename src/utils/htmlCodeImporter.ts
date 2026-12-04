@@ -417,7 +417,7 @@ function stripMdLine(line: string): string {
     .trim();
 }
 
-function parseStructuredTextDraft(raw: string, baseName = ''): HtmlImportResult | null {
+function parseSingleStructuredTextBlock(raw: string, baseName = '', seqIdx = 1): ImportedCodeDraft | null {
   const text = raw.replace(/\r\n/g, '\n').trim();
   // Require at least 2 of the structured Thai/Rubii share-sheet markers
   const hasTagSec = /(?:^|\n)\s*(?:#+\s*)?(?:\*\*)?(?:1\.\s*)?แท็กตกแต่ง/i.test(text);
@@ -698,24 +698,83 @@ function parseStructuredTextDraft(raw: string, baseName = ''): HtmlImportResult 
     `ชุด Tag & Regex (${tags.length} แท็กตกแต่ง · ${rules.length} กฎ Regex) พร้อม CSS ส่วนกลางและคำสั่งหลังบ้านครบชุด`;
 
   return {
-    sourceTitle: finalTitle,
-    mode: 'single',
-    items: [
-      {
-        id: finalSlug,
-        title: finalTitle,
-        slug: finalSlug,
-        desc: finalDesc,
-        type: 'tag_regex',
-        html: '',
-        css,
-        prompt,
-        sample,
-        tags,
-        rules,
-        helps: ['custom', 'mobile'],
-      },
-    ],
+    id: `${finalSlug}-${seqIdx}`,
+    title: finalTitle,
+    slug: finalSlug,
+    desc: finalDesc,
+    type: 'tag_regex',
+    html: '',
+    css,
+    prompt,
+    sample,
+    tags,
+    rules,
+    helps: ['custom', 'mobile'],
+  };
+}
+
+
+function splitStackedCodeBlocks(raw: string): string[] {
+  const lines = raw.replace(/\r\n/g, '\n').split('\n');
+  const chunks: string[][] = [];
+  let cur: string[] = [];
+  let hasSeenBodySection = false;
+
+  const isHeaderStart = (clean: string) =>
+    /^ข้อมูลสำหรับลงหน้าเว็บ/i.test(clean) ||
+    /^(?:ชื่อการ์ด|ชื่อโค้ด|ชื่อผลงาน)(?:\s*[:：]|$)/i.test(clean);
+
+  const isBodySection = (clean: string) =>
+    /^(?:1\.\s*)?แท็กตกแต่ง(?:\s*\(|$)/i.test(clean) ||
+    /^(?:2\.\s*)?CSS\s*ส่วนกลาง(?:\s*\(|$)/i.test(clean) ||
+    /^(?:3\.\s*)?Regex(?:\s*\(|$)/i.test(clean) ||
+    /^(?:4\.\s*)?(?:คำสั่งหลังบ้าน|System\s*Prompt|คำสั่งตอบกลับ)(?:\s*\(|$)/i.test(clean) ||
+    /^(?:5\.\s*)?(?:ข้อความเทสต์|ข้อความทดสอบ|Test\s*Text)(?:\s*\(|$)/i.test(clean);
+
+  for (const line of lines) {
+    const clean = stripMdLine(line);
+    if (hasSeenBodySection && isHeaderStart(clean)) {
+      chunks.push(cur);
+      cur = [line];
+      hasSeenBodySection = false;
+      continue;
+    }
+    if (isBodySection(clean)) {
+      hasSeenBodySection = true;
+    }
+    cur.push(line);
+  }
+  if (cur.length > 0) chunks.push(cur);
+  return chunks.map((c) => c.join('\n').trim()).filter(Boolean);
+}
+
+function parseStructuredTextDraft(raw: string, baseName = ''): HtmlImportResult | null {
+  const blocks = splitStackedCodeBlocks(raw);
+  if (blocks.length === 0) return null;
+
+  const items: ImportedCodeDraft[] = [];
+  const usedSlugs = new Set<string>();
+
+  blocks.forEach((blk, idx) => {
+    const parsed = parseSingleStructuredTextBlock(blk, baseName, idx + 1);
+    if (!parsed) return;
+    let uniqueSlug = parsed.slug;
+    if (usedSlugs.has(uniqueSlug)) {
+      uniqueSlug = `${uniqueSlug}-${idx + 1}`;
+    }
+    usedSlugs.add(uniqueSlug);
+    items.push({ ...parsed, slug: uniqueSlug, id: `${uniqueSlug}-${idx + 1}` });
+  });
+
+  if (items.length === 0) return null;
+
+  return {
+    sourceTitle:
+      items.length === 1
+        ? items[0].title
+        : `ชุดข้อความที่วางพร้อมกัน (${items.length} โค้ด)`,
+    mode: items.length > 1 ? 'catalog' : 'single',
+    items,
   };
 }
 

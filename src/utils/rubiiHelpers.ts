@@ -1044,4 +1044,3 @@ export function generateTagRegexBackendPrompt(
   lines.push('- ห้ามใส่ ``` (Markdown Code Fence) ครอบแท็กเด็ดขาด และต้องปิดแท็กให้ครบทุกครั้ง');
   return lines.join('\n');
 }
-
