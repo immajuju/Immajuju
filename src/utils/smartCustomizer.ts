@@ -90,6 +90,27 @@ function fillVarsSimple(str: string | undefined, vals: Record<string, string>): 
   return String(str || '').replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vals ? vals[k] : m));
 }
 
+
+function rgbToHex6(r: number, g: number, b: number): string {
+  const clamp = (n: number) => Math.max(0, Math.min(255, Math.round(n)));
+  return (
+    '#' +
+    [clamp(r), clamp(g), clamp(b)]
+      .map((v) => v.toString(16).padStart(2, '0'))
+      .join('')
+  );
+}
+
+function hexToRgbTuple(hex: string): [number, number, number] | null {
+  const norm = normalizeHex6(hex);
+  if (!norm) return null;
+  return [
+    parseInt(norm.slice(1, 3), 16),
+    parseInt(norm.slice(3, 5), 16),
+    parseInt(norm.slice(5, 7), 16),
+  ];
+}
+
 export function scanCodeForSmartCustomize(
   code: CodeEntry,
   vals: Record<string, string> = {}
@@ -101,13 +122,25 @@ export function scanCodeForSmartCustomize(
   const rulesJoined = (code.rules || []).map((r) => fillVarsSimple(r.replace, vals)).join('\n');
   const allCode = `${css}\n${html}\n${tagsJoined}\n${rulesJoined}`;
 
-  // 1) Detect Hex Colors
+  // 1) Detect Hex AND rgb()/rgba() Colors (so glassmorphism rgba themes customize cleanly too!)
   const colorCounts = new Map<string, number>();
   const hexRe = /#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])/g;
   let m: RegExpExecArray | null;
   while ((m = hexRe.exec(allCode)) !== null) {
     const norm = normalizeHex6(m[0]);
     if (!norm) continue;
+    colorCounts.set(norm, (colorCounts.get(norm) || 0) + 1);
+  }
+  const rgbaRe = /rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*([0-9.]+))?\s*\)/gi;
+  let rm: RegExpExecArray | null;
+  while ((rm = rgbaRe.exec(allCode)) !== null) {
+    const r = Number(rm[1]);
+    const g = Number(rm[2]);
+    const b = Number(rm[3]);
+    const a = rm[4] !== undefined ? Number(rm[4]) : 1;
+    // Skip subtle pure-black drop shadows rgba(0,0,0,0.1~0.3) so shadows don't clutter the palette
+    if (r === 0 && g === 0 && b === 0 && a <= 0.35) continue;
+    const norm = rgbToHex6(r, g, b);
     colorCounts.set(norm, (colorCounts.get(norm) || 0) + 1);
   }
 
@@ -240,12 +273,13 @@ export function buildPresetColorPatch(
   preset: SmartThemePreset
 ): Record<string, string> {
   const patch: Record<string, string> = {};
+  const hasAccent = scannedColors.some((c) => c.role === 'accent' || c.role === 'accent2');
   let accentIdx = 0;
   for (const c of scannedColors) {
     if (c.role === 'darkBg') {
       patch[c.hex] = preset.darkBg;
     } else if (c.role === 'lightBg') {
-      patch[c.hex] = preset.lightBg;
+      patch[c.hex] = hasAccent ? preset.lightBg : preset.accent;
     } else if (c.role === 'accent' && accentIdx === 0) {
       patch[c.hex] = preset.accent;
       accentIdx += 1;
@@ -262,13 +296,28 @@ function replaceAllColorsSinglePass(str: string, colorMap: Record<string, string
   if (!str || entries.length === 0) return str;
   const lookup = new Map<string, string>();
   for (const [k, v] of entries) {
-    lookup.set(k.toLowerCase(), v);
+    const normKey = normalizeHex6(k);
+    if (normKey) lookup.set(normKey, v);
   }
-  return str.replace(/#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])/g, (match) => {
+  let out = str.replace(/#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])/g, (match) => {
     const norm = normalizeHex6(match);
     if (norm && lookup.has(norm)) return lookup.get(norm)!;
     return match;
   });
+  out = out.replace(
+    /rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*([0-9.]+))?\s*\)/gi,
+    (match, rStr, gStr, bStr, aStr) => {
+      const norm = rgbToHex6(Number(rStr), Number(gStr), Number(bStr));
+      const targetHex = lookup.get(norm);
+      if (!targetHex) return match;
+      const rgb = hexToRgbTuple(targetHex);
+      if (!rgb) return match;
+      return aStr !== undefined
+        ? `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${aStr})`
+        : `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+    }
+  );
+  return out;
 }
 
 function replaceStringsLongestFirst(str: string, map: Record<string, string>, isImage = false): string {
