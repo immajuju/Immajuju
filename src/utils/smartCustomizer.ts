@@ -246,25 +246,50 @@ export function scanCodeForSmartCustomize(
     }
   }
 
-  // 3c) Visible HTML Text Nodes (outside <script> and <style>)
+  // 3c) Static System Labels in Tag Decorator & Regex Replacement templates (non-placeholder UI text)
+  const templateSource = `${tagsJoined}\n${rulesJoined}`
+    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, ' ');
+  const textNodeRe = />([^<>\n]{1,120})</g;
+  let sysCount = 0;
+  while ((m = textNodeRe.exec(templateSource)) !== null && texts.length < 30) {
+    const raw = m[1].replace(/\s+/g, ' ').trim();
+    if (!raw) continue;
+    if (/[{};=]/.test(raw)) continue;
+    // Split around $1, $2, ... capture placeholders so static labels like "เช็คอิน:", "อยู่ที่", "รู้สึก", "แจ้งเตือนเมื่อ" are cleanly editable
+    const parts = raw.split(/\$\d+/g);
+    for (const part of parts) {
+      const cleaned = part.replace(/\s+/g, ' ').trim();
+      if (!cleaned || cleaned.length < 2) continue;
+      // Require at least 2 Thai/Latin/digit characters (skip pure emojis or punctuation)
+      const wordChars = cleaned.match(/[A-Za-z0-9\u0E00-\u0E7F]/g);
+      if (!wordChars || wordChars.length < 2) continue;
+      const beforeLen = texts.length;
+      addText(cleaned, `คำระบบในการ์ด #${sysCount + 1}`, 'text');
+      if (texts.length > beforeLen) sysCount += 1;
+    }
+  }
+
+  // 3d) Visible HTML Text Nodes (outside <script> and <style>)
   const strippedHtml = html
     .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, ' ');
-  const textNodeRe = />([^<>\n]{2,120})</g;
   let textCount = 0;
-  while ((m = textNodeRe.exec(strippedHtml)) !== null && texts.length < 20) {
+  textNodeRe.lastIndex = 0;
+  while ((m = textNodeRe.exec(strippedHtml)) !== null && texts.length < 30) {
     const raw = m[1].replace(/\s+/g, ' ').trim();
     if (!raw || raw.length < 2) continue;
     // Skip raw CSS/JS fragments
     if (/[{};=]/.test(raw)) continue;
-    textCount += 1;
-    addText(raw, `ข้อความในการ์ด #${textCount}`, 'text');
+    const beforeLen = texts.length;
+    addText(raw, `ข้อความในการ์ด #${textCount + 1}`, 'text');
+    if (texts.length > beforeLen) textCount += 1;
   }
 
   return {
     colors,
     images,
-    texts: texts.slice(0, 20),
+    texts: texts.slice(0, 30),
   };
 }
 

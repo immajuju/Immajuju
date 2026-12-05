@@ -4153,4 +4153,254 @@ button,
   color: #45233c;
 }
 
+/* ===== v30: Tested Banner Responsive Fix, Non-Copyable Setting Pill, Sample Requests & Harmonious Part Colors ===== */
+.ju-tested-copy {
+  flex: 1 1 260px;
+  min-width: 0;
+}
 
+.ju-tested-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.step-part-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.85);
+  color: #542246;
+  box-shadow: 0 2px 6px -3px rgba(126, 84, 110, 0.16);
+}
+
+.step-setting-pill {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1.5px dashed rgba(196, 158, 182, 0.72);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.step-setting-label {
+  font-weight: 800;
+  color: var(--ink2);
+}
+
+.step-setting-val {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid rgba(214, 178, 198, 0.7);
+  color: #4a1f3d;
+  font-size: 12.5px;
+}
+
+.step-setting-hint {
+  font-size: 11.5px;
+  color: var(--ink3);
+}
+
+.req-sample-note {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(246, 238, 255, 0.88));
+  border: 1.5px dashed rgba(198, 166, 224, 0.72);
+  color: #563775;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.req.is-sample-req {
+  opacity: 0.94;
+  border-style: dashed;
+}
+
+/* Harmonious Pastel Part Color Coding (staying inside Porcelain Ivory / Moonlit Doll Atelier palette) */
+/* 1. Tag Decorator & HTML: Soft Rose Blush */
+.step.step-guided.step-kind-tag,
+.step.step-guided.step-kind-html {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(253, 241, 247, 0.92) 100%);
+  border-left: 5px solid #e796bb;
+}
+.step-kind-tag .step-num-pill,
+.step-kind-html .step-num-pill {
+  background: linear-gradient(180deg, #ffffff 0%, #fbddec 54%, #efaec9 100%);
+  color: #4a1936;
+}
+.step-kind-tag .step-road-num,
+.step-kind-html .step-road-num {
+  background: linear-gradient(180deg, #fce2ee, #efaec9);
+  color: #4a1936;
+}
+.step-kind-tag .step-part-badge,
+.step-kind-html .step-part-badge {
+  background: linear-gradient(180deg, #fff5fa, #f9d8e8);
+  color: #6b2149;
+}
+.step-road-chip.step-kind-tag,
+.step-road-chip.step-kind-html {
+  background: linear-gradient(180deg, #ffffff, #fbeaf3);
+  box-shadow: inset 0 1px 0 #ffffff, 0 4px 10px -5px rgba(176, 98, 138, 0.24), 0 0 0 1px rgba(232, 174, 200, 0.65);
+}
+
+/* 2. Global CSS: Soft Wisteria Lavender */
+.step.step-guided.step-kind-css {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(243, 238, 254, 0.92) 100%);
+  border-left: 5px solid #a990e0;
+}
+.step-kind-css .step-num-pill {
+  background: linear-gradient(180deg, #ffffff 0%, #e9dffd 54%, #cbb6f7 100%);
+  color: #362266;
+}
+.step-kind-css .step-road-num {
+  background: linear-gradient(180deg, #ede5ff, #cbb6f7);
+  color: #362266;
+}
+.step-kind-css .step-part-badge {
+  background: linear-gradient(180deg, #f7f3ff, #e4d7fd);
+  color: #482e82;
+}
+.step-kind-css .rubii-crumb.is-dest {
+  background: linear-gradient(180deg, #f8f5ff, #e4d7fd);
+  box-shadow: 0 0 0 1px rgba(169, 144, 224, 0.65);
+  color: #3e2573;
+}
+.step-road-chip.step-kind-css {
+  background: linear-gradient(180deg, #ffffff, #f0ebfe);
+  box-shadow: inset 0 1px 0 #ffffff, 0 4px 10px -5px rgba(120, 96, 178, 0.24), 0 0 0 1px rgba(186, 168, 232, 0.68);
+}
+
+/* 3. Regex: Soft Porcelain Sky */
+.step.step-guided.step-kind-regex {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(235, 246, 253, 0.92) 100%);
+  border-left: 5px solid #74b4dc;
+}
+.step-kind-regex .step-num-pill {
+  background: linear-gradient(180deg, #ffffff 0%, #d9effc 54%, #a8d4f0 100%);
+  color: #1d435e;
+}
+.step-kind-regex .step-road-num {
+  background: linear-gradient(180deg, #e1f3fe, #add7f2);
+  color: #1d435e;
+}
+.step-kind-regex .step-part-badge {
+  background: linear-gradient(180deg, #f2f9fe, #d4ebfa);
+  color: #1e4b6b;
+}
+.step-kind-regex .rubii-crumb.is-dest {
+  background: linear-gradient(180deg, #f2faff, #d2ebfa);
+  box-shadow: 0 0 0 1px rgba(116, 180, 220, 0.65);
+  color: #1c4766;
+}
+.step-road-chip.step-kind-regex {
+  background: linear-gradient(180deg, #ffffff, #e9f5fc);
+  box-shadow: inset 0 1px 0 #ffffff, 0 4px 10px -5px rgba(82, 146, 186, 0.24), 0 0 0 1px rgba(154, 202, 232, 0.68);
+}
+
+/* 4. System Prompt: Soft Champagne Peach */
+.step.step-guided.step-kind-prompt {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(254, 244, 234, 0.92) 100%);
+  border-left: 5px solid #e3a776;
+}
+.step-kind-prompt .step-num-pill {
+  background: linear-gradient(180deg, #ffffff 0%, #fde6d2 54%, #f2c39d 100%);
+  color: #5c3314;
+}
+.step-kind-prompt .step-road-num {
+  background: linear-gradient(180deg, #feead8, #f2c39d);
+  color: #5c3314;
+}
+.step-kind-prompt .step-part-badge {
+  background: linear-gradient(180deg, #fff8f2, #fbe0c8);
+  color: #6e3c16;
+}
+.step-kind-prompt .rubii-crumb.is-dest {
+  background: linear-gradient(180deg, #fff8f1, #fce0c8);
+  box-shadow: 0 0 0 1px rgba(227, 167, 118, 0.65);
+  color: #633513;
+}
+.step-road-chip.step-kind-prompt {
+  background: linear-gradient(180deg, #ffffff, #fef2e6);
+  box-shadow: inset 0 1px 0 #ffffff, 0 4px 10px -5px rgba(186, 126, 78, 0.24), 0 0 0 1px rgba(235, 192, 156, 0.7);
+}
+
+/* 5. Test Message: Soft Sage Mint */
+.step.step-guided.step-kind-test {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(235, 249, 241, 0.92) 100%);
+  border-left: 5px solid #70bc93;
+}
+.step-kind-test .step-num-pill {
+  background: linear-gradient(180deg, #ffffff 0%, #d8f3e3 54%, #a8dfc0 100%);
+  color: #1b4d33;
+}
+.step-kind-test .step-road-num {
+  background: linear-gradient(180deg, #dff6e9, #a8dfc0);
+  color: #1b4d33;
+}
+.step-kind-test .step-part-badge {
+  background: linear-gradient(180deg, #f1fbf5, #d2f0df);
+  color: #1d5438;
+}
+.step-kind-test .rubii-crumb.is-dest {
+  background: linear-gradient(180deg, #f2fcf6, #d0f0de);
+  box-shadow: 0 0 0 1px rgba(112, 188, 147, 0.65);
+  color: #1b4f34;
+}
+.step-road-chip.step-kind-test {
+  background: linear-gradient(180deg, #ffffff, #e9f8ef);
+  box-shadow: inset 0 1px 0 #ffffff, 0 4px 10px -5px rgba(74, 152, 110, 0.24), 0 0 0 1px rgba(154, 212, 180, 0.68);
+}
+
+/* Dark theme cohesive tints for part-colored steps */
+body[data-theme="dark"] .step.step-guided.step-kind-tag,
+body[data-theme="dark"] .step.step-guided.step-kind-html {
+  background: linear-gradient(155deg, rgba(46, 30, 44, 0.92) 0%, rgba(58, 34, 52, 0.88) 100%);
+  border-left-color: #e796bb;
+}
+body[data-theme="dark"] .step.step-guided.step-kind-css {
+  background: linear-gradient(155deg, rgba(40, 32, 56, 0.92) 0%, rgba(49, 38, 70, 0.88) 100%);
+  border-left-color: #b49ce8;
+}
+body[data-theme="dark"] .step.step-guided.step-kind-regex {
+  background: linear-gradient(155deg, rgba(30, 42, 54, 0.92) 0%, rgba(36, 52, 68, 0.88) 100%);
+  border-left-color: #7ec0e6;
+}
+body[data-theme="dark"] .step.step-guided.step-kind-prompt {
+  background: linear-gradient(155deg, rgba(52, 38, 32, 0.92) 0%, rgba(64, 46, 36, 0.88) 100%);
+  border-left-color: #e6b084;
+}
+body[data-theme="dark"] .step.step-guided.step-kind-test {
+  background: linear-gradient(155deg, rgba(30, 46, 40, 0.92) 0%, rgba(36, 56, 48, 0.88) 100%);
+  border-left-color: #7ccca0;
+}
+body[data-theme="dark"] .step-setting-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #f8eaf3;
+}
+body[data-theme="dark"] .step-setting-val {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+body[data-theme="dark"] .req-sample-note {
+  background: rgba(169, 144, 224, 0.16);
+  border-color: rgba(186, 168, 232, 0.4);
+  color: #e9dffd;
+}

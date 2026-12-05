@@ -692,6 +692,30 @@ export default function RubiiHubApp({
     document.body.classList.toggle('calm', calm);
   }, [calm]);
 
+  // Preserve scroll positions per route so returning from /code/:slug lands right back where the user scrolled
+  const scrollPosByHashRef = useRef<Record<string, number>>({});
+  const currentHashRef = useRef<string>(hash);
+  useEffect(() => {
+    currentHashRef.current = hash;
+  }, [hash]);
+
+  const applyRouteScroll = useCallback((leavingHash: string, nextHash: string) => {
+    if (typeof window === 'undefined') return;
+    if (!leavingHash.startsWith('#/code/')) {
+      scrollPosByHashRef.current[leavingHash] = window.scrollY || window.pageYOffset || 0;
+    }
+    const savedY = scrollPosByHashRef.current[nextHash];
+    if (!nextHash.startsWith('#/code/') && leavingHash.startsWith('#/code/') && typeof savedY === 'number' && savedY > 0) {
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          window.scrollTo({ top: savedY, behavior: 'auto' });
+        });
+      });
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, []);
+
   // Reliable instant navigation helper (prevents iOS/iPadOS Safari double-tap & hash-stall bugs)
   const navigateTo = useCallback(
     (targetHash: string, e?: { preventDefault: () => void; stopPropagation?: () => void; metaKey?: boolean; ctrlKey?: boolean; shiftKey?: boolean; altKey?: boolean; button?: number }) => {
@@ -700,6 +724,11 @@ export default function RubiiHubApp({
       }
       if (e) e.preventDefault();
       const normalized = targetHash.startsWith('#') ? targetHash : `#${targetHash.startsWith('/') ? '' : '/'}${targetHash}`;
+      const leavingHash = currentHashRef.current || '#/';
+      if (typeof window !== 'undefined' && !leavingHash.startsWith('#/code/')) {
+        scrollPosByHashRef.current[leavingHash] = window.scrollY || window.pageYOffset || 0;
+      }
+      currentHashRef.current = normalized;
       setHash(normalized);
       setNotifOpen(false);
       setAcctOpen(false);
@@ -714,10 +743,10 @@ export default function RubiiHubApp({
         } catch {
           window.location.hash = normalized;
         }
-        window.scrollTo(0, 0);
+        applyRouteScroll(leavingHash, normalized);
       }
     },
-    []
+    [applyRouteScroll]
   );
 
   // Listen to hashchange, popstate, ?jump=slug, and delegated internal #/ anchor clicks
@@ -732,11 +761,14 @@ export default function RubiiHubApp({
     }
 
     const syncFromLocation = () => {
-      setHash(window.location.hash || '#/');
+      const leavingHash = currentHashRef.current || '#/';
+      const nextHash = window.location.hash || '#/';
+      currentHashRef.current = nextHash;
+      setHash(nextHash);
       setNotifOpen(false);
       setAcctOpen(false);
       setQuickPreviewSlug(null);
-      window.scrollTo(0, 0);
+      applyRouteScroll(leavingHash, nextHash);
     };
 
     const onInternalLinkClick = (e: MouseEvent) => {
@@ -1468,13 +1500,29 @@ export default function RubiiHubApp({
     return notifs.filter((n) => n.to === currentUser.id && !n.read).length;
   }, [notifs, currentUser]);
 
-  // Step generator for Code Detail view (strictly 2 channels for 'card', with 01 / 02 / 03 signposts & Rubii menu breadcrumbs)
-  const getInstallSteps = (code: CodeEntry, vals: Record<string, string>) => {
+  // Step generator for Code Detail view (with part color themes, non-copyable dropdown settings, & Test Message box)
+  type InstallStepKind = 'tag' | 'css' | 'regex' | 'prompt' | 'test' | 'html';
+  type InstallStepBox = { label: string; content: string; copyable?: boolean };
+  type InstallStepItem = {
+    stepNo: string;
+    kind: InstallStepKind;
+    partBadge: string;
+    shortNav: string;
+    pathCrumbs: string[];
+    title: string;
+    where: string;
+    boxes: InstallStepBox[];
+  };
+
+  const getInstallSteps = (code: CodeEntry, vals: Record<string, string>): InstallStepItem[] => {
+    const rawSteps: Omit<InstallStepItem, 'stepNo'>[] = [];
+
     if (code.type === 'card') {
       const cleanCss = fillVars(code.css || '', vals).replace(/<\/?style[^>]*>/gi, '');
-      return [
+      rawSteps.push(
         {
-          stepNo: '01',
+          kind: 'html',
+          partBadge: '🎀 HTML + JS',
           shortNav: 'วางช่องคำโปรย (HTML+JS)',
           pathCrumbs: ['หน้าแก้ไขตัวละคร', 'ช่องคำโปรย (Character Bio)', 'วางโค้ดช่องที่ 1'],
           title: 'ช่องที่ 1: HTML + JS (สำหรับวางในช่องคำโปรย)',
@@ -1482,19 +1530,20 @@ export default function RubiiHubApp({
           boxes: [{ label: '1. HTML + JS (วางในช่องคำโปรย)', content: fillVars(code.html || '', vals) }],
         },
         {
-          stepNo: '02',
+          kind: 'css',
+          partBadge: '🎨 CSS ส่วนกลาง',
           shortNav: 'วาง CSS ส่วนกลาง',
           pathCrumbs: ['สไตล์และ Regex', 'CSS ส่วนกลาง', 'วางต่อท้ายได้เลย (ไม่มี <style>)'],
           title: 'ช่องที่ 2: CSS ส่วนกลาง (ไม่มี <style></style>)',
           where: 'คัดลอกไปวางในเมนู “สไตล์และ Regex → CSS ส่วนกลาง” (ไม่มีแท็ก <style> ครอบ วางต่อท้ายได้เลย)',
           boxes: [{ label: '2. CSS ส่วนกลาง (ไม่มี <style>)', content: cleanCss }],
-        },
-      ];
-    }
-    if (code.type === 'status_single') {
-      return [
+        }
+      );
+    } else if (code.type === 'status_single') {
+      rawSteps.push(
         {
-          stepNo: '01',
+          kind: 'prompt',
+          partBadge: '📜 คำสั่งหลังบ้าน',
           shortNav: 'วางคำสั่งหลังบ้าน (Prompt)',
           pathCrumbs: ['แก้ไขโมเมนต์ / ตัวละคร', 'การตั้งค่าโมเมนต์ (Prompt)', 'วางคำสั่งหลังบ้าน'],
           title: 'ขั้นที่ 1: คำสั่งหลังบ้าน (Prompt)',
@@ -1502,79 +1551,102 @@ export default function RubiiHubApp({
           boxes: [{ label: 'Prompt', content: fillVars(code.prompt || '', vals) }],
         },
         {
-          stepNo: '02',
+          kind: 'html',
+          partBadge: '🎀 โค้ดสถานะก้อนเดียว',
           shortNav: 'วางโค้ดสถานะก้อนเดียว',
           pathCrumbs: ['แก้ไขโมเมนต์ / ตัวละคร', 'การตั้งค่าโมเมนต์ (Prompt)', 'วางต่อท้ายใต้ [รูปแบบสถานะ]'],
           title: 'ขั้นที่ 2: โค้ดสถานะก้อนเดียวสำหรับมือใหม่',
           where: 'วางต่อท้าย Prompt ใต้ [รูปแบบสถานะ] · ไม่ต้องตั้ง Tag หรือ Regex',
           boxes: [{ label: 'HTML สถานะก้อนเดียว', content: fillVars(code.html || '', vals) }],
-        },
-      ];
-    }
-    // tag_regex (ครบทั้ง 4 ส่วน พร้อมป้ายบอกทาง 01 / 02 / 03 ชัดเจน)
-    const rawSteps: {
-      shortNav: string;
-      pathCrumbs: string[];
-      title: string;
-      where: string;
-      boxes: { label: string; content: string }[];
-    }[] = [];
+        }
+      );
+    } else {
+      // tag_regex (ครบทั้ง 4 ส่วน + ข้อความทดสอบ พร้อมแยกโทนสีแต่ละพาร์ท)
+      for (const [idx, tg] of (code.tags || []).entries()) {
+        const targetLabel = MESSAGE_TARGET_LABELS[tg.target || 'char'];
+        rawSteps.push({
+          kind: 'tag',
+          partBadge: '🏷️ แท็กตกแต่ง',
+          shortNav: `แท็กตกแต่ง <${tg.name}>`,
+          pathCrumbs: ['สไตล์และ Regex', 'แท็กตกแต่ง', '+ เพิ่มแท็กตกแต่งใหม่'],
+          title: `ส่วนที่ 1.${idx + 1} · แท็กตกแต่ง: <${tg.name}>`,
+          where: `เมนู แท็กตกแต่ง · ใช้กับ: ${targetLabel} · ($1 อยู่ในเนื้อหาปกติ ไม่อยู่ในแอตทริบิวต์/<pre>/<code>/<style>/<script>/ตาราง)`,
+          boxes: [
+            { label: 'ชื่อแท็ก (Tag Name)', content: tg.name },
+            { label: 'ใช้กับ (Apply to)', content: targetLabel, copyable: false },
+            { label: `Template HTML ของแท็ก <${tg.name}> (มี $1)`, content: fillVars(tg.html, vals) },
+          ],
+        });
+      }
 
-    for (const [idx, tg] of (code.tags || []).entries()) {
-      const targetLabel = MESSAGE_TARGET_LABELS[tg.target || 'char'];
-      rawSteps.push({
-        shortNav: `แท็กตกแต่ง <${tg.name}>`,
-        pathCrumbs: ['สไตล์และ Regex', 'แท็กตกแต่ง', '+ เพิ่มแท็กตกแต่งใหม่'],
-        title: `ส่วนที่ 1.${idx + 1} · แท็กตกแต่ง: <${tg.name}>`,
-        where: `เมนู แท็กตกแต่ง · ใช้กับ: ${targetLabel} · ($1 อยู่ในเนื้อหาปกติ ไม่อยู่ในแอตทริบิวต์/<pre>/<code>/<style>/<script>/ตาราง)`,
-        boxes: [
-          { label: 'ชื่อแท็ก (Tag Name)', content: tg.name },
-          { label: 'ใช้กับ (Apply to)', content: targetLabel },
-          { label: `Template HTML ของแท็ก <${tg.name}> (มี $1)`, content: fillVars(tg.html, vals) },
-        ],
-      });
+      if (code.css) {
+        rawSteps.push({
+          kind: 'css',
+          partBadge: '🎨 CSS ส่วนกลาง',
+          shortNav: 'วาง CSS ส่วนกลาง',
+          pathCrumbs: ['สไตล์และ Regex', 'CSS ส่วนกลาง', 'วางโค้ด CSS ล้วน (ไม่มี <style>)'],
+          title: 'ส่วนที่ 2 · CSS ส่วนกลาง (รวมทุกโค้ด มีคอมเมนต์แยกพาร์ทชัดเจน)',
+          where: 'วางในช่อง สไตล์และ Regex → CSS ส่วนกลาง (ไม่มี <style></style>)',
+          boxes: [
+            {
+              label: 'CSS ส่วนกลาง (แยกพาร์ทชัดเจน)',
+              content: fillVars(code.css, vals).replace(/<\/?style[^>]*>/gi, ''),
+            },
+          ],
+        });
+      }
+
+      for (const [idx, r] of (code.rules || []).entries()) {
+        const targetLabel = MESSAGE_TARGET_LABELS[r.target || 'char'];
+        const scopeLabel = REGEX_SEARCH_SCOPE_LABELS[r.searchIn || 'raw_html'];
+        const singleExpr = r.expression || formatSingleBoxRegex(r.find, r.flags || 'g');
+        rawSteps.push({
+          kind: 'regex',
+          partBadge: '⚙️ Regex',
+          shortNav: `เพิ่มกฎ Regex (${r.name})`,
+          pathCrumbs: ['สไตล์และ Regex', 'Regex', '+ เพิ่มกฎ Regex'],
+          title: `ส่วนที่ 3.${idx + 1} · Regex: ${r.name}`,
+          where: `เมนู Regex · ใช้กับ: ${targetLabel} · ค้นหาใน: ${scopeLabel}`,
+          boxes: [
+            { label: 'ชื่อ Regex (Name)', content: r.name },
+            { label: 'ตั้งค่า ใช้กับ & ค้นหาใน', content: `ใช้กับ: ${targetLabel} · ค้นหาใน: ${scopeLabel}`, copyable: false },
+            { label: 'นิพจน์ /pattern/flags (Expression ช่องเดียว)', content: singleExpr },
+            { label: 'ข้อความแทนที่ (Replacement)', content: fillVars(r.replace, vals) || '(เว้นว่าง)' },
+          ],
+        });
+      }
+
+      if (code.prompt) {
+        rawSteps.push({
+          kind: 'prompt',
+          partBadge: '📜 คำสั่งหลังบ้าน',
+          shortNav: 'วางคำสั่งหลังบ้าน (Prompt)',
+          pathCrumbs: ['แก้ไขโมเมนต์', 'การตั้งค่าโมเมนต์ (Prompt)', 'วางต่อท้ายข้อความเดิม'],
+          title: 'ส่วนที่ 4 · คำสั่งหลังบ้าน (ใช้คู่กับระบบแท็กตกแต่งและ Regex)',
+          where: 'วางในช่องการตั้งค่าโมเมนต์ / Prompt หลังบ้านของบอท',
+          boxes: [{ label: 'คำสั่งหลังบ้าน (Prompt)', content: fillVars(code.prompt, vals) }],
+        });
+      }
     }
 
-    if (code.css) {
+    if (code.sample && code.sample.trim()) {
       rawSteps.push({
-        shortNav: 'วาง CSS ส่วนกลาง',
-        pathCrumbs: ['สไตล์และ Regex', 'CSS ส่วนกลาง', 'วางโค้ด CSS ล้วน (ไม่มี <style>)'],
-        title: 'ส่วนที่ 2 · CSS ส่วนกลาง (รวมทุกโค้ด มีคอมเมนต์แยกพาร์ทชัดเจน)',
-        where: 'วางในช่อง สไตล์และ Regex → CSS ส่วนกลาง (ไม่มี <style></style>)',
+        kind: 'test',
+        partBadge: '🧪 ข้อความทดสอบ',
+        shortNav: 'ข้อความทดสอบ (เช็กพรีวิว)',
+        pathCrumbs: ['หน้าทดสอบใน Rubii AI', 'ช่องข้อความตัวอย่าง (Sample Message)', 'วางทดสอบเพื่อเช็กหน้าตา'],
+        title:
+          code.type === 'tag_regex'
+            ? 'ส่วนที่ 5 · ข้อความพรีวิวสำหรับเทสต์เช็กความถูกต้อง'
+            : 'ขั้นสุดท้าย · ข้อความพรีวิวสำหรับเทสต์เช็กความถูกต้อง',
+        where:
+          '💡 โน้ต: นำข้อความนี้ไปลองวางเทสต์ที่ช่อง “ข้อความตัวอย่าง” ใน Rubii AI เพื่อเช็กว่าผลลัพธ์หน้าตาโค้ดออกมาตรงตามพรีวิวหรือไม่',
         boxes: [
           {
-            label: 'CSS ส่วนกลาง (แยกพาร์ทชัดเจน)',
-            content: fillVars(code.css, vals).replace(/<\/?style[^>]*>/gi, ''),
+            label: 'ข้อความตัวอย่างสำหรับเทสต์ (วางในช่องข้อความตัวอย่างเพื่อเช็กผลลัพธ์)',
+            content: fillVars(code.sample, vals),
           },
         ],
-      });
-    }
-
-    for (const [idx, r] of (code.rules || []).entries()) {
-      const targetLabel = MESSAGE_TARGET_LABELS[r.target || 'char'];
-      const scopeLabel = REGEX_SEARCH_SCOPE_LABELS[r.searchIn || 'raw_html'];
-      const singleExpr = r.expression || formatSingleBoxRegex(r.find, r.flags || 'g');
-      rawSteps.push({
-        shortNav: `เพิ่มกฎ Regex (${r.name})`,
-        pathCrumbs: ['สไตล์และ Regex', 'Regex', '+ เพิ่มกฎ Regex'],
-        title: `ส่วนที่ 3.${idx + 1} · Regex: ${r.name}`,
-        where: `เมนู Regex · ใช้กับ: ${targetLabel} · ค้นหาใน: ${scopeLabel}`,
-        boxes: [
-          { label: 'ชื่อ Regex (Name)', content: r.name },
-          { label: 'ตั้งค่า ใช้กับ & ค้นหาใน', content: `ใช้กับ: ${targetLabel} | ค้นหาใน: ${scopeLabel}` },
-          { label: 'นิพจน์ /pattern/flags (Expression ช่องเดียว)', content: singleExpr },
-          { label: 'ข้อความแทนที่ (Replacement)', content: fillVars(r.replace, vals) || '(เว้นว่าง)' },
-        ],
-      });
-    }
-
-    if (code.prompt) {
-      rawSteps.push({
-        shortNav: 'วางคำสั่งหลังบ้าน (Prompt)',
-        pathCrumbs: ['แก้ไขโมเมนต์', 'การตั้งค่าโมเมนต์ (Prompt)', 'วางต่อท้ายข้อความเดิม'],
-        title: 'ส่วนที่ 4 · คำสั่งหลังบ้าน (ใช้คู่กับระบบแท็กตกแต่งและ Regex)',
-        where: 'วางในช่องการตั้งค่าโมเมนต์ / Prompt หลังบ้านของบอท',
-        boxes: [{ label: 'คำสั่งหลังบ้าน (Prompt)', content: fillVars(code.prompt, vals) }],
       });
     }
 
@@ -3328,15 +3400,15 @@ export default function RubiiHubApp({
 
         {/* Ju Tested Guarantee Banner right above the Copy Boxes */}
         <section className="ju-tested-banner glass" aria-label="การันตีเทสในรูบี้แล้วโดยจู">
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <b className="cute" style={{ fontSize: '16px', display: 'block', color: 'var(--ink)' }}>
+          <div className="ju-tested-copy">
+            <b className="cute" style={{ fontSize: '16px', display: 'block', color: 'var(--ink)', lineHeight: 1.45 }}>
               ✅ โค้ดนี้จูเทสในรูบี้ (Rubii AI) มาให้แล้วคับ ก๊อปวางตามเลขช่องด้านล่างได้เลย!
             </b>
-            <span className="muted small" style={{ display: 'block', marginTop: '2px' }}>
+            <span className="muted small" style={{ display: 'block', marginTop: '4px', lineHeight: 1.6 }}>
               แยกช่องให้ตรงกับเมนูของรูบี้เป๊ะๆ แล้วคับ ถ้าเอาไปใส่แล้วมีปัญหาหรืองงตรงไหน ติดต่อตามช่องทางที่จูให้ไว้ได้เลยน้า 🫶🏻🧚🏻‍♀️
             </span>
           </div>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <div className="ju-tested-actions">
             <a
               className="btn-glass sm"
               href="#/guide"
@@ -3359,7 +3431,7 @@ export default function RubiiHubApp({
           <h2 className="sec-title">
             {code.type === 'card'
               ? 'โค้ดการ์ดแนะนำตัวละคร (ป้ายบอกทาง 01 / 02 พร้อมวาง)'
-              : 'วิธีติดตั้งทีละขั้น (ก๊อปวางตามป้ายบอกทาง 01 / 02 / 03 ได้เลย)'}
+              : 'วิธีติดตั้งทีละขั้น (แยกสีแต่ละพาร์ทให้ดูง่าย ไม่ตาลาย)'}
           </h2>
           <button
             type="button"
@@ -3369,7 +3441,9 @@ export default function RubiiHubApp({
                 .map(
                   (s) =>
                     `===== [${s.stepNo}] ${s.title} =====\n(${s.where})\n` +
-                    s.boxes.map((b) => b.content).join('\n\n')
+                    s.boxes
+                      .map((b) => (b.copyable === false ? `[ตั้งค่าในเมนู] ${b.label}: ${b.content}` : b.content))
+                      .join('\n\n')
                 )
                 .join('\n\n');
               handleCopyText(allTxt, '⧉ คัดลอกโค้ดทั้งหมดเรียบร้อยแล้ว!');
@@ -3386,7 +3460,7 @@ export default function RubiiHubApp({
             <button
               key={st.stepNo}
               type="button"
-              className="step-road-chip"
+              className={`step-road-chip step-kind-${st.kind}`}
               onClick={() => {
                 const el = document.getElementById(`install-step-${st.stepNo}`);
                 if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -3408,7 +3482,7 @@ export default function RubiiHubApp({
             <article
               key={idx}
               id={`install-step-${st.stepNo}`}
-              className="step step-guided glass"
+              className={`step step-guided glass step-kind-${st.kind}`}
             >
               <div className="step-guided-head">
                 <div className="step-guided-title-wrap">
@@ -3417,6 +3491,9 @@ export default function RubiiHubApp({
                     <b>{st.stepNo}</b>
                   </div>
                   <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+                      <span className="step-part-badge">{st.partBadge}</span>
+                    </div>
                     <h3 className="cute" style={{ margin: '0 0 4px', fontSize: '17.5px', color: 'var(--ink)' }}>
                       {st.title}
                     </h3>
@@ -3450,6 +3527,17 @@ export default function RubiiHubApp({
                 {st.boxes.map((b, bIdx) => {
                   const boxKey = `${code.slug}-${idx}-${bIdx}`;
                   const isCopied = copiedBoxKey === boxKey;
+                  if (b.copyable === false) {
+                    return (
+                      <div key={bIdx} className="step-setting-pill">
+                        <span className="step-setting-label">
+                          ⚙️ {b.label}
+                        </span>
+                        <strong className="step-setting-val">{b.content}</strong>
+                        <span className="step-setting-hint">(กดเลือกจากเมนูในแอป Rubii · ไม่ต้องก๊อป)</span>
+                      </div>
+                    );
+                  }
                   return (
                     <div key={bIdx} className="step-box-card">
                       <div className="step-box-head">
@@ -4967,7 +5055,52 @@ export default function RubiiHubApp({
 
   // 4. Requests Board (/requests)
   const renderRequestsView = () => {
-    const filteredReqs = requests
+    const SAMPLE_REQUESTS: (RequestBoardItem & { isSample?: boolean; sampleAuthorName?: string })[] = [
+      {
+        id: 'sample-req-1',
+        title: 'การ์ดตัวละครสไตล์ไพ่ทาโรต์ขอบทอง (พลิกดูนิสัยลับได้)',
+        detail: 'อยากได้การ์ดแนะนำตัวละครแนวแฟนตาซีโทนกรม-ทอง มีปุ่มกดสลับหน้าข้อมูลทั่วไปกับหน้าความลับตัวละครค่ะ',
+        type: 'card',
+        by: 'mochi',
+        votes: 14,
+        status: 'pending',
+        link: '',
+        created: Date.now() - 1000 * 60 * 60 * 5,
+        isSample: true,
+        sampleAuthorName: 'น้องโมจิ (ตัวอย่าง)',
+      },
+      {
+        id: 'sample-req-2',
+        title: 'กล่องสถานะสไตล์แจ้งเตือนแชท IG / Line โทนกระจกขุ่น',
+        detail: 'ขอแท็กแสดงเวลา สถานที่ อารมณ์ กับจุดกำลังพิมพ์แบบมินิมอล อ่านง่ายบนมือถือทั้งโหมดสว่างและโหมดมืดคับ',
+        type: 'tag_regex',
+        by: 'mochi',
+        votes: 22,
+        status: 'doing',
+        link: '',
+        created: Date.now() - 1000 * 60 * 60 * 18,
+        isSample: true,
+        sampleAuthorName: 'สายโรลเพลย์ (ตัวอย่าง)',
+      },
+      {
+        id: 'sample-req-3',
+        title: 'แถบความสัมพันธ์แบบหลอดหัวใจเกมจีบหนุ่ม + ช่องความคิดในใจ',
+        detail: 'อยากได้สถานะก้อนเดียวสำหรับมือใหม่ วางทีเดียวจบ มีแถบระดับความสนิท 0-100% กับช่องแอบอ่านใจตัวละครน่ารักๆ',
+        type: 'status_single',
+        by: 'mochi',
+        votes: 9,
+        status: 'pending',
+        link: '',
+        created: Date.now() - 1000 * 60 * 60 * 30,
+        isSample: true,
+        sampleAuthorName: 'มิลค์ที (ตัวอย่าง)',
+      },
+    ];
+    const isShowingSamples = requests.length === 0;
+    const sourceReqs: (RequestBoardItem & { isSample?: boolean; sampleAuthorName?: string })[] = isShowingSamples
+      ? SAMPLE_REQUESTS
+      : requests;
+    const filteredReqs = sourceReqs
       .filter((r) => reqFilter === 'all' || r.status === reqFilter)
       .sort((a, b) => b.votes - a.votes);
 
@@ -5095,6 +5228,12 @@ export default function RubiiHubApp({
           <span className="muted small">{filteredReqs.length} รายการ · เรียงตามโหวต</span>
         </div>
 
+        {isShowingSamples && (
+          <div className="req-sample-note">
+            ✨ ตัวอย่างแนวทางการรีเควสโค้ด — ยังไม่มีรีเควสจริงในตอนนี้ ลองพิมพ์ไอเดียที่อยากได้ด้านบนเพื่อเปิดกระดานคนแรกได้เลยน้า ♡
+          </div>
+        )}
+
         <div style={{ display: 'grid', gap: '12px' }}>
           {filteredReqs.map((r) => {
             const st = REQUEST_STATUS_MAP[r.status];
@@ -5103,12 +5242,20 @@ export default function RubiiHubApp({
             const voted = votedReqs.has(r.id);
 
             return (
-              <article key={r.id} className="req glass">
+              <article key={r.id} className={`req glass ${r.isSample ? 'is-sample-req' : ''}`}>
                 <button
                   type="button"
                   className="vote"
                   aria-pressed={voted}
                   onClick={() => {
+                    if (r.isSample) {
+                      setNewReqTitle(r.title);
+                      setNewReqType(r.type);
+                      setNewReqDetail(r.detail);
+                      addToast('✨ ดึงไอเดียตัวอย่างไปใส่ช่องด้านบนให้แล้ว แก้แล้วกดส่งได้เลยน้า!', 'info');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                      return;
+                    }
                     const next = new Set(votedReqs);
                     voted ? next.delete(r.id) : next.add(r.id);
                     setVotedReqs(next);
@@ -5129,6 +5276,11 @@ export default function RubiiHubApp({
                 </button>
                 <div style={{ minWidth: 0 }}>
                   <div className="helps" style={{ marginBottom: '6px' }}>
+                    {r.isSample && (
+                      <span className="badge" style={{ background: 'linear-gradient(180deg,#fff,#f5ecff)', color: '#5b3982' }}>
+                        ✦ ตัวอย่างรีเควส
+                      </span>
+                    )}
                     <span className="badge">
                       {st.i} {st.t}
                     </span>
@@ -5150,10 +5302,17 @@ export default function RubiiHubApp({
                       color: 'var(--ink3)',
                     }}
                   >
-                    <a className="author" href={`#/u/${byUser.id}`}>
-                      {renderAvatar(byUser, 24)}
-                      <span>{byUser.name}</span>
-                    </a>
+                    {r.isSample ? (
+                      <span className="author" style={{ cursor: 'default' }}>
+                        {renderAvatar(byUser, 24)}
+                        <span>{r.sampleAuthorName || byUser.name}</span>
+                      </span>
+                    ) : (
+                      <a className="author" href={`#/u/${byUser.id}`}>
+                        {renderAvatar(byUser, 24)}
+                        <span>{byUser.name}</span>
+                      </a>
+                    )}
                     <span>· {timeAgo(r.created)}</span>
                     {r.status === 'done' && r.link && (
                       <a className="jelly sm" href={r.link}>
@@ -5161,7 +5320,7 @@ export default function RubiiHubApp({
                       </a>
                     )}
                   </div>
-                  {isAdmin && (
+                  {isAdmin && !r.isSample && (
                     <div
                       style={{
                         marginTop: '10px',
