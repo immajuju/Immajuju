@@ -30,7 +30,7 @@ const initialUser = Astro.locals.user
   : null;
 const initialProfile = Astro.locals.profile ?? null;
 ---
-<BaseLayout title={pageTitle} description={pageDesc} ogImage={`/og/${slug || '_site'}.png`}>
+<BaseLayout title={pageTitle} description={pageDesc} ogImage="/og-cover.png">
   <RubiiHubApp
     client:only="react"
     initialUser={initialUser}

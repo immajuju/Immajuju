@@ -10,7 +10,7 @@ interface Props {
 const {
   title = 'immajuju · Rubii Code Hub — Moonlit Doll Atelier',
   description = 'ห้องสมุดเวทมนตร์ใต้แสงจันทร์ของจู คลังโค้ดตกแต่ง Rubii AI พร้อมพรีวิว ตัวช่วยปรับแต่ง และคู่มือติดตั้งทีละขั้น',
-  ogImage = '/og/_site.png',
+  ogImage = '/og-cover.png',
 } = Astro.props;
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).toString();
@@ -30,8 +30,16 @@ const fullOgImage = ogImage.startsWith('http')
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content="immajuju · Rubii Code Hub" />
     <meta property="og:image" content={fullOgImage} />
+    <meta property="og:image:secure_url" content={fullOgImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="immajuju · Rubii Code Hub — ห้องสมุดโค้ดตกแต่ง Rubii AI ของจู" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={fullOgImage} />
     <link rel="preconnect" href="https://ik.imagekit.io" crossorigin />
     <link rel="preload" as="image" href="https://ik.imagekit.io/q3xhbnnn4/0C40C862-3450-4349-BBC8-7CC465096F25.png?tr=f-webp,q-85" type="image/webp" fetchpriority="high" />

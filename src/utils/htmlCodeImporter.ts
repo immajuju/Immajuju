@@ -442,23 +442,23 @@ function parseSingleStructuredTextBlock(raw: string, baseName = '', seqIdx = 1):
   let cur: SecKey = 'meta';
   for (const line of lines) {
     const clean = stripMdLine(line);
-    if (/^(?:1\.\s*)?แท็กตกแต่ง(?:\s*\(|$)/i.test(clean)) {
+    if (/^(?:\d+\.\s*)?แท็กตกแต่ง(?:\s|\(|[:：-]|$)/i.test(clean)) {
       cur = 'tags';
       continue;
     }
-    if (/^(?:2\.\s*)?CSS\s*ส่วนกลาง(?:\s*\(|$)/i.test(clean)) {
+    if (/^(?:\d+\.\s*)?(?:CSS\s*ส่วนกลาง|Global\s*CSS)(?:\s|\(|[:：-]|$)/i.test(clean)) {
       cur = 'css';
       continue;
     }
-    if (/^(?:3\.\s*)?Regex(?:\s*\(|$)/i.test(clean)) {
+    if (/^(?:\d+\.\s*)?(?:Regex|กฎ\s*Regex)(?:\s|\(|[:：-]|$)/i.test(clean)) {
       cur = 'regex';
       continue;
     }
-    if (/^(?:4\.\s*)?(?:คำสั่งหลังบ้าน|System\s*Prompt|คำสั่งตอบกลับ)(?:\s*\(|$)/i.test(clean)) {
+    if (/^(?:\d+\.\s*)?(?:คำสั่งหลังบ้าน|System\s*Prompt|คำสั่งตอบกลับ)(?:\s|\(|[:：-]|$)/i.test(clean)) {
       cur = 'prompt';
       continue;
     }
-    if (/^(?:5\.\s*)?(?:ข้อความเทสต์|ข้อความทดสอบ|Test\s*Text)(?:\s*\(|$)/i.test(clean)) {
+    if (/^(?:\d+\.\s*)?(?:ข้อความเทสต์|ข้อความทดสอบ|ข้อความตัวอย่าง|Test\s*Text|Sample\s*Text)(?:\s|\(|[:：-]|$)/i.test(clean)) {
       cur = 'sample';
       continue;
     }
@@ -725,11 +725,11 @@ function splitStackedCodeBlocks(raw: string): string[] {
     /^(?:ชื่อการ์ด|ชื่อโค้ด|ชื่อผลงาน)(?:\s*[:：]|$)/i.test(clean);
 
   const isBodySection = (clean: string) =>
-    /^(?:1\.\s*)?แท็กตกแต่ง(?:\s*\(|$)/i.test(clean) ||
-    /^(?:2\.\s*)?CSS\s*ส่วนกลาง(?:\s*\(|$)/i.test(clean) ||
-    /^(?:3\.\s*)?Regex(?:\s*\(|$)/i.test(clean) ||
-    /^(?:4\.\s*)?(?:คำสั่งหลังบ้าน|System\s*Prompt|คำสั่งตอบกลับ)(?:\s*\(|$)/i.test(clean) ||
-    /^(?:5\.\s*)?(?:ข้อความเทสต์|ข้อความทดสอบ|Test\s*Text)(?:\s*\(|$)/i.test(clean);
+    /^(?:\d+\.\s*)?แท็กตกแต่ง(?:\s|\(|[:：-]|$)/i.test(clean) ||
+    /^(?:\d+\.\s*)?(?:CSS\s*ส่วนกลาง|Global\s*CSS)(?:\s|\(|[:：-]|$)/i.test(clean) ||
+    /^(?:\d+\.\s*)?(?:Regex|กฎ\s*Regex)(?:\s|\(|[:：-]|$)/i.test(clean) ||
+    /^(?:\d+\.\s*)?(?:คำสั่งหลังบ้าน|System\s*Prompt|คำสั่งตอบกลับ)(?:\s|\(|[:：-]|$)/i.test(clean) ||
+    /^(?:\d+\.\s*)?(?:ข้อความเทสต์|ข้อความทดสอบ|ข้อความตัวอย่าง|Test\s*Text|Sample\s*Text)(?:\s|\(|[:：-]|$)/i.test(clean);
 
   for (const line of lines) {
     const clean = stripMdLine(line);

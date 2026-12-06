@@ -284,7 +284,7 @@ export default function RubiiHubApp({
   initialProfile = null,
   initialHash = '#/',
 }: RubiiHubProps) {
-  const [theme, setTheme] = useState<'night' | 'day'>('day');
+  const [theme, setTheme] = useState<'night' | 'day'>('night');
   const [calm, setCalm] = useState<boolean>(false);
   const [authUserId] = useState<string | null>(initialUser?.id ?? null);
   const [codeIdBySlug, setCodeIdBySlug] = useState<Record<string, string>>({});
