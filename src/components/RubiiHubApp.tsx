@@ -3763,7 +3763,7 @@ export default function RubiiHubApp({
           <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px dashed var(--paper-line)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
               <b style={{ fontSize: '13.5px', color: '#4a2160' }}>
-                📋 หรือวางข้อความชุดโค้ด (วางได้ทีละ 1 โค้ด หรือวางเรียงต่อกันหลายโค้ดเพื่อลงทีเดียวทั้งชุด!)
+                📋 หรือวางข้อความชุดโค้ด / โค้ดก้อนเดียวดิบๆ (วางทีละ 1 โค้ด หรือวางเรียงต่อกันหลายโค้ดเพื่อลงทีเดียวทั้งชุดได้เลย!)
               </b>
               {pasteAutoFillText.trim() && (
                 <button

@@ -429,7 +429,7 @@ function parseSingleStructuredTextBlock(raw: string, baseName = '', seqIdx = 1):
   if (markerCount < 2) return null;
 
   const lines = text.split('\n');
-  type SecKey = 'meta' | 'tags' | 'css' | 'regex' | 'prompt' | 'sample';
+  type SecKey = 'meta' | 'tags' | 'css' | 'regex' | 'prompt' | 'sample' | 'html';
   const sections: Record<SecKey, string[]> = {
     meta: [],
     tags: [],
@@ -437,6 +437,7 @@ function parseSingleStructuredTextBlock(raw: string, baseName = '', seqIdx = 1):
     regex: [],
     prompt: [],
     sample: [],
+    html: [],
   };
 
   let cur: SecKey = 'meta';
@@ -460,6 +461,10 @@ function parseSingleStructuredTextBlock(raw: string, baseName = '', seqIdx = 1):
     }
     if (/^(?:\d+\.\s*)?(?:ข้อความเทสต์|ข้อความทดสอบ|ข้อความตัวอย่าง|Test\s*Text|Sample\s*Text)(?:\s|\(|[:：-]|$)/i.test(clean)) {
       cur = 'sample';
+      continue;
+    }
+    if (/^(?:\d+\.\s*)?(?:โค้ดสถานะก้อนเดียว|โค้ดก้อนเดียว|HTML\s*สถานะก้อนเดียว|โค้ด\s*HTML|Single\s*HTML)(?:\s|\(|[:：-]|$)/i.test(clean)) {
+      cur = 'html';
       continue;
     }
     sections[cur].push(line);
@@ -680,36 +685,40 @@ function parseSingleStructuredTextBlock(raw: string, baseName = '', seqIdx = 1):
     }
   }
 
-  // 5) Parse Prompt & Sample
+  // 5) Parse Prompt, Sample & Single-Block HTML
   const prompt = stripCodeFences(sections.prompt.join('\n'));
   const sample = stripCodeFences(sections.sample.join('\n'));
+  const singleHtml = stripCodeFences(sections.html.join('\n'));
 
-  if (tags.length === 0 && rules.length === 0 && !css && !prompt) return null;
+  if (tags.length === 0 && rules.length === 0 && !css && !prompt && !singleHtml) return null;
 
-  const finalTitle = title || baseName || 'ชุดโค้ด Tag & Regex';
+  const isSingleStatus = Boolean(singleHtml) && tags.length === 0 && rules.length === 0 && !css;
+  const finalTitle = title || baseName || (isSingleStatus ? `โค้ดสถานะก้อนเดียว #${seqIdx}` : 'ชุดโค้ด Tag & Regex');
   const finalSlug =
     (slug || finalTitle)
       .toLowerCase()
       .replace(/[^a-z0-9-]+/g, '-')
       .replace(/-+/g, '-')
-      .replace(/^-+|-+$/g, '') || 'rubii-tag-regex';
+      .replace(/^-+|-+$/g, '') || (isSingleStatus ? `status-single-${seqIdx}` : 'rubii-tag-regex');
   const finalDesc =
     desc ||
-    `ชุด Tag & Regex (${tags.length} แท็กตกแต่ง · ${rules.length} กฎ Regex) พร้อม CSS ส่วนกลางและคำสั่งหลังบ้านครบชุด`;
+    (isSingleStatus
+      ? 'โค้ดสถานะก้อนเดียวสำหรับมือใหม่ วางทีเดียวจบ ไม่ต้องตั้ง Tag หรือ Regex'
+      : `ชุด Tag & Regex (${tags.length} แท็กตกแต่ง · ${rules.length} กฎ Regex) พร้อม CSS ส่วนกลางและคำสั่งหลังบ้านครบชุด`);
 
   return {
     id: `${finalSlug}-${seqIdx}`,
     title: finalTitle,
     slug: finalSlug,
     desc: finalDesc,
-    type: 'tag_regex',
-    html: '',
+    type: isSingleStatus ? 'status_single' : 'tag_regex',
+    html: singleHtml,
     css,
     prompt,
     sample,
     tags,
     rules,
-    helps: ['custom', 'mobile'],
+    helps: isSingleStatus ? ['beginner', 'custom', 'mobile'] : ['custom', 'mobile'],
   };
 }
 
@@ -729,7 +738,8 @@ function splitStackedCodeBlocks(raw: string): string[] {
     /^(?:\d+\.\s*)?(?:CSS\s*ส่วนกลาง|Global\s*CSS)(?:\s|\(|[:：-]|$)/i.test(clean) ||
     /^(?:\d+\.\s*)?(?:Regex|กฎ\s*Regex)(?:\s|\(|[:：-]|$)/i.test(clean) ||
     /^(?:\d+\.\s*)?(?:คำสั่งหลังบ้าน|System\s*Prompt|คำสั่งตอบกลับ)(?:\s|\(|[:：-]|$)/i.test(clean) ||
-    /^(?:\d+\.\s*)?(?:ข้อความเทสต์|ข้อความทดสอบ|ข้อความตัวอย่าง|Test\s*Text|Sample\s*Text)(?:\s|\(|[:：-]|$)/i.test(clean);
+    /^(?:\d+\.\s*)?(?:ข้อความเทสต์|ข้อความทดสอบ|ข้อความตัวอย่าง|Test\s*Text|Sample\s*Text)(?:\s|\(|[:：-]|$)/i.test(clean) ||
+    /^(?:\d+\.\s*)?(?:โค้ดสถานะก้อนเดียว|โค้ดก้อนเดียว|HTML\s*สถานะก้อนเดียว|โค้ด\s*HTML|Single\s*HTML)(?:\s|\(|[:：-]|$)/i.test(clean);
 
   for (const line of lines) {
     const clean = stripMdLine(line);
@@ -778,6 +788,116 @@ function parseStructuredTextDraft(raw: string, baseName = ''): HtmlImportResult 
   };
 }
 
+
+// Splits raw pasted single-block status codes stacked one after another (supports ===/--- dividers, numbered/comment headings, or multiple top-level HTML containers)
+function parseStackedRawSingleBlocks(raw: string, baseName = ''): HtmlImportResult | null {
+  // Don't hijack full HTML documents with <head>/<body>/<style> (those belong to Character Bio Card)
+  if (/<(!doctype|html|head|body)\b/i.test(raw) || /<style\b/i.test(raw)) return null;
+  if (!/<(div|details|section|table|article|header|footer|aside)\b/i.test(raw)) return null;
+
+  const text = raw.replace(/\r\n/g, '\n').trim();
+  let chunks: string[] = [];
+
+  // Strategy A: Explicit horizontal dividers (===, ---, ***)
+  if (/\n\s*(?:={3,}|-{3,}|\*{3,})\s*\n/.test(text)) {
+    chunks = text
+      .split(/\n\s*(?:={3,}|-{3,}|\*{3,})\s*\n/)
+      .map((c) => c.trim())
+      .filter((c) => /<[a-z]/i.test(c));
+  }
+
+  // Strategy B: Explicit numbered / labeled code headings (โค้ดที่ 1 / แบบที่ 1 / สไตล์ที่ 1 / ### ชื่อ)
+  if (chunks.length < 2) {
+    const byHead = text
+      .split(/(?=(?:^|\n)\s*(?:#{1,3}\s+|(?:โค้ดที่|แบบที่|สไตล์ที่|การ์ดที่|สถานะที่)\s*\d+))/i)
+      .map((c) => c.trim())
+      .filter((c) => /<[a-z]/i.test(c));
+    if (byHead.length >= 2) chunks = byHead;
+  }
+
+  // Strategy C: Top-level balanced HTML blocks stacked directly (with optional title/prompt lines above each block)
+  if (chunks.length < 2) {
+    const extracted: string[] = [];
+    const tagRe = /<(\/?)(div|details|section|table|article|header|footer|aside)\b[^>]*>/gi;
+    let depth = 0;
+    let cursor = 0;
+    let m: RegExpExecArray | null;
+    while ((m = tagRe.exec(text)) !== null) {
+      const isClose = m[1] === '/';
+      const isSelfClose = m[0].endsWith('/>');
+      if (!isClose && !isSelfClose) {
+        depth += 1;
+      } else if (isClose) {
+        depth = Math.max(0, depth - 1);
+        if (depth === 0) {
+          const endIdx = m.index + m[0].length;
+          const seg = text.slice(cursor, endIdx).trim();
+          if (seg) extracted.push(seg);
+          cursor = endIdx;
+        }
+      }
+    }
+    if (extracted.length >= 2) chunks = extracted;
+  }
+
+  if (chunks.length < 2) return null;
+
+  const items: ImportedCodeDraft[] = chunks.map((chunk, idx) => {
+    const firstHtmlIdx = chunk.search(/<(?:div|details|section|table|article|header|footer|aside)\b/i);
+    let leadText = firstHtmlIdx > 0 ? chunk.slice(0, firstHtmlIdx).trim() : '';
+    const htmlPart = firstHtmlIdx >= 0 ? chunk.slice(firstHtmlIdx).trim() : chunk;
+
+    // Extract title from HTML comment or first heading line above the HTML
+    let title = '';
+    const commentM = leadText.match(/<!--\s*([^-\n]{2,80}?)\s*-->/) || htmlPart.match(/^<!--\s*([^-\n]{2,80}?)\s*-->/);
+    if (commentM?.[1]) {
+      title = commentM[1].trim();
+      leadText = leadText.replace(commentM[0], '').trim();
+    }
+    const leadLines = leadText.split('\n').map((l) => l.trim()).filter(Boolean);
+    if (!title && leadLines.length > 0) {
+      const firstLine = leadLines[0]
+        .replace(/^#+\s*/, '')
+        .replace(/^\*\*|\*\*$/g, '')
+        .replace(/^(?:ชื่อการ์ด|ชื่อโค้ด|ชื่อ)\s*[:：]\s*/i, '')
+        .trim();
+      if (firstLine.length >= 2 && firstLine.length <= 80 && !firstLine.startsWith('[')) {
+        title = firstLine;
+        leadLines.shift();
+      }
+    }
+    const promptPart = leadLines.join('\n').trim();
+    const finalTitle = title || `${baseName && baseName !== 'pasted-code' ? baseName + ' ' : 'โค้ดสถานะก้อนเดียว '}#${idx + 1}`;
+    const slugBase =
+      finalTitle
+        .toLowerCase()
+        .replace(/[^a-z0-9-]+/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-+|-+$/g, '') || `status-single-${idx + 1}`;
+
+    return {
+      id: `${slugBase}-${idx + 1}`,
+      title: finalTitle,
+      slug: `${slugBase}-${idx + 1}`,
+      desc: 'โค้ดสถานะก้อนเดียวสำหรับมือใหม่ วางทีเดียวจบ ไม่ต้องตั้ง Tag หรือ Regex',
+      type: 'status_single',
+      html: htmlPart,
+      css: '',
+      prompt: promptPart,
+      sample: '',
+      tags: [],
+      rules: [],
+      helps: ['beginner', 'custom', 'mobile'],
+    };
+  });
+
+  return {
+    sourceTitle: `โค้ดสถานะก้อนเดียวที่วางพร้อมกัน (${items.length} โค้ด)`,
+    mode: 'catalog',
+    items,
+  };
+}
+
 export function parseRubiiHelperHtml(htmlText: string, filename = ''): HtmlImportResult {
   const raw = htmlText.trim();
   const baseName = filename.replace(/\.(html?|txt|json)$/i, '').trim();
@@ -804,6 +924,10 @@ export function parseRubiiHelperHtml(htmlText: string, filename = ''): HtmlImpor
   // 2b) Try JS-driven Rubii Tag & Regex Studio Helper HTML (e.g. Footer iOS Glass studio with DECORATIVE_TAGS / REGEX_RULES / GLOBAL_CSS)
   const jsStudioRes = parseJsStudioHelperHtml(raw, baseName);
   if (jsStudioRes) return jsStudioRes;
+
+  // 2d) Try Stacked Raw Single-Block Status Codes (วางโค้ดดิบหลายๆ โค้ดเรียงกันลงมาพร้อมกัน)
+  const rawStackedRes = parseStackedRawSingleBlocks(raw, baseName);
+  if (rawStackedRes) return rawStackedRes;
 
   // 3) Fallback: Single HTML Card / Status file — extract <title>, <style>, and body HTML+JS
   const titleMatch =

@@ -111,6 +111,28 @@ function hexToRgbTuple(hex: string): [number, number, number] | null {
   ];
 }
 
+
+function isHumanBracketPlaceholder(inner: string): boolean {
+  if (!inner || inner.length > 120) return false;
+  // Skip CSS attribute selectors & HTML/JS syntax
+  if (/^(?:data-|aria-|type=|class=|id=|href=|src=|name=|value=|true$|false$)/i.test(inner)) return false;
+  if (/^[a-z0-9_-]+\s*=/i.test(inner)) return false;
+  // Skip JS arrays, spread operators, regex character classes, quotes, method calls, semicolons
+  if (/^\.\.\.|^['"`]|['"`]$|[\\;{}()=]/.test(inner)) return false;
+  if (/^[a-zA-Z_$][a-zA-Z0-9_$,\s]*$/.test(inner) && (inner.length <= 2 || inner.includes(','))) return false;
+  // Skip JS array indices like [0], [1], [i], [ti] (but ALLOW 3+ digit template numbers like [000])
+  if (/^\d{1,2}$/.test(inner)) return false;
+  // Skip Rubii Regex syntax tokens such as [gls_chibi:url|mood], [gls_round:01], [g4_rel:...|80]
+  if (inner.includes('|') || /^[a-z0-9_-]+\s*:/i.test(inner)) return false;
+  // Skip URLs or CSS/JS noise
+  if (/^https?:/i.test(inner)) return false;
+  // Must have Thai characters, or 3+ Latin letters, or 3+ digits (like [000])
+  const hasThai = /[\u0E00-\u0E7F]/.test(inner);
+  const hasWord = /[A-Za-z]{3,}/.test(inner);
+  const hasCodeNum = /^\d{3,}$/.test(inner);
+  return hasThai || hasWord || hasCodeNum;
+}
+
 export function scanCodeForSmartCustomize(
   code: CodeEntry,
   vals: Record<string, string> = {}
@@ -192,20 +214,21 @@ export function scanCodeForSmartCustomize(
     if (seenText.has(clean)) return;
     if (/^https?:\/\//i.test(clean)) return;
     if (/^#[0-9a-f]{3,8}$/i.test(clean)) return;
-    if (/^[0-9.,:%pxrememvhvw\s+\-*/()•·✦♡♥★☆✕✓]+$/i.test(clean)) return;
+    if (kind !== 'placeholder' && /^[0-9.,:%pxrememvhvw\s+\-*/()•·✦♡♥★☆✕✓]+$/i.test(clean)) return;
     if (clean.includes('{{') || clean.includes('}}')) return;
     seenText.add(clean);
     texts.push({ original: clean, label, kind });
   };
 
-  // 3a) Bracket placeholders like [Nickname], [ชื่อตัวละคร], [สถานที่]
-  const bracketSource = `${html}\n${sample}`;
-  const bracketRe = /\[([^\[\]\n]{2,40})\]/g;
+  // 3a) Bracket placeholders like [Nickname], [ชื่อตัวละคร], [000], [ข้อความจากผู้สร้าง...] (excludes CSS/JS/Regex tokens)
+  const bracketSource = `${html}\n${sample}`
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, ' ');
+  const bracketRe = /\[([^\[\]\n<>]{1,120})\]/g;
   while ((m = bracketRe.exec(bracketSource)) !== null) {
     const inner = m[1].trim();
-    if (/^(?:data-|aria-|type=|class=|id=|0|1|2|3|4|5|6|7|8|9|true|false)/i.test(inner)) continue;
-    if (/^[a-z0-9_-]+=/.test(inner)) continue;
-    addText(m[0], `ช่องแทนค่า ${m[0]}`, 'placeholder');
+    if (!isHumanBracketPlaceholder(inner)) continue;
+    addText(m[0], `📝 ช่องกรอก ${m[0]}`, 'placeholder');
   }
 
   // 3b) JS Config Object Strings inside <script>...</script>
@@ -252,7 +275,7 @@ export function scanCodeForSmartCustomize(
     .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, ' ');
   const textNodeRe = />([^<>\n]{1,120})</g;
   let sysCount = 0;
-  while ((m = textNodeRe.exec(templateSource)) !== null && texts.length < 30) {
+  while ((m = textNodeRe.exec(templateSource)) !== null && texts.length < 90) {
     const raw = m[1].replace(/\s+/g, ' ').trim();
     if (!raw) continue;
     if (/[{};=]/.test(raw)) continue;
@@ -265,7 +288,7 @@ export function scanCodeForSmartCustomize(
       const wordChars = cleaned.match(/[A-Za-z0-9\u0E00-\u0E7F]/g);
       if (!wordChars || wordChars.length < 2) continue;
       const beforeLen = texts.length;
-      addText(cleaned, `คำระบบในการ์ด #${sysCount + 1}`, 'text');
+      addText(cleaned, `🏷️ หัวข้อในการ์ด #${sysCount + 1}`, 'text');
       if (texts.length > beforeLen) sysCount += 1;
     }
   }
@@ -276,20 +299,20 @@ export function scanCodeForSmartCustomize(
     .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, ' ');
   let textCount = 0;
   textNodeRe.lastIndex = 0;
-  while ((m = textNodeRe.exec(strippedHtml)) !== null && texts.length < 30) {
+  while ((m = textNodeRe.exec(strippedHtml)) !== null && texts.length < 90) {
     const raw = m[1].replace(/\s+/g, ' ').trim();
     if (!raw || raw.length < 2) continue;
     // Skip raw CSS/JS fragments
     if (/[{};=]/.test(raw)) continue;
     const beforeLen = texts.length;
-    addText(raw, `ข้อความในการ์ด #${textCount + 1}`, 'text');
+    addText(raw, `💬 ข้อความในการ์ด #${textCount + 1}`, 'text');
     if (texts.length > beforeLen) textCount += 1;
   }
 
   return {
     colors,
     images,
-    texts: texts.slice(0, 30),
+    texts: texts.slice(0, 120),
   };
 }
 
@@ -358,34 +381,106 @@ function replaceStringsLongestFirst(str: string, map: Record<string, string>, is
   return out;
 }
 
+// Text-Node-Only safe replacer: mutates ONLY visible text between HTML tags (>...<) and whitelisted <script> config strings.
+// Never touches HTML tag names, attributes (class/style/src), CSS, or Regex syntax tokens.
+function replaceTextNodesSafely(
+  htmlStr: string,
+  textMap: Record<string, string>,
+  allowScriptConfig = false
+): string {
+  const entries = Object.entries(textMap)
+    .filter(([k, v]) => k && v.trim() && v.trim() !== k)
+    .sort((a, b) => b[0].length - a[0].length);
+  if (!htmlStr || entries.length === 0) return htmlStr;
+
+  const replaceInChunk = (chunk: string) => {
+    let out = chunk;
+    for (const [orig, nextVal] of entries) {
+      out = out.split(orig).join(nextVal);
+    }
+    return out;
+  };
+
+  // Tokenize into <script>...</script>, <style>...</style>, HTML tags <...>, and text nodes
+  const tokenRe = /(<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>|<[^>]+>)/gi;
+  const parts = htmlStr.split(tokenRe);
+  return parts
+    .map((part, idx) => {
+      // Odd indices are matched tags/script/style blocks
+      if (idx % 2 === 1) {
+        if (allowScriptConfig && /^<script\b/i.test(part)) {
+          // Only replace inside quoted string values of JS object properties: key: "orig" or key: 'orig'
+          let scriptOut = part;
+          for (const [orig, nextVal] of entries) {
+            const safeVal = nextVal.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/'/g, "\\'");
+            const escapedOrig = orig.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const kvStrRe = new RegExp(`(:\\s*)(['"])${escapedOrig}\\2`, 'g');
+            scriptOut = scriptOut.replace(kvStrRe, `$1$2${safeVal}$2`);
+          }
+          return scriptOut;
+        }
+        return part;
+      }
+      // Even indices are visible text nodes outside tags
+      return replaceInChunk(part);
+    })
+    .join('');
+}
+
 export function applySmartOverrides(code: CodeEntry, overrides?: SmartOverrides): CodeEntry {
   if (!overrides) return code;
   const hasColors = Object.values(overrides.colors || {}).some(Boolean);
   const hasImages = Object.values(overrides.images || {}).some((v) => v && v.trim());
-  const hasTexts = Object.values(overrides.texts || {}).some((v) => v && v.trim());
+  const textEntries = Object.entries(overrides.texts || {}).filter(([, v]) => v && v.trim());
+  const hasTexts = textEntries.length > 0;
   if (!hasColors && !hasImages && !hasTexts) return code;
 
-  const transformCodeStr = (s: string | undefined, includeTexts = true): string => {
+  // On sample text, only apply bracket-placeholder overrides ([...]) so system tags/Regex tokens are never altered
+  const samplePlaceholderMap: Record<string, string> = {};
+  for (const [k, v] of textEntries) {
+    if (k.startsWith('[') && k.endsWith(']')) {
+      samplePlaceholderMap[k] = v;
+    }
+  }
+  const hasSamplePlaceholders = Object.keys(samplePlaceholderMap).length > 0;
+
+  const transformHtmlSafe = (s: string | undefined, allowScriptConfig = false): string => {
     if (!s) return s || '';
     let res = s;
     if (hasImages) res = replaceStringsLongestFirst(res, overrides.images, true);
     if (hasColors) res = replaceAllColorsSinglePass(res, overrides.colors);
-    if (includeTexts && hasTexts) res = replaceStringsLongestFirst(res, overrides.texts, false);
+    if (hasTexts) res = replaceTextNodesSafely(res, overrides.texts, allowScriptConfig);
+    return res;
+  };
+
+  const transformCssOnly = (s: string | undefined): string => {
+    if (!s) return s || '';
+    let res = s;
+    if (hasImages) res = replaceStringsLongestFirst(res, overrides.images, true);
+    if (hasColors) res = replaceAllColorsSinglePass(res, overrides.colors);
+    return res;
+  };
+
+  const transformSampleSafe = (s: string | undefined): string => {
+    if (!s) return s || '';
+    let res = s;
+    if (hasImages) res = replaceStringsLongestFirst(res, overrides.images, true);
+    if (hasSamplePlaceholders) res = replaceStringsLongestFirst(res, samplePlaceholderMap, false);
     return res;
   };
 
   return {
     ...code,
-    html: transformCodeStr(code.html, true),
-    css: transformCodeStr(code.css, false),
-    sample: transformCodeStr(code.sample, true),
+    html: transformHtmlSafe(code.html, true),
+    css: transformCssOnly(code.css),
+    sample: transformSampleSafe(code.sample),
     tags: (code.tags || []).map((t) => ({
       ...t,
-      html: transformCodeStr(t.html, true),
+      html: transformHtmlSafe(t.html, false),
     })),
     rules: (code.rules || []).map((r) => ({
       ...r,
-      replace: transformCodeStr(r.replace, true),
+      replace: transformHtmlSafe(r.replace, false),
     })),
   };
 }
@@ -660,13 +755,17 @@ export function extractBlueprintFromRawCode(input: {
     }
   }
 
-  // Bracket placeholders like [ชื่อเล่น], [คำพูด]
-  const bracketRe = /\[([^\[\]\n<>]{1,42})\]/g;
+  // Bracket placeholders like [ชื่อตัวละคร], [000], [ข้อความจากผู้สร้าง...] — extract ALL without the old 10-item cap
+  const bpBracketSource = fullHtml
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, ' ');
+  const bracketRe = /\[([^\[\]\n<>]{1,120})\]/g;
   let brCount = 0;
-  while ((m = bracketRe.exec(allCode)) !== null && brCount < 10) {
+  while ((m = bracketRe.exec(bpBracketSource)) !== null && brCount < 120) {
     const token = m[0];
     const inner = m[1].trim();
-    if (/^(?:https?:|data:|0-9|a-z|A-Z|\d|\w|\s|\^)/i.test(inner)) continue;
+    if (!isHumanBracketPlaceholder(inner)) continue;
+    if (seenTargets.has(token)) continue;
     brCount++;
     addTextField(inner, token, '💬 หัวข้อ & ข้อความ');
   }
