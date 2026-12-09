@@ -37,26 +37,39 @@ export const EMPTY_SMART_OVERRIDES: SmartOverrides = {
   texts: {},
 };
 
-export interface SmartThemePreset {
-  id: string;
-  label: string;
-  emoji: string;
-  accent: string;
-  accent2: string;
-  darkBg: string;
-  lightBg: string;
+export function shiftHexHsl(rawHex: string, hueDeg: number, satDelta = 0): string {
+  const hex = normalizeHex6(rawHex);
+  if (!hex) return rawHex;
+  const r = parseInt(hex.slice(1, 3), 16) / 255;
+  const g = parseInt(hex.slice(3, 5), 16) / 255;
+  const b = parseInt(hex.slice(5, 7), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  const l = (max + min) / 2;
+  let h = 0;
+  let s = 0;
+  if (d !== 0) {
+    s = d / (1 - Math.abs(2 * l - 1));
+    if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+    else if (max === g) h = ((b - r) / d + 2) * 60;
+    else h = ((r - g) / d + 4) * 60;
+  }
+  const nh = (((h + hueDeg) % 360) + 360) % 360;
+  const ns = s < 0.04 ? s : Math.max(0, Math.min(1, s + satDelta / 100));
+  const c = (1 - Math.abs(2 * l - 1)) * ns;
+  const x = c * (1 - Math.abs(((nh / 60) % 2) - 1));
+  const m = l - c / 2;
+  let rr = 0, gg = 0, bb = 0;
+  if (nh < 60) [rr, gg, bb] = [c, x, 0];
+  else if (nh < 120) [rr, gg, bb] = [x, c, 0];
+  else if (nh < 180) [rr, gg, bb] = [0, c, x];
+  else if (nh < 240) [rr, gg, bb] = [0, x, c];
+  else if (nh < 300) [rr, gg, bb] = [x, 0, c];
+  else [rr, gg, bb] = [c, 0, x];
+  const toHex = (v: number) => Math.round(Math.max(0, Math.min(255, (v + m) * 255))).toString(16).padStart(2, '0');
+  return `#${toHex(rr)}${toHex(gg)}${toHex(bb)}`;
 }
-
-export const SMART_THEME_PRESETS: SmartThemePreset[] = [
-  { id: 'doll-pink', label: 'ชมพูตุ๊กตา', emoji: '🌸', accent: '#f4b8d4', accent2: '#b9a5dc', darkBg: '#23142e', lightBg: '#fff6fb' },
-  { id: 'ice-blue', label: 'ฟ้าน้ำแข็ง', emoji: '❄️', accent: '#7dd3fc', accent2: '#60a5fa', darkBg: '#0f1d33', lightBg: '#f0f9ff' },
-  { id: 'lavender', label: 'ม่วงลาเวนเดอร์', emoji: '🔮', accent: '#c4b5fd', accent2: '#a78bfa', darkBg: '#1e1433', lightBg: '#f5f3ff' },
-  { id: 'mint', label: 'เขียวมิ้นต์', emoji: '🌿', accent: '#6ee7b7', accent2: '#34d399', darkBg: '#0e2420', lightBg: '#ecfdf5' },
-  { id: 'peach', label: 'ส้มพีช', emoji: '🍑', accent: '#fdba74', accent2: '#fb923c', darkBg: '#291710', lightBg: '#fff7ed' },
-  { id: 'royal-gold', label: 'ทองหรู', emoji: '👑', accent: '#fcd34d', accent2: '#d97706', darkBg: '#211a0e', lightBg: '#fffbeb' },
-  { id: 'wine-red', label: 'แดงไวน์', emoji: '🍷', accent: '#fda4af', accent2: '#be123c', darkBg: '#290f18', lightBg: '#fff1f2' },
-  { id: 'mono', label: 'ขาวดำ', emoji: '🖤', accent: '#e5e7eb', accent2: '#9ca3af', darkBg: '#141418', lightBg: '#fafafa' },
-];
 
 function normalizeHex6(raw: string): string | null {
   const s = raw.trim().toLowerCase();
@@ -120,6 +133,8 @@ function isHumanBracketPlaceholder(inner: string): boolean {
   // Skip JS arrays, spread operators, regex character classes, quotes, method calls, semicolons
   if (/^\.\.\.|^['"`]|['"`]$|[\\;{}()=]/.test(inner)) return false;
   if (/^[a-zA-Z_$][a-zA-Z0-9_$,\s]*$/.test(inner) && (inner.length <= 2 || inner.includes(','))) return false;
+  // Skip JS dotted property access like [b.dataset.i] or [e.target]
+  if (/^[a-zA-Z_$][a-zA-Z0-9_$.]*\.[a-zA-Z_$][a-zA-Z0-9_$.]*$/.test(inner)) return false;
   // Skip JS array indices like [0], [1], [i], [ti] (but ALLOW 3+ digit template numbers like [000])
   if (/^\d{1,2}$/.test(inner)) return false;
   // Skip Rubii Regex syntax tokens such as [gls_chibi:url|mood], [gls_round:01], [g4_rel:...|80]
@@ -316,25 +331,14 @@ export function scanCodeForSmartCustomize(
   };
 }
 
-export function buildPresetColorPatch(
+export function buildHueShiftColorPatch(
   scannedColors: SmartColorToken[],
-  preset: SmartThemePreset
+  hueDeg: number,
+  satDelta = 0
 ): Record<string, string> {
   const patch: Record<string, string> = {};
-  const hasAccent = scannedColors.some((c) => c.role === 'accent' || c.role === 'accent2');
-  let accentIdx = 0;
   for (const c of scannedColors) {
-    if (c.role === 'darkBg') {
-      patch[c.hex] = preset.darkBg;
-    } else if (c.role === 'lightBg') {
-      patch[c.hex] = hasAccent ? preset.lightBg : preset.accent;
-    } else if (c.role === 'accent' && accentIdx === 0) {
-      patch[c.hex] = preset.accent;
-      accentIdx += 1;
-    } else {
-      patch[c.hex] = preset.accent2;
-      accentIdx += 1;
-    }
+    patch[c.hex] = shiftHexHsl(c.hex, hueDeg, satDelta);
   }
   return patch;
 }

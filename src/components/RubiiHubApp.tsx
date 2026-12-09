@@ -54,7 +54,8 @@ import {
   applyBlueprintOverrides,
   applySmartOverrides,
   BLUEPRINT_GROUPS,
-  buildPresetColorPatch,
+  buildHueShiftColorPatch,
+  shiftHexHsl,
   clearSmartOverridesLocal,
   extractBlueprintFromRawCode,
   hasCustomBlueprint,
@@ -63,7 +64,6 @@ import {
   loadSavedSmartOverrides,
   saveSmartOverridesLocal,
   scanCodeForSmartCustomize,
-  SMART_THEME_PRESETS,
   SmartOverrides,
 } from '../utils/smartCustomizer';
 import {
@@ -362,7 +362,10 @@ export default function RubiiHubApp({
   // Customizer & Device Simulator state
   const [customVars, setCustomVars] = useState<Record<string, Record<string, string>>>({});
   const [smartOverrides, setSmartOverrides] = useState<Record<string, SmartOverrides>>({});
-  const [smartTab, setSmartTab] = useState<'colors' | 'images' | 'texts'>('colors');
+  const [smartTab, setSmartTab] = useState<'colors' | 'images' | 'texts'>('texts');
+  const [workbenchOpen, setWorkbenchOpen] = useState<boolean>(false);
+  const [hueShift, setHueShift] = useState<number>(0);
+  const [satShift, setSatShift] = useState<number>(0);
   const [blueprintFilterGroup, setBlueprintFilterGroup] = useState<string>('all');
   const [detailBlueprintGroup, setDetailBlueprintGroup] = useState<string>('all');
   const [pvBg, setPvBg] = useState<'dark' | 'light'>('dark');
@@ -1408,9 +1411,6 @@ export default function RubiiHubApp({
             {c.desc}
           </p>
           <div className="code-spec-row">
-            <span className="code-spec-pill">
-              📏 {charStats.charLabel} · ≈ {charStats.estTokens.toLocaleString()} โทเคน
-            </span>
             <span className="code-spec-pill">🗓 {fmtDate(c.updated)}</span>
           </div>
           <div className="helps">
@@ -2603,9 +2603,7 @@ export default function RubiiHubApp({
                   📌 ปักหมุด
                 </span>
               )}
-              <span className="code-spec-pill">
-                📏 {totalCodeChars.toLocaleString()} ตัวอักษร · ≈ {estTokens.toLocaleString()} โทเคน
-              </span>
+
             </div>
             <h1 className="cute" style={{ fontSize: 'clamp(22px, 4vw, 30px)', margin: '8px 0 4px' }}>
               {code.title}
@@ -2834,76 +2832,76 @@ export default function RubiiHubApp({
             </div>
           </section>
 
-          <section className="paper lace">
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-              <div>
-                <h2 className="cute" style={{ fontSize: '18.5px', margin: '0 0 2px' }}>
-                  ✦ ปรับแต่งก่อนคัดลอก (ใช้ได้กับทุกโค้ด)
-                </h2>
-                <p className="muted small" style={{ margin: 0 }}>
-                  เปลี่ยนสีธีม ลิงก์รูป หรือข้อความตัวละครได้เองทันที · ช่องที่เว้นว่างจะใช้ของเดิม
-                </p>
+          <section className="paper lace ju-workbench-shell">
+            <div className="ju-workbench-bar">
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                <button
+                  type="button"
+                  className="jelly sm"
+                  onClick={() => {
+                    const allTxt = steps
+                      .map(
+                        (s, i) =>
+                          `===== ${i + 1}) ${s.title} =====\n(${s.where})\n` +
+                          s.boxes.map((b) => b.content).join('\n\n')
+                      )
+                      .join('\n\n');
+                    handleCopyText(
+                      allTxt,
+                      activeEditCount > 0
+                        ? '⧉ คัดลอกโค้ดที่แก้ไขแล้วทั้งหมดเรียบร้อย!'
+                        : '⧉ คัดลอกโค้ดทั้งหมดเรียบร้อยแล้ว!'
+                    );
+                  }}
+                >
+                  ⧉ Copy โค้ดของฉัน
+                </button>
+                <button
+                  type="button"
+                  className="btn-glass sm"
+                  onClick={() => {
+                    const fullHtml = buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar);
+                    downloadTextFile(`${code.slug}-custom.html`, fullHtml);
+                  }}
+                >
+                  ⤓ .html
+                </button>
+                <button
+                  type="button"
+                  className="btn-glass sm ju-workbench-toggle"
+                  aria-expanded={workbenchOpen}
+                  onClick={() => setWorkbenchOpen((o) => !o)}
+                >
+                  {workbenchOpen ? 'พับโต๊ะปรับแต่ง ▲' : 'เปิดโต๊ะปรับแต่งการ์ด ▼'}
+                  {activeEditCount > 0 ? ` (${activeEditCount})` : ''}
+                </button>
+                {activeEditCount > 0 && (
+                  <button
+                    type="button"
+                    className="btn-glass sm"
+                    onClick={() => {
+                      clearSmartOverridesLocal(code.slug);
+                      setSmartOverrides((prev) => ({
+                        ...prev,
+                        [code.slug]: EMPTY_SMART_OVERRIDES,
+                      }));
+                      setCustomVars((prev) => {
+                        const next = { ...prev };
+                        delete next[code.slug];
+                        return next;
+                      });
+                      setHueShift(0);
+                      setSatShift(0);
+                      addToast('↺ คืนค่ากลับเป็นต้นฉบับแล้ว', 'info');
+                    }}
+                  >
+                    ↺ คืนค่าเดิม
+                  </button>
+                )}
               </div>
-              <span className="chip" style={{ fontSize: '12px', cursor: 'default' }}>
-                ~{estTokens.toLocaleString()} โทเคน · ปรับแล้ว {activeEditCount} ช่อง
-              </span>
             </div>
 
-            {/* Quick Action Bar: Copy Customized / Download .html / Reset */}
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '10px' }}>
-              <button
-                type="button"
-                className="jelly sm"
-                onClick={() => {
-                  const allTxt = steps
-                    .map(
-                      (s, i) =>
-                        `===== ${i + 1}) ${s.title} =====\n(${s.where})\n` +
-                        s.boxes.map((b) => b.content).join('\n\n')
-                    )
-                    .join('\n\n');
-                  handleCopyText(
-                    allTxt,
-                    activeEditCount > 0
-                      ? '⧉ คัดลอกโค้ดที่ปรับแต่งแล้วทั้งหมดเรียบร้อย!'
-                      : '⧉ คัดลอกโค้ดทั้งหมดเรียบร้อยแล้ว!'
-                  );
-                }}
-              >
-                ⧉ Copy โค้ดของฉัน
-              </button>
-              <button
-                type="button"
-                className="btn-glass sm"
-                onClick={() => {
-                  const fullHtml = buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar);
-                  downloadTextFile(`${code.slug}-custom.html`, fullHtml);
-                }}
-              >
-                ⤓ .html
-              </button>
-              <button
-                type="button"
-                className="btn-glass sm"
-                onClick={() => {
-                  clearSmartOverridesLocal(code.slug);
-                  setSmartOverrides((prev) => ({
-                    ...prev,
-                    [code.slug]: EMPTY_SMART_OVERRIDES,
-                  }));
-                  setCustomVars((prev) => {
-                    const next = { ...prev };
-                    delete next[code.slug];
-                    return next;
-                  });
-                  addToast('↺ ล้างข้อมูลกลับเป็นต้นฉบับแล้ว', 'info');
-                }}
-              >
-                ↺ ล้างข้อมูล
-              </button>
-            </div>
-
-            {isBlueprint ? (
+            {workbenchOpen && (isBlueprint ? (
               (() => {
                 const bpVars = code.vars || [];
                 const bpGroups = Array.from(
@@ -2981,55 +2979,94 @@ export default function RubiiHubApp({
                       })}
                     </div>
 
-                    {/* 1-Click Theme Presets when card has color fields */}
+                    {/* Live Color-Wheel Tuner (Hue & Saturation) */}
                     {colorVars.length > 0 && (activeGroup === 'all' || activeGroup.includes('สี')) && (
-                      <div>
-                        <div className="small muted" style={{ marginBottom: '6px', fontWeight: 700 }}>
-                          เลือกโทนสีสำเร็จรูป (เปลี่ยนครบทุกสีในคลิกเดียว)
-                        </div>
-                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                          {SMART_THEME_PRESETS.map((preset) => (
+                      <div className="ju-wheel-box">
+                        <div className="ju-wheel-head">
+                          <span>วงล้อหมุนเฉดสีทั้งการ์ด</span>
+                          <div style={{ display: 'flex', gap: '6px' }}>
                             <button
-                              key={preset.id}
                               type="button"
-                              className="chip"
-                              style={{ fontSize: '12.5px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                              className="btn-glass sm"
                               onClick={() => {
+                                const nextHue = Math.floor(Math.random() * 320) - 160;
+                                setHueShift(nextHue);
                                 const patch: Record<string, string> = {};
-                                colorVars.forEach((cv, idx) => {
-                                  patch[cv.key] =
-                                    idx === 0
-                                      ? preset.accent
-                                      : idx === 1
-                                      ? preset.accent2
-                                      : idx % 2 === 0
-                                      ? preset.lightBg
-                                      : preset.darkBg;
+                                colorVars.forEach((cv) => {
+                                  patch[cv.key] = shiftHexHsl(cv.value, nextHue, satShift);
                                 });
                                 setCustomVars((prev) => ({
                                   ...prev,
-                                  [code.slug]: {
-                                    ...(prev[code.slug] || {}),
-                                    ...patch,
-                                  },
+                                  [code.slug]: { ...(prev[code.slug] || {}), ...patch },
                                 }));
-                                addToast(`🎨 เปลี่ยนเป็นโทนสี "${preset.label}" แล้ว!`, 'ok');
                               }}
                             >
-                              <span
-                                style={{
-                                  width: '12px',
-                                  height: '12px',
-                                  borderRadius: '50%',
-                                  background: `linear-gradient(135deg, ${preset.accent}, ${preset.accent2})`,
-                                  display: 'inline-block',
-                                  border: '1px solid rgba(0,0,0,0.18)',
-                                }}
-                              />
-                              {preset.label}
+                              สุ่มองศาสี
                             </button>
-                          ))}
+                            {(hueShift !== 0 || satShift !== 0) && (
+                              <button
+                                type="button"
+                                className="btn-glass sm"
+                                onClick={() => {
+                                  setHueShift(0);
+                                  setSatShift(0);
+                                  const patch: Record<string, string> = {};
+                                  colorVars.forEach((cv) => { patch[cv.key] = cv.value; });
+                                  setCustomVars((prev) => ({
+                                    ...prev,
+                                    [code.slug]: { ...(prev[code.slug] || {}), ...patch },
+                                  }));
+                                }}
+                              >
+                                รีเซ็ตสี
+                              </button>
+                            )}
+                          </div>
                         </div>
+                        <label className="ju-slider-row">
+                          <span>หมุนเฉด ({hueShift > 0 ? `+${hueShift}` : hueShift}°)</span>
+                          <input
+                            type="range"
+                            min={-180}
+                            max={180}
+                            value={hueShift}
+                            className="ju-hue-range"
+                            onChange={(e) => {
+                              const nextHue = Number(e.target.value);
+                              setHueShift(nextHue);
+                              const patch: Record<string, string> = {};
+                              colorVars.forEach((cv) => {
+                                patch[cv.key] = shiftHexHsl(cv.value, nextHue, satShift);
+                              });
+                              setCustomVars((prev) => ({
+                                ...prev,
+                                [code.slug]: { ...(prev[code.slug] || {}), ...patch },
+                              }));
+                            }}
+                          />
+                        </label>
+                        <label className="ju-slider-row">
+                          <span>ความสด ({satShift > 0 ? `+${satShift}` : satShift}%)</span>
+                          <input
+                            type="range"
+                            min={-40}
+                            max={40}
+                            value={satShift}
+                            className="ju-sat-range"
+                            onChange={(e) => {
+                              const nextSat = Number(e.target.value);
+                              setSatShift(nextSat);
+                              const patch: Record<string, string> = {};
+                              colorVars.forEach((cv) => {
+                                patch[cv.key] = shiftHexHsl(cv.value, hueShift, nextSat);
+                              });
+                              setCustomVars((prev) => ({
+                                ...prev,
+                                [code.slug]: { ...(prev[code.slug] || {}), ...patch },
+                              }));
+                            }}
+                          />
+                        </label>
                       </div>
                     )}
 
@@ -3180,16 +3217,16 @@ export default function RubiiHubApp({
               })()
             ) : (
               <>
-            {/* 3 Universal Tabs: Colors / Images / Texts */}
-            <div className="seg" role="tablist" aria-label="หมวดปรับแต่งโค้ด" style={{ marginTop: '12px', width: '100%' }}>
+            {/* Workbench Tabs: Fill-in Text / Images / Color Wheel */}
+            <div className="seg" role="tablist" aria-label="หมวดเครื่องมือโต๊ะปรับแต่ง" style={{ marginTop: '12px', width: '100%' }}>
               <button
                 type="button"
                 role="tab"
-                aria-pressed={smartTab === 'colors'}
+                aria-pressed={smartTab === 'texts'}
                 style={{ flex: 1 }}
-                onClick={() => setSmartTab('colors')}
+                onClick={() => setSmartTab('texts')}
               >
-                🎨 สีธีม ({smartScan.colors.length})
+                ช่องกรอกการ์ด ({smartScan.texts.length})
               </button>
               <button
                 type="button"
@@ -3198,62 +3235,85 @@ export default function RubiiHubApp({
                 style={{ flex: 1 }}
                 onClick={() => setSmartTab('images')}
               >
-                🖼 รูปภาพ ({smartScan.images.length})
+                รูปประกอบ ({smartScan.images.length})
               </button>
               <button
                 type="button"
                 role="tab"
-                aria-pressed={smartTab === 'texts'}
+                aria-pressed={smartTab === 'colors'}
                 style={{ flex: 1 }}
-                onClick={() => setSmartTab('texts')}
+                onClick={() => setSmartTab('colors')}
               >
-                ✏️ ข้อมูล ({smartScan.texts.length})
+                จูนเฉดสี ({smartScan.colors.length})
               </button>
             </div>
 
-            {/* TAB 1: COLORS & 1-CLICK THEME PRESETS */}
+            {/* TAB: LIVE COLOR-WHEEL TUNER + PER-COLOR PICKERS */}
             {smartTab === 'colors' && (
               <div style={{ display: 'grid', gap: '12px', marginTop: '12px' }}>
-                <div>
-                  <span style={{ display: 'block', fontSize: '12.5px', fontWeight: 700, color: '#4a2160', marginBottom: '6px' }}>
-                    ✦ เลือกโทนสีสำเร็จรูป (กด 1 คลิกเปลี่ยนทั้งการ์ด):
-                  </span>
-                  <div className="swatch-row">
-                    {SMART_THEME_PRESETS.map((preset) => (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        className="swatch-pill"
-                        onClick={() => {
-                          const patch = buildPresetColorPatch(smartScan.colors, preset);
-                          applySmartColorBatch(patch);
-                          if (code.vars.some((v) => v.type === 'color')) {
-                            const colorVars = code.vars.filter((v) => v.type === 'color');
-                            const vPatch: Record<string, string> = {};
-                            if (colorVars[0]) vPatch[colorVars[0].key] = preset.accent;
-                            if (colorVars[1]) vPatch[colorVars[1].key] = preset.accent2;
-                            if (colorVars[2]) vPatch[colorVars[2].key] = preset.darkBg;
-                            setCustomVars((prev) => ({
-                              ...prev,
-                              [code.slug]: { ...(prev[code.slug] || {}), ...vPatch },
-                            }));
-                          }
-                          addToast(`🎨 เปลี่ยนเป็นโทนสี "${preset.label}" แล้ว!`, 'ok');
-                        }}
-                      >
-                        <span
-                          className="swatch-dot"
-                          style={{
-                            background: `linear-gradient(135deg, ${preset.accent}, ${preset.accent2})`,
+                {smartScan.colors.length > 0 && (
+                  <div className="ju-wheel-box">
+                    <div className="ju-wheel-head">
+                      <span>วงล้อหมุนเฉดสีทั้งการ์ด</span>
+                      <div style={{ display: 'flex', gap: '6px' }}>
+                        <button
+                          type="button"
+                          className="btn-glass sm"
+                          onClick={() => {
+                            const nextHue = Math.floor(Math.random() * 320) - 160;
+                            setHueShift(nextHue);
+                            applySmartColorBatch(buildHueShiftColorPatch(smartScan.colors, nextHue, satShift));
                           }}
-                        />
-                        <span>
-                          {preset.emoji} {preset.label}
-                        </span>
-                      </button>
-                    ))}
+                        >
+                          สุ่มองศาสี
+                        </button>
+                        {(hueShift !== 0 || satShift !== 0) && (
+                          <button
+                            type="button"
+                            className="btn-glass sm"
+                            onClick={() => {
+                              setHueShift(0);
+                              setSatShift(0);
+                              applySmartColorBatch(buildHueShiftColorPatch(smartScan.colors, 0, 0));
+                            }}
+                          >
+                            รีเซ็ตสี
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <label className="ju-slider-row">
+                      <span>หมุนเฉด ({hueShift > 0 ? `+${hueShift}` : hueShift}°)</span>
+                      <input
+                        type="range"
+                        min={-180}
+                        max={180}
+                        value={hueShift}
+                        className="ju-hue-range"
+                        onChange={(e) => {
+                          const nextHue = Number(e.target.value);
+                          setHueShift(nextHue);
+                          applySmartColorBatch(buildHueShiftColorPatch(smartScan.colors, nextHue, satShift));
+                        }}
+                      />
+                    </label>
+                    <label className="ju-slider-row">
+                      <span>ความสด ({satShift > 0 ? `+${satShift}` : satShift}%)</span>
+                      <input
+                        type="range"
+                        min={-40}
+                        max={40}
+                        value={satShift}
+                        className="ju-sat-range"
+                        onChange={(e) => {
+                          const nextSat = Number(e.target.value);
+                          setSatShift(nextSat);
+                          applySmartColorBatch(buildHueShiftColorPatch(smartScan.colors, hueShift, nextSat));
+                        }}
+                      />
+                    </label>
                   </div>
-                </div>
+                )}
 
                 {smartScan.colors.length > 0 ? (
                   <div style={{ display: 'grid', gap: '8px', maxHeight: '340px', overflowY: 'auto', paddingRight: '2px' }}>
@@ -3394,7 +3454,7 @@ export default function RubiiHubApp({
               </div>
             )}
               </>
-            )}
+            ))}
           </section>
         </div>
 
