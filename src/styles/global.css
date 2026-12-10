@@ -5436,3 +5436,99 @@ body[data-theme="dark"] .req-sample-note {
   background: rgba(12, 8, 20, 0.55);
   color: #e9d5ff;
 }
+
+/* === Verified Box Shells Catalog Cards (v50) === */
+.ju-sb-shell-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+}
+.ju-sb-shell-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: left;
+  padding: 10px 11px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(176, 128, 206, 0.34);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.ju-sb-shell-card:hover {
+  transform: translateY(-1px);
+  border-color: rgba(236, 72, 153, 0.55);
+}
+.ju-sb-shell-card.is-active {
+  border-color: #ec4899;
+  background: linear-gradient(145deg, rgba(255, 240, 249, 0.96), rgba(243, 232, 255, 0.94));
+  box-shadow: 0 8px 20px -8px rgba(236, 72, 153, 0.45), 0 0 0 2px rgba(244, 114, 182, 0.22);
+}
+.ju-sb-shell-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+.ju-sb-shell-ic {
+  font-size: 20px;
+  line-height: 1;
+}
+.ju-sb-shell-badge {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+  white-space: nowrap;
+}
+.ju-sb-shell-name {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.ju-sb-shell-vibe {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--ink2);
+}
+[data-theme='dark'] .ju-sb-shell-card {
+  background: rgba(34, 21, 48, 0.8);
+  border-color: rgba(196, 155, 235, 0.28);
+  color: #f5ecff;
+}
+[data-theme='dark'] .ju-sb-shell-card.is-active {
+  background: linear-gradient(145deg, rgba(64, 30, 78, 0.94), rgba(40, 22, 62, 0.94));
+  border-color: #f472b6;
+  box-shadow: 0 8px 20px -8px rgba(244, 114, 182, 0.5);
+}
+[data-theme='dark'] .ju-sb-shell-badge {
+  background: rgba(52, 211, 153, 0.2);
+  color: #6ee7b7;
+}
+
+/* V51: Sticker Box 30-part catalog scroll & verified batch pill */
+.ju-sb-sticker-scroll {
+  max-height: 460px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.ju-sb-batch-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  white-space: nowrap;
+}
+[data-theme='dark'] .ju-sb-batch-pill {
+  background: rgba(52, 211, 153, 0.16);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.35);
+}

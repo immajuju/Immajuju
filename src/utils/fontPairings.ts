@@ -118,16 +118,16 @@ export function applyFontPairingToCode(code: CodeEntry, pairId: string): CodeEnt
 
   const next: CodeEntry = { ...code };
 
-  if (typeof next.codeCss === 'string' && next.codeCss.trim()) {
-    next.codeCss = `${fullCss}\n\n${next.codeCss}`;
+  if (typeof next.css === 'string' && next.css.trim()) {
+    next.css = `${fullCss}\n\n${next.css}`;
   }
 
-  if (typeof next.codeHtml === 'string' && next.codeHtml.trim()) {
+  if (typeof next.html === 'string' && next.html.trim()) {
     const styleTag = `<style id="ju-font-pair">\n${fullCss}\n</style>`;
-    if (/<\/head>/i.test(next.codeHtml)) {
-      next.codeHtml = next.codeHtml.replace(/<\/head>/i, `${styleTag}\n</head>`);
+    if (/<\/head>/i.test(next.html)) {
+      next.html = next.html.replace(/<\/head>/i, `${styleTag}\n</head>`);
     } else {
-      next.codeHtml = `${styleTag}\n${next.codeHtml}`;
+      next.html = `${styleTag}\n${next.html}`;
     }
   }
 
