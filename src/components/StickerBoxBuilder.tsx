@@ -111,6 +111,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   const [comboMode, setComboMode] = useState<boolean>(false);
   const [comboBuffer, setComboBuffer] = useState<string>('');
   const [addStickerOpen, setAddStickerOpen] = useState<boolean>(false);
+  const [catalogPreviewId, setCatalogPreviewId] = useState<StickerPartId | null>(null);
   const [expandedStickerId, setExpandedStickerId] = useState<StickerPartId | null>(null);
   const [appearanceOpen, setAppearanceOpen] = useState<boolean>(false);
   const [installMethod, setInstallMethod] = useState<InstallMethod>('none');
@@ -312,6 +313,9 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
         if (s.enabled && expandedStickerId === id) {
           setExpandedStickerId(null);
         }
+        if (!s.enabled) {
+          setCatalogPreviewId(id);
+        }
         return { ...s, enabled: !s.enabled };
       });
     });
@@ -442,6 +446,56 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     packIntroCustom,
     packAuthor,
   ]);
+
+  const catalogPreviewDoc = useMemo(() => {
+    if (!addStickerOpen || !catalogPreviewId) return '';
+    const target = stickers.find((s) => s.id === catalogPreviewId);
+    if (!target) return '';
+    return generateVerifiedShellBundle({
+      shell,
+      prefix: stylePrefix,
+      boxTitle,
+      cornerEmoji,
+      activeStickers: [target],
+      surface,
+      accentColor,
+      secondaryColor,
+      borderKind,
+      borderRadius,
+      motionKind: 'none',
+      motionSpeed,
+      fontPair,
+      headingFontId,
+      bodyFontId: splitFontMode ? bodyFontId : headingFontId,
+      enableFooterGuardRegex: false,
+      singleStickerOnly: true,
+    }).previewSrcDoc;
+  }, [
+    addStickerOpen,
+    catalogPreviewId,
+    stickers,
+    shell,
+    stylePrefix,
+    boxTitle,
+    cornerEmoji,
+    surface,
+    accentColor,
+    secondaryColor,
+    borderKind,
+    borderRadius,
+    motionSpeed,
+    fontPair,
+    headingFontId,
+    bodyFontId,
+    splitFontMode,
+  ]);
+
+  const getMiniPreviewHeight = (id: StickerPartId): number => {
+    if (id === 'polaroid') return 215;
+    if (id === 'dualGauge' || id === 'triStats' || id === 'rpgStatus' || id === 'receipt' || id === 'sealedLetter') return 145;
+    if (id === 'chibi' || id === 'voiceNote' || id === 'socialNote' || id === 'dangerAlert' || id === 'secretDrawer' || id === 'notif') return 125;
+    return 96;
+  };
 
   const copyText = async (key: string, text: string, label: string) => {
     try {
@@ -815,23 +869,49 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                 <div className="ju-sb-catalog-list">
                   {catalogStickers.map((st) => {
                     const isRegexKind = st.kind === 'bar' || st.kind === 'special_regex';
+                    const isPreviewing = catalogPreviewId === st.id;
                     return (
-                      <label
-                        key={st.id}
-                        className={`ju-sb-catalog-row ${st.enabled ? 'is-on' : ''}`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={st.enabled}
-                          onChange={() => toggleSticker(st.id)}
-                        />
-                        <span className="ju-sb-sticker-em">{st.emoji}</span>
-                        <span className="ju-sb-catalog-name">{st.label}</span>
-                        <span className="ju-sb-catalog-badges">
-                          {isRegexKind && <span className="ju-sb-kind-pill">Regex</span>}
-                          <span className="ju-sb-batch-pill">✅ {st.verifiedBatch}</span>
-                        </span>
-                      </label>
+                      <div key={st.id} className={`ju-sb-catalog-item ${st.enabled ? 'is-on' : ''}`}>
+                        <div className="ju-sb-catalog-row-bar">
+                          <label className="ju-sb-catalog-check">
+                            <input
+                              type="checkbox"
+                              checked={st.enabled}
+                              onChange={() => toggleSticker(st.id)}
+                            />
+                            <span className="ju-sb-sticker-em">{st.emoji}</span>
+                            <span className="ju-sb-catalog-name">{st.label}</span>
+                          </label>
+                          <div className="ju-sb-catalog-badges">
+                            {isRegexKind && <span className="ju-sb-kind-pill">Regex</span>}
+                            <button
+                              type="button"
+                              className={`ju-sb-eye-btn ${isPreviewing ? 'is-open' : ''}`}
+                              onClick={() => setCatalogPreviewId(isPreviewing ? null : st.id)}
+                              title="ดูหน้าตาตัวอย่างของสติ๊กเกอร์นี้"
+                            >
+                              {isPreviewing ? 'ซ่อน ▴' : '👀 ดูหน้าตา'}
+                            </button>
+                          </div>
+                        </div>
+
+                        {isPreviewing && catalogPreviewDoc && (
+                          <div className="ju-sb-mini-preview-box">
+                            <iframe
+                              srcDoc={catalogPreviewDoc}
+                              sandbox="allow-scripts"
+                              title={`ตัวอย่าง ${st.label}`}
+                              style={{
+                                width: '100%',
+                                height: `${getMiniPreviewHeight(st.id)}px`,
+                                border: 0,
+                                borderRadius: '10px',
+                                display: 'block',
+                              }}
+                            />
+                          </div>
+                        )}
+                      </div>
                     );
                   })}
                 </div>

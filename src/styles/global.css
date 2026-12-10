@@ -6318,3 +6318,76 @@ main {
   min-width: 0;
   word-break: break-word;
 }
+
+/* ==========================================================================
+   V57: Inline Mini Sticker Preview right under each catalog choice
+   ========================================================================== */
+.ju-sb-catalog-item {
+  border-radius: 12px;
+  border: 1px solid rgba(186, 146, 214, 0.24);
+  background: rgba(255, 255, 255, 0.62);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.ju-sb-catalog-item.is-on {
+  border-color: rgba(217, 70, 239, 0.48);
+  background: rgba(255, 245, 253, 0.92);
+}
+
+[data-theme='dark'] .ju-sb-catalog-item {
+  background: rgba(34, 24, 54, 0.62);
+  border-color: rgba(196, 156, 232, 0.22);
+}
+
+[data-theme='dark'] .ju-sb-catalog-item.is-on {
+  background: rgba(54, 34, 86, 0.85);
+}
+
+.ju-sb-catalog-row-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  min-height: 40px;
+}
+
+.ju-sb-catalog-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.ju-sb-eye-btn {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  background: rgba(168, 85, 247, 0.1);
+  color: #6b21a8;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ju-sb-eye-btn.is-open {
+  background: linear-gradient(135deg, #ec4899, #a855f7);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+[data-theme='dark'] .ju-sb-eye-btn {
+  background: rgba(192, 132, 252, 0.16);
+  color: #e9d5ff;
+  border-color: rgba(192, 132, 252, 0.35);
+}
+
+.ju-sb-mini-preview-box {
+  padding: 0 8px 8px;
+  border-top: 1px dashed rgba(186, 146, 214, 0.28);
+  padding-top: 8px;
+}

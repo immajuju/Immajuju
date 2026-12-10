@@ -36,6 +36,7 @@ export interface ShellGenInput {
   headingFontId?: string;
   bodyFontId?: string;
   enableFooterGuardRegex: boolean;
+  singleStickerOnly?: boolean;
 }
 
 export interface GeneratedTagDecorator {
@@ -86,6 +87,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     headingFontId,
     bodyFontId,
     enableFooterGuardRegex,
+    singleStickerOnly,
   } = input;
 
   const boxTagName = `${p}_box`;
@@ -721,7 +723,31 @@ ${rawSampleBlock}
     renderedBoxHtml = renderedBoxHtml.replace('<details class="', '<details open class="');
   }
 
-  const previewSrcDoc = `<!DOCTYPE html>
+  const singleBodyHtml = activeStickers
+    .map(renderStickerHtml)
+    .join('')
+    .replace('<details class="', '<details open class="');
+
+  const previewSrcDoc = singleStickerOnly
+    ? `<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="referrer" content="no-referrer" />
+<style>
+${globalCss}
+</style>
+<style>
+  body { margin: 0; padding: 8px; background: ${isLightBox ? '#fff9f2' : shell.previewBg}; box-sizing: border-box; font-family: 'IBM Plex Sans Thai', system-ui, sans-serif; }
+  .${p}-mini-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; ${bodyFontRule} color: ${isLightBox ? '#3d281c' : '#f3f6ff'}; }
+</style>
+</head>
+<body>
+  <div class="${p}-mini-wrap">${singleBodyHtml}</div>
+</body>
+</html>`
+    : `<!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="utf-8" />
