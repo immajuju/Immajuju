@@ -104,24 +104,29 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   const bottomStickers = activeStickers.filter((s) => !isTopSticker(s));
 
   // Rubii-safe keyframes using from/to + px (no % keyframes!)
+  // Note: When pulse is active, omit !important on base box-shadow so @keyframes can animate it cleanly.
+  const shadowImp = motionKind === 'pulse' ? '' : ' !important';
+
   const motionKeyframes =
     motionKind === 'float'
-      ? `@keyframes ${p}-float{from{transform:translateY(0px)}to{transform:translateY(-4px)}}\n`
+      ? `@keyframes ${p}-float{from{transform:translateY(0px)}to{transform:translateY(-5px)}}\n`
       : motionKind === 'jelly'
-      ? `@keyframes ${p}-jelly{from{transform:scale(1)}to{transform:scale(1.06)}}\n`
+      ? `@keyframes ${p}-jelly-box{from{transform:scale(1,1)}to{transform:scale(1.022,0.982)}}\n@keyframes ${p}-jelly{from{transform:scale(1) rotate(0deg)}to{transform:scale(1.22) rotate(8deg)}}\n`
       : motionKind === 'pulse'
-      ? `@keyframes ${p}-pulse{from{box-shadow:0 0 10px ${accentColor}44}to{box-shadow:0 0 22px ${accentColor}99}}\n`
+      ? `@keyframes ${p}-pulse{from{box-shadow:0 4px 12px ${accentColor}33;transform:scale(1)}to{box-shadow:0 0 26px ${accentColor}cc;transform:scale(1.012)}}\n`
       : motionKind === 'flicker'
-      ? `@keyframes ${p}-flicker{from{opacity:1}to{opacity:0.86}}\n`
+      ? `@keyframes ${p}-flicker{from{opacity:1}to{opacity:0.56}}\n`
       : '';
 
   const cardAnimRule =
     motionKind === 'float'
       ? `animation:${p}-float ${motionSpeed}s ease-in-out infinite alternate !important;`
+      : motionKind === 'jelly'
+      ? `animation:${p}-jelly-box ${motionSpeed}s ease-in-out infinite alternate !important;`
       : motionKind === 'pulse'
       ? `animation:${p}-pulse ${motionSpeed}s ease-in-out infinite alternate !important;`
       : motionKind === 'flicker'
-      ? `animation:${p}-flicker ${motionSpeed}s ease-in-out infinite alternate !important;`
+      ? `animation:${p}-flicker ${Math.max(0.5, Number((motionSpeed * 0.45).toFixed(2)))}s ease-in-out infinite alternate !important;`
       : '';
 
   const emAnimRule =
@@ -195,7 +200,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
 
     baseCss = `${fontImport}.` + [
       `${p}-init{display:none !important;}`,
-      `${p}-box{display:flex !important;flex-direction:column !important;width:100% !important;max-width:500px !important;margin:12px auto !important;padding:0 !important;box-sizing:border-box !important;${bodyFontRule}background:linear-gradient(180deg,#fffaf2 0%,#f9efe0 100%) !important;border:1.5px solid #e4cbb0 !important;border-radius:${borderRadius}px !important;overflow:hidden !important;box-shadow:0 8px 22px rgba(92,58,33,0.16) !important;color:#3d281c !important;-webkit-text-fill-color:#3d281c !important;${cardAnimRule}}`,
+      `${p}-box{display:flex !important;flex-direction:column !important;width:100% !important;max-width:500px !important;margin:12px auto !important;padding:0 !important;box-sizing:border-box !important;${bodyFontRule}background:linear-gradient(180deg,#fffaf2 0%,#f9efe0 100%) !important;border:1.5px solid #e4cbb0 !important;border-radius:${borderRadius}px !important;overflow:hidden !important;box-shadow:0 8px 22px rgba(92,58,33,0.16)${shadowImp};color:#3d281c !important;-webkit-text-fill-color:#3d281c !important;${cardAnimRule}}`,
       `${p}-box br{display:none !important;}`,
       `${p}-box p{margin:0 !important;padding:0 !important;display:inline !important;}`,
       `${p}-ghost{font-size:1px !important;line-height:1px !important;color:transparent !important;-webkit-text-fill-color:transparent !important;user-select:none !important;}`,
@@ -283,7 +288,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
 
     baseCss = `${fontImport}.` + [
       `${p}-init{display:none !important;}`,
-      `${p}-box{display:flex !important;flex-direction:column !important;width:100% !important;max-width:500px !important;margin:12px auto !important;padding:0 !important;box-sizing:border-box !important;${bodyFontRule}background:linear-gradient(155deg,rgba(24,29,46,0.96) 0%,rgba(16,20,34,0.97) 100%) !important;border:1px solid rgba(255,255,255,0.22) !important;border-radius:${borderRadius}px !important;overflow:hidden !important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.24),0 12px 28px rgba(0,0,0,0.48) !important;color:#f3f6ff !important;-webkit-text-fill-color:#f3f6ff !important;${cardAnimRule}}`,
+      `${p}-box{display:flex !important;flex-direction:column !important;width:100% !important;max-width:500px !important;margin:12px auto !important;padding:0 !important;box-sizing:border-box !important;${bodyFontRule}background:linear-gradient(155deg,rgba(24,29,46,0.96) 0%,rgba(16,20,34,0.97) 100%) !important;border:1px solid rgba(255,255,255,0.22) !important;border-radius:${borderRadius}px !important;overflow:hidden !important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.24),0 12px 28px rgba(0,0,0,0.48)${shadowImp};color:#f3f6ff !important;-webkit-text-fill-color:#f3f6ff !important;${cardAnimRule}}`,
       `${p}-box br{display:none !important;}`,
       `${p}-box p{margin:0 !important;padding:0 !important;display:inline !important;}`,
       `${p}-ghost{font-size:1px !important;line-height:1px !important;color:transparent !important;-webkit-text-fill-color:transparent !important;user-select:none !important;}`,
@@ -383,7 +388,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
 
     baseCss = `${fontImport}.` + [
       `${p}-init{display:none !important;}`,
-      `${p}-box{display:flex !important;flex-direction:column !important;width:100% !important;max-width:500px !important;margin:12px auto !important;padding:0 !important;box-sizing:border-box !important;${bodyFontRule}background:linear-gradient(180deg,#181523 0%,#100e18 100%) !important;border:1.5px solid ${accentColor} !important;border-radius:${borderRadius}px !important;overflow:hidden !important;box-shadow:0 10px 24px rgba(0,0,0,0.55) !important;color:#f7f2e8 !important;-webkit-text-fill-color:#f7f2e8 !important;${cardAnimRule}}`,
+      `${p}-box{display:flex !important;flex-direction:column !important;width:100% !important;max-width:500px !important;margin:12px auto !important;padding:0 !important;box-sizing:border-box !important;${bodyFontRule}background:linear-gradient(180deg,#181523 0%,#100e18 100%) !important;border:1.5px solid ${accentColor} !important;border-radius:${borderRadius}px !important;overflow:hidden !important;box-shadow:0 10px 24px rgba(0,0,0,0.55)${shadowImp};color:#f7f2e8 !important;-webkit-text-fill-color:#f7f2e8 !important;${cardAnimRule}}`,
       `${p}-box br{display:none !important;}`,
       `${p}-box p{margin:0 !important;padding:0 !important;display:inline !important;}`,
       `${p}-ghost{font-size:1px !important;line-height:1px !important;color:transparent !important;-webkit-text-fill-color:transparent !important;user-select:none !important;}`,
@@ -522,12 +527,12 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
 
     const borderCss =
       borderKind === 'glow'
-        ? `border:1.5px solid ${accentColor} !important;box-shadow:0 0 18px ${accentColor}55,inset 0 0 10px ${secondaryColor}28 !important;`
+        ? `border:1.5px solid ${accentColor} !important;box-shadow:0 0 18px ${accentColor}55,inset 0 0 10px ${secondaryColor}28${shadowImp};`
         : borderKind === 'double'
-        ? `border:3px double ${accentColor} !important;box-shadow:0 10px 24px -10px ${accentColor}44 !important;`
+        ? `border:3px double ${accentColor} !important;box-shadow:0 10px 24px -10px ${accentColor}44${shadowImp};`
         : borderKind === 'dotted'
-        ? `border:2px dotted ${accentColor} !important;box-shadow:0 10px 24px -12px ${accentColor}40 !important;`
-        : `border:1.8px solid ${accentColor} !important;box-shadow:0 10px 24px -12px ${accentColor}40 !important;`;
+        ? `border:2px dotted ${accentColor} !important;box-shadow:0 10px 24px -12px ${accentColor}40${shadowImp};`
+        : `border:1.8px solid ${accentColor} !important;box-shadow:0 10px 24px -12px ${accentColor}40${shadowImp};`;
 
     baseCss = `${fontImport}.` + [
       `${p}-init{display:none !important;}`,

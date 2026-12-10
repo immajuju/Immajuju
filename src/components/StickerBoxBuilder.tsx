@@ -25,6 +25,7 @@ import {
 } from '../utils/stickerShellGenerator';
 
 type InstallMethod = 'none' | 'manual' | 'json';
+type SymbolTab = 'symbols' | 'kaomoji';
 
 const SURFACE_THEMES: SurfaceThemeConfig[] = [
   {
@@ -67,7 +68,7 @@ const SURFACE_THEMES: SurfaceThemeConfig[] = [
 
 const BORDER_OPTIONS: Array<{ id: BorderKind; code: string; label: string }> = [
   { id: 'solid', code: 's', label: 'เส้นทึบเรียบ' },
-  { id: 'dotted', code: 't', label: 'เส้นไข่ปลา/จุดปรุ' },
+  { id: 'dotted', code: 't', label: 'เส้นจุดปรุ (กำลังปรับ)' },
   { id: 'double', code: 'b', label: 'กรอบคู่หรู' },
   { id: 'glow', code: 'g', label: 'เรืองแสงนีออน' },
 ];
@@ -80,8 +81,30 @@ const MOTION_OPTIONS: Array<{ id: MotionKind; label: string }> = [
   { id: 'flicker', label: '⚡ กระพริบเบาๆ' },
 ];
 
-const CORNER_DECO_OPTIONS = ['🎀', '✿', '✦', '🫧', '🦋', '🍒', '⚡', 'NO. 0214', ''];
-const EMOJI_QUICK_PICKS = ['🎀', '✨', '💭', '💗', '🌙', '📍', '📅', '🕒', '🦋', '🍒', '⚡', '🗝️', '🧸', '🖤', '🫧'];
+const SYMBOL_BANK: string[] = [
+  '✦', '✧', '✿', '❀', '♡', '♥', '♱', '⋆', '˚', '୨୧',
+  '꒰ ꒱', '·', '—', '☾', '☼', '♫', '⟡', '❖', '※', '₊˚⊹',
+  '°˖✧', '✩', '❦', '❥', '♰', '⊹', '☁︎', '☽', '⋆｡°', '𐙚',
+];
+
+const KAOMOJI_BANK: string[] = [
+  '(˶˃ ᵕ ˂˶)',
+  '( ˘͈ ᵕ ˘͈♡)',
+  '(｡•́︿•̀｡)',
+  '(๑•̀ㅂ•́)و✧',
+  '(っ˘̩╭╮˘̩)っ',
+  '(*ˊᗜˋ*)',
+  '( •̀ ω •́ )✧',
+  '( ˊᵕˋ )♡',
+  '(｡･ω･｡)ﾉ♡',
+  '(づ｡◕‿‿◕｡)づ',
+  '(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧',
+  '(๑˃̵ᴗ˂̵)ﻭ',
+  '( ˶ˆ꒳ˆ˵ )',
+  '(´｡• ᵕ •｡`)',
+  'ฅ^•ﻌ•^ฅ',
+  '(｡•̀ᴗ-)✧',
+];
 
 export interface StickerBoxBuilderProps {
   onBackHome: () => void;
@@ -94,6 +117,8 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
 }) => {
   const [shellId, setShellId] = useState<VerifiedBoxShellId>('diary');
   const [shellPickerOpen, setShellPickerOpen] = useState<boolean>(false);
+  const [symbolBoxOpen, setSymbolBoxOpen] = useState<boolean>(false);
+  const [symbolTab, setSymbolTab] = useState<SymbolTab>('symbols');
   const [addStickerOpen, setAddStickerOpen] = useState<boolean>(false);
   const [expandedStickerId, setExpandedStickerId] = useState<StickerPartId | null>(null);
   const [appearanceOpen, setAppearanceOpen] = useState<boolean>(false);
@@ -109,7 +134,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   const [borderKind, setBorderKind] = useState<BorderKind>('solid');
   const [borderRadius, setBorderRadius] = useState<number>(16);
   const [motionKind, setMotionKind] = useState<MotionKind>('none');
-  const [motionSpeed, setMotionSpeed] = useState<number>(2.4);
+  const [motionSpeed, setMotionSpeed] = useState<number>(2.0);
   const [fontPairId, setFontPairId] = useState<string>('sweet-coquette');
   const [enableFooterGuardRegex, setEnableFooterGuardRegex] = useState<boolean>(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -308,7 +333,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     try {
       await navigator.clipboard.writeText(text);
       setCopiedKey(key);
-      onNotify(`✓ คัดลอก ${label} เรียบร้อยแล้ว!`, 'ok');
+      onNotify(`✓ คัดลอก ${label} แล้ว!`, 'ok');
       setTimeout(() => setCopiedKey((cur) => (cur === key ? null : cur)), 1800);
     } catch {
       onNotify('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณากดค้างเพื่อคัดลอก', 'warn');
@@ -331,7 +356,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       </div>
 
       <div className="ju-sb-grid">
-        {/* LEFT COLUMN: 1. SHELL -> 2. STICKERS -> 3. APPEARANCE */}
+        {/* LEFT COLUMN: 1. SHELL -> SYMBOL/KAOMOJI DRAWER -> 2. STICKERS -> 3. APPEARANCE */}
         <div className="ju-sb-controls">
           {/* 1. BOX SHELL (Compact selected card + เปลี่ยนทรง toggle) */}
           <section className="ju-sb-soft-panel">
@@ -376,6 +401,61 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                     </button>
                   );
                 })}
+              </div>
+            )}
+          </section>
+
+          {/* COLLAPSIBLE SYMBOL & KAOMOJI BANK (Right below Box Shell picker) */}
+          <section className="ju-sb-soft-panel ju-sb-symbol-panel">
+            <button
+              type="button"
+              className="ju-sb-accordion-head"
+              onClick={() => setSymbolBoxOpen((v) => !v)}
+              aria-expanded={symbolBoxOpen}
+            >
+              <div style={{ textAlign: 'left', minWidth: 0 }}>
+                <b className="cute" style={{ fontSize: '14.5px', display: 'block' }}>
+                  ✦ คลัง Symbol / Kaomoji แต่งชื่อสติ๊กเกอร์
+                </b>
+                <small className="muted">แตะเพื่อคัดลอก เอาไปวางแทนที่หรือประดับชื่อสติ๊กเกอร์ได้เลย</small>
+              </div>
+              <span className="btn-glass sm">{symbolBoxOpen ? 'ซ่อน ▴' : 'เปิดคลัง ▾'}</span>
+            </button>
+
+            {symbolBoxOpen && (
+              <div className="ju-sb-symbol-body">
+                <div className="ju-font-pills" style={{ marginBottom: '8px' }}>
+                  <button
+                    type="button"
+                    className={`ju-font-pill ${symbolTab === 'symbols' ? 'is-active' : ''}`}
+                    onClick={() => setSymbolTab('symbols')}
+                  >
+                    ✦ สัญลักษณ์จิ๋ว ({SYMBOL_BANK.length})
+                  </button>
+                  <button
+                    type="button"
+                    className={`ju-font-pill ${symbolTab === 'kaomoji' ? 'is-active' : ''}`}
+                    onClick={() => setSymbolTab('kaomoji')}
+                  >
+                    ฅ^•ﻌ•^ฅ Kaomoji ({KAOMOJI_BANK.length})
+                  </button>
+                </div>
+
+                <div className="ju-sb-symbol-grid">
+                  {(symbolTab === 'symbols' ? SYMBOL_BANK : KAOMOJI_BANK).map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      className={`btn-glass sm ju-sb-symbol-chip ${
+                        copiedKey === `sym-${item}` ? 'is-copied' : ''
+                      }`}
+                      onClick={() => void copyText(`sym-${item}`, item, `"${item}"`)}
+                      title="แตะเพื่อคัดลอก"
+                    >
+                      {copiedKey === `sym-${item}` ? '✓ ก๊อปแล้ว' : item}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
           </section>
@@ -445,11 +525,12 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
 
                         <div className="ju-sb-sticker-edit-stack">
                           <label className="ju-sb-mini-field">
-                            <span>อิโมจิ</span>
+                            <span>อิโมจิ / สัญลักษณ์</span>
                             <input
                               className="field sm"
                               value={st.emoji}
                               onChange={(e) => updateStickerField(st.id, 'emoji', e.target.value)}
+                              placeholder="เช่น ✦ หรือ 🎀"
                             />
                           </label>
                           <label className="ju-sb-mini-field">
@@ -597,21 +678,15 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                   />
                 </label>
 
-                <div className="ju-sb-field">
-                  <span>สติ๊กเกอร์/รหัสประดับมุมขวา</span>
-                  <div className="ju-font-pills">
-                    {CORNER_DECO_OPTIONS.map((em) => (
-                      <button
-                        key={em || 'none'}
-                        type="button"
-                        className={`ju-font-pill ${cornerEmoji === em ? 'is-active' : ''}`}
-                        onClick={() => setCornerEmoji(em)}
-                      >
-                        {em || 'ไม่ใส่'}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                <label className="ju-sb-field">
+                  <span>สติ๊กเกอร์ / รหัสประดับมุมขวา (ใส่อิโมจิ ชื่อ หรือสัญลักษณ์ได้หมด)</span>
+                  <input
+                    className="field sm"
+                    value={cornerEmoji}
+                    onChange={(e) => setCornerEmoji(e.target.value)}
+                    placeholder="เช่น ✿ · NO.0214 · 🎀 · @immajuju (ปล่อยว่างได้)"
+                  />
+                </label>
 
                 {shell.id === 'card' && (
                   <>
@@ -703,7 +778,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                     <input
                       type="range"
                       min={0.8}
-                      max={5.0}
+                      max={4.0}
                       step={0.2}
                       value={motionSpeed}
                       onChange={(e) => setMotionSpeed(Number(e.target.value))}
@@ -712,7 +787,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                 )}
 
                 <div className="ju-sb-field">
-                  <span>🔤 คู่ฟอนต์ไทย–อังกฤษ</span>
+                  <span>🔤 คู่ฟอนต์ไทย–อังกฤษ (กำลังอัปเกรดเป็นเลือกฟอนต์ Google อิสระ)</span>
                   <div className="ju-font-pills">
                     {FONT_PAIR_PRESETS.map((fp) => (
                       <button
@@ -735,23 +810,6 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                   />
                   <span>🛡️ เพิ่มกฎ Regex กันแท็กหลุด ({stylePrefix}-cleanup)</span>
                 </label>
-
-                <div className="ju-sb-field">
-                  <span>คลังอิโมจิแตะก๊อปเร็ว</span>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
-                    {EMOJI_QUICK_PICKS.map((em) => (
-                      <button
-                        key={em}
-                        type="button"
-                        className="btn-glass sm"
-                        style={{ padding: '4px 8px', fontSize: '14px' }}
-                        onClick={() => void copyText(`em-${em}`, em, `อิโมจิ ${em}`)}
-                      >
-                        {em}
-                      </button>
-                    ))}
-                  </div>
-                </div>
               </div>
             )}
           </section>
@@ -778,32 +836,45 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
               />
             </div>
 
-            {/* APPLY TO RUBII — 2 CLEAN PATHS */}
+            {/* APPLY TO RUBII — 2 CLEAN PATHS WITH BEGINNER-FRIENDLY EXPLANATION */}
             <div className="ju-sb-apply-box">
               <div className="ju-sb-apply-label">
-                <b>นำไปใช้ใน Rubii</b>
+                <b>นำไปใช้ใน Rubii (เลือกวิธีที่ถนัด)</b>
                 <small className="muted">
                   {generated.tagDecorators.length} แท็ก · CSS · {generated.regexRules.length} Regex
                 </small>
               </div>
-              <div className="ju-sb-method-tabs" role="tablist" aria-label="เลือกวิธีนำไปใช้ใน Rubii">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={installMethod === 'manual'}
-                  className={installMethod === 'manual' ? 'jelly sm' : 'btn-glass sm'}
-                  onClick={() => setInstallMethod((m) => (m === 'manual' ? 'none' : 'manual'))}
-                >
-                  📋 ก๊อปวางทีละช่อง
-                </button>
+
+              <div className="ju-sb-apply-cards" role="tablist" aria-label="เลือกวิธีนำไปใช้ใน Rubii">
                 <button
                   type="button"
                   role="tab"
                   aria-selected={installMethod === 'json'}
-                  className={installMethod === 'json' ? 'jelly sm' : 'btn-glass sm'}
+                  className={`ju-sb-apply-card ${installMethod === 'json' ? 'is-active' : ''}`}
                   onClick={() => setInstallMethod((m) => (m === 'json' ? 'none' : 'json'))}
                 >
-                  📦 ดาวน์โหลด .json
+                  <div className="ju-sb-apply-card-top">
+                    <b>📦 ดาวน์โหลด .json</b>
+                    <span className="ju-sb-batch-pill">แนะนำมือใหม่</span>
+                  </div>
+                  <small className="muted">
+                    โหลดไฟล์เดียวจบ แล้วกด "นำเข้า" ในหน้าตกแต่งของ Rubii ทีเดียวครบทุกช่อง ไม่ต้องก๊อปเอง
+                  </small>
+                </button>
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={installMethod === 'manual'}
+                  className={`ju-sb-apply-card ${installMethod === 'manual' ? 'is-active' : ''}`}
+                  onClick={() => setInstallMethod((m) => (m === 'manual' ? 'none' : 'manual'))}
+                >
+                  <div className="ju-sb-apply-card-top">
+                    <b>📋 ก๊อปวางทีละช่อง</b>
+                  </div>
+                  <small className="muted">
+                    แยกโค้ดแท็ก / CSS / Regex / พรอมต์ให้ก๊อปไปวางเองทีละช่อง เหมาะสำหรับเอาไปผสมกับโค้ดเดิมที่มีอยู่แล้ว
+                  </small>
                 </button>
               </div>
             </div>
