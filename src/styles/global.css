@@ -4874,4 +4874,20 @@ body[data-theme="dark"] .req-sample-note {
   accent-color: #a855f7;
 }
 
-
+/* === Immajuju Preview Player Bar (Pause / Play / Restart / Undo) (v38) === */
+.ju-player-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 10px 0 8px;
+  padding: 7px 10px;
+  border-radius: 16px;
+  background: rgba(255, 250, 253, 0.78);
+  border: 1px solid rgba(155, 108, 175, 0.24);
+}
+[data-theme='dark'] .ju-player-bar {
+  background: rgba(34, 22, 46, 0.78);
+  border-color: rgba(195, 168, 230, 0.26);
+}

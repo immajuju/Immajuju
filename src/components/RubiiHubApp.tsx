@@ -292,339 +292,232 @@ export function buildInlineEditHeadSnippet(enabled: boolean): string {
   </script>`;
 }
 
-export function buildInlineEditSnippet(enabled: boolean): string {
-  if (!enabled) return '';
-  return `<div class="ju-ed-banner">✨ หยุดแอนิเมชันชั่วคราว — แตะข้อความเพื่อพิมพ์แก้ หรือแตะที่รูป / ปุ่ม 🖼 เพื่อเปลี่ยนรูป</div>
-  <div id="ju-img-overlay-layer" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483645;"></div>
-  <script id="ju-inline-edit-js">
+export function buildInlineEditSnippet(enableBridge: boolean): string {
+  if (!enableBridge) return '';
+  return `<style id="ju-live-bridge-css">
+    /* Pause/Resume exact animation frame without restarting */
+    html.ju-anim-paused *, html.ju-anim-paused *::before, html.ju-anim-paused *::after {
+      animation-play-state: paused !important;
+      transition: none !important;
+    }
+    html.ju-anim-paused body {
+      overflow: auto !important;
+    }
+    /* Show edit outlines only when edit mode is toggled ON (no iframe reload!) */
+    html.ju-edit-on [data-ju-ed="1"] {
+      outline: 1.5px dashed rgba(217, 70, 239, 0.72) !important;
+      outline-offset: 2px;
+      border-radius: 6px;
+      cursor: text !important;
+    }
+    html.ju-edit-on [data-ju-ed="1"]:hover, html.ju-edit-on [data-ju-ed="1"]:focus {
+      outline: 2px solid #c026d3 !important;
+      background: rgba(242, 181, 206, 0.28) !important;
+    }
+    html.ju-edit-on .oc-loader,
+    html.ju-edit-on .pp-loader,
+    html.ju-edit-on [class*="loader"],
+    html.ju-edit-on [id*="loader"] {
+      display: none !important;
+      pointer-events: none !important;
+    }
+    .ju-img-float-btn {
+      display: none;
+      position: absolute;
+      z-index: 2147483645;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #ffffff;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      color: #ffffff;
+      font: 700 12px/1.2 'IBM Plex Sans Thai', sans-serif;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.35);
+      cursor: pointer !important;
+      pointer-events: auto !important;
+    }
+    html.ju-edit-on .ju-img-float-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+  </style>
+  <div id="ju-img-overlay-layer" style="position:absolute;inset:0;pointer-events:none;z-index:2147483644;"></div>
+  <script id="ju-live-bridge-js">
     (function () {
-      var safeTimeout = window.__juOrigSetTimeout || window.setTimeout.bind(window);
+      var isEditOn = false;
+      var isPaused = false;
       var imgTargets = [];
+      var textTargets = [];
+
+      /* Pause-aware requestAnimationFrame wrapper */
+      var origRAF = window.requestAnimationFrame;
+      var pausedRAFs = [];
+      if (origRAF) {
+        window.requestAnimationFrame = function (cb) {
+          if (isPaused) {
+            pausedRAFs.push(cb);
+            return 0;
+          }
+          return origRAF.call(window, cb);
+        };
+      }
+
+      function setPaused(nextPaused) {
+        isPaused = !!nextPaused;
+        document.documentElement.classList.toggle('ju-anim-paused', isPaused);
+        if (isPaused) {
+          document.body.classList.remove('oc-lock', 'pp-lock', 'lock');
+        } else if (pausedRAFs.length && origRAF) {
+          var q = pausedRAFs.splice(0, pausedRAFs.length);
+          for (var i = 0; i < q.length; i++) origRAF.call(window, q[i]);
+        }
+      }
 
       function extractBgUrl(el) {
-        if (!el || el.nodeType !== 1) return '';
-        var inlineBg = (el.style && el.style.backgroundImage) || '';
-        var computedBg = '';
-        try {
-          computedBg = window.getComputedStyle(el).backgroundImage || '';
-        } catch (e) {}
-        var combined = inlineBg + ' ' + computedBg;
-        var m = combined.match(/url\\(\\s*["']?(https?:\\/\\/[^"')\\s]+)["']?\\s*\\)/i);
+        var bg = window.getComputedStyle(el).backgroundImage || '';
+        var m = bg.match(/url\(["']?(https?:\/\/[^"')]+)["']?\)/i);
         return m ? m[1] : '';
-      }
-
-      function extractImgUrl(el) {
-        if (!el || el.nodeType !== 1) return '';
-        if (el.tagName === 'IMG') {
-          return el.getAttribute('src') || el.getAttribute('data-src') || el.currentSrc || '';
-        }
-        if (el.tagName === 'IMAGE') {
-          return el.getAttribute('href') || el.getAttribute('xlink:href') || '';
-        }
-        return '';
-      }
-
-      function notifyPickImage(targetIdx) {
-        var item = imgTargets[targetIdx];
-        if (!item || !item.url) return;
-        try {
-          item.el.style.outline = '3px solid #ec4899';
-          safeTimeout(function () {
-            if (item && item.el) item.el.style.outline = '';
-          }, 900);
-        } catch (e) {}
-        window.parent.postMessage({
-          type: 'immajuju-inline-pick-image',
-          oldUrl: item.url,
-          index: targetIdx
-        }, '*');
-      }
-
-      function scanImageTargets() {
-        imgTargets = [];
-        var seenEls = [];
-        var all = document.querySelectorAll('body *');
-        for (var i = 0; i < all.length; i++) {
-          var el = all[i];
-          if (
-            el.id === 'ju-img-overlay-layer' ||
-            el.classList.contains('ju-ed-banner') ||
-            el.classList.contains('ju-img-float-btn')
-          ) continue;
-
-          var url = '';
-          var kind = '';
-          var directImg = extractImgUrl(el);
-          if (directImg && /^https?:\\/\\//i.test(directImg)) {
-            url = directImg;
-            kind = 'img';
-          } else {
-            var bgUrl = extractBgUrl(el);
-            if (bgUrl && /^https?:\\/\\//i.test(bgUrl)) {
-              url = bgUrl;
-              kind = 'bg';
-            }
-          }
-          if (!url) continue;
-          if (seenEls.indexOf(el) !== -1) continue;
-          var rect = el.getBoundingClientRect();
-          if (rect.width < 22 || rect.height < 22) continue;
-          seenEls.push(el);
-          var idx = imgTargets.length;
-          el.setAttribute('data-ju-img-idx', String(idx));
-          imgTargets.push({ el: el, kind: kind, url: url });
-
-          /* Neutralize non-text overlay children/siblings that cover this image on iPad Safari */
-          var parent = el.parentElement;
-          if (parent && parent !== document.body) {
-            var parentStyle = window.getComputedStyle(parent);
-            if (parentStyle.position === 'static') {
-              parent.style.position = 'relative';
-            }
-            var siblings = parent.children;
-            for (var s = 0; s < siblings.length; s++) {
-              var sib = siblings[s];
-              if (sib === el || sib.tagName === 'BUTTON' || sib.tagName === 'A' || sib.tagName === 'INPUT') continue;
-              var sibTxt = (sib.textContent || '').trim();
-              var sibHasImg = sib.tagName === 'IMG' || sib.querySelector('img, button, a, input, [data-ju-ed="1"]');
-              if (!sibTxt && !sibHasImg) {
-                sib.style.setProperty('pointer-events', 'none', 'important');
-              }
-            }
-          }
-        }
       }
 
       function placeImageButtons() {
         var layer = document.getElementById('ju-img-overlay-layer');
         if (!layer) return;
-        scanImageTargets();
         layer.innerHTML = '';
-        var placedCoords = [];
-        for (var i = 0; i < imgTargets.length; i++) {
-          var item = imgTargets[i];
-          var rect = item.el.getBoundingClientRect();
-          if (rect.width < 22 || rect.height < 22) continue;
-          if (rect.bottom < 0 || rect.top > window.innerHeight || rect.right < 0 || rect.left > window.innerWidth) continue;
-
-          var leftPx = Math.max(6, Math.min(window.innerWidth - 135, Math.round(rect.left + 6)));
-          var topPx = Math.max(40, Math.min(window.innerHeight - 36, Math.round(rect.top + 6)));
-          /* Prevent overlapping badges when multiple images share a container */
-          for (var p = 0; p < placedCoords.length; p++) {
-            if (Math.abs(placedCoords[p].x - leftPx) < 70 && Math.abs(placedCoords[p].y - topPx) < 28) {
-              topPx = Math.min(window.innerHeight - 36, topPx + 30);
+        imgTargets = [];
+        var seenRects = [];
+        var all = document.querySelectorAll('body *');
+        for (var i = 0; i < all.length; i++) {
+          var el = all[i];
+          if (el.id === 'ju-img-overlay-layer' || el.classList.contains('ju-img-float-btn')) continue;
+          var url = '';
+          var kind = '';
+          if (el.tagName === 'IMG' && el.getAttribute('src')) {
+            url = el.getAttribute('src') || '';
+            kind = 'img';
+          } else {
+            var bgUrl = extractBgUrl(el);
+            if (bgUrl) {
+              url = bgUrl;
+              kind = 'bg';
             }
           }
-          placedCoords.push({ x: leftPx, y: topPx });
-
+          if (!url || !/^https?:\/\//i.test(url)) continue;
+          var rect = el.getBoundingClientRect();
+          if (rect.width < 24 || rect.height < 24) continue;
+          var key = Math.round(rect.left) + ',' + Math.round(rect.top);
+          if (seenRects.indexOf(key) !== -1) continue;
+          seenRects.push(key);
+          var idx = imgTargets.length;
+          imgTargets.push({ el: el, kind: kind, url: url });
           var btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'ju-img-float-btn';
-          btn.setAttribute('data-ju-btn-idx', String(i));
-          btn.textContent = '🖼 เปลี่ยนรูป #' + (i + 1);
-          btn.style.left = leftPx + 'px';
-          btn.style.top = topPx + 'px';
-
+          btn.textContent = '🖼 เปลี่ยนรูป #' + (idx + 1);
+          btn.style.left = Math.max(6, rect.left + window.scrollX + 6) + 'px';
+          btn.style.top = Math.max(8, rect.top + window.scrollY + 6) + 'px';
           (function (targetIdx) {
-            var handleTrigger = function (ev) {
+            btn.addEventListener('click', function (ev) {
               ev.preventDefault();
               ev.stopPropagation();
-              notifyPickImage(targetIdx);
-            };
-            btn.addEventListener('touchend', handleTrigger, { passive: false, capture: true });
-            btn.addEventListener('click', handleTrigger, true);
-          })(i);
-
+              var item = imgTargets[targetIdx];
+              if (!item) return;
+              window.parent.postMessage({
+                type: 'immajuju-inline-pick-image',
+                oldUrl: item.url,
+                index: targetIdx
+              }, '*');
+            }, true);
+          })(idx);
           layer.appendChild(btn);
         }
       }
 
-      /* iPad Safari Overlay-Piercing Image Tap Detector (elementsFromPoint + bounding rect hit-test) */
-      var touchStartPt = null;
-      document.addEventListener('touchstart', function (ev) {
-        if (ev.touches && ev.touches.length === 1) {
-          touchStartPt = { x: ev.touches[0].clientX, y: ev.touches[0].clientY, t: Date.now() };
-        } else {
-          touchStartPt = null;
-        }
-      }, { passive: true, capture: true });
-
-      function tryPierceImageTap(clientX, clientY, rawTarget, ev) {
-        if (!rawTarget || rawTarget.nodeType !== 1) return false;
-        /* 1. If tapped directly on floating button, let button handler fire */
-        var btnEl = rawTarget.closest ? rawTarget.closest('.ju-img-float-btn') : null;
-        if (btnEl) {
-          var bIdx = Number(btnEl.getAttribute('data-ju-btn-idx'));
-          if (!isNaN(bIdx)) {
-            if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-            notifyPickImage(bIdx);
-            return true;
-          }
-        }
-        /* 2. If tapped on editable text or interactive tab/button control, let text/tab click work */
-        if (rawTarget.closest && rawTarget.closest('[data-ju-ed="1"], [contenteditable="true"], button:not(.ju-img-float-btn), input, textarea, select')) {
-          return false;
-        }
-        /* 3. Pierce through overlays using document.elementsFromPoint */
-        if (typeof document.elementsFromPoint === 'function') {
-          var stack = document.elementsFromPoint(clientX, clientY) || [];
-          for (var s = 0; s < stack.length; s++) {
-            var node = stack[s];
-            if (node && node.getAttribute && node.getAttribute('data-ju-img-idx') !== null) {
-              var hitIdx = Number(node.getAttribute('data-ju-img-idx'));
-              if (!isNaN(hitIdx) && imgTargets[hitIdx]) {
-                if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-                notifyPickImage(hitIdx);
-                return true;
-              }
-            }
-          }
-        }
-        /* 4. Fallback geometry hit-test against registered image bounding boxes (handles ::after pseudo-element overlays & background-image frames on iPad Safari) */
-        var bestIdx = -1;
-        var smallestArea = Infinity;
-        for (var i = 0; i < imgTargets.length; i++) {
-          var r = imgTargets[i].el.getBoundingClientRect();
-          if (r.width < 22 || r.height < 22) continue;
-          if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
-            var area = r.width * r.height;
-            if (area < smallestArea) {
-              smallestArea = area;
-              bestIdx = i;
-            }
-          }
-        }
-        if (bestIdx !== -1) {
-          if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-          notifyPickImage(bestIdx);
-          return true;
-        }
-        return false;
-      }
-
-      document.addEventListener('touchend', function (ev) {
-        if (!touchStartPt || !ev.changedTouches || ev.changedTouches.length === 0) return;
-        var touch = ev.changedTouches[0];
-        var dx = touch.clientX - touchStartPt.x;
-        var dy = touch.clientY - touchStartPt.y;
-        var dt = Date.now() - touchStartPt.t;
-        touchStartPt = null;
-        if (Math.hypot(dx, dy) < 14 && dt < 650) {
-          tryPierceImageTap(touch.clientX, touch.clientY, ev.target, ev);
-        }
-      }, { passive: false, capture: true });
-
-      document.addEventListener('click', function (ev) {
-        if (tryPierceImageTap(ev.clientX, ev.clientY, ev.target, ev)) {
-          return;
-        }
-        /* If user clicked a card tab/spoiler, refresh floating image button positions */
-        safeTimeout(placeImageButtons, 60);
-      }, true);
-
-      function unlockAndCleanLoaders() {
-        document.documentElement.classList.remove('oc-lock', 'pp-lock', 'lock', 'loading', 'no-scroll');
-        if (document.body) {
-          document.body.classList.remove('oc-lock', 'pp-lock', 'lock', 'loading', 'no-scroll');
-          document.body.style.setProperty('overflow-y', 'auto', 'important');
-        }
-        var loaders = document.querySelectorAll('.oc-loader, .pp-loader, [class*="loader"], [id*="loader"], [class*="splash"], [class*="curtain"]');
-        for (var i = 0; i < loaders.length; i++) {
-          loaders[i].style.setProperty('display', 'none', 'important');
-          loaders[i].style.setProperty('pointer-events', 'none', 'important');
-        }
-      }
-
-      function initJuInline() {
-        unlockAndCleanLoaders();
-        var skipTags = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, SVG: 1, PATH: 1, INPUT: 1, TEXTAREA: 1, SELECT: 1, IMG: 1 };
+      function bindEditableTexts() {
+        var skipTags = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, SVG: 1, PATH: 1, INPUT: 1, TEXTAREA: 1, SELECT: 1, BUTTON: 1 };
         var els = document.querySelectorAll('body *');
+        textTargets = [];
         for (var i = 0; i < els.length; i++) {
           var el = els[i];
-          if (skipTags[el.tagName] || el.classList.contains('ju-ed-banner') || el.id === 'ju-img-overlay-layer' || el.classList.contains('ju-img-float-btn')) continue;
+          if (skipTags[el.tagName] || el.id === 'ju-img-overlay-layer') continue;
           var hasElChild = false;
           for (var c = 0; c < el.childNodes.length; c++) {
-            if (el.childNodes[c].nodeType === 1 && el.childNodes[c].tagName !== 'BR') { hasElChild = true; break; }
+            if (el.childNodes[c].nodeType === 1) { hasElChild = true; break; }
           }
           var txt = (el.textContent || '').trim();
           if (!hasElChild && txt.length >= 1 && txt.length <= 260) {
             el.setAttribute('data-ju-ed', '1');
-            if (!el.getAttribute('data-ju-orig')) {
-              el.setAttribute('data-ju-orig', txt);
-            }
-            el.addEventListener('click', function (ev) {
-              ev.preventDefault();
-              ev.stopPropagation();
-              this.setAttribute('contenteditable', 'true');
-              this.focus();
-            }, true);
-            el.addEventListener('keydown', function (ev) {
-              if (ev.key === 'Enter' && !ev.shiftKey) {
+            if (!el.getAttribute('data-ju-orig')) el.setAttribute('data-ju-orig', txt);
+            textTargets.push(el);
+            if (!el.getAttribute('data-ju-bound')) {
+              el.setAttribute('data-ju-bound', '1');
+              el.addEventListener('click', function (ev) {
+                if (!isEditOn) return;
                 ev.preventDefault();
-                this.blur();
-              }
-            });
-            el.addEventListener('blur', function () {
-              this.removeAttribute('contenteditable');
-              var prev = this.getAttribute('data-ju-orig') || '';
-              var next = (this.textContent || '').trim();
-              if (next && next !== prev) {
-                this.setAttribute('data-ju-orig', next);
-                /* Also sync any duplicate nodes showing the same placeholder text */
-                var allEd = document.querySelectorAll('[data-ju-ed="1"]');
-                for (var k = 0; k < allEd.length; k++) {
-                  if (allEd[k] !== this && (allEd[k].getAttribute('data-ju-orig') === prev || (allEd[k].textContent || '').trim() === prev)) {
-                    allEd[k].textContent = next;
-                    allEd[k].setAttribute('data-ju-orig', next);
-                  }
+                ev.stopPropagation();
+                this.setAttribute('contenteditable', 'true');
+                this.focus();
+              }, true);
+              el.addEventListener('keydown', function (ev) {
+                if (!isEditOn) return;
+                if (ev.key === 'Enter' && !ev.shiftKey) {
+                  ev.preventDefault();
+                  this.blur();
                 }
-                window.parent.postMessage({
-                  type: 'immajuju-inline-edit',
-                  kind: 'text',
-                  oldText: prev,
-                  newText: next
-                }, '*');
-              }
-            });
+              });
+              el.addEventListener('blur', function () {
+                if (!isEditOn) return;
+                this.removeAttribute('contenteditable');
+                var prev = this.getAttribute('data-ju-orig') || '';
+                var next = (this.textContent || '').trim();
+                if (next && next !== prev) {
+                  this.setAttribute('data-ju-orig', next);
+                  window.parent.postMessage({
+                    type: 'immajuju-inline-edit',
+                    kind: 'text',
+                    oldText: prev,
+                    newText: next
+                  }, '*');
+                }
+              });
+            }
           }
         }
-        placeImageButtons();
-        safeTimeout(placeImageButtons, 250);
-        window.addEventListener('resize', placeImageButtons);
-        window.addEventListener('scroll', placeImageButtons, true);
       }
 
-      /* Receive live image, text & color-wheel updates WITHOUT reloading the iframe! */
       window.addEventListener('message', function (ev) {
         var d = ev.data;
         if (!d || typeof d !== 'object') return;
-        if (d.type === 'immajuju-apply-image' && d.oldUrl && d.newUrl) {
-          for (var i = 0; i < imgTargets.length; i++) {
-            if (imgTargets[i].url === d.oldUrl) {
-              if (imgTargets[i].kind === 'img') {
-                imgTargets[i].el.setAttribute('src', d.newUrl);
-                if (imgTargets[i].el.hasAttribute('data-src')) {
-                  imgTargets[i].el.setAttribute('data-src', d.newUrl);
-                }
-              } else {
-                imgTargets[i].el.style.setProperty('background-image', 'url("' + d.newUrl + '")', 'important');
-              }
-              imgTargets[i].url = d.newUrl;
+        if (d.type === 'immajuju-anim-control') {
+          setPaused(d.action === 'pause');
+          if (d.action === 'pause') placeImageButtons();
+        } else if (d.type === 'immajuju-toggle-edit') {
+          isEditOn = !!d.enabled;
+          document.documentElement.classList.toggle('ju-edit-on', isEditOn);
+          if (isEditOn) {
+            bindEditableTexts();
+            placeImageButtons();
+          }
+        } else if (d.type === 'immajuju-patch-text' && d.oldText != null && d.newText != null) {
+          bindEditableTexts();
+          for (var i = 0; i < textTargets.length; i++) {
+            var el = textTargets[i];
+            var cur = (el.textContent || '').trim();
+            var orig = el.getAttribute('data-ju-orig') || '';
+            if (cur === d.oldText || orig === d.oldText) {
+              el.textContent = d.newText;
+              el.setAttribute('data-ju-orig', d.newText);
             }
           }
-          /* Also update any other <img> or inline style referencing oldUrl */
-          var allImgs = document.querySelectorAll('img');
-          for (var j = 0; j < allImgs.length; j++) {
-            if (allImgs[j].getAttribute('src') === d.oldUrl) allImgs[j].setAttribute('src', d.newUrl);
-            if (allImgs[j].getAttribute('data-src') === d.oldUrl) allImgs[j].setAttribute('data-src', d.newUrl);
-          }
-          placeImageButtons();
-        } else if (d.type === 'immajuju-apply-text' && d.oldText && d.newText) {
-          var allEd = document.querySelectorAll('[data-ju-ed="1"]');
-          for (var k = 0; k < allEd.length; k++) {
-            if (allEd[k].getAttribute('data-ju-orig') === d.oldText || (allEd[k].textContent || '').trim() === d.oldText) {
-              allEd[k].textContent = d.newText;
-              allEd[k].setAttribute('data-ju-orig', d.newText);
+        } else if (d.type === 'immajuju-apply-image' && d.oldUrl && d.newUrl) {
+          if (!imgTargets.length) placeImageButtons();
+          for (var j = 0; j < imgTargets.length; j++) {
+            if (imgTargets[j].url === d.oldUrl) {
+              if (imgTargets[j].kind === 'img') {
+                imgTargets[j].el.setAttribute('src', d.newUrl);
+              } else {
+                imgTargets[j].el.style.backgroundImage = 'url("' + d.newUrl + '")';
+              }
+              imgTargets[j].url = d.newUrl;
             }
           }
         } else if (d.type === 'immajuju-apply-filter') {
@@ -636,10 +529,16 @@ export function buildInlineEditSnippet(enabled: boolean): string {
         }
       });
 
+      function boot() {
+        bindEditableTexts();
+        placeImageButtons();
+        setTimeout(placeImageButtons, 600);
+        window.addEventListener('resize', placeImageButtons);
+      }
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initJuInline);
+        document.addEventListener('DOMContentLoaded', boot);
       } else {
-        safeTimeout(initJuInline, 20);
+        setTimeout(boot, 60);
       }
     })();
   </script>`;
@@ -895,9 +794,12 @@ export default function RubiiHubApp({
   const [smartOverrides, setSmartOverrides] = useState<Record<string, SmartOverrides>>({});
   const [wizardOpen, setWizardOpen] = useState<boolean>(false);
   const [inlineEditMode, setInlineEditMode] = useState<boolean>(false);
-  const [frozenInlineDoc, setFrozenInlineDoc] = useState<string | null>(null);
+  const [pvPaused, setPvPaused] = useState<boolean>(false);
+  const [pvRestartKey, setPvRestartKey] = useState<number>(0);
+  const [editHistory, setEditHistory] = useState<Array<{ kind: 'text' | 'image'; key: string; prevVal: string; nextVal: string }>>([]);
   const [inlineImageEdit, setInlineImageEdit] = useState<{ oldUrl: string; draftUrl: string } | null>(null);
   const detailIframeRef = useRef<HTMLIFrameElement | null>(null);
+  const stablePreviewRef = useRef<{ baseKey: string; doc: string }>({ baseKey: '', doc: '' });
   const [hueShift, setHueShift] = useState<number>(0);
   const inlineHandlerRef = React.useRef<(ev: MessageEvent) => void>(() => {});
   useEffect(() => {
@@ -3122,7 +3024,7 @@ export default function RubiiHubApp({
               <div className="cover-live-wrap" aria-hidden="true">
                 <iframe
                   className="cover-live-iframe"
-                  srcDoc={inlineEditMode && frozenInlineDoc ? frozenInlineDoc : buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar, false)}
+                  srcDoc={buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar, false)}
                   sandbox="allow-scripts"
                   tabIndex={-1}
                   title={`พรีวิวจริง ${code.title}`}
@@ -3361,6 +3263,97 @@ export default function RubiiHubApp({
               </label>
             </div>
 
+            {/* Preview Playback & Quick Tap-Edit Controls (Pause / Play / Restart / Undo) */}
+            <div className="ju-player-bar" role="toolbar" aria-label="ควบคุมพรีวิวและแอนิเมชัน">
+              <button
+                type="button"
+                className={`btn-glass sm ${pvPaused ? 'ju-dock-active' : ''}`}
+                onClick={() => {
+                  const next = !pvPaused;
+                  setPvPaused(next);
+                  detailIframeRef.current?.contentWindow?.postMessage(
+                    { type: 'immajuju-anim-control', action: next ? 'pause' : 'play' },
+                    '*'
+                  );
+                }}
+              >
+                {pvPaused ? '▶ เล่นต่อ' : '⏸ หยุด'}
+              </button>
+              <button
+                type="button"
+                className="btn-glass sm"
+                onClick={() => {
+                  setPvPaused(false);
+                  setPvRestartKey((k) => k + 1);
+                }}
+              >
+                ⏮ เริ่มใหม่
+              </button>
+              <button
+                type="button"
+                className="btn-glass sm"
+                disabled={editHistory.length === 0}
+                onClick={() => {
+                  if (editHistory.length === 0) return;
+                  const last = editHistory[editHistory.length - 1];
+                  setEditHistory((h) => h.slice(0, -1));
+                  if (last.kind === 'text') {
+                    if (isBlueprint) {
+                      setCustomVars((prev) => ({
+                        ...prev,
+                        [code.slug]: { ...(prev[code.slug] || {}), [last.key]: last.prevVal },
+                      }));
+                    } else {
+                      updateSmartOverride('texts', last.key, last.prevVal === last.key ? '' : last.prevVal);
+                    }
+                    detailIframeRef.current?.contentWindow?.postMessage(
+                      { type: 'immajuju-patch-text', oldText: last.nextVal, newText: last.prevVal },
+                      '*'
+                    );
+                  } else if (last.kind === 'image') {
+                    if (isBlueprint) {
+                      setCustomVars((prev) => ({
+                        ...prev,
+                        [code.slug]: { ...(prev[code.slug] || {}), [last.key]: last.prevVal },
+                      }));
+                    } else {
+                      updateSmartOverride('images', last.key, last.prevVal === last.key ? '' : last.prevVal);
+                    }
+                    detailIframeRef.current?.contentWindow?.postMessage(
+                      { type: 'immajuju-apply-image', oldUrl: last.nextVal, newUrl: last.prevVal },
+                      '*'
+                    );
+                  }
+                  addToast('↩ ย้อนกลับการแก้ไขล่าสุดแล้ว', 'info');
+                }}
+              >
+                ↩ ย้อนหลัง{editHistory.length > 0 ? ` (${editHistory.length})` : ''}
+              </button>
+              <button
+                type="button"
+                className={`btn-glass sm ${inlineEditMode ? 'ju-dock-active' : ''}`}
+                aria-pressed={inlineEditMode}
+                onClick={() => {
+                  const next = !inlineEditMode;
+                  setInlineEditMode(next);
+                  if (!next) setInlineImageEdit(null);
+                  if (next && !pvPaused) {
+                    setPvPaused(true);
+                    detailIframeRef.current?.contentWindow?.postMessage(
+                      { type: 'immajuju-anim-control', action: 'pause' },
+                      '*'
+                    );
+                  }
+                  detailIframeRef.current?.contentWindow?.postMessage(
+                    { type: 'immajuju-toggle-edit', enabled: next },
+                    '*'
+                  );
+                }}
+              >
+                {inlineEditMode ? '✓ ปิดกรอบจิ้มแก้' : '✨ แตะแก้บนการ์ด'}
+              </button>
+            </div>
+
             <div className="device-stage">
               <div className={`device-bezel ${deviceFrame}`}>
                 <div className="device-notch" aria-hidden="true">
@@ -3369,12 +3362,38 @@ export default function RubiiHubApp({
                   <span>100% ✦</span>
                 </div>
                 <div className={`pv-frame ${code.type === 'card' ? 'is-card' : ''}`} style={{ borderRadius: 0, border: 0 }}>
-                  <iframe
-                    ref={detailIframeRef}
-                    srcDoc={inlineEditMode && frozenInlineDoc ? frozenInlineDoc : buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar, false)}
-                    sandbox="allow-scripts"
-                    title={`พรีวิว ${code.title}`}
-                  />
+                  {(() => {
+                    const baseKey = `${code.slug}|${pvBg}|${simUser}|${simChar}|${pvRestartKey}`;
+                    if (stablePreviewRef.current.baseKey !== baseKey) {
+                      stablePreviewRef.current = {
+                        baseKey,
+                        doc: buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar, true),
+                      };
+                    }
+                    return (
+                      <iframe
+                        key={pvRestartKey}
+                        ref={detailIframeRef}
+                        srcDoc={stablePreviewRef.current.doc}
+                        sandbox="allow-scripts"
+                        title={`พรีวิว ${code.title}`}
+                        onLoad={() => {
+                          if (pvPaused) {
+                            detailIframeRef.current?.contentWindow?.postMessage(
+                              { type: 'immajuju-anim-control', action: 'pause' },
+                              '*'
+                            );
+                          }
+                          if (inlineEditMode) {
+                            detailIframeRef.current?.contentWindow?.postMessage(
+                              { type: 'immajuju-toggle-edit', enabled: true },
+                              '*'
+                            );
+                          }
+                        }}
+                      />
+                    );
+                  })()}
                 </div>
               </div>
             </div>
@@ -3421,7 +3440,8 @@ export default function RubiiHubApp({
                   ? chainedEntry[0]
                   : oldText;
                 updateSmartOverride('texts', targetKey, newText);
-                addToast('✨ บันทึกคำที่แก้บนการ์ดแล้ว (แอนิเมชันไม่รีเซ็ต)', 'ok');
+                setEditHistory((h) => [...h.slice(-29), { kind: 'text', key: targetKey, prevVal: oldText, nextVal: newText }]);
+                addToast('✨ บันทึกคำที่แก้แล้ว (ไม่รีเซ็ตแอนิเมชัน)', 'ok');
               } else if (d.type === 'immajuju-inline-pick-image' && d.oldUrl) {
                 setInlineImageEdit({ oldUrl: String(d.oldUrl), draftUrl: '' });
                 addToast('🖼 แตะเลือกรูปแล้ว — วางลิงก์รูปใหม่ในช่องด้านล่างได้เลย', 'info');
@@ -3482,14 +3502,14 @@ export default function RubiiHubApp({
                       aria-pressed={inlineEditMode}
                       onClick={() => {
                         if (!inlineEditMode) {
-                          const snap = buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar, true);
-                          setFrozenInlineDoc(snap);
                           setInlineEditMode(true);
+                          setPvPaused(true);
+                          detailIframeRef.current?.contentWindow?.postMessage({ type: 'immajuju-anim-control', action: 'pause' }, '*');
+                          detailIframeRef.current?.contentWindow?.postMessage({ type: 'immajuju-toggle-edit', enabled: true }, '*');
                           addToast('✨ หยุดแอนิเมชันชั่วคราวแล้ว — แตะข้อความหรือแตะรูปบนการ์ดเพื่อแก้สดได้เลย', 'info');
                         } else {
                           setInlineEditMode(false);
-                          setFrozenInlineDoc(null);
-                          setInlineImageEdit(null);
+                                                    setInlineImageEdit(null);
                           addToast('บันทึกและกลับสู่โหมดพรีวิวปกติแล้ว', 'ok');
                         }
                       }}
@@ -3502,8 +3522,7 @@ export default function RubiiHubApp({
                       onClick={() => {
                         if (inlineEditMode) {
                           setInlineEditMode(false);
-                          setFrozenInlineDoc(null);
-                          setInlineImageEdit(null);
+                                                    setInlineImageEdit(null);
                         }
                         setWizardOpen(true);
                       }}
@@ -3528,8 +3547,7 @@ export default function RubiiHubApp({
                           setHueShift(0);
                           setSatShift(0);
                           setInlineEditMode(false);
-                          setFrozenInlineDoc(null);
-                          setInlineImageEdit(null);
+                                                    setInlineImageEdit(null);
                           addToast('↺ คืนค่ากลับเป็นต้นฉบับแล้ว', 'info');
                         }}
                       >
@@ -3671,10 +3689,17 @@ export default function RubiiHubApp({
                     satShift={satShift}
                     onClose={() => setWizardOpen(false)}
                     onSetBlueprintVal={(key, val) => {
+                      const prevVal = customVars[code.slug]?.[key] ?? (code.vars || []).find((v) => v.key === key)?.value ?? '';
                       setCustomVars((prev) => ({
                         ...prev,
                         [code.slug]: { ...(prev[code.slug] || {}), [key]: val },
                       }));
+                      if (prevVal && prevVal !== val) {
+                        detailIframeRef.current?.contentWindow?.postMessage(
+                          { type: 'immajuju-patch-text', oldText: prevVal, newText: val },
+                          '*'
+                        );
+                      }
                     }}
                     onApplyBlueprintPatch={(patch) => {
                       setCustomVars((prev) => ({
