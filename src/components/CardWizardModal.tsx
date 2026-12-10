@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { CodeVariable } from '../data/seedData';
 import {
   buildHueShiftColorPatch,
@@ -61,6 +61,33 @@ export const CardWizardModal: React.FC<CardWizardModalProps> = ({
   const [selectedThemeId, setSelectedThemeId] = useState<string>('dark-romance');
   const [isAiWorking, setIsAiWorking] = useState<boolean>(false);
   const [statusBanner, setStatusBanner] = useState<string>('');
+  const [uploadedFileName, setUploadedFileName] = useState<string>('');
+  const loreFileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleUploadLoreFile = (ev: React.ChangeEvent<HTMLInputElement>) => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = typeof reader.result === 'string' ? reader.result : '';
+      if (!text.trim()) return;
+      setRawDraft(text);
+      setUploadedFileName(file.name);
+      const localParsed = parseAndMatchRawInfo(text, textSlots);
+      const matchedCount = Object.keys(localParsed.textMatches).length;
+      if (matchedCount > 0 || localParsed.imageUrls.length > 0) {
+        onApplyRawParsed(localParsed.textMatches, localParsed.imageUrls);
+        setStatusBanner(
+          `⚡ แกะไฟล์ "${file.name}" แบบ Zero-AI สำเร็จ ${matchedCount}/${textSlots.length} ช่อง (ไม่พึ่ง AI · ไม่ติดเซนเซอร์) — ตรวจเกลาต่อในขั้นที่ 2 ได้เลย!`
+        );
+        setStep(2);
+      } else {
+        setStatusBanner(`📄 โหลดไฟล์ "${file.name}" เรียบร้อยแล้ว กดปุ่มแยกข้อมูลดิบด้านล่างได้เลย`);
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+    ev.target.value = '';
+  };
 
   const textSlots: TargetSlot[] = useMemo(() => {
     if (isBlueprint) {
@@ -138,9 +165,9 @@ export const CardWizardModal: React.FC<CardWizardModalProps> = ({
       // First run fast local parser, then enrich via server AI route if needed
       const localParsed = parseAndMatchRawInfo(rawDraft, textSlots);
       const localCount = Object.keys(localParsed.textMatches).length;
-      if (localCount >= Math.max(1, Math.floor(textSlots.length * 0.7))) {
+      if (localCount >= Math.max(1, Math.floor(textSlots.length * 0.45)) || (rawDraft.trim().length >= 120 && localCount >= 2)) {
         onApplyRawParsed(localParsed.textMatches, localParsed.imageUrls);
-        setStatusBanner(`✓ แยกข้อมูลดิบลงช่องสำเร็จ ${localCount} ช่อง!`);
+        setStatusBanner(`⚡ แยกข้อมูลดิบแบบ Zero-AI ลงช่องสำเร็จ ${localCount}/${textSlots.length} ช่อง (เร็วทันที · ไม่พึ่ง AI)!`);
         setStep(2);
         return;
       }
@@ -262,11 +289,34 @@ export const CardWizardModal: React.FC<CardWizardModalProps> = ({
                 </div>
               </div>
 
-              <label style={{ display: 'grid', gap: '6px', fontSize: '12.5px', fontWeight: 700, color: '#3b1954' }}>
-                <span>
-                  📝 หรือพิมพ์คอนเซ็ปต์สั้นๆ / วางข้อมูลดิบของตัวละคร (รูปแบบไหนก็ได้ ระบบแยกเข้าช่อง{' '}
-                  <code>[...]</code> ให้อัตโนมัติ):
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#3b1954' }}>
+                  📝 อัปโหลดไฟล์หลังบ้าน (.txt / .md) หรือวางข้อมูลดิบ (ระบบ Zero-AI แยกเข้าช่อง <code>[...]</code> ให้อัตโนมัติ):
                 </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <input
+                    ref={loreFileInputRef}
+                    type="file"
+                    accept=".txt,.md,text/plain,text/markdown"
+                    style={{ display: 'none' }}
+                    onChange={handleUploadLoreFile}
+                  />
+                  <button
+                    type="button"
+                    className="btn-glass sm"
+                    style={{ fontSize: '12px', padding: '5px 11px' }}
+                    onClick={() => loreFileInputRef.current?.click()}
+                  >
+                    📄 อัปโหลดไฟล์ตัวละคร (.txt / .md)
+                  </button>
+                  {uploadedFileName && (
+                    <span className="badge" style={{ fontSize: '11px', background: '#fce7f3', color: '#9d174d' }}>
+                      ✓ {uploadedFileName}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <label style={{ display: 'grid', gap: '6px', fontSize: '12.5px', fontWeight: 700, color: '#3b1954' }}>
                 <textarea
                   className="field"
                   rows={6}
