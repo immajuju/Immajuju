@@ -8693,18 +8693,20 @@ export default function RubiiHubApp({
               สร้างโค้ด
             </a>
             <a
-              href="#/sticker-box"
-              onClick={(e) => navigateTo('#/sticker-box', e)}
-              aria-current={routeParts[0] === 'sticker-box' ? 'page' : undefined}
-            >
-              🎀 ตู้สติ๊กเกอร์
-            </a>
-            <a
               href="#/doctor"
               onClick={(e) => navigateTo('#/doctor', e)}
               aria-current={routeParts[0] === 'doctor' ? 'page' : undefined}
             >
               🩺 หมอตรวจโค้ด
+            </a>
+            <a
+              href="#/sticker-box"
+              className="nav-sticker-featured"
+              onClick={(e) => navigateTo('#/sticker-box', e)}
+              aria-current={routeParts[0] === 'sticker-box' ? 'page' : undefined}
+              title="ตู้สติ๊กเกอร์ DIY โค้ดสถานะสายแท็ก (จุดขายของจู)"
+            >
+              🎀 ตู้สติ๊กเกอร์
             </a>
             <a
               href="#/requests"

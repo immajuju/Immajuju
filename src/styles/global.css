@@ -5224,3 +5224,69 @@ body[data-theme="dark"] .req-sample-note {
   border-color: rgba(196, 155, 235, 0.3);
   color: #f3e8ff;
 }
+
+/* === Featured Center Nav Pill for 🎀 ตู้สติ๊กเกอร์ (v46) === */
+.topnav a.nav-sticker-featured {
+  background: linear-gradient(135deg, #f472b6, #a855f7) !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  padding: 6px 14px !important;
+  border-radius: 999px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.72) !important;
+  box-shadow: 0 6px 18px -4px rgba(168, 85, 247, 0.52), 0 0 0 2px rgba(244, 114, 182, 0.22);
+  transform: translateY(-0.5px);
+}
+.topnav a.nav-sticker-featured:hover,
+.topnav a.nav-sticker-featured[aria-current='page'] {
+  background: linear-gradient(135deg, #ec4899, #8b5cf6) !important;
+  box-shadow: 0 8px 22px -4px rgba(236, 72, 153, 0.62), 0 0 0 3px rgba(244, 114, 182, 0.34);
+  transform: translateY(-1.5px);
+}
+[data-theme='dark'] .topnav a.nav-sticker-featured {
+  border-color: rgba(245, 208, 254, 0.55) !important;
+  box-shadow: 0 6px 20px -4px rgba(236, 72, 153, 0.58);
+}
+
+/* === Tag-First Mode Bar & Badges (v46) === */
+.ju-sb-mode-bar {
+  padding: 12px 16px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ju-sb-mode-note {
+  font-size: 12px;
+  font-weight: 700;
+  color: #5b21b6;
+}
+.ju-sb-kind-pill {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(236, 72, 153, 0.14);
+  color: #9d174d;
+}
+.ju-sb-no-regex-pill {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  background: linear-gradient(135deg, rgba(244, 114, 182, 0.16), rgba(168, 85, 247, 0.16));
+  border: 1px dashed rgba(168, 85, 247, 0.45);
+  color: #4a2160;
+}
+[data-theme='dark'] .ju-sb-mode-note {
+  color: #e9d5ff;
+}
+[data-theme='dark'] .ju-sb-kind-pill {
+  background: rgba(244, 114, 182, 0.24);
+  color: #fbcfe8;
+}
+[data-theme='dark'] .ju-sb-no-regex-pill {
+  color: #f3e8ff;
+  border-color: rgba(216, 180, 254, 0.45);
+}
