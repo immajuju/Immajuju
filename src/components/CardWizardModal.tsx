@@ -175,13 +175,7 @@ export const CardWizardModal: React.FC<CardWizardModalProps> = ({
                   rows={5}
                   value={rawDraft}
                   onChange={(e) => setRawDraft(e.target.value)}
-                  placeholder={'ตัวอย่าง:
-ชื่อตัวละคร: คชา
-อายุ: 25
-ส่วนสูง: 184 ซม.
-MBTI: ENTP-A
-ประโยคเด็ด: อย่าไว้ใจคนยิ้มง่าย
-https://ลิงก์รูปของคุณ.jpg'}
+                  placeholder={'ตัวอย่าง:\nชื่อตัวละคร: คชา\nอายุ: 25\nส่วนสูง: 184 ซม.\nMBTI: ENTP-A\nประโยคเด็ด: อย่าไว้ใจคนยิ้มง่าย\nhttps://ลิงก์รูปของคุณ.jpg'}
                   style={{ fontSize: '13px' }}
                 />
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>

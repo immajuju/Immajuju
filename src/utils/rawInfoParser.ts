@@ -67,8 +67,7 @@ export function buildAiPromptForCard(codeTitle: string, summary: CardPrepSummary
     lines.push('');
     lines.push(`(หมายเหตุ: การ์ดนี้ใช้ลิงก์รูปทั้งหมด ${summary.imageCount} ใบ)`);
   }
-  return lines.join('
-');
+  return lines.join('\n');
 }
 
 function normalizeKey(s: string): string {
@@ -141,8 +140,7 @@ export function parseRawCharacterInfo(
 
   // 2. Parse "Key: Value" / "Key = Value" / "Key - Value" lines
   const pairs: Array<{ key: string; val: string }> = [];
-  const lines = rawText.split(/?
-/);
+  const lines = rawText.split(/\r?\n/);
   for (const rawLine of lines) {
     const line = rawLine.replace(/^[\s\-•*✦✨\d.)]+/, '').trim();
     if (!line) continue;
