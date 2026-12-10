@@ -295,7 +295,6 @@ export function buildInlineEditHeadSnippet(enabled: boolean): string {
 export function buildInlineEditSnippet(enableBridge: boolean): string {
   if (!enableBridge) return '';
   return `<style id="ju-live-bridge-css">
-    /* Pause/Resume exact animation frame without restarting */
     html.ju-anim-paused *, html.ju-anim-paused *::before, html.ju-anim-paused *::after {
       animation-play-state: paused !important;
       transition: none !important;
@@ -303,7 +302,18 @@ export function buildInlineEditSnippet(enableBridge: boolean): string {
     html.ju-anim-paused body {
       overflow: auto !important;
     }
-    /* Show edit outlines only when edit mode is toggled ON (no iframe reload!) */
+    [data-ju-loader-hide="1"],
+    html.ju-edit-on .ld,
+    html.ju-edit-on #ld,
+    html.ju-edit-on .oc-loader,
+    html.ju-edit-on .pp-loader,
+    html.ju-edit-on [class*="loader"],
+    html.ju-edit-on [id*="loader"] {
+      display: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      visibility: hidden !important;
+    }
     html.ju-edit-on [data-ju-ed="1"] {
       outline: 1.5px dashed rgba(217, 70, 239, 0.72) !important;
       outline-offset: 2px;
@@ -313,13 +323,6 @@ export function buildInlineEditSnippet(enableBridge: boolean): string {
     html.ju-edit-on [data-ju-ed="1"]:hover, html.ju-edit-on [data-ju-ed="1"]:focus {
       outline: 2px solid #c026d3 !important;
       background: rgba(242, 181, 206, 0.28) !important;
-    }
-    html.ju-edit-on .oc-loader,
-    html.ju-edit-on .pp-loader,
-    html.ju-edit-on [class*="loader"],
-    html.ju-edit-on [id*="loader"] {
-      display: none !important;
-      pointer-events: none !important;
     }
     .ju-img-float-btn {
       display: none;
@@ -343,204 +346,241 @@ export function buildInlineEditSnippet(enableBridge: boolean): string {
   </style>
   <div id="ju-img-overlay-layer" style="position:absolute;inset:0;pointer-events:none;z-index:2147483644;"></div>
   <script id="ju-live-bridge-js">
-    (function () {
-      var isEditOn = false;
-      var isPaused = false;
-      var imgTargets = [];
-      var textTargets = [];
+(function () {
+  var isEditOn = false;
+  var isPaused = false;
+  var imgTargets = [];
+  var textTargets = [];
+  var hiddenLoaders = [];
 
-      /* Pause-aware requestAnimationFrame wrapper */
-      var origRAF = window.requestAnimationFrame;
-      var pausedRAFs = [];
-      if (origRAF) {
-        window.requestAnimationFrame = function (cb) {
-          if (isPaused) {
-            pausedRAFs.push(cb);
-            return 0;
-          }
-          return origRAF.call(window, cb);
-        };
+  var origRAF = window.requestAnimationFrame;
+  var pausedRAFs = [];
+  if (origRAF) {
+    window.requestAnimationFrame = function (cb) {
+      if (isPaused) {
+        pausedRAFs.push(cb);
+        return 0;
       }
+      return origRAF.call(window, cb);
+    };
+  }
 
-      function setPaused(nextPaused) {
-        isPaused = !!nextPaused;
-        document.documentElement.classList.toggle('ju-anim-paused', isPaused);
-        if (isPaused) {
-          document.body.classList.remove('oc-lock', 'pp-lock', 'lock');
-        } else if (pausedRAFs.length && origRAF) {
-          var q = pausedRAFs.splice(0, pausedRAFs.length);
-          for (var i = 0; i < q.length; i++) origRAF.call(window, q[i]);
+  function hideBlockingLoaders(shouldHide) {
+    if (shouldHide) {
+      hiddenLoaders = [];
+      var vw = window.innerWidth || 390;
+      var vh = window.innerHeight || 600;
+      var all = document.querySelectorAll('body *');
+      for (var i = 0; i < all.length; i++) {
+        var el = all[i];
+        if (el.id === 'ju-img-overlay-layer' || el.classList.contains('ju-img-float-btn')) continue;
+        var st = window.getComputedStyle(el);
+        if (st.position === 'fixed' && st.display !== 'none' && st.visibility !== 'hidden') {
+          var r = el.getBoundingClientRect();
+          if (r.width >= vw * 0.72 && r.height >= vh * 0.65) {
+            el.setAttribute('data-ju-loader-hide', '1');
+            hiddenLoaders.push(el);
+          }
         }
       }
-
-      function extractBgUrl(el) {
-        var bg = window.getComputedStyle(el).backgroundImage || '';
-        var m = bg.match(/url\(["']?(https?:\/\/[^"')]+)["']?\)/i);
-        return m ? m[1] : '';
+      document.body.classList.remove('oc-lock', 'pp-lock', 'lock', 'no-scroll');
+      document.documentElement.style.overflow = 'auto';
+      document.body.style.overflow = 'auto';
+    } else {
+      for (var j = 0; j < hiddenLoaders.length; j++) {
+        hiddenLoaders[j].removeAttribute('data-ju-loader-hide');
       }
+      hiddenLoaders = [];
+    }
+  }
 
-      function placeImageButtons() {
-        var layer = document.getElementById('ju-img-overlay-layer');
-        if (!layer) return;
-        layer.innerHTML = '';
-        imgTargets = [];
-        var seenRects = [];
-        var all = document.querySelectorAll('body *');
-        for (var i = 0; i < all.length; i++) {
-          var el = all[i];
-          if (el.id === 'ju-img-overlay-layer' || el.classList.contains('ju-img-float-btn')) continue;
-          var url = '';
-          var kind = '';
-          if (el.tagName === 'IMG' && el.getAttribute('src')) {
-            url = el.getAttribute('src') || '';
-            kind = 'img';
-          } else {
-            var bgUrl = extractBgUrl(el);
-            if (bgUrl) {
-              url = bgUrl;
-              kind = 'bg';
-            }
-          }
-          if (!url || !/^https?:\/\//i.test(url)) continue;
-          var rect = el.getBoundingClientRect();
-          if (rect.width < 24 || rect.height < 24) continue;
-          var key = Math.round(rect.left) + ',' + Math.round(rect.top);
-          if (seenRects.indexOf(key) !== -1) continue;
-          seenRects.push(key);
-          var idx = imgTargets.length;
-          imgTargets.push({ el: el, kind: kind, url: url });
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'ju-img-float-btn';
-          btn.textContent = '🖼 เปลี่ยนรูป #' + (idx + 1);
-          btn.style.left = Math.max(6, rect.left + window.scrollX + 6) + 'px';
-          btn.style.top = Math.max(8, rect.top + window.scrollY + 6) + 'px';
-          (function (targetIdx) {
-            btn.addEventListener('click', function (ev) {
+  function setPaused(nextPaused) {
+    isPaused = !!nextPaused;
+    document.documentElement.classList.toggle('ju-anim-paused', isPaused);
+    if (isPaused) {
+      document.body.classList.remove('oc-lock', 'pp-lock', 'lock', 'no-scroll');
+    } else if (pausedRAFs.length && origRAF) {
+      var q = pausedRAFs.splice(0, pausedRAFs.length);
+      for (var i = 0; i < q.length; i++) origRAF.call(window, q[i]);
+    }
+  }
+
+  function extractBgUrl(el) {
+    var bg = window.getComputedStyle(el).backgroundImage || '';
+    var uIdx = bg.indexOf('url(');
+    if (uIdx === -1) return '';
+    var rest = bg.slice(uIdx + 4);
+    var endIdx = rest.indexOf(')');
+    if (endIdx === -1) return '';
+    var raw = rest.slice(0, endIdx).trim().replace(/^["']|["']$/g, '');
+    return raw.indexOf('http') === 0 ? raw : '';
+  }
+
+  function placeImageButtons() {
+    var layer = document.getElementById('ju-img-overlay-layer');
+    if (!layer) return;
+    layer.innerHTML = '';
+    imgTargets = [];
+    var seenRects = [];
+    var all = document.querySelectorAll('body *');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.id === 'ju-img-overlay-layer' || el.classList.contains('ju-img-float-btn')) continue;
+      if (el.getAttribute('data-ju-loader-hide') === '1') continue;
+      var url = '';
+      var kind = '';
+      if (el.tagName === 'IMG' && el.getAttribute('src')) {
+        url = el.getAttribute('src') || '';
+        kind = 'img';
+      } else {
+        var bgUrl = extractBgUrl(el);
+        if (bgUrl) {
+          url = bgUrl;
+          kind = 'bg';
+        }
+      }
+      if (!url || url.indexOf('http') !== 0) continue;
+      var rect = el.getBoundingClientRect();
+      if (rect.width < 24 || rect.height < 24) continue;
+      var key = Math.round(rect.left) + ',' + Math.round(rect.top);
+      if (seenRects.indexOf(key) !== -1) continue;
+      seenRects.push(key);
+      var idx = imgTargets.length;
+      imgTargets.push({ el: el, kind: kind, url: url });
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ju-img-float-btn';
+      btn.textContent = '🖼 เปลี่ยนรูป #' + (idx + 1);
+      btn.style.left = Math.max(6, rect.left + window.scrollX + 6) + 'px';
+      btn.style.top = Math.max(8, rect.top + window.scrollY + 6) + 'px';
+      (function (targetIdx) {
+        btn.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          var item = imgTargets[targetIdx];
+          if (!item) return;
+          window.parent.postMessage({
+            type: 'immajuju-inline-pick-image',
+            oldUrl: item.url,
+            index: targetIdx
+          }, '*');
+        }, true);
+      })(idx);
+      layer.appendChild(btn);
+    }
+  }
+
+  function bindEditableTexts() {
+    var skipTags = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, SVG: 1, PATH: 1, INPUT: 1, TEXTAREA: 1, SELECT: 1, BUTTON: 1 };
+    var els = document.querySelectorAll('body *');
+    textTargets = [];
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (skipTags[el.tagName] || el.id === 'ju-img-overlay-layer') continue;
+      var hasElChild = false;
+      for (var c = 0; c < el.childNodes.length; c++) {
+        if (el.childNodes[c].nodeType === 1) { hasElChild = true; break; }
+      }
+      var txt = (el.textContent || '').trim();
+      if (!hasElChild && txt.length >= 1 && txt.length <= 260) {
+        el.setAttribute('data-ju-ed', '1');
+        if (!el.getAttribute('data-ju-orig')) el.setAttribute('data-ju-orig', txt);
+        textTargets.push(el);
+        if (!el.getAttribute('data-ju-bound')) {
+          el.setAttribute('data-ju-bound', '1');
+          el.addEventListener('click', function (ev) {
+            if (!isEditOn) return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            this.setAttribute('contenteditable', 'true');
+            this.focus();
+          }, true);
+          el.addEventListener('keydown', function (ev) {
+            if (!isEditOn) return;
+            if (ev.key === 'Enter' && !ev.shiftKey) {
               ev.preventDefault();
-              ev.stopPropagation();
-              var item = imgTargets[targetIdx];
-              if (!item) return;
+              this.blur();
+            }
+          });
+          el.addEventListener('blur', function () {
+            if (!isEditOn) return;
+            this.removeAttribute('contenteditable');
+            var prev = this.getAttribute('data-ju-orig') || '';
+            var next = (this.textContent || '').trim();
+            if (next && next !== prev) {
+              this.setAttribute('data-ju-orig', next);
               window.parent.postMessage({
-                type: 'immajuju-inline-pick-image',
-                oldUrl: item.url,
-                index: targetIdx
+                type: 'immajuju-inline-edit',
+                kind: 'text',
+                oldText: prev,
+                newText: next
               }, '*');
-            }, true);
-          })(idx);
-          layer.appendChild(btn);
+            }
+          });
         }
       }
+    }
+  }
 
-      function bindEditableTexts() {
-        var skipTags = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, SVG: 1, PATH: 1, INPUT: 1, TEXTAREA: 1, SELECT: 1, BUTTON: 1 };
-        var els = document.querySelectorAll('body *');
-        textTargets = [];
-        for (var i = 0; i < els.length; i++) {
-          var el = els[i];
-          if (skipTags[el.tagName] || el.id === 'ju-img-overlay-layer') continue;
-          var hasElChild = false;
-          for (var c = 0; c < el.childNodes.length; c++) {
-            if (el.childNodes[c].nodeType === 1) { hasElChild = true; break; }
-          }
-          var txt = (el.textContent || '').trim();
-          if (!hasElChild && txt.length >= 1 && txt.length <= 260) {
-            el.setAttribute('data-ju-ed', '1');
-            if (!el.getAttribute('data-ju-orig')) el.setAttribute('data-ju-orig', txt);
-            textTargets.push(el);
-            if (!el.getAttribute('data-ju-bound')) {
-              el.setAttribute('data-ju-bound', '1');
-              el.addEventListener('click', function (ev) {
-                if (!isEditOn) return;
-                ev.preventDefault();
-                ev.stopPropagation();
-                this.setAttribute('contenteditable', 'true');
-                this.focus();
-              }, true);
-              el.addEventListener('keydown', function (ev) {
-                if (!isEditOn) return;
-                if (ev.key === 'Enter' && !ev.shiftKey) {
-                  ev.preventDefault();
-                  this.blur();
-                }
-              });
-              el.addEventListener('blur', function () {
-                if (!isEditOn) return;
-                this.removeAttribute('contenteditable');
-                var prev = this.getAttribute('data-ju-orig') || '';
-                var next = (this.textContent || '').trim();
-                if (next && next !== prev) {
-                  this.setAttribute('data-ju-orig', next);
-                  window.parent.postMessage({
-                    type: 'immajuju-inline-edit',
-                    kind: 'text',
-                    oldText: prev,
-                    newText: next
-                  }, '*');
-                }
-              });
-            }
-          }
-        }
-      }
-
-      window.addEventListener('message', function (ev) {
-        var d = ev.data;
-        if (!d || typeof d !== 'object') return;
-        if (d.type === 'immajuju-anim-control') {
-          setPaused(d.action === 'pause');
-          if (d.action === 'pause') placeImageButtons();
-        } else if (d.type === 'immajuju-toggle-edit') {
-          isEditOn = !!d.enabled;
-          document.documentElement.classList.toggle('ju-edit-on', isEditOn);
-          if (isEditOn) {
-            bindEditableTexts();
-            placeImageButtons();
-          }
-        } else if (d.type === 'immajuju-patch-text' && d.oldText != null && d.newText != null) {
-          bindEditableTexts();
-          for (var i = 0; i < textTargets.length; i++) {
-            var el = textTargets[i];
-            var cur = (el.textContent || '').trim();
-            var orig = el.getAttribute('data-ju-orig') || '';
-            if (cur === d.oldText || orig === d.oldText) {
-              el.textContent = d.newText;
-              el.setAttribute('data-ju-orig', d.newText);
-            }
-          }
-        } else if (d.type === 'immajuju-apply-image' && d.oldUrl && d.newUrl) {
-          if (!imgTargets.length) placeImageButtons();
-          for (var j = 0; j < imgTargets.length; j++) {
-            if (imgTargets[j].url === d.oldUrl) {
-              if (imgTargets[j].kind === 'img') {
-                imgTargets[j].el.setAttribute('src', d.newUrl);
-              } else {
-                imgTargets[j].el.style.backgroundImage = 'url("' + d.newUrl + '")';
-              }
-              imgTargets[j].url = d.newUrl;
-            }
-          }
-        } else if (d.type === 'immajuju-apply-filter') {
-          var hue = Number(d.hue || 0);
-          var sat = 100 + Number(d.sat || 0);
-          document.documentElement.style.filter = (hue === 0 && sat === 100)
-            ? ''
-            : 'hue-rotate(' + hue + 'deg) saturate(' + sat + '%)';
-        }
-      });
-
-      function boot() {
+  window.addEventListener('message', function (ev) {
+    var d = ev.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'immajuju-anim-control') {
+      setPaused(d.action === 'pause');
+      if (d.action === 'pause') placeImageButtons();
+    } else if (d.type === 'immajuju-toggle-edit') {
+      isEditOn = !!d.enabled;
+      document.documentElement.classList.toggle('ju-edit-on', isEditOn);
+      hideBlockingLoaders(isEditOn);
+      if (isEditOn) {
         bindEditableTexts();
         placeImageButtons();
-        setTimeout(placeImageButtons, 600);
-        window.addEventListener('resize', placeImageButtons);
+        setTimeout(placeImageButtons, 200);
       }
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', boot);
-      } else {
-        setTimeout(boot, 60);
+    } else if (d.type === 'immajuju-patch-text' && d.oldText != null && d.newText != null) {
+      bindEditableTexts();
+      for (var i = 0; i < textTargets.length; i++) {
+        var el = textTargets[i];
+        var cur = (el.textContent || '').trim();
+        var orig = el.getAttribute('data-ju-orig') || '';
+        if (cur === d.oldText || orig === d.oldText) {
+          el.textContent = d.newText;
+          el.setAttribute('data-ju-orig', d.newText);
+        }
       }
-    })();
+    } else if (d.type === 'immajuju-apply-image' && d.oldUrl && d.newUrl) {
+      if (!imgTargets.length) placeImageButtons();
+      for (var j = 0; j < imgTargets.length; j++) {
+        if (imgTargets[j].url === d.oldUrl) {
+          if (imgTargets[j].kind === 'img') {
+            imgTargets[j].el.setAttribute('src', d.newUrl);
+          } else {
+            imgTargets[j].el.style.backgroundImage = 'url("' + d.newUrl + '")';
+          }
+          imgTargets[j].url = d.newUrl;
+        }
+      }
+    } else if (d.type === 'immajuju-apply-filter') {
+      var hue = Number(d.hue || 0);
+      var sat = 100 + Number(d.sat || 0);
+      document.documentElement.style.filter = (hue === 0 && sat === 100)
+        ? ''
+        : 'hue-rotate(' + hue + 'deg) saturate(' + sat + '%)';
+    }
+  });
+
+  function boot() {
+    bindEditableTexts();
+    placeImageButtons();
+    setTimeout(placeImageButtons, 700);
+    window.addEventListener('resize', placeImageButtons);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    setTimeout(boot, 60);
+  }
+})();
   </script>`;
 }
 
