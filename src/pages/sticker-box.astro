@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RubiiHubApp from '../components/RubiiHubApp';
+
+const initialUser = Astro.locals.user
+  ? { id: Astro.locals.user.id, email: Astro.locals.user.email }
+  : null;
+const initialProfile = Astro.locals.profile ?? null;
+---
+<BaseLayout title={'🎀 ตู้สติ๊กเกอร์ DIY สถานะ Rubii · immajuju'}>
+  <RubiiHubApp
+    client:only="react"
+    initialUser={initialUser}
+    initialProfile={initialProfile}
+    initialHash={'#/sticker-box'}
+  />
+</BaseLayout>

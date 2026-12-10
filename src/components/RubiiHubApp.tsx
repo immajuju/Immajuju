@@ -74,6 +74,7 @@ import {
   getFontPairPreset,
 } from '../utils/fontPairings';
 import { CardWizardModal } from './CardWizardModal';
+import { StickerBoxBuilder } from './StickerBoxBuilder';
 import {
   createCommentDb,
   createRequestDb,
@@ -3390,6 +3391,13 @@ export default function RubiiHubApp({
             >
               🧺 ตะกร้ารวมโค้ด ({basketSlugs.size})
             </button>
+            <a
+              className="jelly sm"
+              href="#/sticker-box"
+              onClick={(e) => navigateTo('#/sticker-box', e)}
+            >
+              🎀 ตู้สติ๊กเกอร์ DIY
+            </a>
             <a
               className="btn-glass sm"
               href="#/doctor"
@@ -8588,6 +8596,7 @@ export default function RubiiHubApp({
     if (p0 === 'code' && p1) return renderCodeDetailView(p1);
     if (p0 === 'submit') return renderSubmitView();
     if (p0 === 'doctor') return renderCodeDoctorView();
+    if (p0 === 'sticker-box') return <StickerBoxBuilder onBackHome={() => navigateTo('#/')} onNotify={addToast} />;
     if (p0 === 'requests') return renderRequestsView();
     if (p0 === 'u') return renderCreatorProfileView(p1 || currentUser?.id || 'mochi');
     if (p0 === 'ju') return renderDeveloperJuHubView();
@@ -8682,6 +8691,13 @@ export default function RubiiHubApp({
               aria-current={routeParts[0] === 'submit' ? 'page' : undefined}
             >
               สร้างโค้ด
+            </a>
+            <a
+              href="#/sticker-box"
+              onClick={(e) => navigateTo('#/sticker-box', e)}
+              aria-current={routeParts[0] === 'sticker-box' ? 'page' : undefined}
+            >
+              🎀 ตู้สติ๊กเกอร์
             </a>
             <a
               href="#/doctor"
