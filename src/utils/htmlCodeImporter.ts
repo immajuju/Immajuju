@@ -45,12 +45,18 @@ function mapFindIn(val?: string): RubiiRegexSearchScope {
 function parseCatalogJson(rawJson: string, fallbackTitle: string): HtmlImportResult | null {
   try {
     const data = JSON.parse(rawJson);
-    const list = Array.isArray(data) ? data : Array.isArray(data?.codes) ? data.codes : null;
+    const list = Array.isArray(data)
+      ? data
+      : Array.isArray(data?.codes)
+      ? data.codes
+      : data && typeof data === 'object' && (data.format === 'rubii-style-pack' || Array.isArray(data.tags) || Array.isArray(data.regex_rules))
+      ? [data]
+      : null;
     if (!list || list.length === 0) return null;
 
     const items: ImportedCodeDraft[] = list.map((item: any, idx: number) => {
       const idStr = String(item.id || `item-${idx + 1}`).trim();
-      const titleStr = String(item.title || idStr).trim();
+      const titleStr = String(item.title || item.name || idStr).trim();
       const groupStr = item.group ? String(item.group).trim() : '';
 
       const tags: TagItem[] = [];
@@ -72,14 +78,14 @@ function parseCatalogJson(rawJson: string, fallbackTitle: string): HtmlImportRes
       }
 
       const rules: RegexRuleItem[] = [];
-      const rawRules = Array.isArray(item.regex) ? item.regex : Array.isArray(item.rules) ? item.rules : [];
+      const rawRules = Array.isArray(item.regex_rules) ? item.regex_rules : Array.isArray(item.regex) ? item.regex : Array.isArray(item.rules) ? item.rules : [];
       for (const r of rawRules) {
         const expr = String(r.expression || '').trim();
         const parsed = expr ? parseSingleBoxRegex(expr) : { valid: true, find: r.find || '', flags: r.flags || 'g', expression: '' };
         rules.push({
           name: String(r.name || 'กฎ Regex').trim(),
           target: mapApplyTo(r.applyTo || r.target),
-          searchIn: mapFindIn(r.findIn || r.searchIn),
+          searchIn: mapFindIn(r.findIn || r.searchIn || r.scope),
           expression: expr || parsed.expression,
           find: parsed.find || String(r.find || ''),
           flags: parsed.flags || String(r.flags || 'g'),
@@ -100,7 +106,7 @@ function parseCatalogJson(rawJson: string, fallbackTitle: string): HtmlImportRes
         : 'status_single';
 
       const desc =
-        String(item.description || item.desc || '').trim() ||
+        String(item.description || item.desc || item.intro || '').trim() ||
         (groupStr
           ? `ชุด Header หมวด ${groupStr} (${idStr}) พร้อมแท็กตกแต่ง CSS ส่วนกลาง Regex และคำสั่งหลังบ้านครบชุด`
           : `โค้ดตกแต่ง Rubii AI (${idStr}) พร้อมพรีวิวและวิธีติดตั้งครบชุด`);

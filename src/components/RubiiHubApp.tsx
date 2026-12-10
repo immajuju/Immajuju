@@ -76,6 +76,10 @@ import {
 import { CardWizardModal } from './CardWizardModal';
 import { StickerBoxBuilder } from './StickerBoxBuilder';
 import {
+  buildRubiiStylePackFromCodeEntry,
+  downloadRubiiStylePackJson,
+} from '../utils/rubiiStylePack';
+import {
   createCommentDb,
   createRequestDb,
   deleteCodeDb,
@@ -4505,6 +4509,25 @@ export default function RubiiHubApp({
                     >
                       ⤓ .html
                     </button>
+                    {(code.type === 'tag_regex' ||
+                      (effectiveCode.tags && effectiveCode.tags.length > 0) ||
+                      (effectiveCode.rules && effectiveCode.rules.length > 0)) && (
+                      <button
+                        type="button"
+                        className="btn-glass sm"
+                        onClick={() => {
+                          const pack = buildRubiiStylePackFromCodeEntry(effectiveCode);
+                          const fname = downloadRubiiStylePackJson(
+                            pack,
+                            activeEditCount > 0 ? `${code.slug}-custom.json` : `${code.slug}.json`
+                          );
+                          addToast(`📦 ดาวน์โหลดไฟล์ ${fname} (rubii-style-pack) เรียบร้อย!`, 'ok');
+                        }}
+                        title="ดาวน์โหลดไฟล์ .json ฉบับที่แต่งแล้วเพื่ออัปโหลดเข้า Rubii ทีเดียว"
+                      >
+                        📦 .json
+                      </button>
+                    )}
                     <button
                       type="button"
                       className={`btn-glass sm ${inlineEditMode ? 'ju-dock-active' : ''}`}

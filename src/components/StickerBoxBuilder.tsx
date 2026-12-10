@@ -1,5 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { FONT_PAIR_PRESETS, getFontPairPreset } from '../utils/fontPairings';
+import {
+  buildRubiiStylePackV1,
+  downloadRubiiStylePackJson,
+  sanitizeJsonFilename,
+} from '../utils/rubiiStylePack';
 
 export interface StickerModuleItem {
   id: 'date' | 'time' | 'location' | 'thought' | 'moodBar' | 'outfit' | 'action' | 'secret';
@@ -211,6 +216,9 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   const [fontPairId, setFontPairId] = useState<string>('sweet-coquette');
   const [enableFooterGuardRegex, setEnableFooterGuardRegex] = useState<boolean>(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [packNameCustom, setPackNameCustom] = useState<string>('');
+  const [packIntroCustom, setPackIntroCustom] = useState<string>('');
+  const [packAuthor, setPackAuthor] = useState<string>('immajuju');
 
   const activeStickers = useMemo(() => stickers.filter((s) => s.enabled), [stickers]);
   const surface = useMemo(
@@ -529,6 +537,40 @@ ${promptExampleLines.join('\n')}
 </body>
 </html>`;
 
+    const resolvedPackName =
+      packNameCustom.trim() || `${boxTitle.trim() || 'Sticker Box'} · ${p.toUpperCase()}`;
+    const resolvedPackIntro =
+      packIntroCustom.trim() ||
+      `กล่องสถานะตู้สติ๊กเกอร์ (${surface.label.replace(/^[^\s]+\s*/, '')} · ${tagDecorators.length} แท็ก${
+        regexRules.length > 0 ? ` · ${regexRules.length} Regex` : ''
+      })`;
+
+    const rubiiPack = buildRubiiStylePackV1({
+      name: resolvedPackName,
+      intro: resolvedPackIntro,
+      by: packAuthor.trim() || 'immajuju',
+      sample: testText,
+      prompt: systemPrompt,
+      css: globalCss,
+      tags: tagDecorators.map((d) => ({
+        name: d.tagName,
+        html: d.replacement,
+        target: 'character',
+      })),
+      regexRules: regexRules.map((r) => ({
+        name: r.name.replace(/\s*\(วางล่างสุด\)\s*$/, ''),
+        expression: r.expression,
+        replacement: r.replacement,
+        enabled: true,
+        scope: 'source',
+        target: 'character',
+      })),
+    });
+    const rubiiPackJsonText = JSON.stringify(rubiiPack, null, 2);
+    const rubiiPackFilename = sanitizeJsonFilename(
+      `${boxTitle || 'sticker-box'}-${p}`
+    );
+
     return {
       boxTagName,
       tagDecorators,
@@ -538,6 +580,11 @@ ${promptExampleLines.join('\n')}
       systemPrompt,
       testText,
       previewSrcDoc,
+      rubiiPack,
+      rubiiPackJsonText,
+      rubiiPackFilename,
+      resolvedPackName,
+      resolvedPackIntro,
     };
   }, [
     stylePrefix,
@@ -554,6 +601,9 @@ ${promptExampleLines.join('\n')}
     motionSpeed,
     fontPair,
     enableFooterGuardRegex,
+    packNameCustom,
+    packIntroCustom,
+    packAuthor,
   ]);
 
   const copyText = async (key: string, text: string, label: string) => {
@@ -892,30 +942,83 @@ ${promptExampleLines.join('\n')}
 
             {installMethod === 'json' ? (
               <div className="ju-sb-json-soon">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                  <span style={{ fontSize: '20px' }}>📦</span>
-                  <b>นำออกเป็นไฟล์ `.json` ฉบับที่แต่งแล้วเพื่ออัปโหลดทีเดียวใน Rubii</b>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '20px' }}>📦</span>
+                    <b>นำออกเป็นไฟล์ `.json` (rubii-style-pack v1)</b>
+                  </div>
+                  <span className="badge" style={{ fontSize: '11px' }}>
+                    {generated.tagDecorators.length} แท็ก · CSS · {generated.regexRules.length} Regex · พรอมต์
+                  </span>
                 </div>
+
                 <p className="muted small" style={{ margin: '0 0 10px', lineHeight: 1.55 }}>
-                  เตรียมเมนูไว้รองรับเรียบร้อยแล้วครับ! ในเฟสถัดไป (หลังเทสตู้สติ๊กเกอร์ผ่าน) ปุ่มนี้จะแพ็คทั้ง <b>แท็กตกแต่ง ({generated.tagDecorators.length} แท็ก) + Global CSS + กฎ Regex ({generated.regexRules.length} กฎ)</b> เป็นไฟล์ `.json` ฉบับปรับแต่งแล้วให้กด Import ทีเดียวจบใน Rubii
+                  แพ็คครบทั้ง <b>แท็กตกแต่ง + CSS ส่วนกลาง + Regex + พรอมต์ + ข้อความเทสต์</b> ในรูปแบบ <code>rubii-style-pack</code> v1 พร้อมกดนำเข้าทีเดียวใน Rubii AI
                 </p>
-                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                  <button
-                    type="button"
-                    className="btn-glass sm"
-                    disabled
-                    style={{ opacity: 0.72, cursor: 'not-allowed' }}
-                  >
-                    ⏳ กำลังพัฒนาต่อในเฟส .json (เร็วๆ นี้)
-                  </button>
+
+                <div className="ju-sb-form-grid" style={{ marginBottom: '12px' }}>
+                  <label className="ju-sb-field">
+                    <span>ชื่อแพ็กในไฟล์ .json (name)</span>
+                    <input
+                      className="field sm"
+                      value={packNameCustom}
+                      onChange={(e) => setPackNameCustom(e.target.value)}
+                      placeholder={generated.resolvedPackName}
+                    />
+                  </label>
+                  <label className="ju-sb-field">
+                    <span>แนะนำในบรรทัดเดียว (intro)</span>
+                    <input
+                      className="field sm"
+                      value={packIntroCustom}
+                      onChange={(e) => setPackIntroCustom(e.target.value)}
+                      placeholder={generated.resolvedPackIntro}
+                    />
+                  </label>
+                  <label className="ju-sb-field">
+                    <span>เครดิตผู้สร้าง (by)</span>
+                    <input
+                      className="field sm"
+                      value={packAuthor}
+                      onChange={(e) => setPackAuthor(e.target.value)}
+                      placeholder="immajuju"
+                    />
+                  </label>
+                </div>
+
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
                   <button
                     type="button"
                     className="jelly sm"
-                    onClick={() => setInstallMethod('manual')}
+                    onClick={() => {
+                      const fname = downloadRubiiStylePackJson(
+                        generated.rubiiPack,
+                        generated.rubiiPackFilename
+                      );
+                      onNotify(`📦 ดาวน์โหลดไฟล์ ${fname} เรียบร้อยแล้ว!`, 'ok');
+                    }}
                   >
-                    สลับไปวิธีที่ 1: ก็อปวางทีละช่อง →
+                    📦 ดาวน์โหลดไฟล์ .json ({generated.rubiiPackFilename})
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-glass sm"
+                    onClick={() =>
+                      void copyText('json-pack', generated.rubiiPackJsonText, 'โค้ด .json (rubii-style-pack)')
+                    }
+                  >
+                    {copiedKey === 'json-pack' ? '✓ คัดลอก .json แล้ว' : '📋 คัดลอกโค้ด .json'}
                   </button>
                 </div>
+
+                <details style={{ marginTop: '6px' }}>
+                  <summary style={{ cursor: 'pointer', fontSize: '12px', fontWeight: 700 }}>
+                    👀 ดูตัวอย่างโครงสร้างไฟล์ .json ก่อนดาวน์โหลด
+                  </summary>
+                  <pre className="ju-sb-pre" style={{ marginTop: '8px', maxHeight: '260px' }}>
+                    {generated.rubiiPackJsonText}
+                  </pre>
+                </details>
               </div>
             ) : (
               <div style={{ display: 'grid', gap: '12px', marginTop: '10px' }}>
