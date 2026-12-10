@@ -1121,23 +1121,24 @@ textarea.field {
   transform: scale(0.94);
 }
 
-/* Mobile 4-Button Bottom Dock */
+/* Mobile 5-Button Bottom Dock (Featured Center ตู้สติ๊กเกอร์) */
 .dock {
   position: fixed;
-  left: 12px;
-  right: 12px;
+  left: 10px;
+  right: 10px;
   bottom: calc(10px + env(safe-area-inset-bottom));
   z-index: 50;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-  padding: 6px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+  padding: 5px;
   border-radius: 28px;
   background: var(--top);
   border: 1px solid var(--edge);
   box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
   backdrop-filter: blur(20px) saturate(160%);
+  overflow: visible;
 }
 
 .dock a {
@@ -1146,10 +1147,12 @@ textarea.field {
   align-items: center;
   justify-content: center;
   gap: 1px;
-  min-height: 58px;
+  min-height: 56px;
+  padding: 2px 1px;
   border-radius: 22px;
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 600;
+  white-space: nowrap;
   color: var(--ink2);
   transition: all 0.3s var(--ease);
 }
@@ -5351,4 +5354,85 @@ body[data-theme="dark"] .req-sample-note {
   background: linear-gradient(145deg, rgba(44, 26, 62, 0.9), rgba(30, 18, 44, 0.9));
   border-color: rgba(216, 180, 254, 0.45);
   color: #f3e8ff;
+}
+
+/* === Mobile Dock Featured Center 🎀 ตู้สติ๊กเกอร์ + Rubii Tag Decorator Cards (v48) === */
+.dock a.dock-sticker-featured {
+  background: linear-gradient(135deg, #f472b6, #a855f7);
+  color: #ffffff;
+  font-weight: 800;
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
+  box-shadow: 0 6px 18px -4px rgba(168, 85, 247, 0.55), 0 0 0 2px rgba(244, 114, 182, 0.22);
+  transform: translateY(-4px);
+}
+.dock a.dock-sticker-featured .ic {
+  font-size: 22px;
+}
+.dock a.dock-sticker-featured[aria-current='page'] {
+  background: linear-gradient(135deg, #ec4899, #8b5cf6);
+  color: #ffffff;
+  box-shadow: 0 8px 22px -4px rgba(236, 72, 153, 0.65), 0 0 0 3px rgba(244, 114, 182, 0.34);
+  transform: translateY(-6px) scale(1.03);
+}
+[data-theme='dark'] .dock a.dock-sticker-featured {
+  border-color: rgba(245, 208, 254, 0.55);
+  box-shadow: 0 6px 20px -4px rgba(236, 72, 153, 0.58);
+}
+
+.ju-sb-dec-card {
+  display: grid;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(176, 128, 206, 0.32);
+}
+.ju-sb-dec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ju-sb-dec-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ju-sb-dec-name code {
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(168, 85, 247, 0.14);
+  color: #6b21a8;
+}
+.ju-sb-dec-html {
+  margin: 0;
+  padding: 7px 9px;
+  border-radius: 9px;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-all;
+  background: rgba(24, 16, 36, 0.06);
+  color: #3b1954;
+}
+.ju-sb-sub-note {
+  font-size: 11.5px;
+  color: var(--ink2);
+  margin: -2px 0 4px;
+}
+[data-theme='dark'] .ju-sb-dec-card {
+  background: rgba(34, 21, 48, 0.78);
+  border-color: rgba(196, 155, 235, 0.28);
+}
+[data-theme='dark'] .ju-sb-dec-name code {
+  background: rgba(216, 180, 254, 0.2);
+  color: #f5d0fe;
+}
+[data-theme='dark'] .ju-sb-dec-html {
+  background: rgba(12, 8, 20, 0.55);
+  color: #e9d5ff;
 }

@@ -9048,8 +9048,8 @@ export default function RubiiHubApp({
         <span className="basket-count">{basketSlugs.size}</span>
       </button>
 
-      {/* Mobile Bottom Dock (4 Buttons) */}
-      <nav className="dock" aria-label="แถบเมนูด้านล่างบนมือถือ 4 ปุ่ม">
+      {/* Mobile Bottom Dock (5 Buttons — Featured Center ตู้สติ๊กเกอร์) */}
+      <nav className="dock" aria-label="แถบเมนูด้านล่างบนมือถือ 5 ปุ่ม">
         <a
           href="#/"
           onClick={(e) => navigateTo('#/', e)}
@@ -9065,6 +9065,15 @@ export default function RubiiHubApp({
         >
           <span className="ic">✦</span>
           สร้างโค้ด
+        </a>
+        <a
+          href="#/sticker-box"
+          className="dock-sticker-featured"
+          onClick={(e) => navigateTo('#/sticker-box', e)}
+          aria-current={routeParts[0] === 'sticker-box' ? 'page' : undefined}
+        >
+          <span className="ic">🎀</span>
+          ตู้สติ๊กเกอร์
         </a>
         <a
           href="#/requests"

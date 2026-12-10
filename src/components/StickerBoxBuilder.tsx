@@ -8,7 +8,7 @@ export interface StickerModuleItem {
   defaultEmoji: string;
   sampleValue: string;
   promptRule: string;
-  kind: 'inline' | 'block' | 'bar';
+  kind: 'inline' | 'block' | 'thought' | 'bar';
   enabled: boolean;
   label: string;
   emoji: string;
@@ -57,8 +57,8 @@ const INITIAL_STICKERS: StickerModuleItem[] = [
     defaultLabel: 'ความคิดในใจ',
     defaultEmoji: '💭',
     sampleValue: 'ทำไมวันนี้เงียบผิดปกติ... หรือกำลังงอนฉันอยู่จริงๆ นะ',
-    promptRule: 'ความคิดในใจลึกๆ ของตัวละคร 1 ประโยคสั้นๆ',
-    kind: 'block',
+    promptRule: 'ความคิดในใจลึกๆ ของตัวละคร 1 ประโยคสั้นๆ (ไม่ต้องใส่เครื่องหมายคำพูด)',
+    kind: 'thought',
     enabled: true,
     label: 'ความคิดในใจ',
     emoji: '💭',
@@ -131,17 +131,17 @@ const SURFACE_THEMES: Array<{
     id: 'dark-glass',
     code: 'dg',
     label: '🌙 ดาร์กกลาส',
-    bg: 'linear-gradient(155deg, rgba(24,16,36,0.94), rgba(38,22,56,0.92))',
+    bg: 'linear-gradient(155deg, rgba(24,16,36,0.96), rgba(38,22,56,0.94))',
     cardBg: 'rgba(255,255,255,0.06)',
     ink: '#f9f2ff',
-    muted: 'rgba(235,216,255,0.72)',
+    muted: 'rgba(235,216,255,0.75)',
   },
   {
     id: 'pastel-cream',
     code: 'pc',
     label: '☁️ พาสเทลใส',
     bg: 'linear-gradient(155deg, #fff7fb, #f4ebff)',
-    cardBg: 'rgba(255,255,255,0.78)',
+    cardBg: 'rgba(255,255,255,0.82)',
     ink: '#351b49',
     muted: '#73508e',
   },
@@ -150,7 +150,7 @@ const SURFACE_THEMES: Array<{
     code: 'cn',
     label: '🖤 นีออนไซเบอร์',
     bg: 'linear-gradient(155deg, #090b16, #141028)',
-    cardBg: 'rgba(255,255,255,0.04)',
+    cardBg: 'rgba(255,255,255,0.05)',
     ink: '#eef6ff',
     muted: '#9db4d8',
   },
@@ -159,7 +159,7 @@ const SURFACE_THEMES: Array<{
     code: 'vp',
     label: '📜 กระดาษครีม',
     bg: 'linear-gradient(155deg, #fdf8ee, #f5ead6)',
-    cardBg: 'rgba(255,252,245,0.82)',
+    cardBg: 'rgba(255,252,245,0.86)',
     ink: '#3a2a1d',
     muted: '#7a604b',
   },
@@ -183,10 +183,6 @@ const MOTION_OPTIONS: Array<{ id: MotionKind; label: string }> = [
 
 const CORNER_DECO_OPTIONS = ['🎀', '✦', '🦋', '🍒', '🌙', '⚡', '🐾', ''];
 const EMOJI_QUICK_PICKS = ['🎀', '✨', '💭', '💗', '🌙', '📍', '📅', '🕒', '🦋', '🍒', '⚡', '🗝️', '🧸', '🖤', '🫧'];
-
-function escCssStr(s: string): string {
-  return s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, ' ');
-}
 
 function escapeHtml(t: string): string {
   return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -281,7 +277,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
           enabled: s.id === 'date' || s.id === 'time' || s.id === 'thought',
         }))
       );
-      onNotify('✨ ใช้สูตร "มินิมอลนิ่งสนิท" (แท็กแยกทีละอัน · ไม่ต้องใช้ Regex!)', 'ok');
+      onNotify('✨ ใช้สูตร "มินิมอลนิ่งสนิท" (แท็กตกแต่งล้วน · ไม่ต้องตั้ง Regex!)', 'ok');
     } else if (recipe === 'coquette') {
       setBoxTitle('DIARY · บันทึกความรู้สึก');
       setCornerEmoji('🎀');
@@ -320,185 +316,118 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     }
   };
 
-  // Generate Tag-First Output in Ju's exact 3-step order:
-  // 1. แท็กตกแต่ง (แยกทีละอันตามรหัสย่อเฉพาะหน้าตาโค้ด)
-  // 2. CSS ส่วนกลาง
-  // 3. Regex (เฉพาะเกจบาร์ % และกันแท็กหลุดกรณี Footer ยาวมาก)
+  // Generate exact Rubii AI Tag Decorator + Global CSS + Regex + System Prompt + Test Text
+  // following Ju's BM2 specification!
   const generated = useMemo(() => {
-    const boxTag = `${stylePrefix}-box`;
-    const tagOf = (s: StickerModuleItem) => `${stylePrefix}-${s.shortKey}`;
+    const p = stylePrefix;
+    const boxTagName = `${p}_box`;
+    const tagNameOf = (s: StickerModuleItem) => `${p}_${s.shortKey}`;
+    const barSticker = activeStickers.find((s) => s.kind === 'bar');
+    const tagStickers = activeStickers.filter((s) => s.kind !== 'bar');
 
+    // 1. แท็กตกแต่ง (Rubii Tag Decorators: underscore tag name + HTML replacement with $1)
+    const tagDecorators: Array<{
+      id: string;
+      tagName: string;
+      title: string;
+      replacement: string;
+    }> = [
+      {
+        id: 'box',
+        tagName: boxTagName,
+        title: 'กล่องครอบหลัก (Wrapper)',
+        replacement: `<div class="${p}-box"><div class="${p}-head"><span class="${p}-title">${escapeHtml(boxTitle)}</span>${
+          cornerEmoji ? `<span class="${p}-corner">${escapeHtml(cornerEmoji)}</span>` : ''
+        }</div><div class="${p}-body">$1</div></div>`,
+      },
+      ...tagStickers.map((s) => {
+        const tName = tagNameOf(s);
+        let replacement = '';
+        if (s.kind === 'inline') {
+          replacement = `<span class="${p}-pill"><span class="${p}-em">${escapeHtml(s.emoji)}</span> $1</span>`;
+        } else if (s.kind === 'thought') {
+          replacement = `<div class="${p}-thought"><div class="${p}-th-lbl">${escapeHtml(s.emoji)} ${escapeHtml(s.label)}</div><div class="${p}-th-txt">“$1”</div></div>`;
+        } else {
+          replacement = `<div class="${p}-row"><div class="${p}-lbl">${escapeHtml(s.emoji)} ${escapeHtml(s.label)}</div><div class="${p}-val">$1</div></div>`;
+        }
+        return {
+          id: s.id,
+          tagName: tName,
+          title: `${s.emoji} ${s.label}`,
+          replacement,
+        };
+      }),
+    ];
+
+    const allDecoratorsCopyText = `1. แท็กตกแต่ง (${tagDecorators.length} แท็ก — โครงสร้างหลัก)\n(ใช้กับ: ข้อความตัวละคร ทุกแท็ก)\n\n${tagDecorators
+      .map((d) => ` * ${d.tagName}\n${d.replacement}`)
+      .join('\n\n')}`;
+
+    // 2. CSS ส่วนกลาง (Global CSS with !important & Rubii br/p guards like BM2)
     const borderCss =
       borderKind === 'glow'
-        ? `border: 1.5px solid ${accentColor}; box-shadow: 0 0 18px ${accentColor}55, inset 0 0 10px ${secondaryColor}28;`
+        ? `border:1.5px solid ${accentColor} !important;box-shadow:0 0 18px ${accentColor}55,inset 0 0 10px ${secondaryColor}28 !important;`
         : borderKind === 'double'
-        ? `border: 3px double ${accentColor}; box-shadow: 0 10px 24px -10px ${accentColor}44;`
-        : `border: 1.8px ${borderKind} ${accentColor}; box-shadow: 0 10px 24px -12px ${accentColor}40;`;
+        ? `border:3px double ${accentColor} !important;box-shadow:0 10px 24px -10px ${accentColor}44 !important;`
+        : `border:1.8px ${borderKind} ${accentColor} !important;box-shadow:0 10px 24px -12px ${accentColor}40 !important;`;
 
     const motionKeyframes =
       motionKind === 'float'
-        ? `@keyframes juSbFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }`
+        ? `@keyframes ${p}-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}\n`
         : motionKind === 'jelly'
-        ? `@keyframes juSbJelly { 0%, 100% { transform: scale(1, 1); } 35% { transform: scale(1.03, 0.96); } 65% { transform: scale(0.98, 1.03); } }`
+        ? `@keyframes ${p}-jelly{0%,100%{transform:scale(1,1)}35%{transform:scale(1.06,0.94)}65%{transform:scale(0.96,1.05)}}\n`
         : motionKind === 'pulse'
-        ? `@keyframes juSbPulse { 0%, 100% { box-shadow: 0 0 10px ${accentColor}44; } 50% { box-shadow: 0 0 22px ${accentColor}99; } }`
+        ? `@keyframes ${p}-pulse{0%,100%{box-shadow:0 0 10px ${accentColor}44}50%{box-shadow:0 0 22px ${accentColor}99}}\n`
         : motionKind === 'flicker'
-        ? `@keyframes juSbFlicker { 0%, 100% { opacity: 1; } 48% { opacity: 0.96; } 50% { opacity: 0.78; } 52% { opacity: 1; } }`
+        ? `@keyframes ${p}-flicker{0%,100%{opacity:1}48%{opacity:0.96}50%{opacity:0.78}52%{opacity:1}}\n`
         : '';
 
     const cardAnimRule =
       motionKind === 'float'
-        ? `animation: juSbFloat ${motionSpeed}s ease-in-out infinite;`
+        ? `animation:${p}-float ${motionSpeed}s ease-in-out infinite !important;`
         : motionKind === 'pulse'
-        ? `animation: juSbPulse ${motionSpeed}s ease-in-out infinite;`
+        ? `animation:${p}-pulse ${motionSpeed}s ease-in-out infinite !important;`
         : motionKind === 'flicker'
-        ? `animation: juSbFlicker ${motionSpeed}s linear infinite;`
+        ? `animation:${p}-flicker ${motionSpeed}s linear infinite !important;`
         : '';
 
     const emAnimRule =
       motionKind === 'jelly'
-        ? `display: inline-block; animation: juSbJelly ${motionSpeed}s ease-in-out infinite;`
-        : 'display: inline-block;';
+        ? `display:inline-block !important;animation:${p}-jelly ${motionSpeed}s ease-in-out infinite !important;`
+        : 'display:inline-block !important;';
 
-    const fontImport = fontPair.googleFontsUrl ? `@import url('${fontPair.googleFontsUrl}');\n\n` : '';
-    const bodyFontRule = fontPair.bodyFont ? `font-family: ${fontPair.bodyFont};` : '';
-    const headFontRule = fontPair.displayFont ? `font-family: ${fontPair.displayFont};` : '';
+    const fontImport = fontPair.googleFontsUrl ? `@import url('${fontPair.googleFontsUrl}');\n` : '';
+    const bodyFontRule = fontPair.bodyFont ? `font-family:${fontPair.bodyFont} !important;` : `font-family:'Kanit',Tahoma,sans-serif !important;`;
+    const headFontRule = fontPair.displayFont ? `font-family:${fontPair.displayFont} !important;` : bodyFontRule;
 
-    // 1. Individual Tag Decorator cards (แยกทีละอัน!)
-    const individualTags = activeStickers.map((s) => {
-      const tName = tagOf(s);
-      return {
-        id: s.id,
-        tagName: tName,
-        label: s.label,
-        emoji: s.emoji,
-        kind: s.kind,
-        snippet: `<${tName}>${s.label}</${tName}>`,
-        promptLine: `- <${tName}>${s.label}</${tName}> : ${s.promptRule}`,
-      };
-    });
-
-    const fullTagPrompt = `ใส่กล่องสถานะนี้ในทุกข้อความของตัวละคร โดยแยกแต่ละแท็กให้ครบและปิดแท็กทุกอัน:
-<${boxTag}>
-${individualTags.map((t) => t.snippet).join('\n')}
-</${boxTag}>
-กติกาแต่ละแท็ก:
-${individualTags.map((t) => t.promptLine).join('\n')}`;
-
-    // 2. Global CSS targeting each unique short-code tag
-    const inlineTags = activeStickers.filter((s) => s.kind === 'inline');
-    const blockTags = activeStickers.filter((s) => s.kind === 'block');
-    const barSticker = activeStickers.find((s) => s.kind === 'bar');
-
-    const inlineTagCss = inlineTags
-      .map(
-        (s) => `${tagOf(s)} {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin: 0 6px 6px 0;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 700;
-  background: ${accentColor}22;
-  border: 1px solid ${accentColor}55;
-  color: ${surface.ink};
-}
-${tagOf(s)}::before {
-  content: "${escCssStr(s.emoji)} ";
-  ${emAnimRule}
-}`
-      )
-      .join('\n');
-
-    const blockTagCss = blockTags
-      .map(
-        (s) => `${tagOf(s)} {
-  display: block;
-  margin-top: 7px;
-  padding: 8px 10px;
-  border-radius: ${Math.max(8, borderRadius - 6)}px;
-  background: ${surface.cardBg};
-  border: 1px solid ${secondaryColor}33;
-  font-size: 13px;
-  line-height: 1.48;
-  color: ${surface.ink};
-}
-${tagOf(s)}::before {
-  content: "${escCssStr(`${s.emoji} ${s.label}`)}";
-  display: block;
-  font-size: 11px;
-  font-weight: 700;
-  color: ${surface.muted};
-  margin-bottom: 3px;
-}`
-      )
-      .join('\n');
-
-    const barCss = barSticker
-      ? `.${stylePrefix}-bar-row {
-  margin-top: 7px;
-  padding: 8px 10px;
-  border-radius: ${Math.max(8, borderRadius - 6)}px;
-  background: ${surface.cardBg};
-  border: 1px solid ${secondaryColor}33;
-  display: grid;
-  gap: 3px;
-}
-.${stylePrefix}-bar-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.${stylePrefix}-lbl { font-size: 11px; font-weight: 700; color: ${surface.muted}; display: inline-flex; align-items: center; gap: 4px; }
-.${stylePrefix}-pct { font-size: 11.5px; font-weight: 800; color: ${accentColor}; }
-.${stylePrefix}-track { width: 100%; height: 8px; border-radius: 999px; background: ${secondaryColor}2b; overflow: hidden; margin-top: 3px; }
-.${stylePrefix}-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, ${accentColor}, ${secondaryColor}); transition: width 0.35s ease; }`
+    const barCssBlock = barSticker
+      ? `.${p}-stat{flex:1 0 100% !important;width:100% !important;padding:8px 10px !important;border-radius:${Math.max(8, borderRadius - 6)}px !important;background:${surface.cardBg} !important;border:1px solid ${secondaryColor}38 !important;box-sizing:border-box !important;}
+.${p}-bar-head{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:6px !important;margin-bottom:5px !important;}
+.${p}-pct{font-size:11.5px !important;font-weight:800 !important;color:${accentColor} !important;-webkit-text-fill-color:${accentColor} !important;}
+.${p}-bar-bg{width:100% !important;height:8px !important;border-radius:999px !important;background:${secondaryColor}2b !important;overflow:hidden !important;}
+.${p}-bar-fill{height:100% !important;border-radius:999px !important;background:linear-gradient(90deg,${accentColor},${secondaryColor}) !important;transition:width 0.35s ease !important;}\n`
       : '';
 
-    const globalCss = `${fontImport}/* 🎀 Immajuju Sticker Box · รหัสสไตล์ [${stylePrefix.toUpperCase()}] */
-${motionKeyframes}
-${boxTag} {
-  position: relative;
-  display: block;
-  margin: 10px auto;
-  padding: 13px 14px;
-  max-width: 100%;
-  border-radius: ${borderRadius}px;
-  background: ${surface.bg};
-  color: ${surface.ink};
-  ${borderCss}
-  ${bodyFontRule}
-  ${cardAnimRule}
-  box-sizing: border-box;
-}
-${boxTag}::before {
-  content: "${escCssStr(boxTitle)}";
-  display: block;
-  font-size: 13.5px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  color: ${accentColor};
-  padding-bottom: 7px;
-  margin-bottom: 8px;
-  border-bottom: 1px dashed ${accentColor}55;
-  ${headFontRule}
-}
-${
-  cornerEmoji
-    ? `${boxTag}::after {
-  content: "${escCssStr(cornerEmoji)}";
-  position: absolute;
-  top: -10px;
-  right: 12px;
-  font-size: 18px;
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.25));
-  ${emAnimRule}
-}`
-    : ''
-}
-${inlineTagCss}
-${blockTagCss}
-${barCss}`;
+    const globalCss = `${fontImport}/* 🎀 Immajuju Sticker Box · รหัสสไตล์ [${p.toUpperCase()}] */
+.${p}-box{display:flex !important;flex-direction:column !important;width:100% !important;max-width:520px !important;margin:12px auto !important;padding:13px 14px !important;box-sizing:border-box !important;border-radius:${borderRadius}px !important;background:${surface.bg} !important;color:${surface.ink} !important;-webkit-text-fill-color:${surface.ink} !important;${borderCss}${bodyFontRule}${cardAnimRule}}
+.${p}-box br{display:none !important;}
+.${p}-box p{margin:0 !important;padding:0 !important;display:inline !important;}
+.${p}-ghost{font-size:1px !important;line-height:1px !important;color:transparent !important;-webkit-text-fill-color:transparent !important;user-select:none !important;}
+.${p}-head{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:8px !important;padding-bottom:8px !important;margin-bottom:9px !important;border-bottom:1px dashed ${accentColor}55 !important;}
+.${p}-title{font-size:13.5px !important;font-weight:800 !important;letter-spacing:0.02em !important;color:${accentColor} !important;-webkit-text-fill-color:${accentColor} !important;${headFontRule}}
+.${p}-corner{font-size:17px !important;line-height:1 !important;filter:drop-shadow(0 2px 5px rgba(0,0,0,0.22)) !important;${emAnimRule}}
+.${p}-body{display:flex !important;flex-wrap:wrap !important;align-items:stretch !important;gap:7px !important;width:100% !important;box-sizing:border-box !important;}
+.${p}-pill{display:inline-flex !important;align-items:center !important;gap:5px !important;padding:4px 10px !important;border-radius:999px !important;font-size:11.5px !important;font-weight:700 !important;background:${accentColor}22 !important;border:1px solid ${accentColor}55 !important;color:${surface.ink} !important;-webkit-text-fill-color:${surface.ink} !important;box-sizing:border-box !important;}
+.${p}-em{${emAnimRule}}
+.${p}-row{flex:1 0 100% !important;width:100% !important;padding:8px 10px !important;border-radius:${Math.max(8, borderRadius - 6)}px !important;background:${surface.cardBg} !important;border:1px solid ${secondaryColor}35 !important;box-sizing:border-box !important;}
+.${p}-lbl{display:block !important;font-size:11px !important;font-weight:700 !important;color:${surface.muted} !important;-webkit-text-fill-color:${surface.muted} !important;margin-bottom:2px !important;}
+.${p}-val{display:block !important;font-size:13px !important;line-height:1.45 !important;color:${surface.ink} !important;-webkit-text-fill-color:${surface.ink} !important;}
+.${p}-thought{flex:1 0 100% !important;width:100% !important;padding:9px 11px !important;border-radius:${Math.max(8, borderRadius - 6)}px !important;background:${surface.cardBg} !important;border-left:3px solid ${accentColor} !important;border-top:1px solid ${secondaryColor}28 !important;border-right:1px solid ${secondaryColor}28 !important;border-bottom:1px solid ${secondaryColor}28 !important;box-sizing:border-box !important;}
+.${p}-th-lbl{display:block !important;font-size:10.5px !important;font-weight:700 !important;letter-spacing:0.04em !important;color:${accentColor} !important;-webkit-text-fill-color:${accentColor} !important;margin-bottom:3px !important;}
+.${p}-th-txt{display:block !important;font-size:13px !important;font-style:italic !important;line-height:1.5 !important;color:${surface.ink} !important;-webkit-text-fill-color:${surface.ink} !important;}
+${barCssBlock}${motionKeyframes}`.trim();
 
-    // 3. Optional Regex Rules (เฉพาะเกจบาร์ % และกันแท็กหลุดกรณี Footer ยาวมาก)
+    // 3. Regex เสริม (เรียงตามลำดับ — เฉพาะเกจบาร์และกันแท็กหลุด Footer ยาว)
     const regexRules: Array<{
       id: string;
       name: string;
@@ -508,38 +437,79 @@ ${barCss}`;
     }> = [];
 
     if (barSticker) {
-      const bTag = tagOf(barSticker);
       regexRules.push({
         id: 'gauge-bar',
-        name: `เกจบาร์ · ${barSticker.label} (${bTag})`,
-        purpose: 'แปลงตัวเลข 0–100 เป็นหลอดเปอร์เซ็นต์แบบแยกอิสระ (ไม่กระทบแท็กอื่น)',
-        expression: `/<${bTag}>\\s*(\\d{1,3})\\s*%?\\s*<\\/${bTag}>/g`,
-        replacement: `<div class="${stylePrefix}-bar-row"><div class="${stylePrefix}-bar-head"><span class="${stylePrefix}-lbl">${escapeHtml(barSticker.emoji)} ${escapeHtml(barSticker.label)}</span><span class="${stylePrefix}-pct">$1%</span></div><div class="${stylePrefix}-track"><div class="${stylePrefix}-fill" style="width:$1%"></div></div></div>`,
+        name: `${p}-bar`,
+        purpose: `แปลงโค้ดสั้น [${p}_bar:ชื่อ|ค่า] เป็นหลอดเกจเปอร์เซ็นต์ (ไม่กระทบแท็กอื่น)`,
+        expression: `/\\[${p}_bar:([^\\[\\]<>&|\\r\\n]+)\\|(\\d{1,3})\\]/g`,
+        replacement: `<div class="${p}-stat"><div class="${p}-bar-head"><span class="${p}-lbl">${escapeHtml(barSticker.emoji)} $1</span><span class="${p}-pct">$2%</span></div><div class="${p}-bar-bg"><div class="${p}-bar-fill" style="width:$2%;"><span class="${p}-ghost">·</span></div></div></div>`,
       });
     }
 
     if (enableFooterGuardRegex) {
-      const tagUnion = [boxTag, ...activeStickers.map((s) => tagOf(s))].join('|');
       regexRules.push({
-        id: 'footer-guard',
-        name: `กันแท็กหลุด Footer ยาว (${stylePrefix})`,
-        purpose: 'เก็บกวาดแท็กเปิด/ปิดที่บอทพิมพ์ขาดหรือค้างท้ายประโยคในโมเดลราคาถูก',
-        expression: `/<\\/?(?:${tagUnion})(?=\\s|$)/g`,
+        id: 'footer-cleanup',
+        name: `${p}-cleanup (วางล่างสุด)`,
+        purpose: 'เก็บกวาดแท็กหรือโค้ดสั้นที่หลุด/ค้างท้ายข้อความ (เหมาะกับ Footer ยาวหรือโมเดลราคาถูก)',
+        expression: `/\\[\\/?${p}_[a-z0-9_]+(?::[^\\[\\]\\r\\n<>]*)?\\]/g`,
         replacement: '',
       });
     }
 
-    // Live preview HTML using the exact same Tag-First structure
-    const previewInnerTags = activeStickers
+    // 4. พรอมต์ที่ใช้คู่กัน (System Prompt — BM2 style)
+    const promptExampleLines = activeStickers.map((s) => {
+      if (s.kind === 'bar') {
+        return `[${p}_bar:${s.label}|${s.sampleValue}]`;
+      }
+      const tName = tagNameOf(s);
+      return `<${tName}>${s.sampleValue}</${tName}>`;
+    });
+
+    const promptRuleLines = activeStickers.map((s) => {
+      if (s.kind === 'bar') {
+        return `- [${p}_bar:${s.label}|ตัวเลข] : ${s.promptRule}`;
+      }
+      const tName = tagNameOf(s);
+      return `- <${tName}>...</${tName}> : ${s.promptRule}`;
+    });
+
+    const systemPrompt = `1. ลำดับการตอบกลับ
+- ส่งกล่องสถานะ <${boxTagName}>...</${boxTagName}> ไว้บนสุด (หรือท้ายสุด) ของทุกข้อความตัวละครเสมอ
+
+2. วิธีเขียนข้อมูลและข้อบังคับ
+${promptRuleLines.join('\n')}
+
+3. รูปแบบจริงที่ต้องส่งทุกครั้ง (ห้ามเปลี่ยนชื่อแท็ก)
+<${boxTagName}>
+${promptExampleLines.join('\n')}
+</${boxTagName}>
+
+4. กฎเหล็ก
+- ห้ามพิมพ์โค้ด HTML เช่น <div> หรือ <span> ออกมาเอง ให้ใช้เฉพาะแท็กตกแต่งข้างต้นเท่านั้น
+- ปิดแท็กทุกอันให้ครบทุกครั้งเพื่อไม่ให้กล่องสถานะเพี้ยน`;
+
+    // 5. ข้อความเทสต์ (Test Text — ready to paste into Rubii AI)
+    const testText = `<${boxTagName}>
+${promptExampleLines.join('\n')}
+</${boxTagName}>
+
+“ยืนนิ่งทำไมตรงนั้นล่ะครับ... เข้ามาใกล้ๆ สิ เดี๋ยวเปียกฝนหมดนะ”`;
+
+    // Live Preview rendering using the EXACT same Tag Decorators + Regex + Global CSS!
+    const previewBodyHtml = activeStickers
       .map((s) => {
-        if (s.kind === 'bar' && regexRules[0]) {
+        if (s.kind === 'bar' && barSticker) {
           const pct = Math.min(100, Math.max(0, Number(s.sampleValue) || 75));
-          return regexRules[0].replacement.split('$1').join(String(pct));
+          return `<div class="${p}-stat"><div class="${p}-bar-head"><span class="${p}-lbl">${escapeHtml(s.emoji)} ${escapeHtml(s.label)}</span><span class="${p}-pct">${pct}%</span></div><div class="${p}-bar-bg"><div class="${p}-bar-fill" style="width:${pct}%;"><span class="${p}-ghost">·</span></div></div></div>`;
         }
-        const t = tagOf(s);
-        return `<${t}>${escapeHtml(s.sampleValue)}</${t}>`;
+        const dec = tagDecorators.find((d) => d.id === s.id);
+        if (!dec) return '';
+        return dec.replacement.replace('$1', escapeHtml(s.sampleValue));
       })
       .join('');
+
+    const boxDecorator = tagDecorators[0];
+    const renderedBoxHtml = boxDecorator.replacement.replace('$1', previewBodyHtml);
 
     const previewSrcDoc = `<!DOCTYPE html>
 <html lang="th">
@@ -547,12 +517,12 @@ ${barCss}`;
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <style>
-  body { margin: 0; padding: 16px 14px; background: ${surfaceId === 'pastel-cream' || surfaceId === 'vintage-paper' ? '#faf5ff' : '#120d1d'}; min-height: 100vh; box-sizing: border-box; font-family: 'IBM Plex Sans Thai', system-ui, sans-serif; }
+  body { margin: 0; padding: 14px 12px; background: ${surfaceId === 'pastel-cream' || surfaceId === 'vintage-paper' ? '#faf5ff' : '#120d1d'}; min-height: 100vh; box-sizing: border-box; font-family: 'IBM Plex Sans Thai', system-ui, sans-serif; }
   ${globalCss}
 </style>
 </head>
 <body>
-  <${boxTag}>${previewInnerTags}</${boxTag}>
+  ${renderedBoxHtml}
   <div style="margin-top:12px;padding:10px 12px;border-radius:14px;background:${surfaceId === 'pastel-cream' || surfaceId === 'vintage-paper' ? 'rgba(139,92,246,0.08)' : 'rgba(255,255,255,0.05)'};color:${surfaceId === 'pastel-cream' || surfaceId === 'vintage-paper' ? '#4a2160' : '#d8c8eb'};font-size:12.5px;line-height:1.55;">
     “ยืนนิ่งทำไมตรงนั้นล่ะครับ... เข้ามาใกล้ๆ สิ เดี๋ยวเปียกฝนหมดนะ”
   </div>
@@ -560,11 +530,13 @@ ${barCss}`;
 </html>`;
 
     return {
-      boxTag,
-      individualTags,
-      fullTagPrompt,
+      boxTagName,
+      tagDecorators,
+      allDecoratorsCopyText,
       globalCss,
       regexRules,
+      systemPrompt,
+      testText,
       previewSrcDoc,
     };
   }, [
@@ -599,12 +571,12 @@ ${barCss}`;
     <div className="ju-sb-page">
       <div className="ju-sb-hero glass pearl lace">
         <div>
-          <span className="badge admin">🎀 EXCLUSIVE BY IMMAJUJU · TAG-FIRST STICKER BOX</span>
+          <span className="badge admin">🎀 EXCLUSIVE BY IMMAJUJU · RUBII TAG DECORATOR STUDIO</span>
           <h1 className="cute" style={{ margin: '6px 0 4px', fontSize: '26px' }}>
             🎀 ตู้สติ๊กเกอร์ — ประกอบโค้ดสถานะสายแท็กทีละชิ้น
           </h1>
           <p className="muted" style={{ margin: 0, fontSize: '13.5px' }}>
-            กระจายแท็กตกแต่งแยกทีละอันตามรหัสย่อเฉพาะหน้าตาโค้ด (<code>{stylePrefix}-*</code>) ปรับสี เส้นกรอบ ฟอนต์ อิโมจิ และแอนิเมชันได้อิสระ เสถียรไม่พังยกกล่อง
+            สร้างชุด <b>แท็กตกแต่ง (<code>{stylePrefix}_*</code>) + Global CSS + Regex เสริม + พรอมต์ + ข้อความเทสต์</b> พร้อมวางลง Rubii AI ทีละช่องได้ทันที
           </p>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -629,7 +601,7 @@ ${barCss}`;
           <section className="glass ju-sb-panel">
             <h2 className="cute ju-sb-sec-title">1. เลือกสติ๊กเกอร์ที่จะแปะลงกล่อง ({activeStickers.length} ชิ้น)</h2>
             <p className="muted small" style={{ margin: '0 0 10px' }}>
-              ติ๊กเปิดเฉพาะช่องที่อยากใช้ เปลี่ยนอิโมจิตกแต่งได้อิสระ โดยแท็กแต่ละอันจะได้รหัสย่อเฉพาะสไตล์ <code>{stylePrefix}-*</code>
+              ติ๊กเปิดเฉพาะช่องที่อยากใช้ เปลี่ยนอิโมจิและหัวข้อได้อิสระ โดยแท็กแต่ละอันจะได้ชื่อเฉพาะสไตล์ <code>{stylePrefix}_*</code>
             </p>
 
             <div className="ju-sb-sticker-list">
@@ -644,8 +616,12 @@ ${barCss}`;
                       />
                       <span className="ju-sb-sticker-em">{st.emoji}</span>
                       <b>{st.label}</b>
-                      <code className="ju-sb-tag-chip">&lt;{stylePrefix}-{st.shortKey}&gt;</code>
-                      {st.kind === 'bar' && <span className="ju-sb-kind-pill">เกจบาร์ Regex</span>}
+                      <code className="ju-sb-tag-chip">
+                        {st.kind === 'bar'
+                          ? `[${stylePrefix}_bar:ชื่อ|ค่า]`
+                          : `${stylePrefix}_${st.shortKey}`}
+                      </code>
+                      {st.kind === 'bar' && <span className="ju-sb-kind-pill">Regex เกจบาร์</span>}
                     </label>
                     <div style={{ display: 'flex', gap: '4px' }}>
                       <button
@@ -847,7 +823,7 @@ ${barCss}`;
                   checked={enableFooterGuardRegex}
                   onChange={(e) => setEnableFooterGuardRegex(e.target.checked)}
                 />
-                <span>🛡️ เพิ่มกฎ Regex กันแท็กหลุด (เปิดเฉพาะกรณีทำ Footer ยาวมากๆ)</span>
+                <span>🛡️ เพิ่มกฎ Regex กันแท็กหลุด ({stylePrefix}-cleanup · สำหรับ Footer ยาวมากๆ)</span>
               </label>
 
               <div className="ju-sb-field">
@@ -871,7 +847,7 @@ ${barCss}`;
           </section>
         </div>
 
-        {/* RIGHT: LIVE PREVIEW + 2 INSTALL METHODS + JU'S 3-STEP ORDER */}
+        {/* RIGHT: LIVE PREVIEW + 2 INSTALL METHODS + EXACT RUBII 5-SECTION FORMAT */}
         <div className="ju-sb-preview-col">
           <section className="glass ju-sb-panel ju-sb-sticky">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
@@ -879,7 +855,7 @@ ${barCss}`;
                 👀 พรีวิวสดในแชต Rubii
               </h2>
               <span className="badge" style={{ fontSize: '11px' }}>
-                รหัสย่อชุดนี้: {stylePrefix}
+                รหัสชุดนี้: {stylePrefix.toUpperCase()}
               </span>
             </div>
 
@@ -921,7 +897,7 @@ ${barCss}`;
                   <b>นำออกเป็นไฟล์ `.json` ฉบับที่แต่งแล้วเพื่ออัปโหลดทีเดียวใน Rubii</b>
                 </div>
                 <p className="muted small" style={{ margin: '0 0 10px', lineHeight: 1.55 }}>
-                  เตรียมเมนูไว้รองรับเรียบร้อยแล้วครับ! ในเฟสถัดไป (หลังเทสตู้สติ๊กเกอร์ผ่าน) ปุ่มนี้จะแพ็คทั้ง <b>แท็กตกแต่ง ({generated.individualTags.length} แท็ก) + CSS ส่วนกลาง + กฎ Regex ({generated.regexRules.length} กฎ)</b> เป็นไฟล์ `.json` ฉบับปรับแต่งแล้วให้กด Import ทีเดียวจบใน Rubii
+                  เตรียมเมนูไว้รองรับเรียบร้อยแล้วครับ! ในเฟสถัดไป (หลังเทสตู้สติ๊กเกอร์ผ่าน) ปุ่มนี้จะแพ็คทั้ง <b>แท็กตกแต่ง ({generated.tagDecorators.length} แท็ก) + Global CSS + กฎ Regex ({generated.regexRules.length} กฎ)</b> เป็นไฟล์ `.json` ฉบับปรับแต่งแล้วให้กด Import ทีเดียวจบใน Rubii
                 </p>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                   <button
@@ -943,62 +919,63 @@ ${barCss}`;
               </div>
             ) : (
               <div style={{ display: 'grid', gap: '12px', marginTop: '10px' }}>
-                {/* STEP 1: แท็กตกแต่ง (แยกทีละอัน!) */}
+                {/* 1. แท็กตกแต่ง (โครงสร้างหลัก — ชื่อแท็ก + โค้ดแทนที่ HTML $1) */}
                 <div className="ju-sb-code-block">
                   <div className="ju-sb-code-head">
-                    <b>1 · แท็กตกแต่ง (แยกทีละอัน · รหัสย่อ {stylePrefix})</b>
+                    <b>1. แท็กตกแต่ง ({generated.tagDecorators.length} แท็ก — โครงสร้างหลัก)</b>
                     <button
                       type="button"
                       className="btn-glass sm"
-                      onClick={() => void copyText('prompt', generated.fullTagPrompt, 'ชุดแท็กทั้งหมด + Prompt')}
+                      onClick={() =>
+                        void copyText('all-dec', generated.allDecoratorsCopyText, 'โพยแท็กตกแต่งทั้งหมด')
+                      }
                     >
-                      {copiedKey === 'prompt' ? '✓ คัดลอกชุดแท็กแล้ว' : '📋 คัดลอกรวม + Prompt'}
+                      {copiedKey === 'all-dec' ? '✓ คัดลอกแล้ว' : '📋 ก็อปโพยแท็กทั้งหมด'}
                     </button>
                   </div>
+                  <div className="ju-sb-sub-note">(ใช้กับ: ข้อความตัวละคร ทุกแท็ก)</div>
 
                   <div className="ju-sb-tag-grid">
-                    <div className="ju-sb-tag-card">
-                      <div>
-                        <small className="muted">กล่องครอบหลัก</small>
-                        <code>{`<${generated.boxTag}>...</${generated.boxTag}>`}</code>
-                      </div>
-                      <button
-                        type="button"
-                        className="btn-glass sm"
-                        style={{ padding: '3px 9px', fontSize: '11px' }}
-                        onClick={() =>
-                          void copyText('box-tag', `<${generated.boxTag}>\n\n</${generated.boxTag}>`, 'แท็กกล่องครอบ')
-                        }
-                      >
-                        {copiedKey === 'box-tag' ? '✓' : 'ก็อป'}
-                      </button>
-                    </div>
-
-                    {generated.individualTags.map((tg) => (
-                      <div key={tg.id} className="ju-sb-tag-card">
-                        <div>
-                          <small className="muted">
-                            {tg.emoji} {tg.label}
-                          </small>
-                          <code>{tg.snippet}</code>
+                    {generated.tagDecorators.map((dec) => (
+                      <div key={dec.id} className="ju-sb-dec-card">
+                        <div className="ju-sb-dec-head">
+                          <div className="ju-sb-dec-name">
+                            <code>{dec.tagName}</code>
+                            <small className="muted">{dec.title}</small>
+                          </div>
+                          <div style={{ display: 'flex', gap: '5px' }}>
+                            <button
+                              type="button"
+                              className="btn-glass sm"
+                              style={{ padding: '3px 8px', fontSize: '11px' }}
+                              onClick={() =>
+                                void copyText(`tname-${dec.id}`, dec.tagName, `ชื่อแท็ก ${dec.tagName}`)
+                              }
+                            >
+                              {copiedKey === `tname-${dec.id}` ? '✓ ชื่อแท็ก' : 'ก็อปชื่อแท็ก'}
+                            </button>
+                            <button
+                              type="button"
+                              className="btn-glass sm"
+                              style={{ padding: '3px 8px', fontSize: '11px' }}
+                              onClick={() =>
+                                void copyText(`trep-${dec.id}`, dec.replacement, `โค้ดแทนที่ ${dec.tagName}`)
+                              }
+                            >
+                              {copiedKey === `trep-${dec.id}` ? '✓ โค้ดแทนที่' : 'ก็อปโค้ดแทนที่'}
+                            </button>
+                          </div>
                         </div>
-                        <button
-                          type="button"
-                          className="btn-glass sm"
-                          style={{ padding: '3px 9px', fontSize: '11px' }}
-                          onClick={() => void copyText(`tg-${tg.id}`, tg.snippet, `แท็ก ${tg.label}`)}
-                        >
-                          {copiedKey === `tg-${tg.id}` ? '✓' : 'ก็อป'}
-                        </button>
+                        <pre className="ju-sb-dec-html">{dec.replacement}</pre>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                {/* STEP 2: CSS ส่วนกลาง */}
+                {/* 2. CSS ส่วนกลาง (Global CSS) */}
                 <div className="ju-sb-code-block">
                   <div className="ju-sb-code-head">
-                    <b>2 · CSS ส่วนกลาง (Global CSS)</b>
+                    <b>2. CSS ส่วนกลาง (Global CSS)</b>
                     <button
                       type="button"
                       className="btn-glass sm"
@@ -1010,15 +987,18 @@ ${barCss}`;
                   <pre className="ju-sb-pre">{generated.globalCss}</pre>
                 </div>
 
-                {/* STEP 3: Regex (เฉพาะเกจบาร์ % และกันแท็กหลุดกรณี Footer ยาวมาก) */}
+                {/* 3. Regex เสริม (เรียงตามลำดับ) */}
                 <div className="ju-sb-code-block">
                   <div className="ju-sb-code-head">
-                    <b>3 · กฎ Regex (เกจบาร์ % / กันแท็กหลุด Footer ยาว)</b>
+                    <b>3. Regex เสริม (เรียงตามลำดับ)</b>
+                  </div>
+                  <div className="ju-sb-sub-note">
+                    (ใช้กับ: ข้อความตัวละคร · ค้นหาใน: เนื้อหาต้นฉบับรวมแท็กHTML ทุกกฎ)
                   </div>
 
                   {generated.regexRules.length === 0 ? (
                     <div className="ju-sb-no-regex-pill">
-                      ✨ ชุดนี้ <b>ไม่ต้องตั้งกฎ Regex เลย!</b> เพราะใช้แท็กตกแต่ง + CSS ล้วน แค่วางขั้นที่ 1 และ 2 ก็ใช้งานได้ทันที
+                      ✨ ชุดนี้ <b>ไม่ต้องตั้งกฎ Regex เลย!</b> เพราะใช้แท็กตกแต่ง + CSS ส่วนกลางล้วน แค่วางข้อ 1 และ 2 ก็ใช้งานได้ทันที
                     </div>
                   ) : (
                     <div style={{ display: 'grid', gap: '8px' }}>
@@ -1026,7 +1006,7 @@ ${barCss}`;
                         <div key={rule.id} className="ju-sb-regex-card">
                           <div className="ju-sb-code-head">
                             <span style={{ fontSize: '11.5px', fontWeight: 700 }}>
-                              ⚙️ {rule.name}
+                              ⚙️ ชื่อกฎ: <code>{rule.name}</code>
                             </span>
                             <div style={{ display: 'flex', gap: '5px' }}>
                               <button
@@ -1034,31 +1014,61 @@ ${barCss}`;
                                 className="btn-glass sm"
                                 style={{ padding: '3px 8px', fontSize: '11px' }}
                                 onClick={() =>
-                                  void copyText(`re-exp-${rule.id}`, rule.expression, `Expression (${rule.name})`)
+                                  void copyText(`re-exp-${rule.id}`, rule.expression, `นิพจน์ (${rule.name})`)
                                 }
                               >
-                                {copiedKey === `re-exp-${rule.id}` ? '✓ Exp' : 'ก็อป Expression'}
+                                {copiedKey === `re-exp-${rule.id}` ? '✓ นิพจน์' : 'ก็อปนิพจน์'}
                               </button>
                               <button
                                 type="button"
                                 className="btn-glass sm"
                                 style={{ padding: '3px 8px', fontSize: '11px' }}
                                 onClick={() =>
-                                  void copyText(`re-rep-${rule.id}`, rule.replacement, `Replacement (${rule.name})`)
+                                  void copyText(`re-rep-${rule.id}`, rule.replacement, `ข้อความแทนที่ (${rule.name})`)
                                 }
                               >
-                                {copiedKey === `re-rep-${rule.id}` ? '✓ Rep' : 'ก็อป Replacement'}
+                                {copiedKey === `re-rep-${rule.id}` ? '✓ แทนที่' : 'ก็อปแทนที่'}
                               </button>
                             </div>
                           </div>
                           <small className="muted" style={{ fontSize: '11px' }}>
                             {rule.purpose}
                           </small>
-                          <pre className="ju-sb-pre">{`Expression:\n${rule.expression}\n\nReplacement:\n${rule.replacement || '(เว้นว่างเพื่อลบแท็กค้าง)'}`}</pre>
+                          <pre className="ju-sb-pre">{`นิพจน์:\n${rule.expression}\n\nข้อความแทนที่:\n${rule.replacement || '(ปล่อยว่างไว้)'}`}</pre>
                         </div>
                       ))}
                     </div>
                   )}
+                </div>
+
+                {/* 4. พรอมต์ที่ใช้คู่กัน (System Prompt) */}
+                <div className="ju-sb-code-block">
+                  <div className="ju-sb-code-head">
+                    <b>4. พรอมต์ที่ใช้คู่กัน (System Prompt)</b>
+                    <button
+                      type="button"
+                      className="btn-glass sm"
+                      onClick={() => void copyText('prompt', generated.systemPrompt, 'พรอมต์ที่ใช้คู่กัน')}
+                    >
+                      {copiedKey === 'prompt' ? '✓ คัดลอกพรอมต์แล้ว' : '📋 คัดลอกพรอมต์'}
+                    </button>
+                  </div>
+                  <pre className="ju-sb-pre">{generated.systemPrompt}</pre>
+                </div>
+
+                {/* 5. ข้อความเทสต์ (Test Text) */}
+                <div className="ju-sb-code-block">
+                  <div className="ju-sb-code-head">
+                    <b>5. ข้อความเทสต์ (Test Text)</b>
+                    <button
+                      type="button"
+                      className="btn-glass sm"
+                      onClick={() => void copyText('test', generated.testText, 'ข้อความเทสต์')}
+                    >
+                      {copiedKey === 'test' ? '✓ คัดลอกเทสต์แล้ว' : '📋 คัดลอกข้อความเทสต์'}
+                    </button>
+                  </div>
+                  <pre className="ju-sb-pre">{generated.testText}</pre>
                 </div>
               </div>
             )}
