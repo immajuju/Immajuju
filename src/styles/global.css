@@ -4732,3 +4732,66 @@ body[data-theme="dark"] .req-sample-note {
   background: rgba(34, 22, 46, 0.82);
   border-color: rgba(242, 181, 206, 0.35);
 }
+
+/* === Immajuju Card Prep Summary & Raw Info Parser (v36) === */
+.ju-prep-summary-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.ju-prep-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4a2160;
+  background: rgba(242, 181, 206, 0.22);
+  border: 1px solid rgba(155, 108, 175, 0.25);
+}
+.ju-prep-box {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(245, 236, 252, 0.7);
+  border: 1px solid rgba(155, 108, 175, 0.25);
+}
+.ju-prep-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #4a2160;
+  margin-bottom: 6px;
+}
+.ju-prep-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: 12.5px;
+  color: #3d1d4d;
+  line-height: 1.5;
+}
+.ju-raw-box {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px dashed rgba(155, 108, 175, 0.38);
+}
+[data-theme='dark'] .ju-prep-chip {
+  color: #f3d6ff;
+  background: rgba(195, 168, 230, 0.16);
+  border-color: rgba(242, 181, 206, 0.28);
+}
+[data-theme='dark'] .ju-prep-box,
+[data-theme='dark'] .ju-raw-box {
+  background: rgba(34, 22, 46, 0.8);
+  border-color: rgba(195, 168, 230, 0.28);
+}
+[data-theme='dark'] .ju-prep-title,
+[data-theme='dark'] .ju-prep-list {
+  color: #f3e5ff;
+}

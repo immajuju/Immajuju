@@ -66,14 +66,8 @@ import {
   scanCodeForSmartCustomize,
   SmartOverrides,
 } from '../utils/smartCustomizer';
-import {
-  applyWardrobeToBlueprintVars,
-  applyWardrobeToSmartOverrides,
-  loadWardrobeProfiles,
-  saveWardrobeProfiles,
-  type CharacterProfile,
-} from '../utils/characterWardrobe';
-import { CardWardrobeWizardModal } from './CardWardrobeWizardModal';
+import { buildCardPrepSummary } from '../utils/rawInfoParser';
+import { CardWizardModal } from './CardWizardModal';
 import {
   createCommentDb,
   createRequestDb,
@@ -129,29 +123,43 @@ function fillVars(str: string | undefined, vals: Record<string, string>): string
 function buildInlineEditSnippet(enabled: boolean): string {
   if (!enabled) return '';
   return `<style id="ju-inline-edit-css">
+    /* Freeze all intro/loop animations & hide blocking loaders while editing */
+    *, *::before, *::after {
+      animation: none !important;
+      animation-delay: 0s !important;
+      animation-duration: 0s !important;
+      transition: none !important;
+    }
+    html, body {
+      overflow: auto !important;
+    }
+    .oc-loader, .pp-loader, [class*="loader"], [id*="loader"], [class*="splash"], [class*="curtain"] {
+      display: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      visibility: hidden !important;
+    }
+    .reveal, [class*="reveal"], [class*="fade"] {
+      opacity: 1 !important;
+      transform: none !important;
+    }
     [data-ju-ed="1"] {
-      outline: 1.5px dashed rgba(217, 70, 239, 0.58) !important;
+      outline: 1.5px dashed rgba(217, 70, 239, 0.65) !important;
       outline-offset: 2px;
       border-radius: 6px;
       cursor: text !important;
-      transition: background 0.15s, outline-color 0.15s;
     }
     [data-ju-ed="1"]:hover, [data-ju-ed="1"]:focus {
       outline: 2px solid #c026d3 !important;
-      background: rgba(242, 181, 206, 0.22) !important;
-    }
-    img[data-ju-img="1"] {
-      outline: 2px dashed rgba(59, 130, 246, 0.72) !important;
-      outline-offset: 2px;
-      cursor: pointer !important;
+      background: rgba(242, 181, 206, 0.28) !important;
     }
     .ju-ed-banner {
       position: fixed;
       top: 8px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 999999;
-      padding: 5px 12px;
+      z-index: 2147483640;
+      padding: 6px 14px;
       border-radius: 999px;
       font: 700 12px/1.3 'IBM Plex Sans Thai', sans-serif;
       color: #2c172e;
@@ -160,26 +168,93 @@ function buildInlineEditSnippet(enabled: boolean): string {
       pointer-events: none;
       white-space: nowrap;
     }
+    .ju-img-float-btn {
+      position: absolute;
+      z-index: 2147483645;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #ffffff;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      color: #ffffff;
+      font: 700 12px/1.2 'IBM Plex Sans Thai', sans-serif;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.35);
+      cursor: pointer !important;
+      pointer-events: auto !important;
+    }
+    .ju-img-float-btn:active {
+      transform: scale(0.95);
+    }
   </style>
-  <div class="ju-ed-banner">✨ โหมดจิ้มแก้สด: แตะข้อความเพื่อพิมพ์แก้ หรือแตะรูปเพื่อเปลี่ยนลิงก์</div>
+  <div class="ju-ed-banner">✨ หยุดแอนิเมชันชั่วคราว — แตะข้อความเพื่อพิมพ์แก้ หรือกดปุ่ม 🖼 เปลี่ยนรูป</div>
+  <div id="ju-img-overlay-layer" style="position:absolute;inset:0;pointer-events:none;z-index:2147483644;"></div>
   <script id="ju-inline-edit-js">
     (function () {
+      var imgTargets = [];
+      function extractBgUrl(el) {
+        var bg = window.getComputedStyle(el).backgroundImage || '';
+        var m = bg.match(/url\(["']?(https?:\/\/[^"')]+)["']?\)/i);
+        return m ? m[1] : '';
+      }
+      function placeImageButtons() {
+        var layer = document.getElementById('ju-img-overlay-layer');
+        if (!layer) return;
+        layer.innerHTML = '';
+        imgTargets = [];
+        var seenRects = [];
+        var all = document.querySelectorAll('body *');
+        for (var i = 0; i < all.length; i++) {
+          var el = all[i];
+          if (el.id === 'ju-img-overlay-layer' || el.classList.contains('ju-ed-banner') || el.classList.contains('ju-img-float-btn')) continue;
+          var url = '';
+          var kind = '';
+          if (el.tagName === 'IMG' && el.getAttribute('src')) {
+            url = el.getAttribute('src') || '';
+            kind = 'img';
+          } else {
+            var bgUrl = extractBgUrl(el);
+            if (bgUrl) {
+              url = bgUrl;
+              kind = 'bg';
+            }
+          }
+          if (!url || !/^https?:\/\//i.test(url)) continue;
+          var rect = el.getBoundingClientRect();
+          if (rect.width < 28 || rect.height < 28) continue;
+          var key = Math.round(rect.left) + ',' + Math.round(rect.top);
+          if (seenRects.indexOf(key) !== -1) continue;
+          seenRects.push(key);
+          var idx = imgTargets.length;
+          imgTargets.push({ el: el, kind: kind, url: url });
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ju-img-float-btn';
+          btn.textContent = '🖼 เปลี่ยนรูป #' + (idx + 1);
+          btn.style.left = Math.max(6, rect.left + window.scrollX + 6) + 'px';
+          btn.style.top = Math.max(40, rect.top + window.scrollY + 6) + 'px';
+          (function (targetIdx) {
+            btn.addEventListener('click', function (ev) {
+              ev.preventDefault();
+              ev.stopPropagation();
+              var item = imgTargets[targetIdx];
+              if (!item) return;
+              window.parent.postMessage({
+                type: 'immajuju-inline-pick-image',
+                oldUrl: item.url,
+                index: targetIdx
+              }, '*');
+            }, true);
+          })(idx);
+          layer.appendChild(btn);
+        }
+      }
+
       function initJuInline() {
-        var skipTags = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, SVG: 1, PATH: 1, INPUT: 1, TEXTAREA: 1, SELECT: 1 };
+        document.body.classList.remove('oc-lock', 'pp-lock', 'lock');
+        var skipTags = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, SVG: 1, PATH: 1, INPUT: 1, TEXTAREA: 1, SELECT: 1, BUTTON: 1 };
         var els = document.querySelectorAll('body *');
         for (var i = 0; i < els.length; i++) {
           var el = els[i];
-          if (skipTags[el.tagName] || el.classList.contains('ju-ed-banner')) continue;
-          if (el.tagName === 'IMG' && el.getAttribute('src')) {
-            el.setAttribute('data-ju-img', '1');
-            el.addEventListener('click', function (ev) {
-              ev.preventDefault();
-              ev.stopPropagation();
-              var src = this.getAttribute('src') || '';
-              window.parent.postMessage({ type: 'immajuju-inline-pick-image', oldUrl: src }, '*');
-            }, true);
-            continue;
-          }
+          if (skipTags[el.tagName] || el.classList.contains('ju-ed-banner') || el.id === 'ju-img-overlay-layer') continue;
           var hasElChild = false;
           for (var c = 0; c < el.childNodes.length; c++) {
             if (el.childNodes[c].nodeType === 1) { hasElChild = true; break; }
@@ -216,11 +291,39 @@ function buildInlineEditSnippet(enabled: boolean): string {
             });
           }
         }
+        placeImageButtons();
+        setTimeout(placeImageButtons, 350);
+        window.addEventListener('resize', placeImageButtons);
       }
+
+      /* Receive live image & color-wheel updates WITHOUT reloading the iframe! */
+      window.addEventListener('message', function (ev) {
+        var d = ev.data;
+        if (!d || typeof d !== 'object') return;
+        if (d.type === 'immajuju-apply-image' && d.oldUrl && d.newUrl) {
+          for (var i = 0; i < imgTargets.length; i++) {
+            if (imgTargets[i].url === d.oldUrl) {
+              if (imgTargets[i].kind === 'img') {
+                imgTargets[i].el.setAttribute('src', d.newUrl);
+              } else {
+                imgTargets[i].el.style.backgroundImage = 'url("' + d.newUrl + '")';
+              }
+              imgTargets[i].url = d.newUrl;
+            }
+          }
+        } else if (d.type === 'immajuju-apply-filter') {
+          var hue = Number(d.hue || 0);
+          var sat = 100 + Number(d.sat || 0);
+          document.documentElement.style.filter = (hue === 0 && sat === 100)
+            ? ''
+            : 'hue-rotate(' + hue + 'deg) saturate(' + sat + '%)';
+        }
+      });
+
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initJuInline);
       } else {
-        setTimeout(initJuInline, 80);
+        setTimeout(initJuInline, 60);
       }
     })();
   </script>`;
@@ -471,11 +574,11 @@ export default function RubiiHubApp({
   // Customizer & Device Simulator state
   const [customVars, setCustomVars] = useState<Record<string, Record<string, string>>>({});
   const [smartOverrides, setSmartOverrides] = useState<Record<string, SmartOverrides>>({});
-  const [wardrobeProfiles, setWardrobeProfiles] = useState<CharacterProfile[]>(() => loadWardrobeProfiles());
-  const [activeProfileBySlug, setActiveProfileBySlug] = useState<Record<string, string>>({});
-  const [studioModalMode, setStudioModalMode] = useState<'wardrobe' | 'wizard' | null>(null);
+  const [wizardOpen, setWizardOpen] = useState<boolean>(false);
   const [inlineEditMode, setInlineEditMode] = useState<boolean>(false);
+  const [frozenInlineDoc, setFrozenInlineDoc] = useState<string | null>(null);
   const [inlineImageEdit, setInlineImageEdit] = useState<{ oldUrl: string; draftUrl: string } | null>(null);
+  const detailIframeRef = useRef<HTMLIFrameElement | null>(null);
   const [hueShift, setHueShift] = useState<number>(0);
   const inlineHandlerRef = React.useRef<(ev: MessageEvent) => void>(() => {});
   useEffect(() => {
@@ -2693,7 +2796,7 @@ export default function RubiiHubApp({
               <div className="cover-live-wrap" aria-hidden="true">
                 <iframe
                   className="cover-live-iframe"
-                  srcDoc={buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar, inlineEditMode)}
+                  srcDoc={inlineEditMode && frozenInlineDoc ? frozenInlineDoc : buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar, false)}
                   sandbox="allow-scripts"
                   tabIndex={-1}
                   title={`พรีวิวจริง ${code.title}`}
@@ -2941,7 +3044,8 @@ export default function RubiiHubApp({
                 </div>
                 <div className={`pv-frame ${code.type === 'card' ? 'is-card' : ''}`} style={{ borderRadius: 0, border: 0 }}>
                   <iframe
-                    srcDoc={buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar, inlineEditMode)}
+                    ref={detailIframeRef}
+                    srcDoc={inlineEditMode && frozenInlineDoc ? frozenInlineDoc : buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar, false)}
                     sandbox="allow-scripts"
                     title={`พรีวิว ${code.title}`}
                   />
@@ -2951,6 +3055,8 @@ export default function RubiiHubApp({
           </section>
 
           {(() => {
+            const prepSummary = buildCardPrepSummary(isBlueprint, code.vars || [], smartScan);
+
             inlineHandlerRef.current = (ev: MessageEvent) => {
               const d = ev.data;
               if (!d || typeof d !== 'object') return;
@@ -2969,7 +3075,7 @@ export default function RubiiHubApp({
                       ...prev,
                       [code.slug]: { ...(prev[code.slug] || {}), [matchedVar.key]: newText },
                     }));
-                    addToast(`✨ แก้ข้อความ "${matchedVar.label}" บนการ์ดแล้ว`, 'ok');
+                    addToast(`✨ แก้ "${matchedVar.label}" บนการ์ดแล้ว`, 'ok');
                     return;
                   }
                 }
@@ -2980,290 +3086,310 @@ export default function RubiiHubApp({
                 );
                 const targetKey = matchedToken ? matchedToken.original : oldText;
                 updateSmartOverride('texts', targetKey, newText);
-                addToast('✨ อัปเดตข้อความบนการ์ดเรียบร้อย', 'ok');
+                addToast('✨ บันทึกคำที่แก้บนการ์ดแล้ว (แอนิเมชันไม่รีเซ็ต)', 'ok');
               } else if (d.type === 'immajuju-inline-pick-image' && d.oldUrl) {
                 setInlineImageEdit({ oldUrl: String(d.oldUrl), draftUrl: '' });
               }
             };
-            return null;
-          })()}
-          <section className="paper lace ju-wardrobe-dock">
-            <div className="ju-wardrobe-dock-row">
-              <button
-                type="button"
-                className="jelly sm"
-                onClick={() => {
-                  const allTxt = steps
-                    .map(
-                      (s, i) =>
-                        `===== ${i + 1}) ${s.title} =====\n(${s.where})\n` +
-                        s.boxes.map((b) => b.content).join('\n\n')
-                    )
-                    .join('\n\n');
-                  handleCopyText(
-                    allTxt,
-                    activeEditCount > 0
-                      ? '⧉ คัดลอกโค้ดที่ใส่ข้อมูลแล้วเรียบร้อย!'
-                      : '⧉ คัดลอกโค้ดทั้งหมดเรียบร้อยแล้ว!'
-                  );
-                }}
-              >
-                ⧉ Copy โค้ดของฉัน
-              </button>
-              <button
-                type="button"
-                className="btn-glass sm"
-                onClick={() => {
-                  const fullHtml = buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar);
-                  downloadTextFile(`${code.slug}-custom.html`, fullHtml);
-                }}
-              >
-                ⤓ .html
-              </button>
-              <button
-                type="button"
-                className="btn-glass sm ju-dock-highlight"
-                onClick={() => setStudioModalMode('wardrobe')}
-              >
-                👗 ตู้ตัวละคร ({wardrobeProfiles.length})
-              </button>
-              <button
-                type="button"
-                className={`btn-glass sm ${inlineEditMode ? 'ju-dock-active' : ''}`}
-                aria-pressed={inlineEditMode}
-                onClick={() => {
-                  setInlineEditMode((m) => {
-                    const next = !m;
-                    if (!next) setInlineImageEdit(null);
-                    addToast(
-                      next
-                        ? '✨ เปิดโหมดจิ้มแก้สดแล้ว — แตะข้อความหรือรูปบนพรีวิวเพื่อแก้ได้เลย'
-                        : 'ปิดโหมดจิ้มแก้สดแล้ว',
-                      'info'
-                    );
-                    return next;
-                  });
-                }}
-              >
-                {inlineEditMode ? '✨ กำลังจิ้มแก้บนการ์ด (แตะปิด)' : '✨ จิ้มแก้สดบนการ์ด'}
-              </button>
-              <button
-                type="button"
-                className="btn-glass sm"
-                onClick={() => setStudioModalMode('wizard')}
-              >
-                🪄 ผู้ช่วยกรอกทีละขั้น
-              </button>
-              {activeEditCount > 0 && (
-                <button
-                  type="button"
-                  className="btn-glass sm"
-                  onClick={() => {
-                    clearSmartOverridesLocal(code.slug);
-                    setSmartOverrides((prev) => ({
-                      ...prev,
-                      [code.slug]: EMPTY_SMART_OVERRIDES,
-                    }));
-                    setCustomVars((prev) => {
-                      const next = { ...prev };
-                      delete next[code.slug];
-                      return next;
-                    });
-                    setActiveProfileBySlug((prev) => {
-                      const next = { ...prev };
-                      delete next[code.slug];
-                      return next;
-                    });
-                    setHueShift(0);
-                    setSatShift(0);
-                    addToast('↺ คืนค่ากลับเป็นต้นฉบับแล้ว', 'info');
-                  }}
-                >
-                  ↺ คืนค่าเดิม
-                </button>
-              )}
-            </div>
-            {inlineEditMode && (
-              <div className="ju-inline-strip">
-                <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#4a2160' }}>
-                  ✨ แตะข้อความหรือรูปบนการ์ดพรีวิวด้านบนเพื่อแก้สดได้เลย · หรือหมุนวงล้อสีด้านล่าง
-                </div>
-                {inlineImageEdit && (
-                  <div className="ju-inline-img-bar">
-                    <input
-                      className="field sm"
-                      style={{ flex: 1 }}
-                      value={inlineImageEdit.draftUrl}
-                      onChange={(e) => setInlineImageEdit({ ...inlineImageEdit, draftUrl: e.target.value })}
-                      placeholder="วางลิงก์รูปใหม่ (https://...) แล้วกดเปลี่ยนรูป"
-                    />
+
+            return (
+              <>
+                <section className="paper lace ju-wardrobe-dock">
+                  {/* Card Prep Summary Pill Row */}
+                  <div className="ju-prep-summary-row">
+                    <span className="ju-prep-chip">
+                      🖼 {prepSummary.imageCount > 0 ? `ต้องเตรียมรูป ${prepSummary.imageCount} ใบ` : 'ไม่ต้องใช้รูป'}
+                    </span>
+                    <span className="ju-prep-chip">
+                      📝 ข้อมูล {prepSummary.textCount} ช่อง
+                      {prepSummary.essentialTopics.length > 0
+                        ? ` (${prepSummary.essentialTopics.slice(0, 3).join(' · ')}${prepSummary.essentialTopics.length > 3 ? ' ...' : ''})`
+                        : ''}
+                    </span>
+                  </div>
+
+                  <div className="ju-wardrobe-dock-row">
                     <button
                       type="button"
                       className="jelly sm"
                       onClick={() => {
-                        const url = inlineImageEdit.draftUrl.trim();
-                        if (!url) return;
-                        if (isBlueprint) {
-                          const mv = (code.vars || []).find(
-                            (v) =>
-                              v.type === 'image' &&
-                              (v.value === inlineImageEdit.oldUrl || (customVars[code.slug]?.[v.key] || '') === inlineImageEdit.oldUrl)
-                          );
-                          if (mv) {
-                            setCustomVars((prev) => ({
-                              ...prev,
-                              [code.slug]: { ...(prev[code.slug] || {}), [mv.key]: url },
-                            }));
-                            setInlineImageEdit(null);
-                            addToast('🖼 เปลี่ยนรูปบนการ์ดเรียบร้อย', 'ok');
-                            return;
-                          }
-                        }
-                        const matchedImg = smartScan.images.find(
-                          (im) => im.url === inlineImageEdit.oldUrl || currentOverrides.images[im.url] === inlineImageEdit.oldUrl
+                        const allTxt = steps
+                          .map(
+                            (s, i) =>
+                              `===== ${i + 1}) ${s.title} =====\n(${s.where})\n` +
+                              s.boxes.map((b) => b.content).join('\n\n')
+                          )
+                          .join('\n\n');
+                        handleCopyText(
+                          allTxt,
+                          activeEditCount > 0
+                            ? '⧉ คัดลอกโค้ดที่ใส่ข้อมูลแล้วเรียบร้อย!'
+                            : '⧉ คัดลอกโค้ดทั้งหมดเรียบร้อยแล้ว!'
                         );
-                        updateSmartOverride('images', matchedImg ? matchedImg.url : inlineImageEdit.oldUrl, url);
-                        setInlineImageEdit(null);
-                        addToast('🖼 เปลี่ยนรูปบนการ์ดเรียบร้อย', 'ok');
                       }}
                     >
-                      เปลี่ยนรูป
+                      ⧉ Copy โค้ดของฉัน
                     </button>
-                    <button type="button" className="btn-glass sm" onClick={() => setInlineImageEdit(null)}>
-                      ยกเลิก
+                    <button
+                      type="button"
+                      className="btn-glass sm"
+                      onClick={() => {
+                        const fullHtml = buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar, false);
+                        downloadTextFile(`${code.slug}-custom.html`, fullHtml);
+                      }}
+                    >
+                      ⤓ .html
                     </button>
-                  </div>
-                )}
-                {(isBlueprint ? (code.vars || []).some((v) => v.type === 'color') : smartScan.colors.length > 0) && (
-                  <label className="ju-slider-row">
-                    <span>วงล้อสี ({hueShift > 0 ? `+${hueShift}` : hueShift}°)</span>
-                    <input
-                      type="range"
-                      min={-180}
-                      max={180}
-                      value={hueShift}
-                      className="ju-hue-range"
-                      onChange={(e) => {
-                        const nextHue = Number(e.target.value);
-                        setHueShift(nextHue);
-                        if (isBlueprint) {
-                          const patch: Record<string, string> = {};
-                          (code.vars || []).filter((v) => v.type === 'color').forEach((cv) => {
-                            patch[cv.key] = shiftHexHsl(cv.value, nextHue, satShift);
+                    <button
+                      type="button"
+                      className={`btn-glass sm ${inlineEditMode ? 'ju-dock-active' : ''}`}
+                      aria-pressed={inlineEditMode}
+                      onClick={() => {
+                        if (!inlineEditMode) {
+                          const snap = buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar, true);
+                          setFrozenInlineDoc(snap);
+                          setInlineEditMode(true);
+                          addToast('✨ หยุดแอนิเมชันชั่วคราวแล้ว — แตะข้อความหรือกดปุ่ม 🖼 เปลี่ยนรูปบนการ์ดได้เลย', 'info');
+                        } else {
+                          setInlineEditMode(false);
+                          setFrozenInlineDoc(null);
+                          setInlineImageEdit(null);
+                          addToast('บันทึกและกลับสู่โหมดพรีวิวปกติแล้ว', 'ok');
+                        }
+                      }}
+                    >
+                      {inlineEditMode ? '✓ เสร็จสิ้นการจิ้มแก้บนการ์ด' : '✨ จิ้มแก้สดบนการ์ด'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-glass sm ju-dock-highlight"
+                      onClick={() => {
+                        if (inlineEditMode) {
+                          setInlineEditMode(false);
+                          setFrozenInlineDoc(null);
+                          setInlineImageEdit(null);
+                        }
+                        setWizardOpen(true);
+                      }}
+                    >
+                      🪄 ผู้ช่วยกรอกทีละขั้น
+                    </button>
+                    {activeEditCount > 0 && (
+                      <button
+                        type="button"
+                        className="btn-glass sm"
+                        onClick={() => {
+                          clearSmartOverridesLocal(code.slug);
+                          setSmartOverrides((prev) => ({
+                            ...prev,
+                            [code.slug]: EMPTY_SMART_OVERRIDES,
+                          }));
+                          setCustomVars((prev) => {
+                            const next = { ...prev };
+                            delete next[code.slug];
+                            return next;
                           });
+                          setHueShift(0);
+                          setSatShift(0);
+                          setInlineEditMode(false);
+                          setFrozenInlineDoc(null);
+                          setInlineImageEdit(null);
+                          addToast('↺ คืนค่ากลับเป็นต้นฉบับแล้ว', 'info');
+                        }}
+                      >
+                        ↺ คืนค่าเดิม
+                      </button>
+                    )}
+                  </div>
+
+                  {inlineEditMode && (
+                    <div className="ju-inline-strip">
+                      <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#4a2160' }}>
+                        ✨ แอนิเมชันหยุดชั่วคราวเพื่อให้แก้สะดวก — แตะข้อความเพื่อพิมพ์แก้ หรือกดปุ่ม 🖼 เปลี่ยนรูปบนพรีวิวด้านบน
+                      </div>
+                      {inlineImageEdit && (
+                        <div className="ju-inline-img-bar">
+                          <input
+                            className="field sm"
+                            style={{ flex: 1 }}
+                            value={inlineImageEdit.draftUrl}
+                            onChange={(e) => setInlineImageEdit({ ...inlineImageEdit, draftUrl: e.target.value })}
+                            placeholder="วางลิงก์รูปใหม่ (https://...) แล้วกดเปลี่ยนรูป"
+                          />
+                          <button
+                            type="button"
+                            className="jelly sm"
+                            onClick={() => {
+                              const url = inlineImageEdit.draftUrl.trim();
+                              if (!url) return;
+                              detailIframeRef.current?.contentWindow?.postMessage(
+                                { type: 'immajuju-apply-image', oldUrl: inlineImageEdit.oldUrl, newUrl: url },
+                                '*'
+                              );
+                              if (isBlueprint) {
+                                const mv = (code.vars || []).find(
+                                  (v) =>
+                                    v.type === 'image' &&
+                                    (v.value === inlineImageEdit.oldUrl || (customVars[code.slug]?.[v.key] || '') === inlineImageEdit.oldUrl)
+                                );
+                                if (mv) {
+                                  setCustomVars((prev) => ({
+                                    ...prev,
+                                    [code.slug]: { ...(prev[code.slug] || {}), [mv.key]: url },
+                                  }));
+                                  setInlineImageEdit(null);
+                                  addToast('🖼 เปลี่ยนรูปบนการ์ดเรียบร้อย', 'ok');
+                                  return;
+                                }
+                              }
+                              const matchedImg = smartScan.images.find(
+                                (im) => im.url === inlineImageEdit.oldUrl || currentOverrides.images[im.url] === inlineImageEdit.oldUrl
+                              );
+                              updateSmartOverride('images', matchedImg ? matchedImg.url : inlineImageEdit.oldUrl, url);
+                              setInlineImageEdit(null);
+                              addToast('🖼 เปลี่ยนรูปบนการ์ดเรียบร้อย', 'ok');
+                            }}
+                          >
+                            เปลี่ยนรูป
+                          </button>
+                          <button type="button" className="btn-glass sm" onClick={() => setInlineImageEdit(null)}>
+                            ยกเลิก
+                          </button>
+                        </div>
+                      )}
+                      {(isBlueprint ? (code.vars || []).some((v) => v.type === 'color') : smartScan.colors.length > 0) && (
+                        <label className="ju-slider-row">
+                          <span>วงล้อสี ({hueShift > 0 ? `+${hueShift}` : hueShift}°)</span>
+                          <input
+                            type="range"
+                            min={-180}
+                            max={180}
+                            value={hueShift}
+                            className="ju-hue-range"
+                            onChange={(e) => {
+                              const nextHue = Number(e.target.value);
+                              setHueShift(nextHue);
+                              detailIframeRef.current?.contentWindow?.postMessage(
+                                { type: 'immajuju-apply-filter', hue: nextHue, sat: satShift },
+                                '*'
+                              );
+                              if (isBlueprint) {
+                                const patch: Record<string, string> = {};
+                                (code.vars || []).filter((v) => v.type === 'color').forEach((cv) => {
+                                  patch[cv.key] = shiftHexHsl(cv.value, nextHue, satShift);
+                                });
+                                setCustomVars((prev) => ({
+                                  ...prev,
+                                  [code.slug]: { ...(prev[code.slug] || {}), ...patch },
+                                }));
+                              } else {
+                                applySmartColorBatch(buildHueShiftColorPatch(smartScan.colors, nextHue, satShift));
+                              }
+                            }}
+                          />
+                        </label>
+                      )}
+                    </div>
+                  )}
+
+                  {activeEditCount > 0 && !inlineEditMode && (
+                    <div className="ju-dock-status">
+                      🪄 ใส่ข้อมูลลงการ์ดแล้ว {activeEditCount} จุด — กด Copy โค้ดของฉันเพื่อนำไปวางใน Rubii ได้เลย
+                    </div>
+                  )}
+                </section>
+
+                {wizardOpen && (
+                  <CardWizardModal
+                    codeTitle={code.title}
+                    prepSummary={prepSummary}
+                    isBlueprint={isBlueprint}
+                    blueprintVars={code.vars || []}
+                    blueprintValues={customVars[code.slug] || {}}
+                    smartScan={smartScan}
+                    smartOverrides={currentOverrides}
+                    hueShift={hueShift}
+                    satShift={satShift}
+                    onClose={() => setWizardOpen(false)}
+                    onSetBlueprintVal={(key, val) => {
+                      setCustomVars((prev) => ({
+                        ...prev,
+                        [code.slug]: { ...(prev[code.slug] || {}), [key]: val },
+                      }));
+                    }}
+                    onApplyBlueprintPatch={(patch) => {
+                      setCustomVars((prev) => ({
+                        ...prev,
+                        [code.slug]: { ...(prev[code.slug] || {}), ...patch },
+                      }));
+                    }}
+                    onUpdateSmartOverride={updateSmartOverride}
+                    onApplySmartColorBatch={applySmartColorBatch}
+                    onApplyRawParsed={(textMatches, imageUrls) => {
+                      let count = 0;
+                      if (isBlueprint) {
+                        const patch: Record<string, string> = { ...textMatches };
+                        count += Object.keys(textMatches).length;
+                        const imgVars = (code.vars || []).filter((v) => v.type === 'image');
+                        imageUrls.forEach((u, i) => {
+                          if (imgVars[i]) {
+                            patch[imgVars[i].key] = u;
+                            count += 1;
+                          }
+                        });
+                        if (count > 0) {
                           setCustomVars((prev) => ({
                             ...prev,
                             [code.slug]: { ...(prev[code.slug] || {}), ...patch },
                           }));
-                        } else {
-                          applySmartColorBatch(buildHueShiftColorPatch(smartScan.colors, nextHue, satShift));
                         }
-                      }}
-                    />
-                  </label>
+                      } else {
+                        const imgPatch: Record<string, string> = {};
+                        imageUrls.forEach((u, i) => {
+                          if (smartScan.images[i]) {
+                            imgPatch[smartScan.images[i].url] = u;
+                            count += 1;
+                          }
+                        });
+                        count += Object.keys(textMatches).length;
+                        if (count > 0) {
+                          setSmartOverrides((prev) => {
+                            const nextForSlug: SmartOverrides = {
+                              colors: prev[code.slug]?.colors || {},
+                              images: { ...(prev[code.slug]?.images || {}), ...imgPatch },
+                              texts: { ...(prev[code.slug]?.texts || {}), ...textMatches },
+                            };
+                            saveSmartOverridesLocal(code.slug, nextForSlug);
+                            return { ...prev, [code.slug]: nextForSlug };
+                          });
+                        }
+                      }
+                      if (count > 0) {
+                        addToast(`⚡ แยกข้อมูลดิบลงการ์ดให้อัตโนมัติ ${count} ช่องแล้ว!`, 'ok');
+                      }
+                      return count;
+                    }}
+                    onHueSatChange={(h, s) => {
+                      setHueShift(h);
+                      setSatShift(s);
+                    }}
+                    onCopyText={(t, m) => handleCopyText(t, m)}
+                    onCopyAll={() => {
+                      const allTxt = steps
+                        .map(
+                          (s, i) =>
+                            `===== ${i + 1}) ${s.title} =====\n(${s.where})\n` +
+                            s.boxes.map((b) => b.content).join('\n\n')
+                        )
+                        .join('\n\n');
+                      handleCopyText(allTxt, '⧉ คัดลอกโค้ดที่ใส่ข้อมูลแล้วเรียบร้อย!');
+                    }}
+                  />
                 )}
-              </div>
-            )}
-            {(activeProfileBySlug[code.slug] || activeEditCount > 0) && (
-              <div className="ju-dock-status">
-                {(() => {
-                  const p = wardrobeProfiles.find((x) => x.id === activeProfileBySlug[code.slug]);
-                  return p
-                    ? `👗 กำลังสวมข้อมูลตัวละคร "${p.name}" ลงการ์ดนี้ (แก้แล้ว ${activeEditCount} จุด)`
-                    : `🪄 ใส่ข้อมูลลงการ์ดแล้ว ${activeEditCount} จุด`;
-                })()}
-              </div>
-            )}
-          </section>
+              </>
+            );
+          })()}
         </div>
-
-        {studioModalMode && (
-          <CardWardrobeWizardModal
-            mode={studioModalMode}
-            codeTitle={code.title}
-            isBlueprint={isBlueprint}
-            blueprintVars={code.vars || []}
-            blueprintValues={customVars[code.slug] || {}}
-            smartScan={smartScan}
-            smartOverrides={currentOverrides}
-            profiles={wardrobeProfiles}
-            activeProfileId={activeProfileBySlug[code.slug] || null}
-            hueShift={hueShift}
-            satShift={satShift}
-            onClose={() => setStudioModalMode(null)}
-            onSwitchMode={(m) => setStudioModalMode(m)}
-            onApplyProfile={(profile) => {
-              setHueShift(profile.hueShift);
-              setSatShift(profile.satShift);
-              setActiveProfileBySlug((prev) => ({ ...prev, [code.slug]: profile.id }));
-              if (isBlueprint) {
-                const { patch, matchedCount } = applyWardrobeToBlueprintVars(profile, code.vars || []);
-                setCustomVars((prev) => ({
-                  ...prev,
-                  [code.slug]: { ...(prev[code.slug] || {}), ...patch },
-                }));
-                addToast(`👗 สวมข้อมูล "${profile.name}" ลงการ์ดแล้ว (${matchedCount} จุด)`, 'ok');
-              } else {
-                const { overrides, matchedCount } = applyWardrobeToSmartOverrides(profile, smartScan);
-                setSmartOverrides((prev) => {
-                  const nextForSlug: SmartOverrides = {
-                    colors: { ...(prev[code.slug]?.colors || {}), ...overrides.colors },
-                    images: { ...(prev[code.slug]?.images || {}), ...overrides.images },
-                    texts: { ...(prev[code.slug]?.texts || {}), ...overrides.texts },
-                  };
-                  saveSmartOverridesLocal(code.slug, nextForSlug);
-                  return { ...prev, [code.slug]: nextForSlug };
-                });
-                addToast(`👗 สวมข้อมูล "${profile.name}" ลงการ์ดแล้ว (${matchedCount} จุด)`, 'ok');
-              }
-            }}
-            onSaveProfile={(profile) => {
-              setWardrobeProfiles((prev) => {
-                const exists = prev.some((x) => x.id === profile.id);
-                const next = exists ? prev.map((x) => (x.id === profile.id ? profile : x)) : [profile, ...prev];
-                saveWardrobeProfiles(next);
-                return next;
-              });
-              addToast(`💾 บันทึกตัวละคร "${profile.name}" เข้าตู้แล้ว`, 'ok');
-            }}
-            onDeleteProfile={(id) => {
-              setWardrobeProfiles((prev) => {
-                const next = prev.filter((x) => x.id !== id);
-                saveWardrobeProfiles(next);
-                return next;
-              });
-              addToast('ลบตัวละครออกจากตู้แล้ว', 'info');
-            }}
-            onSetBlueprintVal={(key, val) => {
-              setCustomVars((prev) => ({
-                ...prev,
-                [code.slug]: { ...(prev[code.slug] || {}), [key]: val },
-              }));
-            }}
-            onApplyBlueprintPatch={(patch) => {
-              setCustomVars((prev) => ({
-                ...prev,
-                [code.slug]: { ...(prev[code.slug] || {}), ...patch },
-              }));
-            }}
-            onUpdateSmartOverride={updateSmartOverride}
-            onApplySmartColorBatch={applySmartColorBatch}
-            onHueSatChange={(h, s) => {
-              setHueShift(h);
-              setSatShift(s);
-            }}
-            onCopyAll={() => {
-              const allTxt = steps
-                .map(
-                  (s, i) =>
-                    `===== ${i + 1}) ${s.title} =====\n(${s.where})\n` +
-                    s.boxes.map((b) => b.content).join('\n\n')
-                )
-                .join('\n\n');
-              handleCopyText(allTxt, '⧉ คัดลอกโค้ดที่ใส่ข้อมูลแล้วเรียบร้อย!');
-            }}
-          />
-        )}
 
         {/* Ju Tested Guarantee Banner right above the Copy Boxes */}
         <section className="ju-tested-banner glass" aria-label="การันตีเทสในรูบี้แล้วโดยจู">
