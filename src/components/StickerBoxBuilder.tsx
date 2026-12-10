@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { getFontPairPreset } from '../utils/fontPairings';
 import {
   FONTS,
@@ -195,6 +195,66 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     () => filterFonts({ lang: fontLangFilter, category: fontCatFilter, search: fontSearch }),
     [fontLangFilter, fontCatFilter, fontSearch]
   );
+  const visibleFonts = useMemo(
+    () => filteredFonts.slice(0, fontLimit),
+    [filteredFonts, fontLimit]
+  );
+
+  // Dynamically load visible fonts into document <head> so each font row renders in its own real typeface
+  useEffect(() => {
+    if (!appearanceOpen || typeof document === 'undefined') return;
+
+    const googleParams: string[] = [];
+    const jsdelivrUrls = new Set<string>();
+    const fontFaceRules: string[] = [];
+
+    for (const f of visibleFonts) {
+      if (f.source === 'google' && f.googleParam) {
+        googleParams.push(`family=${f.googleParam}`);
+      } else if (f.source === 'jsdelivr-css' && f.cssUrl) {
+        jsdelivrUrls.add(f.cssUrl);
+      } else if (f.source === 'font-face' && f.fontFaces?.length) {
+        for (const v of f.fontFaces) {
+          const w = v.weight ? ` font-weight: ${v.weight};` : '';
+          const st = v.style ? ` font-style: ${v.style};` : '';
+          fontFaceRules.push(
+            `@font-face { font-family: '${f.family}'; src: url('${v.url}') format('${v.format}');${w}${st} font-display: swap; }`
+          );
+        }
+      }
+    }
+
+    // 1. Batched Google Fonts <link>
+    const linkId = 'ju-sb-font-preview-google';
+    let linkEl = document.getElementById(linkId) as HTMLLinkElement | null;
+    if (googleParams.length > 0) {
+      const href = `https://fonts.googleapis.com/css2?${googleParams.join('&')}&display=swap`;
+      if (!linkEl) {
+        linkEl = document.createElement('link');
+        linkEl.id = linkId;
+        linkEl.rel = 'stylesheet';
+        document.head.appendChild(linkEl);
+      }
+      if (linkEl.href !== href) linkEl.href = href;
+    }
+
+    // 2. jsDelivr @import + @font-face <style> (always @import first!)
+    const styleId = 'ju-sb-font-preview-custom';
+    let styleEl = document.getElementById(styleId) as HTMLStyleElement | null;
+    const cssParts = [
+      ...Array.from(jsdelivrUrls).map((u) => `@import url('${u}');`),
+      ...fontFaceRules,
+    ];
+    if (cssParts.length > 0) {
+      const nextCss = cssParts.join('\n');
+      if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = styleId;
+        document.head.appendChild(styleEl);
+      }
+      if (styleEl.textContent !== nextCss) styleEl.textContent = nextCss;
+    }
+  }, [appearanceOpen, visibleFonts]);
 
   const pickFont = (id: string) => {
     if (!splitFontMode) {
@@ -1006,7 +1066,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                         ไม่พบฟอนต์ที่ตรงกับ "{fontSearch}"
                       </div>
                     ) : (
-                      filteredFonts.slice(0, fontLimit).map((f) => {
+                      visibleFonts.map((f) => {
                         const activeId = !splitFontMode
                           ? headingFontId
                           : fontTarget === 'heading'
@@ -1020,7 +1080,16 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                             className={`ju-sb-font-row ${isSelected ? 'is-active' : ''}`}
                             onClick={() => pickFont(f.id)}
                           >
-                            <span className="ju-sb-font-name">{f.label}</span>
+                            <span
+                              className="ju-sb-font-name"
+                              style={{
+                                fontFamily: `'${f.family}', ${f.fallback}`,
+                                fontSize: f.sizeBoost ? `${13 + f.sizeBoost}px` : '14px',
+                                fontWeight: 400,
+                              }}
+                            >
+                              {f.label}
+                            </span>
                             <span className="ju-sb-catalog-badges">
                               <span className="ju-sb-tag-chip">
                                 {f.lang === 'en' ? 'EN' : f.lang === 'th' ? 'TH' : 'TH+EN'}

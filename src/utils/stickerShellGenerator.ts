@@ -728,8 +728,10 @@ ${rawSampleBlock}
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="referrer" content="no-referrer" />
 <style>
+${globalCss}
+</style>
+<style>
   body { margin: 0; padding: 14px 12px; background: ${isLightBox ? '#faf5ff' : shell.previewBg}; min-height: 100vh; box-sizing: border-box; font-family: 'IBM Plex Sans Thai', system-ui, sans-serif; }
-  ${globalCss}
 </style>
 </head>
 <body>
