@@ -4481,3 +4481,254 @@ body[data-theme="dark"] .req-sample-note {
 [data-theme='dark'] .ju-wheel-head {
   color: #f3d6ff;
 }
+
+/* === Immajuju Character Wardrobe & 4-Step Wizard Modal (v34) === */
+.ju-wardrobe-dock {
+  padding: 14px 16px;
+  display: grid;
+  gap: 8px;
+}
+.ju-wardrobe-dock-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.ju-dock-highlight {
+  background: linear-gradient(135deg, rgba(242, 181, 206, 0.35), rgba(195, 168, 230, 0.35));
+  border-color: rgba(155, 108, 175, 0.42);
+}
+.ju-dock-status {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #5b2b6e;
+  background: rgba(242, 181, 206, 0.22);
+  border: 1px dashed rgba(155, 108, 175, 0.35);
+  border-radius: 12px;
+  padding: 6px 10px;
+}
+.ju-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  background: rgba(20, 12, 32, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.ju-modal-card {
+  width: min(560px, 100%);
+  max-height: 88vh;
+  overflow-y: auto;
+  border-radius: 22px;
+  padding: 18px;
+  background: #fffafc;
+  border: 1px solid rgba(155, 108, 175, 0.28);
+  box-shadow: 0 24px 60px rgba(24, 12, 42, 0.28);
+}
+.ju-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.ju-modal-body {
+  display: grid;
+  gap: 12px;
+}
+.ju-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(140, 105, 165, 0.16);
+}
+.ju-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.ju-step-pill {
+  padding: 6px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid rgba(140, 105, 165, 0.22);
+  background: rgba(255, 255, 255, 0.72);
+  color: #6b527c;
+  cursor: pointer;
+}
+.ju-step-pill.is-on {
+  background: linear-gradient(135deg, #f2b5ce, #c3a8e6);
+  color: #2c172e;
+  border-color: transparent;
+}
+.ju-form-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.ju-mini-lbl {
+  display: grid;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #4a2160;
+}
+.ju-empty-wardrobe {
+  padding: 16px;
+  border-radius: 14px;
+  text-align: center;
+  background: rgba(245, 236, 250, 0.55);
+  border: 1px dashed rgba(140, 105, 165, 0.35);
+}
+.ju-wardrobe-list {
+  display: grid;
+  gap: 8px;
+  max-height: 44vh;
+  overflow-y: auto;
+}
+.ju-char-card {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(140, 105, 165, 0.22);
+}
+.ju-char-card.is-active {
+  border-color: #b975c7;
+  box-shadow: 0 0 0 2px rgba(185, 117, 199, 0.18);
+}
+.ju-char-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ju-char-ava {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex: none;
+  border: 1px solid rgba(140, 105, 165, 0.25);
+}
+.ju-char-ava.placeholder {
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #4a2160;
+  background: linear-gradient(135deg, #f2b5ce, #c3a8e6);
+}
+.ju-char-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #3d1d4d;
+}
+.ju-char-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ju-char-pick {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid rgba(140, 105, 165, 0.24);
+  cursor: pointer;
+}
+.ju-char-pick.is-active {
+  border-color: #b975c7;
+  background: rgba(242, 181, 206, 0.16);
+}
+.ju-img-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ju-img-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex: none;
+  border: 1px solid rgba(140, 105, 165, 0.25);
+}
+.ju-color-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+}
+.ju-color-mini-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(140, 105, 165, 0.2);
+  font-size: 12px;
+  font-weight: 600;
+  color: #4a2160;
+}
+.ju-color-mini-item input[type='color'] {
+  width: 28px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  background: transparent;
+}
+[data-theme='dark'] .ju-modal-card {
+  background: #1b1226;
+  border-color: rgba(195, 168, 230, 0.28);
+}
+[data-theme='dark'] .ju-char-card,
+[data-theme='dark'] .ju-char-pick,
+[data-theme='dark'] .ju-color-mini-item {
+  background: rgba(34, 22, 46, 0.85);
+  border-color: rgba(195, 168, 230, 0.24);
+  color: #f3e5ff;
+}
+[data-theme='dark'] .ju-char-name,
+[data-theme='dark'] .ju-mini-lbl,
+[data-theme='dark'] .ju-dock-status {
+  color: #f3d6ff;
+}
+[data-theme='dark'] .ju-step-pill {
+  background: rgba(34, 22, 46, 0.8);
+  color: #d6c3e6;
+}
+
+/* === Immajuju Direct Click-to-Edit Bar (v35) === */
+.ju-dock-active {
+  background: linear-gradient(135deg, #f2b5ce, #c3a8e6) !important;
+  color: #2c172e !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 14px rgba(160, 100, 190, 0.25);
+}
+.ju-inline-strip {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 250, 253, 0.85);
+  border: 1px dashed rgba(185, 117, 199, 0.45);
+}
+.ju-inline-img-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+[data-theme='dark'] .ju-inline-strip {
+  background: rgba(34, 22, 46, 0.82);
+  border-color: rgba(242, 181, 206, 0.35);
+}

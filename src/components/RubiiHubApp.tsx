@@ -67,6 +67,14 @@ import {
   SmartOverrides,
 } from '../utils/smartCustomizer';
 import {
+  applyWardrobeToBlueprintVars,
+  applyWardrobeToSmartOverrides,
+  loadWardrobeProfiles,
+  saveWardrobeProfiles,
+  type CharacterProfile,
+} from '../utils/characterWardrobe';
+import { CardWardrobeWizardModal } from './CardWardrobeWizardModal';
+import {
   createCommentDb,
   createRequestDb,
   deleteCodeDb,
@@ -118,12 +126,113 @@ function fillVars(str: string | undefined, vals: Record<string, string>): string
   return String(str || '').replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vals ? vals[k] : m));
 }
 
+function buildInlineEditSnippet(enabled: boolean): string {
+  if (!enabled) return '';
+  return `<style id="ju-inline-edit-css">
+    [data-ju-ed="1"] {
+      outline: 1.5px dashed rgba(217, 70, 239, 0.58) !important;
+      outline-offset: 2px;
+      border-radius: 6px;
+      cursor: text !important;
+      transition: background 0.15s, outline-color 0.15s;
+    }
+    [data-ju-ed="1"]:hover, [data-ju-ed="1"]:focus {
+      outline: 2px solid #c026d3 !important;
+      background: rgba(242, 181, 206, 0.22) !important;
+    }
+    img[data-ju-img="1"] {
+      outline: 2px dashed rgba(59, 130, 246, 0.72) !important;
+      outline-offset: 2px;
+      cursor: pointer !important;
+    }
+    .ju-ed-banner {
+      position: fixed;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 999999;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font: 700 12px/1.3 'IBM Plex Sans Thai', sans-serif;
+      color: #2c172e;
+      background: linear-gradient(135deg, #f7d1e4, #dcd0f5);
+      box-shadow: 0 6px 18px rgba(40, 15, 65, 0.25);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+  </style>
+  <div class="ju-ed-banner">✨ โหมดจิ้มแก้สด: แตะข้อความเพื่อพิมพ์แก้ หรือแตะรูปเพื่อเปลี่ยนลิงก์</div>
+  <script id="ju-inline-edit-js">
+    (function () {
+      function initJuInline() {
+        var skipTags = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, SVG: 1, PATH: 1, INPUT: 1, TEXTAREA: 1, SELECT: 1 };
+        var els = document.querySelectorAll('body *');
+        for (var i = 0; i < els.length; i++) {
+          var el = els[i];
+          if (skipTags[el.tagName] || el.classList.contains('ju-ed-banner')) continue;
+          if (el.tagName === 'IMG' && el.getAttribute('src')) {
+            el.setAttribute('data-ju-img', '1');
+            el.addEventListener('click', function (ev) {
+              ev.preventDefault();
+              ev.stopPropagation();
+              var src = this.getAttribute('src') || '';
+              window.parent.postMessage({ type: 'immajuju-inline-pick-image', oldUrl: src }, '*');
+            }, true);
+            continue;
+          }
+          var hasElChild = false;
+          for (var c = 0; c < el.childNodes.length; c++) {
+            if (el.childNodes[c].nodeType === 1) { hasElChild = true; break; }
+          }
+          var txt = (el.textContent || '').trim();
+          if (!hasElChild && txt.length >= 1 && txt.length <= 260) {
+            el.setAttribute('data-ju-ed', '1');
+            el.setAttribute('data-ju-orig', txt);
+            el.addEventListener('click', function (ev) {
+              ev.preventDefault();
+              ev.stopPropagation();
+              this.setAttribute('contenteditable', 'true');
+              this.focus();
+            }, true);
+            el.addEventListener('keydown', function (ev) {
+              if (ev.key === 'Enter' && !ev.shiftKey) {
+                ev.preventDefault();
+                this.blur();
+              }
+            });
+            el.addEventListener('blur', function () {
+              this.removeAttribute('contenteditable');
+              var prev = this.getAttribute('data-ju-orig') || '';
+              var next = (this.textContent || '').trim();
+              if (next && next !== prev) {
+                this.setAttribute('data-ju-orig', next);
+                window.parent.postMessage({
+                  type: 'immajuju-inline-edit',
+                  kind: 'text',
+                  oldText: prev,
+                  newText: next
+                }, '*');
+              }
+            });
+          }
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initJuInline);
+      } else {
+        setTimeout(initJuInline, 80);
+      }
+    })();
+  </script>`;
+}
+
 function buildPreviewSrcDoc(
   code: CodeEntry,
   vals: Record<string, string>,
   bg: 'dark' | 'light' = 'dark',
   simUser = 'คุณ',
-  simChar = 'Kael'
+  simChar = 'Kael',
+  inlineEdit = false
 ): string {
   const isDark = bg === 'dark';
   let bodyContent = '';
@@ -180,7 +289,7 @@ function buildPreviewSrcDoc(
       isDark ? '#160c1f' : '#fff8fc'
     };color:${
       isDark ? '#f6eaf5' : '#3a1d4a'
-    };font-family:'IBM Plex Sans Thai',sans-serif}</style></head><body>${bodyContent}</body></html>`;
+    };font-family:'IBM Plex Sans Thai',sans-serif}</style></head><body>${bodyContent}${buildInlineEditSnippet(inlineEdit)}</body></html>`;
   }
 
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><style>*,*::before,*::after{box-sizing:border-box}html,body{margin:0;padding:0;width:100%;max-width:100%;min-height:100%;overflow-x:hidden}body{display:flex;align-items:flex-start;justify-content:center;padding:12px;background:${
@@ -193,7 +302,7 @@ function buildPreviewSrcDoc(
     isDark ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.88)'
   };line-height:1.75;font-size:14px;border:1px solid ${
     isDark ? 'rgba(255,255,255,.14)' : '#ead6e3'
-  }}</style></head><body>${bodyContent}</body></html>`;
+  }}</style></head><body>${bodyContent}${buildInlineEditSnippet(inlineEdit)}</body></html>`;
 }
 
 function fmtDate(ts: number): string {
@@ -362,9 +471,18 @@ export default function RubiiHubApp({
   // Customizer & Device Simulator state
   const [customVars, setCustomVars] = useState<Record<string, Record<string, string>>>({});
   const [smartOverrides, setSmartOverrides] = useState<Record<string, SmartOverrides>>({});
-  const [smartTab, setSmartTab] = useState<'colors' | 'images' | 'texts'>('texts');
-  const [workbenchOpen, setWorkbenchOpen] = useState<boolean>(false);
+  const [wardrobeProfiles, setWardrobeProfiles] = useState<CharacterProfile[]>(() => loadWardrobeProfiles());
+  const [activeProfileBySlug, setActiveProfileBySlug] = useState<Record<string, string>>({});
+  const [studioModalMode, setStudioModalMode] = useState<'wardrobe' | 'wizard' | null>(null);
+  const [inlineEditMode, setInlineEditMode] = useState<boolean>(false);
+  const [inlineImageEdit, setInlineImageEdit] = useState<{ oldUrl: string; draftUrl: string } | null>(null);
   const [hueShift, setHueShift] = useState<number>(0);
+  const inlineHandlerRef = React.useRef<(ev: MessageEvent) => void>(() => {});
+  useEffect(() => {
+    const onMsg = (ev: MessageEvent) => inlineHandlerRef.current(ev);
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
   const [satShift, setSatShift] = useState<number>(0);
   const [blueprintFilterGroup, setBlueprintFilterGroup] = useState<string>('all');
   const [detailBlueprintGroup, setDetailBlueprintGroup] = useState<string>('all');
@@ -2575,7 +2693,7 @@ export default function RubiiHubApp({
               <div className="cover-live-wrap" aria-hidden="true">
                 <iframe
                   className="cover-live-iframe"
-                  srcDoc={buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar)}
+                  srcDoc={buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar, inlineEditMode)}
                   sandbox="allow-scripts"
                   tabIndex={-1}
                   title={`พรีวิวจริง ${code.title}`}
@@ -2823,7 +2941,7 @@ export default function RubiiHubApp({
                 </div>
                 <div className={`pv-frame ${code.type === 'card' ? 'is-card' : ''}`} style={{ borderRadius: 0, border: 0 }}>
                   <iframe
-                    srcDoc={buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar)}
+                    srcDoc={buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar, inlineEditMode)}
                     sandbox="allow-scripts"
                     title={`พรีวิว ${code.title}`}
                   />
@@ -2832,631 +2950,320 @@ export default function RubiiHubApp({
             </div>
           </section>
 
-          <section className="paper lace ju-workbench-shell">
-            <div className="ju-workbench-bar">
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-                <button
-                  type="button"
-                  className="jelly sm"
-                  onClick={() => {
-                    const allTxt = steps
-                      .map(
-                        (s, i) =>
-                          `===== ${i + 1}) ${s.title} =====\n(${s.where})\n` +
-                          s.boxes.map((b) => b.content).join('\n\n')
-                      )
-                      .join('\n\n');
-                    handleCopyText(
-                      allTxt,
-                      activeEditCount > 0
-                        ? '⧉ คัดลอกโค้ดที่แก้ไขแล้วทั้งหมดเรียบร้อย!'
-                        : '⧉ คัดลอกโค้ดทั้งหมดเรียบร้อยแล้ว!'
+          {(() => {
+            inlineHandlerRef.current = (ev: MessageEvent) => {
+              const d = ev.data;
+              if (!d || typeof d !== 'object') return;
+              if (d.type === 'immajuju-inline-edit' && d.kind === 'text' && d.oldText && d.newText) {
+                const oldText = String(d.oldText);
+                const newText = String(d.newText);
+                if (isBlueprint) {
+                  const matchedVar = (code.vars || []).find(
+                    (v) =>
+                      v.type !== 'color' &&
+                      v.type !== 'image' &&
+                      ((customVars[code.slug]?.[v.key] || v.value).trim() === oldText || v.value.trim() === oldText)
+                  );
+                  if (matchedVar) {
+                    setCustomVars((prev) => ({
+                      ...prev,
+                      [code.slug]: { ...(prev[code.slug] || {}), [matchedVar.key]: newText },
+                    }));
+                    addToast(`✨ แก้ข้อความ "${matchedVar.label}" บนการ์ดแล้ว`, 'ok');
+                    return;
+                  }
+                }
+                const matchedToken = smartScan.texts.find(
+                  (t) =>
+                    t.original === oldText ||
+                    (currentOverrides.texts[t.original] || '').trim() === oldText
+                );
+                const targetKey = matchedToken ? matchedToken.original : oldText;
+                updateSmartOverride('texts', targetKey, newText);
+                addToast('✨ อัปเดตข้อความบนการ์ดเรียบร้อย', 'ok');
+              } else if (d.type === 'immajuju-inline-pick-image' && d.oldUrl) {
+                setInlineImageEdit({ oldUrl: String(d.oldUrl), draftUrl: '' });
+              }
+            };
+            return null;
+          })()}
+          <section className="paper lace ju-wardrobe-dock">
+            <div className="ju-wardrobe-dock-row">
+              <button
+                type="button"
+                className="jelly sm"
+                onClick={() => {
+                  const allTxt = steps
+                    .map(
+                      (s, i) =>
+                        `===== ${i + 1}) ${s.title} =====\n(${s.where})\n` +
+                        s.boxes.map((b) => b.content).join('\n\n')
+                    )
+                    .join('\n\n');
+                  handleCopyText(
+                    allTxt,
+                    activeEditCount > 0
+                      ? '⧉ คัดลอกโค้ดที่ใส่ข้อมูลแล้วเรียบร้อย!'
+                      : '⧉ คัดลอกโค้ดทั้งหมดเรียบร้อยแล้ว!'
+                  );
+                }}
+              >
+                ⧉ Copy โค้ดของฉัน
+              </button>
+              <button
+                type="button"
+                className="btn-glass sm"
+                onClick={() => {
+                  const fullHtml = buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar);
+                  downloadTextFile(`${code.slug}-custom.html`, fullHtml);
+                }}
+              >
+                ⤓ .html
+              </button>
+              <button
+                type="button"
+                className="btn-glass sm ju-dock-highlight"
+                onClick={() => setStudioModalMode('wardrobe')}
+              >
+                👗 ตู้ตัวละคร ({wardrobeProfiles.length})
+              </button>
+              <button
+                type="button"
+                className={`btn-glass sm ${inlineEditMode ? 'ju-dock-active' : ''}`}
+                aria-pressed={inlineEditMode}
+                onClick={() => {
+                  setInlineEditMode((m) => {
+                    const next = !m;
+                    if (!next) setInlineImageEdit(null);
+                    addToast(
+                      next
+                        ? '✨ เปิดโหมดจิ้มแก้สดแล้ว — แตะข้อความหรือรูปบนพรีวิวเพื่อแก้ได้เลย'
+                        : 'ปิดโหมดจิ้มแก้สดแล้ว',
+                      'info'
                     );
-                  }}
-                >
-                  ⧉ Copy โค้ดของฉัน
-                </button>
+                    return next;
+                  });
+                }}
+              >
+                {inlineEditMode ? '✨ กำลังจิ้มแก้บนการ์ด (แตะปิด)' : '✨ จิ้มแก้สดบนการ์ด'}
+              </button>
+              <button
+                type="button"
+                className="btn-glass sm"
+                onClick={() => setStudioModalMode('wizard')}
+              >
+                🪄 ผู้ช่วยกรอกทีละขั้น
+              </button>
+              {activeEditCount > 0 && (
                 <button
                   type="button"
                   className="btn-glass sm"
                   onClick={() => {
-                    const fullHtml = buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar);
-                    downloadTextFile(`${code.slug}-custom.html`, fullHtml);
+                    clearSmartOverridesLocal(code.slug);
+                    setSmartOverrides((prev) => ({
+                      ...prev,
+                      [code.slug]: EMPTY_SMART_OVERRIDES,
+                    }));
+                    setCustomVars((prev) => {
+                      const next = { ...prev };
+                      delete next[code.slug];
+                      return next;
+                    });
+                    setActiveProfileBySlug((prev) => {
+                      const next = { ...prev };
+                      delete next[code.slug];
+                      return next;
+                    });
+                    setHueShift(0);
+                    setSatShift(0);
+                    addToast('↺ คืนค่ากลับเป็นต้นฉบับแล้ว', 'info');
                   }}
                 >
-                  ⤓ .html
+                  ↺ คืนค่าเดิม
                 </button>
-                <button
-                  type="button"
-                  className="btn-glass sm ju-workbench-toggle"
-                  aria-expanded={workbenchOpen}
-                  onClick={() => setWorkbenchOpen((o) => !o)}
-                >
-                  {workbenchOpen ? 'พับโต๊ะปรับแต่ง ▲' : 'เปิดโต๊ะปรับแต่งการ์ด ▼'}
-                  {activeEditCount > 0 ? ` (${activeEditCount})` : ''}
-                </button>
-                {activeEditCount > 0 && (
-                  <button
-                    type="button"
-                    className="btn-glass sm"
-                    onClick={() => {
-                      clearSmartOverridesLocal(code.slug);
-                      setSmartOverrides((prev) => ({
-                        ...prev,
-                        [code.slug]: EMPTY_SMART_OVERRIDES,
-                      }));
-                      setCustomVars((prev) => {
-                        const next = { ...prev };
-                        delete next[code.slug];
-                        return next;
-                      });
-                      setHueShift(0);
-                      setSatShift(0);
-                      addToast('↺ คืนค่ากลับเป็นต้นฉบับแล้ว', 'info');
-                    }}
-                  >
-                    ↺ คืนค่าเดิม
-                  </button>
-                )}
-              </div>
+              )}
             </div>
-
-            {workbenchOpen && (isBlueprint ? (
-              (() => {
-                const bpVars = code.vars || [];
-                const bpGroups = Array.from(
-                  new Set(bpVars.map((v) => v.group || '⚙️ ตั้งค่าอื่นๆ'))
-                );
-                const activeGroup =
-                  detailBlueprintGroup !== 'all' && bpGroups.includes(detailBlueprintGroup)
-                    ? detailBlueprintGroup
-                    : 'all';
-                const visibleVars =
-                  activeGroup === 'all'
-                    ? bpVars
-                    : bpVars.filter((v) => (v.group || '⚙️ ตั้งค่าอื่นๆ') === activeGroup);
-                const colorVars = bpVars.filter((v) => v.type === 'color');
-
-                const setBlueprintVal = (key: string, nextVal: string) => {
-                  setCustomVars((prev) => ({
-                    ...prev,
-                    [code.slug]: {
-                      ...(prev[code.slug] || {}),
-                      [key]: nextVal,
-                    },
-                  }));
-                };
-
-                return (
-                  <div style={{ marginTop: '12px', display: 'grid', gap: '12px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                      <span
-                        className="chip"
-                        style={{
-                          fontSize: '12px',
-                          background: 'rgba(185,165,220,.22)',
-                          borderColor: 'rgba(185,165,220,.5)',
-                          cursor: 'default',
-                        }}
-                      >
-                        ✨ ฟอร์มตรงตามการ์ดนี้เป๊ะ ({bpVars.length} ช่อง)
-                      </span>
-                    </div>
-
-                    {/* Dynamic Group Filter Pills matching THIS card's exact categories */}
-                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                      <button
-                        type="button"
-                        className="chip"
-                        aria-pressed={activeGroup === 'all'}
-                        onClick={() => setDetailBlueprintGroup('all')}
-                        style={{
-                          fontSize: '12.5px',
-                          background: activeGroup === 'all' ? 'linear-gradient(135deg,#e9b8c3,#b9a5dc)' : undefined,
-                          color: activeGroup === 'all' ? '#2c172e' : undefined,
-                        }}
-                      >
-                        ทั้งหมด ({bpVars.length})
-                      </button>
-                      {bpGroups.map((g) => {
-                        const cnt = bpVars.filter((v) => (v.group || '⚙️ ตั้งค่าอื่นๆ') === g).length;
-                        return (
-                          <button
-                            key={g}
-                            type="button"
-                            className="chip"
-                            aria-pressed={activeGroup === g}
-                            onClick={() => setDetailBlueprintGroup(g)}
-                            style={{
-                              fontSize: '12.5px',
-                              background: activeGroup === g ? 'linear-gradient(135deg,#e9b8c3,#b9a5dc)' : undefined,
-                              color: activeGroup === g ? '#2c172e' : undefined,
-                            }}
-                          >
-                            {g} ({cnt})
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {/* Live Color-Wheel Tuner (Hue & Saturation) */}
-                    {colorVars.length > 0 && (activeGroup === 'all' || activeGroup.includes('สี')) && (
-                      <div className="ju-wheel-box">
-                        <div className="ju-wheel-head">
-                          <span>วงล้อหมุนเฉดสีทั้งการ์ด</span>
-                          <div style={{ display: 'flex', gap: '6px' }}>
-                            <button
-                              type="button"
-                              className="btn-glass sm"
-                              onClick={() => {
-                                const nextHue = Math.floor(Math.random() * 320) - 160;
-                                setHueShift(nextHue);
-                                const patch: Record<string, string> = {};
-                                colorVars.forEach((cv) => {
-                                  patch[cv.key] = shiftHexHsl(cv.value, nextHue, satShift);
-                                });
-                                setCustomVars((prev) => ({
-                                  ...prev,
-                                  [code.slug]: { ...(prev[code.slug] || {}), ...patch },
-                                }));
-                              }}
-                            >
-                              สุ่มองศาสี
-                            </button>
-                            {(hueShift !== 0 || satShift !== 0) && (
-                              <button
-                                type="button"
-                                className="btn-glass sm"
-                                onClick={() => {
-                                  setHueShift(0);
-                                  setSatShift(0);
-                                  const patch: Record<string, string> = {};
-                                  colorVars.forEach((cv) => { patch[cv.key] = cv.value; });
-                                  setCustomVars((prev) => ({
-                                    ...prev,
-                                    [code.slug]: { ...(prev[code.slug] || {}), ...patch },
-                                  }));
-                                }}
-                              >
-                                รีเซ็ตสี
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                        <label className="ju-slider-row">
-                          <span>หมุนเฉด ({hueShift > 0 ? `+${hueShift}` : hueShift}°)</span>
-                          <input
-                            type="range"
-                            min={-180}
-                            max={180}
-                            value={hueShift}
-                            className="ju-hue-range"
-                            onChange={(e) => {
-                              const nextHue = Number(e.target.value);
-                              setHueShift(nextHue);
-                              const patch: Record<string, string> = {};
-                              colorVars.forEach((cv) => {
-                                patch[cv.key] = shiftHexHsl(cv.value, nextHue, satShift);
-                              });
-                              setCustomVars((prev) => ({
-                                ...prev,
-                                [code.slug]: { ...(prev[code.slug] || {}), ...patch },
-                              }));
-                            }}
-                          />
-                        </label>
-                        <label className="ju-slider-row">
-                          <span>ความสด ({satShift > 0 ? `+${satShift}` : satShift}%)</span>
-                          <input
-                            type="range"
-                            min={-40}
-                            max={40}
-                            value={satShift}
-                            className="ju-sat-range"
-                            onChange={(e) => {
-                              const nextSat = Number(e.target.value);
-                              setSatShift(nextSat);
-                              const patch: Record<string, string> = {};
-                              colorVars.forEach((cv) => {
-                                patch[cv.key] = shiftHexHsl(cv.value, hueShift, nextSat);
-                              });
-                              setCustomVars((prev) => ({
-                                ...prev,
-                                [code.slug]: { ...(prev[code.slug] || {}), ...patch },
-                              }));
-                            }}
-                          />
-                        </label>
-                      </div>
-                    )}
-
-                    {/* Render Blueprint Fields */}
-                    <div style={{ display: 'grid', gap: '10px', maxHeight: '440px', overflowY: 'auto', paddingRight: '2px' }}>
-                      {visibleVars.map((v) => {
-                        const currentVal = (customVars[code.slug] || {})[v.key] ?? v.value;
-                        const isEdited =
-                          typeof (customVars[code.slug] || {})[v.key] === 'string' &&
-                          (customVars[code.slug] || {})[v.key] !== v.value;
-
-                        if (v.type === 'color') {
-                          return (
-                            <div
-                              key={v.key}
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '10px',
-                                padding: '8px 10px',
-                                borderRadius: '14px',
-                                background: 'rgba(255,255,255,.48)',
-                                border: '1px solid rgba(90,60,110,.12)',
-                              }}
-                            >
-                              <input
-                                type="color"
-                                value={/^#[0-9a-f]{6}$/i.test(currentVal) ? currentVal : '#f4b8d4'}
-                                onChange={(e) => setBlueprintVal(v.key, e.target.value)}
-                                style={{
-                                  width: '36px',
-                                  height: '36px',
-                                  borderRadius: '10px',
-                                  border: '1px solid rgba(0,0,0,0.15)',
-                                  padding: '2px',
-                                  background: '#fff',
-                                  cursor: 'pointer',
-                                  flexShrink: 0,
-                                }}
-                              />
-                              <div style={{ flex: 1, minWidth: 0 }}>
-                                <div style={{ fontSize: '13px', fontWeight: 700 }}>{v.label}</div>
-                                <div className="muted" style={{ fontSize: '11.5px', fontFamily: 'var(--mono)' }}>
-                                  {currentVal}
-                                </div>
-                              </div>
-                              {isEdited && (
-                                <button
-                                  type="button"
-                                  className="btn-glass sm"
-                                  onClick={() => setBlueprintVal(v.key, v.value)}
-                                >
-                                  ↺
-                                </button>
-                              )}
-                            </div>
+            {inlineEditMode && (
+              <div className="ju-inline-strip">
+                <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#4a2160' }}>
+                  ✨ แตะข้อความหรือรูปบนการ์ดพรีวิวด้านบนเพื่อแก้สดได้เลย · หรือหมุนวงล้อสีด้านล่าง
+                </div>
+                {inlineImageEdit && (
+                  <div className="ju-inline-img-bar">
+                    <input
+                      className="field sm"
+                      style={{ flex: 1 }}
+                      value={inlineImageEdit.draftUrl}
+                      onChange={(e) => setInlineImageEdit({ ...inlineImageEdit, draftUrl: e.target.value })}
+                      placeholder="วางลิงก์รูปใหม่ (https://...) แล้วกดเปลี่ยนรูป"
+                    />
+                    <button
+                      type="button"
+                      className="jelly sm"
+                      onClick={() => {
+                        const url = inlineImageEdit.draftUrl.trim();
+                        if (!url) return;
+                        if (isBlueprint) {
+                          const mv = (code.vars || []).find(
+                            (v) =>
+                              v.type === 'image' &&
+                              (v.value === inlineImageEdit.oldUrl || (customVars[code.slug]?.[v.key] || '') === inlineImageEdit.oldUrl)
                           );
+                          if (mv) {
+                            setCustomVars((prev) => ({
+                              ...prev,
+                              [code.slug]: { ...(prev[code.slug] || {}), [mv.key]: url },
+                            }));
+                            setInlineImageEdit(null);
+                            addToast('🖼 เปลี่ยนรูปบนการ์ดเรียบร้อย', 'ok');
+                            return;
+                          }
                         }
-
-                        if (v.type === 'image' || v.type === 'gif') {
-                          return (
-                            <div
-                              key={v.key}
-                              style={{
-                                display: 'grid',
-                                gridTemplateColumns: '52px 1fr',
-                                gap: '10px',
-                                alignItems: 'center',
-                                padding: '8px 10px',
-                                borderRadius: '14px',
-                                background: 'rgba(255,255,255,.48)',
-                                border: '1px solid rgba(90,60,110,.12)',
-                              }}
-                            >
-                              <img
-                                src={currentVal || v.value}
-                                alt={v.label}
-                                style={{
-                                  width: '52px',
-                                  height: '52px',
-                                  objectFit: 'cover',
-                                  borderRadius: '10px',
-                                  border: '1px solid rgba(90,60,110,.18)',
-                                  background: 'rgba(64,52,63,.12)',
-                                }}
-                              />
-                              <div style={{ minWidth: 0 }}>
-                                <label
-                                  className="small"
-                                  style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, marginBottom: '4px' }}
-                                >
-                                  <span>{v.label}</span>
-                                  <span className="muted" style={{ fontSize: '11px' }}>{v.group || ''}</span>
-                                </label>
-                                <input
-                                  className="field"
-                                  style={{ fontSize: '13px', padding: '7px 10px' }}
-                                  value={isEdited ? currentVal : ''}
-                                  onChange={(e) => setBlueprintVal(v.key, e.target.value || v.value)}
-                                  placeholder={v.placeholder || `วางลิงก์รูปใหม่แทน: ${v.value.slice(0, 38)}...`}
-                                />
-                              </div>
-                            </div>
-                          );
-                        }
-
-                        return (
-                          <div
-                            key={v.key}
-                            style={{
-                              padding: '8px 10px',
-                              borderRadius: '14px',
-                              background: 'rgba(255,255,255,.48)',
-                              border: '1px solid rgba(90,60,110,.12)',
-                            }}
-                          >
-                            <label
-                              className="small"
-                              style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, marginBottom: '4px' }}
-                            >
-                              <span>{v.label}</span>
-                              <span className="muted" style={{ fontSize: '11px' }}>{v.group || ''}</span>
-                            </label>
-                            {v.type === 'textarea' ? (
-                              <textarea
-                                className="field"
-                                rows={2}
-                                style={{ fontSize: '13.5px', padding: '7px 10px' }}
-                                value={isEdited ? currentVal : ''}
-                                onChange={(e) => setBlueprintVal(v.key, e.target.value || v.value)}
-                                placeholder={v.value}
-                              />
-                            ) : (
-                              <input
-                                className="field"
-                                style={{ fontSize: '13.5px', padding: '7px 10px' }}
-                                value={isEdited ? currentVal : ''}
-                                onChange={(e) => setBlueprintVal(v.key, e.target.value || v.value)}
-                                placeholder={v.value}
-                              />
-                            )}
-                          </div>
+                        const matchedImg = smartScan.images.find(
+                          (im) => im.url === inlineImageEdit.oldUrl || currentOverrides.images[im.url] === inlineImageEdit.oldUrl
                         );
-                      })}
-                    </div>
+                        updateSmartOverride('images', matchedImg ? matchedImg.url : inlineImageEdit.oldUrl, url);
+                        setInlineImageEdit(null);
+                        addToast('🖼 เปลี่ยนรูปบนการ์ดเรียบร้อย', 'ok');
+                      }}
+                    >
+                      เปลี่ยนรูป
+                    </button>
+                    <button type="button" className="btn-glass sm" onClick={() => setInlineImageEdit(null)}>
+                      ยกเลิก
+                    </button>
                   </div>
-                );
-              })()
-            ) : (
-              <>
-            {/* Workbench Tabs: Fill-in Text / Images / Color Wheel */}
-            <div className="seg" role="tablist" aria-label="หมวดเครื่องมือโต๊ะปรับแต่ง" style={{ marginTop: '12px', width: '100%' }}>
-              <button
-                type="button"
-                role="tab"
-                aria-pressed={smartTab === 'texts'}
-                style={{ flex: 1 }}
-                onClick={() => setSmartTab('texts')}
-              >
-                ช่องกรอกการ์ด ({smartScan.texts.length})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-pressed={smartTab === 'images'}
-                style={{ flex: 1 }}
-                onClick={() => setSmartTab('images')}
-              >
-                รูปประกอบ ({smartScan.images.length})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-pressed={smartTab === 'colors'}
-                style={{ flex: 1 }}
-                onClick={() => setSmartTab('colors')}
-              >
-                จูนเฉดสี ({smartScan.colors.length})
-              </button>
-            </div>
-
-            {/* TAB: LIVE COLOR-WHEEL TUNER + PER-COLOR PICKERS */}
-            {smartTab === 'colors' && (
-              <div style={{ display: 'grid', gap: '12px', marginTop: '12px' }}>
-                {smartScan.colors.length > 0 && (
-                  <div className="ju-wheel-box">
-                    <div className="ju-wheel-head">
-                      <span>วงล้อหมุนเฉดสีทั้งการ์ด</span>
-                      <div style={{ display: 'flex', gap: '6px' }}>
-                        <button
-                          type="button"
-                          className="btn-glass sm"
-                          onClick={() => {
-                            const nextHue = Math.floor(Math.random() * 320) - 160;
-                            setHueShift(nextHue);
-                            applySmartColorBatch(buildHueShiftColorPatch(smartScan.colors, nextHue, satShift));
-                          }}
-                        >
-                          สุ่มองศาสี
-                        </button>
-                        {(hueShift !== 0 || satShift !== 0) && (
-                          <button
-                            type="button"
-                            className="btn-glass sm"
-                            onClick={() => {
-                              setHueShift(0);
-                              setSatShift(0);
-                              applySmartColorBatch(buildHueShiftColorPatch(smartScan.colors, 0, 0));
-                            }}
-                          >
-                            รีเซ็ตสี
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                    <label className="ju-slider-row">
-                      <span>หมุนเฉด ({hueShift > 0 ? `+${hueShift}` : hueShift}°)</span>
-                      <input
-                        type="range"
-                        min={-180}
-                        max={180}
-                        value={hueShift}
-                        className="ju-hue-range"
-                        onChange={(e) => {
-                          const nextHue = Number(e.target.value);
-                          setHueShift(nextHue);
+                )}
+                {(isBlueprint ? (code.vars || []).some((v) => v.type === 'color') : smartScan.colors.length > 0) && (
+                  <label className="ju-slider-row">
+                    <span>วงล้อสี ({hueShift > 0 ? `+${hueShift}` : hueShift}°)</span>
+                    <input
+                      type="range"
+                      min={-180}
+                      max={180}
+                      value={hueShift}
+                      className="ju-hue-range"
+                      onChange={(e) => {
+                        const nextHue = Number(e.target.value);
+                        setHueShift(nextHue);
+                        if (isBlueprint) {
+                          const patch: Record<string, string> = {};
+                          (code.vars || []).filter((v) => v.type === 'color').forEach((cv) => {
+                            patch[cv.key] = shiftHexHsl(cv.value, nextHue, satShift);
+                          });
+                          setCustomVars((prev) => ({
+                            ...prev,
+                            [code.slug]: { ...(prev[code.slug] || {}), ...patch },
+                          }));
+                        } else {
                           applySmartColorBatch(buildHueShiftColorPatch(smartScan.colors, nextHue, satShift));
-                        }}
-                      />
-                    </label>
-                    <label className="ju-slider-row">
-                      <span>ความสด ({satShift > 0 ? `+${satShift}` : satShift}%)</span>
-                      <input
-                        type="range"
-                        min={-40}
-                        max={40}
-                        value={satShift}
-                        className="ju-sat-range"
-                        onChange={(e) => {
-                          const nextSat = Number(e.target.value);
-                          setSatShift(nextSat);
-                          applySmartColorBatch(buildHueShiftColorPatch(smartScan.colors, hueShift, nextSat));
-                        }}
-                      />
-                    </label>
-                  </div>
-                )}
-
-                {smartScan.colors.length > 0 ? (
-                  <div style={{ display: 'grid', gap: '8px', maxHeight: '340px', overflowY: 'auto', paddingRight: '2px' }}>
-                    {smartScan.colors.map((c) => {
-                      const curHex = currentOverrides.colors[c.hex] || c.hex;
-                      return (
-                        <div
-                          key={c.hex}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '8px',
-                            padding: '8px 10px',
-                            borderRadius: '14px',
-                            background: '#fffdfb',
-                            border: '1px solid var(--paper-line)',
-                          }}
-                        >
-                          <input
-                            type="color"
-                            value={curHex}
-                            onChange={(e) => updateSmartOverride('colors', c.hex, e.target.value)}
-                            aria-label={c.label}
-                            style={{
-                              width: '40px',
-                              height: '36px',
-                              borderRadius: '10px',
-                              border: '1px solid var(--paper-line)',
-                              cursor: 'pointer',
-                              flex: 'none',
-                            }}
-                          />
-                          <div style={{ minWidth: 0, flex: 1 }}>
-                            <div style={{ fontSize: '13px', fontWeight: 700, color: '#4a2160' }}>
-                              {c.label}
-                            </div>
-                            <input
-                              className="field sm mono"
-                              value={curHex}
-                              onChange={(e) => updateSmartOverride('colors', c.hex, e.target.value)}
-                              style={{ marginTop: '3px', minHeight: '32px', padding: '4px 8px', fontSize: '12.5px' }}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <p className="muted small" style={{ margin: 0 }}>
-                    ไม่พบรหัสสีแบบ #HEX ในโค้ดนี้
-                  </p>
+                        }
+                      }}
+                    />
+                  </label>
                 )}
               </div>
             )}
-
-            {/* TAB 2: AUTO-DETECTED IMAGES */}
-            {smartTab === 'images' && (
-              <div style={{ display: 'grid', gap: '10px', marginTop: '12px', maxHeight: '380px', overflowY: 'auto', paddingRight: '2px' }}>
-                {smartScan.images.length > 0 ? (
-                  smartScan.images.map((img) => {
-                    const curUrl = currentOverrides.images[img.url] || '';
-                    const previewSrc = curUrl.trim() ? toFastWebp(curUrl.trim()) : img.url;
-                    return (
-                      <div
-                        key={img.url}
-                        className="ccb-img-row"
-                        style={{
-                          display: 'grid',
-                          gridTemplateColumns: '52px minmax(0, 1fr)',
-                          gap: '10px',
-                          alignItems: 'center',
-                          padding: '8px',
-                          borderRadius: '14px',
-                          background: '#fffdfb',
-                          border: '1px solid var(--paper-line)',
-                        }}
-                      >
-                        <img
-                          src={previewSrc}
-                          alt={img.label}
-                          style={{
-                            width: '52px',
-                            height: '52px',
-                            borderRadius: '12px',
-                            objectFit: 'cover',
-                            border: '1px solid var(--paper-line)',
-                          }}
-                        />
-                        <div style={{ minWidth: 0 }}>
-                          <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#4a2160', marginBottom: '4px' }}>
-                            {img.label}
-                          </div>
-                          <input
-                            className="field sm"
-                            value={curUrl}
-                            onChange={(e) => updateSmartOverride('images', img.url, e.target.value)}
-                            placeholder="วางลิงก์รูปใหม่ (เว้นว่างจะใช้รูปเดิม)"
-                            style={{ minHeight: '36px', fontSize: '13px' }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })
-                ) : (
-                  <p className="muted small" style={{ margin: 0 }}>
-                    ไม่พบลิงก์รูปภาพในโค้ดนี้ (ถ้าโค้ดมีแท็ก &lt;img&gt; หรือ url(...) ระบบจะดึงมาให้เปลี่ยนรูปอัตโนมัติค่ะ)
-                  </p>
-                )}
+            {(activeProfileBySlug[code.slug] || activeEditCount > 0) && (
+              <div className="ju-dock-status">
+                {(() => {
+                  const p = wardrobeProfiles.find((x) => x.id === activeProfileBySlug[code.slug]);
+                  return p
+                    ? `👗 กำลังสวมข้อมูลตัวละคร "${p.name}" ลงการ์ดนี้ (แก้แล้ว ${activeEditCount} จุด)`
+                    : `🪄 ใส่ข้อมูลลงการ์ดแล้ว ${activeEditCount} จุด`;
+                })()}
               </div>
             )}
-
-            {/* TAB 3: AUTO-DETECTED CHARACTER INFO & TEXTS */}
-            {smartTab === 'texts' && (
-              <div style={{ display: 'grid', gap: '10px', marginTop: '12px', maxHeight: '380px', overflowY: 'auto', paddingRight: '2px' }}>
-                {smartScan.texts.length > 0 ? (
-                  smartScan.texts.map((t) => {
-                    const curTxt = currentOverrides.texts[t.original] || '';
-                    return (
-                      <label key={t.original} style={{ display: 'grid', gap: '4px' }}>
-                        <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#4a2160' }}>
-                          {t.label}
-                        </span>
-                        <input
-                          className="field sm"
-                          value={curTxt}
-                          onChange={(e) => updateSmartOverride('texts', t.original, e.target.value)}
-                          placeholder={t.original}
-                          style={{ minHeight: '38px', fontSize: '13.5px' }}
-                        />
-                      </label>
-                    );
-                  })
-                ) : (
-                  <p className="muted small" style={{ margin: 0 }}>
-                    ไม่พบข้อความที่แก้ไขได้ในโค้ดนี้ กดคัดลอกด้านล่างได้เลยค่ะ
-                  </p>
-                )}
-              </div>
-            )}
-              </>
-            ))}
           </section>
         </div>
+
+        {studioModalMode && (
+          <CardWardrobeWizardModal
+            mode={studioModalMode}
+            codeTitle={code.title}
+            isBlueprint={isBlueprint}
+            blueprintVars={code.vars || []}
+            blueprintValues={customVars[code.slug] || {}}
+            smartScan={smartScan}
+            smartOverrides={currentOverrides}
+            profiles={wardrobeProfiles}
+            activeProfileId={activeProfileBySlug[code.slug] || null}
+            hueShift={hueShift}
+            satShift={satShift}
+            onClose={() => setStudioModalMode(null)}
+            onSwitchMode={(m) => setStudioModalMode(m)}
+            onApplyProfile={(profile) => {
+              setHueShift(profile.hueShift);
+              setSatShift(profile.satShift);
+              setActiveProfileBySlug((prev) => ({ ...prev, [code.slug]: profile.id }));
+              if (isBlueprint) {
+                const { patch, matchedCount } = applyWardrobeToBlueprintVars(profile, code.vars || []);
+                setCustomVars((prev) => ({
+                  ...prev,
+                  [code.slug]: { ...(prev[code.slug] || {}), ...patch },
+                }));
+                addToast(`👗 สวมข้อมูล "${profile.name}" ลงการ์ดแล้ว (${matchedCount} จุด)`, 'ok');
+              } else {
+                const { overrides, matchedCount } = applyWardrobeToSmartOverrides(profile, smartScan);
+                setSmartOverrides((prev) => {
+                  const nextForSlug: SmartOverrides = {
+                    colors: { ...(prev[code.slug]?.colors || {}), ...overrides.colors },
+                    images: { ...(prev[code.slug]?.images || {}), ...overrides.images },
+                    texts: { ...(prev[code.slug]?.texts || {}), ...overrides.texts },
+                  };
+                  saveSmartOverridesLocal(code.slug, nextForSlug);
+                  return { ...prev, [code.slug]: nextForSlug };
+                });
+                addToast(`👗 สวมข้อมูล "${profile.name}" ลงการ์ดแล้ว (${matchedCount} จุด)`, 'ok');
+              }
+            }}
+            onSaveProfile={(profile) => {
+              setWardrobeProfiles((prev) => {
+                const exists = prev.some((x) => x.id === profile.id);
+                const next = exists ? prev.map((x) => (x.id === profile.id ? profile : x)) : [profile, ...prev];
+                saveWardrobeProfiles(next);
+                return next;
+              });
+              addToast(`💾 บันทึกตัวละคร "${profile.name}" เข้าตู้แล้ว`, 'ok');
+            }}
+            onDeleteProfile={(id) => {
+              setWardrobeProfiles((prev) => {
+                const next = prev.filter((x) => x.id !== id);
+                saveWardrobeProfiles(next);
+                return next;
+              });
+              addToast('ลบตัวละครออกจากตู้แล้ว', 'info');
+            }}
+            onSetBlueprintVal={(key, val) => {
+              setCustomVars((prev) => ({
+                ...prev,
+                [code.slug]: { ...(prev[code.slug] || {}), [key]: val },
+              }));
+            }}
+            onApplyBlueprintPatch={(patch) => {
+              setCustomVars((prev) => ({
+                ...prev,
+                [code.slug]: { ...(prev[code.slug] || {}), ...patch },
+              }));
+            }}
+            onUpdateSmartOverride={updateSmartOverride}
+            onApplySmartColorBatch={applySmartColorBatch}
+            onHueSatChange={(h, s) => {
+              setHueShift(h);
+              setSatShift(s);
+            }}
+            onCopyAll={() => {
+              const allTxt = steps
+                .map(
+                  (s, i) =>
+                    `===== ${i + 1}) ${s.title} =====\n(${s.where})\n` +
+                    s.boxes.map((b) => b.content).join('\n\n')
+                )
+                .join('\n\n');
+              handleCopyText(allTxt, '⧉ คัดลอกโค้ดที่ใส่ข้อมูลแล้วเรียบร้อย!');
+            }}
+          />
+        )}
 
         {/* Ju Tested Guarantee Banner right above the Copy Boxes */}
         <section className="ju-tested-banner glass" aria-label="การันตีเทสในรูบี้แล้วโดยจู">
