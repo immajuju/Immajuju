@@ -1,5 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { FONT_PAIR_PRESETS, getFontPairPreset } from '../utils/fontPairings';
+import { getFontPairPreset } from '../utils/fontPairings';
+import {
+  FONTS,
+  FONT_CATEGORIES,
+  filterFonts,
+  getFontById,
+  type FontCategory,
+  type FontLang,
+} from '../data/fonts';
 import {
   buildRubiiStylePackV1,
   downloadRubiiStylePackJson,
@@ -119,6 +127,14 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   const [motionKind, setMotionKind] = useState<MotionKind>('none');
   const [motionSpeed, setMotionSpeed] = useState<number>(2.0);
   const [fontPairId, setFontPairId] = useState<string>('sweet-coquette');
+  const [headingFontId, setHeadingFontId] = useState<string>('mali');
+  const [bodyFontId, setBodyFontId] = useState<string>('mali');
+  const [splitFontMode, setSplitFontMode] = useState<boolean>(false);
+  const [fontTarget, setFontTarget] = useState<'heading' | 'body'>('heading');
+  const [fontLangFilter, setFontLangFilter] = useState<'all' | FontLang>('all');
+  const [fontCatFilter, setFontCatFilter] = useState<'all' | FontCategory>('all');
+  const [fontSearch, setFontSearch] = useState<string>('');
+  const [fontLimit, setFontLimit] = useState<number>(24);
   const [enableFooterGuardRegex, setEnableFooterGuardRegex] = useState<boolean>(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [packNameCustom, setPackNameCustom] = useState<string>('');
@@ -170,6 +186,26 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     [borderKind]
   );
   const fontPair = useMemo(() => getFontPairPreset(fontPairId), [fontPairId]);
+  const headingFontObj = useMemo(() => getFontById(headingFontId) || FONTS[0], [headingFontId]);
+  const bodyFontObj = useMemo(
+    () => getFontById(splitFontMode ? bodyFontId : headingFontId) || headingFontObj,
+    [splitFontMode, bodyFontId, headingFontId, headingFontObj]
+  );
+  const filteredFonts = useMemo(
+    () => filterFonts({ lang: fontLangFilter, category: fontCatFilter, search: fontSearch }),
+    [fontLangFilter, fontCatFilter, fontSearch]
+  );
+
+  const pickFont = (id: string) => {
+    if (!splitFontMode) {
+      setHeadingFontId(id);
+      setBodyFontId(id);
+    } else if (fontTarget === 'heading') {
+      setHeadingFontId(id);
+    } else {
+      setBodyFontId(id);
+    }
+  };
 
   const stylePrefix =
     shell.id === 'card'
@@ -184,6 +220,19 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     setAccentColor(meta.defaultAccent);
     setSecondaryColor(meta.defaultSecondary);
     setFontPairId(meta.defaultFontPairId);
+    const shellDefaultFonts: Record<VerifiedBoxShellId, { h: string; b: string; split: boolean }> = {
+      diary: { h: 'mali', b: 'mali', split: false },
+      'ios-glass': { h: 'anuphan', b: 'anuphan', split: false },
+      ticket: { h: 'cinzel', b: 'ibm-plex-sans-thai', split: true },
+      ribbon: { h: 'chakra-petch', b: 'chakra-petch', split: false },
+      card: { h: 'playpen-sans-thai', b: 'playpen-sans-thai', split: false },
+    };
+    const df = shellDefaultFonts[nextId];
+    if (df) {
+      setHeadingFontId(df.h);
+      setBodyFontId(df.b);
+      setSplitFontMode(df.split);
+    }
     setSurfaceId(meta.defaultSurfaceId);
     setPackNameCustom('');
     setPackIntroCustom('');
@@ -265,6 +314,8 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       motionKind,
       motionSpeed,
       fontPair,
+      headingFontId,
+      bodyFontId: splitFontMode ? bodyFontId : headingFontId,
       enableFooterGuardRegex,
     });
 
@@ -323,6 +374,9 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     motionKind,
     motionSpeed,
     fontPair,
+    headingFontId,
+    bodyFontId,
+    splitFontMode,
     enableFooterGuardRegex,
     packNameCustom,
     packIntroCustom,
@@ -740,7 +794,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                 <span className="ju-sb-appearance-summary muted">
                   <span className="ju-sb-dot" style={{ background: accentColor }} />
                   <span className="ju-sb-dot" style={{ background: secondaryColor }} />
-                  {fontPair.icon} {fontPair.label} · มุม {borderRadius}px
+                  🔤 {splitFontMode && headingFontObj.id !== bodyFontObj.id ? `${headingFontObj.family} + ${bodyFontObj.family}` : headingFontObj.family} · มุม {borderRadius}px
                 </span>
               </div>
               <span className="btn-glass sm">{appearanceOpen ? 'ซ่อน ▴' : 'ปรับแต่ง ▾'}</span>
@@ -865,20 +919,132 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                   </label>
                 )}
 
-                <div className="ju-sb-field">
-                  <span>🔤 คู่ฟอนต์ไทย–อังกฤษ (กำลังอัปเกรดเป็นเลือกฟอนต์ Google อิสระ)</span>
-                  <div className="ju-font-pills">
-                    {FONT_PAIR_PRESETS.map((fp) => (
+                <div className="ju-sb-field ju-sb-font-picker">
+                  <div className="ju-sb-panel-head" style={{ gap: '6px' }}>
+                    <span>🔤 คลังฟอนต์ ({FONTS.length} ฟอนต์ · เทสใน Rubii แล้ว)</span>
+                    <button
+                      type="button"
+                      className={splitFontMode ? 'jelly sm' : 'btn-glass sm'}
+                      style={{ fontSize: '11px', padding: '3px 9px' }}
+                      onClick={() => {
+                        setSplitFontMode((v) => !v);
+                        setFontTarget('heading');
+                      }}
+                    >
+                      {splitFontMode ? '✨ แยกหัวข้อ + เนื้อหา' : '1 ฟอนต์ทั้งกล่อง (กดแยกได้)'}
+                    </button>
+                  </div>
+
+                  {splitFontMode && (
+                    <div className="ju-sb-font-target-tabs">
                       <button
-                        key={fp.id}
                         type="button"
-                        className={`ju-font-pill ${fontPairId === fp.id ? 'is-active' : ''}`}
-                        onClick={() => setFontPairId(fp.id)}
+                        className={`ju-font-pill ${fontTarget === 'heading' ? 'is-active' : ''}`}
+                        onClick={() => setFontTarget('heading')}
                       >
-                        {fp.icon} {fp.label}
+                        หัวข้อ: <b>{headingFontObj.family}</b>
+                      </button>
+                      <button
+                        type="button"
+                        className={`ju-font-pill ${fontTarget === 'body' ? 'is-active' : ''}`}
+                        onClick={() => setFontTarget('body')}
+                      >
+                        เนื้อหา: <b>{bodyFontObj.family}</b>
+                      </button>
+                    </div>
+                  )}
+
+                  <input
+                    className="field sm"
+                    value={fontSearch}
+                    onChange={(e) => {
+                      setFontSearch(e.target.value);
+                      setFontLimit(24);
+                    }}
+                    placeholder="ค้นหาชื่อฟอนต์ เช่น Mali, LINE Seed, Cinzel, SIPA..."
+                  />
+
+                  <div className="ju-font-pills">
+                    {([
+                      { id: 'all', label: `ทั้งหมด (${FONTS.length})` },
+                      { id: 'th', label: '🇹🇭 ไทย / สองภาษา' },
+                      { id: 'en', label: '🇬🇧 อังกฤษล้วน' },
+                    ] as const).map((lf) => (
+                      <button
+                        key={lf.id}
+                        type="button"
+                        className={`ju-font-pill ${fontLangFilter === lf.id ? 'is-active' : ''}`}
+                        onClick={() => {
+                          setFontLangFilter(lf.id);
+                          setFontLimit(24);
+                        }}
+                      >
+                        {lf.label}
                       </button>
                     ))}
                   </div>
+
+                  <div className="ju-sb-symbol-cats">
+                    {FONT_CATEGORIES.map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        className={`ju-font-pill ${fontCatFilter === cat.id ? 'is-active' : ''}`}
+                        onClick={() => {
+                          setFontCatFilter(cat.id);
+                          setFontLimit(24);
+                        }}
+                      >
+                        {cat.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="ju-sb-font-list">
+                    {filteredFonts.length === 0 ? (
+                      <div className="muted small" style={{ padding: '10px', textAlign: 'center' }}>
+                        ไม่พบฟอนต์ที่ตรงกับ "{fontSearch}"
+                      </div>
+                    ) : (
+                      filteredFonts.slice(0, fontLimit).map((f) => {
+                        const activeId = !splitFontMode
+                          ? headingFontId
+                          : fontTarget === 'heading'
+                          ? headingFontId
+                          : bodyFontId;
+                        const isSelected = f.id === activeId;
+                        return (
+                          <button
+                            key={f.id}
+                            type="button"
+                            className={`ju-sb-font-row ${isSelected ? 'is-active' : ''}`}
+                            onClick={() => pickFont(f.id)}
+                          >
+                            <span className="ju-sb-font-name">{f.label}</span>
+                            <span className="ju-sb-catalog-badges">
+                              <span className="ju-sb-tag-chip">
+                                {f.lang === 'en' ? 'EN' : f.lang === 'th' ? 'TH' : 'TH+EN'}
+                              </span>
+                              {isSelected && <span className="ju-sb-batch-pill">✓ ใช้อยู่</span>}
+                            </span>
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+
+                  {filteredFonts.length > fontLimit && (
+                    <div style={{ textAlign: 'center', marginTop: '4px' }}>
+                      <button
+                        type="button"
+                        className="btn-glass sm"
+                        style={{ fontSize: '11.5px' }}
+                        onClick={() => setFontLimit((n) => n + 24)}
+                      >
+                        ดูฟอนต์เพิ่ม (+{Math.min(24, filteredFonts.length - fontLimit)} · เหลือ {filteredFonts.length - fontLimit}) ▾
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <label className="ju-sb-check" style={{ paddingTop: '2px' }}>

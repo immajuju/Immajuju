@@ -1,4 +1,5 @@
 import type { FontPairPreset } from './fontPairings';
+import { generateFontCss } from '../data/fonts';
 import type { VerifiedBoxShellMeta } from '../data/stickerBoxShells';
 import type { StickerPartConfig } from '../data/stickerPartsCatalog';
 import { buildSpecialStickerPart, type SpecialPartResult } from './stickerSpecialParts';
@@ -32,6 +33,8 @@ export interface ShellGenInput {
   motionKind: MotionKind;
   motionSpeed: number;
   fontPair: FontPairPreset;
+  headingFontId?: string;
+  bodyFontId?: string;
   enableFooterGuardRegex: boolean;
 }
 
@@ -80,6 +83,8 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     motionKind,
     motionSpeed,
     fontPair,
+    headingFontId,
+    bodyFontId,
     enableFooterGuardRegex,
   } = input;
 
@@ -134,11 +139,22 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
       ? `display:inline-block !important;animation:${p}-jelly ${motionSpeed}s ease-in-out infinite alternate !important;`
       : 'display:inline-block !important;';
 
-  const fontImport = fontPair.googleFontsUrl ? `@import url('${fontPair.googleFontsUrl}');\n` : '';
-  const bodyFontRule = fontPair.bodyFont
+  const customFontCss = headingFontId
+    ? generateFontCss(headingFontId, bodyFontId || headingFontId)
+    : null;
+  const fontImport = customFontCss
+    ? (customFontCss.headCss ? `${customFontCss.headCss}\n` : '')
+    : (fontPair.googleFontsUrl ? `@import url('${fontPair.googleFontsUrl}');\n` : '');
+  const bodyFontRule = customFontCss
+    ? `font-family:${customFontCss.bodyFontFamily};`
+    : fontPair.bodyFont
     ? `font-family:${fontPair.bodyFont} !important;`
     : `font-family:'Kanit',Tahoma,sans-serif !important;`;
-  const headFontRule = fontPair.displayFont ? `font-family:${fontPair.displayFont} !important;` : bodyFontRule;
+  const headFontRule = customFontCss
+    ? `font-family:${customFontCss.headingFontFamily};`
+    : fontPair.displayFont
+    ? `font-family:${fontPair.displayFont} !important;`
+    : bodyFontRule;
 
   // Build all enabled special parts (SP1–SP4)
   const specialMap = new Map<string, SpecialPartResult>();
