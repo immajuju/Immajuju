@@ -8693,13 +8693,6 @@ export default function RubiiHubApp({
               สร้างโค้ด
             </a>
             <a
-              href="#/doctor"
-              onClick={(e) => navigateTo('#/doctor', e)}
-              aria-current={routeParts[0] === 'doctor' ? 'page' : undefined}
-            >
-              🩺 หมอตรวจโค้ด
-            </a>
-            <a
               href="#/sticker-box"
               className="nav-sticker-featured"
               onClick={(e) => navigateTo('#/sticker-box', e)}

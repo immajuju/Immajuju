@@ -3,7 +3,7 @@ import { FONT_PAIR_PRESETS, getFontPairPreset } from '../utils/fontPairings';
 
 export interface StickerModuleItem {
   id: 'date' | 'time' | 'location' | 'thought' | 'moodBar' | 'outfit' | 'action' | 'secret';
-  tag: string;
+  shortKey: string;
   defaultLabel: string;
   defaultEmoji: string;
   sampleValue: string;
@@ -17,7 +17,7 @@ export interface StickerModuleItem {
 const INITIAL_STICKERS: StickerModuleItem[] = [
   {
     id: 'date',
-    tag: 'sd',
+    shortKey: 'day',
     defaultLabel: 'วัน',
     defaultEmoji: '📅',
     sampleValue: 'ศุกร์ 14 ก.พ.',
@@ -29,7 +29,7 @@ const INITIAL_STICKERS: StickerModuleItem[] = [
   },
   {
     id: 'time',
-    tag: 'st',
+    shortKey: 'time',
     defaultLabel: 'เวลา',
     defaultEmoji: '🕒',
     sampleValue: '23:42 น.',
@@ -41,7 +41,7 @@ const INITIAL_STICKERS: StickerModuleItem[] = [
   },
   {
     id: 'location',
-    tag: 'sl',
+    shortKey: 'loc',
     defaultLabel: 'สถานที่',
     defaultEmoji: '📍',
     sampleValue: 'ระเบียงห้องชั้น 12 · ฝนตกปรอยๆ',
@@ -53,7 +53,7 @@ const INITIAL_STICKERS: StickerModuleItem[] = [
   },
   {
     id: 'thought',
-    tag: 'sm',
+    shortKey: 'mind',
     defaultLabel: 'ความคิดในใจ',
     defaultEmoji: '💭',
     sampleValue: 'ทำไมวันนี้เงียบผิดปกติ... หรือกำลังงอนฉันอยู่จริงๆ นะ',
@@ -65,7 +65,7 @@ const INITIAL_STICKERS: StickerModuleItem[] = [
   },
   {
     id: 'moodBar',
-    tag: 'sp',
+    shortKey: 'bar',
     defaultLabel: 'ระดับความหวั่นไหว',
     defaultEmoji: '💗',
     sampleValue: '84',
@@ -77,7 +77,7 @@ const INITIAL_STICKERS: StickerModuleItem[] = [
   },
   {
     id: 'outfit',
-    tag: 'so',
+    shortKey: 'fit',
     defaultLabel: 'ชุดที่ใส่',
     defaultEmoji: '👗',
     sampleValue: 'เสื้อเชิ้ตสีดำปลดกระดุมบน + กางเกงสแล็ก',
@@ -89,7 +89,7 @@ const INITIAL_STICKERS: StickerModuleItem[] = [
   },
   {
     id: 'action',
-    tag: 'sa',
+    shortKey: 'act',
     defaultLabel: 'ท่าทางตอนนี้',
     defaultEmoji: '✨',
     sampleValue: 'พิงขอบระเบียง มองหน้าคุณไม่วางตา',
@@ -101,7 +101,7 @@ const INITIAL_STICKERS: StickerModuleItem[] = [
   },
   {
     id: 'secret',
-    tag: 'sk',
+    shortKey: 'sec',
     defaultLabel: 'สถานะลับ',
     defaultEmoji: '🗝️',
     sampleValue: 'แอบเก็บของขวัญไว้ในกระเป๋าเสื้อ',
@@ -113,13 +113,14 @@ const INITIAL_STICKERS: StickerModuleItem[] = [
   },
 ];
 
-type ExportMode = 'tag-first' | 'regex-bundle';
+type InstallMethod = 'manual' | 'json';
 type SurfaceTheme = 'dark-glass' | 'pastel-cream' | 'cyber-neon' | 'vintage-paper';
 type BorderKind = 'solid' | 'dashed' | 'dotted' | 'double' | 'glow';
 type MotionKind = 'none' | 'float' | 'jelly' | 'pulse' | 'flicker';
 
 const SURFACE_THEMES: Array<{
   id: SurfaceTheme;
+  code: string;
   label: string;
   bg: string;
   cardBg: string;
@@ -128,6 +129,7 @@ const SURFACE_THEMES: Array<{
 }> = [
   {
     id: 'dark-glass',
+    code: 'dg',
     label: '🌙 ดาร์กกลาส',
     bg: 'linear-gradient(155deg, rgba(24,16,36,0.94), rgba(38,22,56,0.92))',
     cardBg: 'rgba(255,255,255,0.06)',
@@ -136,6 +138,7 @@ const SURFACE_THEMES: Array<{
   },
   {
     id: 'pastel-cream',
+    code: 'pc',
     label: '☁️ พาสเทลใส',
     bg: 'linear-gradient(155deg, #fff7fb, #f4ebff)',
     cardBg: 'rgba(255,255,255,0.78)',
@@ -144,6 +147,7 @@ const SURFACE_THEMES: Array<{
   },
   {
     id: 'cyber-neon',
+    code: 'cn',
     label: '🖤 นีออนไซเบอร์',
     bg: 'linear-gradient(155deg, #090b16, #141028)',
     cardBg: 'rgba(255,255,255,0.04)',
@@ -152,6 +156,7 @@ const SURFACE_THEMES: Array<{
   },
   {
     id: 'vintage-paper',
+    code: 'vp',
     label: '📜 กระดาษครีม',
     bg: 'linear-gradient(155deg, #fdf8ee, #f5ead6)',
     cardBg: 'rgba(255,252,245,0.82)',
@@ -160,12 +165,12 @@ const SURFACE_THEMES: Array<{
   },
 ];
 
-const BORDER_OPTIONS: Array<{ id: BorderKind; label: string }> = [
-  { id: 'solid', label: 'เส้นทึบเรียบ' },
-  { id: 'dashed', label: 'เส้นประสติ๊กเกอร์' },
-  { id: 'dotted', label: 'เส้นไข่ปลา' },
-  { id: 'double', label: 'กรอบคู่หรู' },
-  { id: 'glow', label: 'เรืองแสงนีออน' },
+const BORDER_OPTIONS: Array<{ id: BorderKind; code: string; label: string }> = [
+  { id: 'solid', code: 's', label: 'เส้นทึบเรียบ' },
+  { id: 'dashed', code: 'd', label: 'เส้นประสติ๊กเกอร์' },
+  { id: 'dotted', code: 't', label: 'เส้นไข่ปลา' },
+  { id: 'double', code: 'b', label: 'กรอบคู่หรู' },
+  { id: 'glow', code: 'g', label: 'เรืองแสงนีออน' },
 ];
 
 const MOTION_OPTIONS: Array<{ id: MotionKind; label: string }> = [
@@ -196,7 +201,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   onBackHome,
   onNotify,
 }) => {
-  const [exportMode, setExportMode] = useState<ExportMode>('tag-first');
+  const [installMethod, setInstallMethod] = useState<InstallMethod>('manual');
   const [boxTitle, setBoxTitle] = useState<string>('STATUS · บันทึกหัวใจ');
   const [cornerEmoji, setCornerEmoji] = useState<string>('🎀');
   const [stickers, setStickers] = useState<StickerModuleItem[]>(INITIAL_STICKERS);
@@ -208,18 +213,22 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   const [motionKind, setMotionKind] = useState<MotionKind>('jelly');
   const [motionSpeed, setMotionSpeed] = useState<number>(2.6);
   const [fontPairId, setFontPairId] = useState<string>('sweet-coquette');
+  const [enableFooterGuardRegex, setEnableFooterGuardRegex] = useState<boolean>(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const activeStickers = useMemo(() => stickers.filter((s) => s.enabled), [stickers]);
-  const hasBarSticker = useMemo(
-    () => activeStickers.some((s) => s.kind === 'bar'),
-    [activeStickers]
-  );
   const surface = useMemo(
     () => SURFACE_THEMES.find((t) => t.id === surfaceId) || SURFACE_THEMES[0],
     [surfaceId]
   );
+  const borderObj = useMemo(
+    () => BORDER_OPTIONS.find((b) => b.id === borderKind) || BORDER_OPTIONS[0],
+    [borderKind]
+  );
   const fontPair = useMemo(() => getFontPairPreset(fontPairId), [fontPairId]);
+
+  // Unique short-code prefix derived from the exact style look (e.g., "dgd" = dark-glass + dashed)
+  const stylePrefix = `${surface.code}${borderObj.code}`;
 
   const toggleSticker = (id: StickerModuleItem['id']) => {
     setStickers((prev) => {
@@ -257,7 +266,6 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
 
   const applyQuickRecipe = (recipe: 'minimal' | 'coquette' | 'y2k') => {
     if (recipe === 'minimal') {
-      setExportMode('tag-first');
       setBoxTitle('STATUS · โมเมนต์ตอนนี้');
       setCornerEmoji('✦');
       setSurfaceId('pastel-cream');
@@ -266,15 +274,15 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       setBorderKind('solid');
       setMotionKind('none');
       setFontPairId('clean-modern');
+      setEnableFooterGuardRegex(false);
       setStickers((prev) =>
         prev.map((s) => ({
           ...s,
           enabled: s.id === 'date' || s.id === 'time' || s.id === 'thought',
         }))
       );
-      onNotify('✨ ใช้สูตร "มินิมอลนิ่งสนิท" (แท็กอิสระ · ไม่ต้องใช้ Regex เลย!)', 'ok');
+      onNotify('✨ ใช้สูตร "มินิมอลนิ่งสนิท" (แท็กแยกทีละอัน · ไม่ต้องใช้ Regex!)', 'ok');
     } else if (recipe === 'coquette') {
-      setExportMode('tag-first');
       setBoxTitle('DIARY · บันทึกความรู้สึก');
       setCornerEmoji('🎀');
       setSurfaceId('dark-glass');
@@ -290,9 +298,8 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
           enabled: ['date', 'time', 'location', 'thought', 'moodBar'].includes(s.id),
         }))
       );
-      onNotify('🎀 ใช้สูตร "Coquette หวานเด้งดึ๋ง" (โหมดแท็กอิสระ) แล้ว!', 'ok');
+      onNotify('🎀 ใช้สูตร "Coquette หวานเด้งดึ๋ง" แล้ว!', 'ok');
     } else {
-      setExportMode('tag-first');
       setBoxTitle('SYS_LOG // 2000s');
       setCornerEmoji('⚡');
       setSurfaceId('cyber-neon');
@@ -302,17 +309,25 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       setMotionKind('flicker');
       setMotionSpeed(2.2);
       setFontPairId('y2k-pixel');
+      setEnableFooterGuardRegex(true);
       setStickers((prev) =>
         prev.map((s) => ({
           ...s,
           enabled: ['date', 'time', 'location', 'thought', 'moodBar', 'action'].includes(s.id),
         }))
       );
-      onNotify('👾 ใช้สูตร "Y2K ไซเบอร์เรืองแสง" (โหมดแท็กอิสระ) แล้ว!', 'ok');
+      onNotify('👾 ใช้สูตร "Y2K ไซเบอร์เรืองแสง" แล้ว!', 'ok');
     }
   };
 
+  // Generate Tag-First Output in Ju's exact 3-step order:
+  // 1. แท็กตกแต่ง (แยกทีละอันตามรหัสย่อเฉพาะหน้าตาโค้ด)
+  // 2. CSS ส่วนกลาง
+  // 3. Regex (เฉพาะเกจบาร์ % และกันแท็กหลุดกรณี Footer ยาวมาก)
   const generated = useMemo(() => {
+    const boxTag = `${stylePrefix}-box`;
+    const tagOf = (s: StickerModuleItem) => `${stylePrefix}-${s.shortKey}`;
+
     const borderCss =
       borderKind === 'glow'
         ? `border: 1.5px solid ${accentColor}; box-shadow: 0 0 18px ${accentColor}55, inset 0 0 10px ${secondaryColor}28;`
@@ -349,17 +364,35 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     const bodyFontRule = fontPair.bodyFont ? `font-family: ${fontPair.bodyFont};` : '';
     const headFontRule = fontPair.displayFont ? `font-family: ${fontPair.displayFont};` : '';
 
-    // =========================================================================
-    // MODE 1: TAG-FIRST (เอกลักษณ์ของจู · เสถียร 99.9% ในโมเดลถูก & Footer ยาว)
-    // =========================================================================
-    if (exportMode === 'tag-first') {
-      const barSticker = activeStickers.find((s) => s.kind === 'bar');
-      const inlineTags = activeStickers.filter((s) => s.kind === 'inline');
-      const blockTags = activeStickers.filter((s) => s.kind === 'block');
+    // 1. Individual Tag Decorator cards (แยกทีละอัน!)
+    const individualTags = activeStickers.map((s) => {
+      const tName = tagOf(s);
+      return {
+        id: s.id,
+        tagName: tName,
+        label: s.label,
+        emoji: s.emoji,
+        kind: s.kind,
+        snippet: `<${tName}>${s.label}</${tName}>`,
+        promptLine: `- <${tName}>${s.label}</${tName}> : ${s.promptRule}`,
+      };
+    });
 
-      const inlineTagCss = inlineTags
-        .map(
-          (s) => `${s.tag} {
+    const fullTagPrompt = `ใส่กล่องสถานะนี้ในทุกข้อความของตัวละคร โดยแยกแต่ละแท็กให้ครบและปิดแท็กทุกอัน:
+<${boxTag}>
+${individualTags.map((t) => t.snippet).join('\n')}
+</${boxTag}>
+กติกาแต่ละแท็ก:
+${individualTags.map((t) => t.promptLine).join('\n')}`;
+
+    // 2. Global CSS targeting each unique short-code tag
+    const inlineTags = activeStickers.filter((s) => s.kind === 'inline');
+    const blockTags = activeStickers.filter((s) => s.kind === 'block');
+    const barSticker = activeStickers.find((s) => s.kind === 'bar');
+
+    const inlineTagCss = inlineTags
+      .map(
+        (s) => `${tagOf(s)} {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -372,16 +405,16 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   border: 1px solid ${accentColor}55;
   color: ${surface.ink};
 }
-${s.tag}::before {
+${tagOf(s)}::before {
   content: "${escCssStr(s.emoji)} ";
   ${emAnimRule}
 }`
-        )
-        .join('\n');
+      )
+      .join('\n');
 
-      const blockTagCss = blockTags
-        .map(
-          (s) => `${s.tag} {
+    const blockTagCss = blockTags
+      .map(
+        (s) => `${tagOf(s)} {
   display: block;
   margin-top: 7px;
   padding: 8px 10px;
@@ -392,7 +425,7 @@ ${s.tag}::before {
   line-height: 1.48;
   color: ${surface.ink};
 }
-${s.tag}::before {
+${tagOf(s)}::before {
   content: "${escCssStr(`${s.emoji} ${s.label}`)}";
   display: block;
   font-size: 11px;
@@ -400,11 +433,11 @@ ${s.tag}::before {
   color: ${surface.muted};
   margin-bottom: 3px;
 }`
-        )
-        .join('\n');
+      )
+      .join('\n');
 
-      const barCss = barSticker
-        ? `.ju-sb-bar-row {
+    const barCss = barSticker
+      ? `.${stylePrefix}-bar-row {
   margin-top: 7px;
   padding: 8px 10px;
   border-radius: ${Math.max(8, borderRadius - 6)}px;
@@ -413,16 +446,16 @@ ${s.tag}::before {
   display: grid;
   gap: 3px;
 }
-.ju-sb-bar-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.ju-sb-lbl { font-size: 11px; font-weight: 700; color: ${surface.muted}; display: inline-flex; align-items: center; gap: 4px; }
-.ju-sb-pct { font-size: 11.5px; font-weight: 800; color: ${accentColor}; }
-.ju-sb-track { width: 100%; height: 8px; border-radius: 999px; background: ${secondaryColor}2b; overflow: hidden; margin-top: 3px; }
-.ju-sb-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, ${accentColor}, ${secondaryColor}); transition: width 0.35s ease; }`
-        : '';
+.${stylePrefix}-bar-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.${stylePrefix}-lbl { font-size: 11px; font-weight: 700; color: ${surface.muted}; display: inline-flex; align-items: center; gap: 4px; }
+.${stylePrefix}-pct { font-size: 11.5px; font-weight: 800; color: ${accentColor}; }
+.${stylePrefix}-track { width: 100%; height: 8px; border-radius: 999px; background: ${secondaryColor}2b; overflow: hidden; margin-top: 3px; }
+.${stylePrefix}-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, ${accentColor}, ${secondaryColor}); transition: width 0.35s ease; }`
+      : '';
 
-      const globalCss = `${fontImport}/* 🎀 Immajuju Sticker Box · Tag-First Mode (เสถียรแม้โมเดลถูก/Footer ยาว) */
+    const globalCss = `${fontImport}/* 🎀 Immajuju Sticker Box · รหัสสไตล์ [${stylePrefix.toUpperCase()}] */
 ${motionKeyframes}
-ju-box {
+${boxTag} {
   position: relative;
   display: block;
   margin: 10px auto;
@@ -436,7 +469,7 @@ ju-box {
   ${cardAnimRule}
   box-sizing: border-box;
 }
-ju-box::before {
+${boxTag}::before {
   content: "${escCssStr(boxTitle)}";
   display: block;
   font-size: 13.5px;
@@ -450,7 +483,7 @@ ju-box::before {
 }
 ${
   cornerEmoji
-    ? `ju-box::after {
+    ? `${boxTag}::after {
   content: "${escCssStr(cornerEmoji)}";
   position: absolute;
   top: -10px;
@@ -465,151 +498,48 @@ ${inlineTagCss}
 ${blockTagCss}
 ${barCss}`;
 
-      const regexExpression = barSticker
-        ? `/<${barSticker.tag}>\\s*(\\d{1,3})\\s*%?\\s*<\\/${barSticker.tag}>/g`
-        : '';
-      const regexReplacement = barSticker
-        ? `<div class="ju-sb-bar-row"><div class="ju-sb-bar-head"><span class="ju-sb-lbl">${escapeHtml(barSticker.emoji)} ${escapeHtml(barSticker.label)}</span><span class="ju-sb-pct">$1%</span></div><div class="ju-sb-track"><div class="ju-sb-fill" style="width:$1%"></div></div></div>`
-        : '';
+    // 3. Optional Regex Rules (เฉพาะเกจบาร์ % และกันแท็กหลุดกรณี Footer ยาวมาก)
+    const regexRules: Array<{
+      id: string;
+      name: string;
+      purpose: string;
+      expression: string;
+      replacement: string;
+    }> = [];
 
-      const tagLines = activeStickers.map((s) => `<${s.tag}>...</${s.tag}>`).join('\n');
-      const promptRules = activeStickers
-        .map((s) => `- <${s.tag}> ${s.label}: ${s.promptRule}`)
-        .join('\n');
-
-      const systemPrompt = `Begin (or end) EVERY reply with this status block using these exact tags:
-<ju-box>
-${tagLines}
-</ju-box>
-Rules:
-- Keep every tag properly closed. No markdown inside tags.
-${promptRules}`;
-
-      // Render exact Tag-First HTML in preview
-      const previewInnerTags = activeStickers
-        .map((s) => {
-          if (s.kind === 'bar') {
-            const pct = Math.min(100, Math.max(0, Number(s.sampleValue) || 75));
-            return regexReplacement.split('$1').join(String(pct));
-          }
-          return `<${s.tag}>${escapeHtml(s.sampleValue)}</${s.tag}>`;
-        })
-        .join('');
-
-      const previewSrcDoc = `<!DOCTYPE html>
-<html lang="th">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<style>
-  body { margin: 0; padding: 16px 14px; background: ${surfaceId === 'pastel-cream' || surfaceId === 'vintage-paper' ? '#faf5ff' : '#120d1d'}; min-height: 100vh; box-sizing: border-box; font-family: 'IBM Plex Sans Thai', system-ui, sans-serif; }
-  ${globalCss}
-</style>
-</head>
-<body>
-  <ju-box>${previewInnerTags}</ju-box>
-  <div style="margin-top:12px;padding:10px 12px;border-radius:14px;background:${surfaceId === 'pastel-cream' || surfaceId === 'vintage-paper' ? 'rgba(139,92,246,0.08)' : 'rgba(255,255,255,0.05)'};color:${surfaceId === 'pastel-cream' || surfaceId === 'vintage-paper' ? '#4a2160' : '#d8c8eb'};font-size:12.5px;line-height:1.55;">
-    “ยืนนิ่งทำไมตรงนั้นล่ะครับ... เข้ามาใกล้ๆ สิ เดี๋ยวเปียกฝนหมดนะ”
-  </div>
-</body>
-</html>`;
-
-      return {
-        needsRegex: !!barSticker,
-        regexName: barSticker ? `bar · ${barSticker.label}` : '',
-        regexExpression,
-        regexReplacement,
-        globalCss,
-        systemPrompt,
-        previewSrcDoc,
-      };
+    if (barSticker) {
+      const bTag = tagOf(barSticker);
+      regexRules.push({
+        id: 'gauge-bar',
+        name: `เกจบาร์ · ${barSticker.label} (${bTag})`,
+        purpose: 'แปลงตัวเลข 0–100 เป็นหลอดเปอร์เซ็นต์แบบแยกอิสระ (ไม่กระทบแท็กอื่น)',
+        expression: `/<${bTag}>\\s*(\\d{1,3})\\s*%?\\s*<\\/${bTag}>/g`,
+        replacement: `<div class="${stylePrefix}-bar-row"><div class="${stylePrefix}-bar-head"><span class="${stylePrefix}-lbl">${escapeHtml(barSticker.emoji)} ${escapeHtml(barSticker.label)}</span><span class="${stylePrefix}-pct">$1%</span></div><div class="${stylePrefix}-track"><div class="${stylePrefix}-fill" style="width:$1%"></div></div></div>`,
+      });
     }
 
-    // =========================================================================
-    // MODE 2: REGEX BUNDLE (1 กฎรวมชุด เหมาะกับสถานะสั้นๆ 2–3 ช่อง)
-    // =========================================================================
-    const inlineItems = activeStickers.filter((s) => s.kind === 'inline');
-    const bodyItems = activeStickers.filter((s) => s.kind !== 'inline');
-    const indexById: Record<string, number> = {};
-    activeStickers.forEach((s, idx) => {
-      indexById[s.id] = idx + 1;
-    });
+    if (enableFooterGuardRegex) {
+      const tagUnion = [boxTag, ...activeStickers.map((s) => tagOf(s))].join('|');
+      regexRules.push({
+        id: 'footer-guard',
+        name: `กันแท็กหลุด Footer ยาว (${stylePrefix})`,
+        purpose: 'เก็บกวาดแท็กเปิด/ปิดที่บอทพิมพ์ขาดหรือค้างท้ายประโยคในโมเดลราคาถูก',
+        expression: `/<\\/?(?:${tagUnion})(?=\\s|$)/g`,
+        replacement: '',
+      });
+    }
 
-    const regexParts = activeStickers.map((s) => `\\s*<${s.tag}>([^<]*)<\\/${s.tag}>`);
-    const regexExpression = `/<sb>${regexParts.join('')}\\s*<\\/sb>/g`;
-
-    const headerChipsHtml = inlineItems
-      .map(
-        (s) =>
-          `<span class="ju-sb-pill"><span class="ju-sb-em">${escapeHtml(s.emoji)}</span> $${indexById[s.id]}</span>`
-      )
-      .join('');
-
-    const bodyHtml = bodyItems
+    // Live preview HTML using the exact same Tag-First structure
+    const previewInnerTags = activeStickers
       .map((s) => {
-        const g = indexById[s.id];
-        if (s.kind === 'bar') {
-          return `<div class="ju-sb-row ju-sb-bar-row"><div class="ju-sb-bar-head"><span class="ju-sb-lbl"><span class="ju-sb-em">${escapeHtml(s.emoji)}</span> ${escapeHtml(s.label)}</span><span class="ju-sb-pct">$${g}%</span></div><div class="ju-sb-track"><div class="ju-sb-fill" style="width:$${g}%"></div></div></div>`;
+        if (s.kind === 'bar' && regexRules[0]) {
+          const pct = Math.min(100, Math.max(0, Number(s.sampleValue) || 75));
+          return regexRules[0].replacement.split('$1').join(String(pct));
         }
-        return `<div class="ju-sb-row"><span class="ju-sb-lbl"><span class="ju-sb-em">${escapeHtml(s.emoji)}</span> ${escapeHtml(s.label)}</span><span class="ju-sb-val">$${g}</span></div>`;
+        const t = tagOf(s);
+        return `<${t}>${escapeHtml(s.sampleValue)}</${t}>`;
       })
       .join('');
-
-    const decoTag = cornerEmoji
-      ? `<span class="ju-sb-deco" aria-hidden="true">${escapeHtml(cornerEmoji)}</span>`
-      : '';
-
-    const regexReplacement = `<div class="ju-sb-card">${decoTag}<div class="ju-sb-head"><span class="ju-sb-title">${escapeHtml(boxTitle)}</span>${headerChipsHtml ? `<div class="ju-sb-pills">${headerChipsHtml}</div>` : ''}</div>${bodyHtml ? `<div class="ju-sb-body">${bodyHtml}</div>` : ''}</div>`;
-
-    const globalCss = `${fontImport}/* 🎀 Immajuju Sticker Box · Regex Bundle CSS */
-${motionKeyframes}
-.ju-sb-card {
-  position: relative;
-  margin: 10px auto;
-  padding: 13px 14px;
-  max-width: 100%;
-  border-radius: ${borderRadius}px;
-  background: ${surface.bg};
-  color: ${surface.ink};
-  ${borderCss}
-  ${bodyFontRule}
-  ${cardAnimRule}
-  box-sizing: border-box;
-}
-.ju-sb-deco { position: absolute; top: -10px; right: 12px; font-size: 18px; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.25)); ${emAnimRule} }
-.ju-sb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px dashed ${accentColor}55; }
-.ju-sb-title { font-size: 13.5px; font-weight: 800; letter-spacing: 0.02em; color: ${accentColor}; ${headFontRule} }
-.ju-sb-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.ju-sb-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: ${accentColor}22; border: 1px solid ${accentColor}55; color: ${surface.ink}; }
-.ju-sb-em { ${emAnimRule} }
-.ju-sb-body { display: grid; gap: 7px; }
-.ju-sb-row { padding: 8px 10px; border-radius: ${Math.max(8, borderRadius - 6)}px; background: ${surface.cardBg}; border: 1px solid ${secondaryColor}33; display: grid; gap: 3px; }
-.ju-sb-lbl { font-size: 11px; font-weight: 700; color: ${surface.muted}; display: inline-flex; align-items: center; gap: 4px; }
-.ju-sb-val { font-size: 13px; line-height: 1.45; color: ${surface.ink}; }
-.ju-sb-bar-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.ju-sb-pct { font-size: 11.5px; font-weight: 800; color: ${accentColor}; }
-.ju-sb-track { width: 100%; height: 8px; border-radius: 999px; background: ${secondaryColor}2b; overflow: hidden; margin-top: 3px; }
-.ju-sb-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, ${accentColor}, ${secondaryColor}); transition: width 0.35s ease; }`;
-
-    const tagSequence = `<sb>${activeStickers.map((s) => `<${s.tag}>...</${s.tag}>`).join('')}</sb>`;
-    const promptRules = activeStickers
-      .map((s) => `- <${s.tag}> ${s.label}: ${s.promptRule}`)
-      .join('\n');
-
-    const systemPrompt = `Begin EVERY reply with this exact status block before any narration:
-${tagSequence}
-Rules:
-- Put the entire <sb>...</sb> block on a single line, in this exact tag order, with all tags closed. No markdown, line breaks, or extra < > inside values.
-${promptRules}`;
-
-    let previewInner = regexReplacement;
-    activeStickers.forEach((s, idx) => {
-      const val =
-        s.kind === 'bar'
-          ? String(Math.min(100, Math.max(0, Number(s.sampleValue) || 75)))
-          : escapeHtml(s.sampleValue);
-      previewInner = previewInner.split(`$${idx + 1}`).join(val);
-    });
 
     const previewSrcDoc = `<!DOCTYPE html>
 <html lang="th">
@@ -622,7 +552,7 @@ ${promptRules}`;
 </style>
 </head>
 <body>
-  ${previewInner}
+  <${boxTag}>${previewInnerTags}</${boxTag}>
   <div style="margin-top:12px;padding:10px 12px;border-radius:14px;background:${surfaceId === 'pastel-cream' || surfaceId === 'vintage-paper' ? 'rgba(139,92,246,0.08)' : 'rgba(255,255,255,0.05)'};color:${surfaceId === 'pastel-cream' || surfaceId === 'vintage-paper' ? '#4a2160' : '#d8c8eb'};font-size:12.5px;line-height:1.55;">
     “ยืนนิ่งทำไมตรงนั้นล่ะครับ... เข้ามาใกล้ๆ สิ เดี๋ยวเปียกฝนหมดนะ”
   </div>
@@ -630,16 +560,15 @@ ${promptRules}`;
 </html>`;
 
     return {
-      needsRegex: true,
-      regexName: `status · ${boxTitle}`,
-      regexExpression,
-      regexReplacement,
+      boxTag,
+      individualTags,
+      fullTagPrompt,
       globalCss,
-      systemPrompt,
+      regexRules,
       previewSrcDoc,
     };
   }, [
-    exportMode,
+    stylePrefix,
     activeStickers,
     boxTitle,
     cornerEmoji,
@@ -652,6 +581,7 @@ ${promptRules}`;
     motionKind,
     motionSpeed,
     fontPair,
+    enableFooterGuardRegex,
   ]);
 
   const copyText = async (key: string, text: string, label: string) => {
@@ -671,10 +601,10 @@ ${promptRules}`;
         <div>
           <span className="badge admin">🎀 EXCLUSIVE BY IMMAJUJU · TAG-FIRST STICKER BOX</span>
           <h1 className="cute" style={{ margin: '6px 0 4px', fontSize: '26px' }}>
-            🎀 ตู้สติ๊กเกอร์ — ประกอบโค้ดสถานะเองทีละชิ้น
+            🎀 ตู้สติ๊กเกอร์ — ประกอบโค้ดสถานะสายแท็กทีละชิ้น
           </h1>
           <p className="muted" style={{ margin: 0, fontSize: '13.5px' }}>
-            เอกลักษณ์สายแท็กของจู: แปะเฉพาะช่องที่อยากได้ แยกแท็กอิสระไม่พังยกกล่องแม้ในโมเดลถูกหรือ Footer ยาวๆ ปรับสี เส้นกรอบ ฟอนต์ และเปิด/ปิดแอนิเมชันดุ๊กดิ๊กได้อิสระ
+            กระจายแท็กตกแต่งแยกทีละอันตามรหัสย่อเฉพาะหน้าตาโค้ด (<code>{stylePrefix}-*</code>) ปรับสี เส้นกรอบ ฟอนต์ อิโมจิ และแอนิเมชันได้อิสระ เสถียรไม่พังยกกล่อง
           </p>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -693,40 +623,13 @@ ${promptRules}`;
         </div>
       </div>
 
-      {/* Export Mode Switcher Banner */}
-      <div className="glass ju-sb-mode-bar">
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <button
-            type="button"
-            className={exportMode === 'tag-first' ? 'jelly sm' : 'btn-glass sm'}
-            onClick={() => setExportMode('tag-first')}
-          >
-            🏷️ โหมดแท็กอิสระ (แนะนำ · เอกลักษณ์จู)
-          </button>
-          <button
-            type="button"
-            className={exportMode === 'regex-bundle' ? 'jelly sm' : 'btn-glass sm'}
-            onClick={() => setExportMode('regex-bundle')}
-          >
-            ⚙️ โหมด Regex รวมก้อน (1 กฎสั้นๆ)
-          </button>
-        </div>
-        <span className="ju-sb-mode-note">
-          {exportMode === 'tag-first'
-            ? hasBarSticker
-              ? '🛡️ เสถียร 99.9% ในโมเดลถูก/Footer ยาว — ใช้ CSS แท็กอิสระ + แยก Regex จิ๋วเฉพาะหลอด % (ลืมแท็กไหน ที่เหลือยังสวยครบ!)'
-              : '🛡️ เสถียร 100% — ใช้แท็ก + CSS ล้วน (ไม่ต้องวาง Regex เลย บอทลืมแท็กไหนก็ไม่แตก!)'
-            : '⚙️ เหมาะกับสถานะสั้น 2–3 ช่องที่ต้องการวางกฎ Regex แค่ 1 กฎ (บอทต้องส่งแท็กครบตามลำดับ)'}
-        </span>
-      </div>
-
       <div className="ju-sb-grid">
         {/* LEFT: STICKER CABINET & STYLE CONTROLS */}
         <div className="ju-sb-controls">
           <section className="glass ju-sb-panel">
             <h2 className="cute ju-sb-sec-title">1. เลือกสติ๊กเกอร์ที่จะแปะลงกล่อง ({activeStickers.length} ชิ้น)</h2>
             <p className="muted small" style={{ margin: '0 0 10px' }}>
-              ติ๊กเปิดเฉพาะช่องที่อยากใช้ และเปลี่ยนอิโมจิตกแต่งได้โดยไม่กระทบแท็กระบบ
+              ติ๊กเปิดเฉพาะช่องที่อยากใช้ เปลี่ยนอิโมจิตกแต่งได้อิสระ โดยแท็กแต่ละอันจะได้รหัสย่อเฉพาะสไตล์ <code>{stylePrefix}-*</code>
             </p>
 
             <div className="ju-sb-sticker-list">
@@ -741,12 +644,8 @@ ${promptRules}`;
                       />
                       <span className="ju-sb-sticker-em">{st.emoji}</span>
                       <b>{st.label}</b>
-                      <code className="ju-sb-tag-chip">&lt;{st.tag}&gt;</code>
-                      {exportMode === 'tag-first' && (
-                        <span className="ju-sb-kind-pill">
-                          {st.kind === 'bar' ? 'Regex จิ๋ว' : 'Tag CSS'}
-                        </span>
-                      )}
+                      <code className="ju-sb-tag-chip">&lt;{stylePrefix}-{st.shortKey}&gt;</code>
+                      {st.kind === 'bar' && <span className="ju-sb-kind-pill">เกจบาร์ Regex</span>}
                     </label>
                     <div style={{ display: 'flex', gap: '4px' }}>
                       <button
@@ -942,6 +841,15 @@ ${promptRules}`;
                 </div>
               </div>
 
+              <label className="ju-sb-check" style={{ paddingTop: '4px' }}>
+                <input
+                  type="checkbox"
+                  checked={enableFooterGuardRegex}
+                  onChange={(e) => setEnableFooterGuardRegex(e.target.checked)}
+                />
+                <span>🛡️ เพิ่มกฎ Regex กันแท็กหลุด (เปิดเฉพาะกรณีทำ Footer ยาวมากๆ)</span>
+              </label>
+
               <div className="ju-sb-field">
                 <span>คลังอิโมจิแตะก๊อปเร็ว</span>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
@@ -963,29 +871,16 @@ ${promptRules}`;
           </section>
         </div>
 
-        {/* RIGHT: LIVE PREVIEW + RUBII CODE OUTPUT */}
+        {/* RIGHT: LIVE PREVIEW + 2 INSTALL METHODS + JU'S 3-STEP ORDER */}
         <div className="ju-sb-preview-col">
           <section className="glass ju-sb-panel ju-sb-sticky">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
               <h2 className="cute ju-sb-sec-title" style={{ margin: 0 }}>
                 👀 พรีวิวสดในแชต Rubii
               </h2>
-              <button
-                type="button"
-                className="jelly sm"
-                onClick={() => {
-                  const bundle = [
-                    generated.needsRegex
-                      ? `=== REGEX EXPRESSION ===\n${generated.regexExpression}\n\n=== REGEX REPLACEMENT ===\n${generated.regexReplacement}\n`
-                      : '=== REGEX ===\n(โหมดแท็กอิสระ: ไม่ต้องตั้งกฎ Regex เลย!)\n',
-                    `=== GLOBAL CSS ===\n${generated.globalCss}\n`,
-                    `=== SYSTEM PROMPT ===\n${generated.systemPrompt}`,
-                  ].join('\n');
-                  void copyText('all', bundle, 'ชุดโค้ดตู้สติ๊กเกอร์ทั้งหมด');
-                }}
-              >
-                {copiedKey === 'all' ? '✓ คัดลอกทั้งชุดแล้ว!' : '📋 คัดลอกทั้งชุด'}
-              </button>
+              <span className="badge" style={{ fontSize: '11px' }}>
+                รหัสย่อชุดนี้: {stylePrefix}
+              </span>
             </div>
 
             <div className="ju-sb-iframe-wrap">
@@ -993,73 +888,180 @@ ${promptRules}`;
                 srcDoc={generated.previewSrcDoc}
                 sandbox="allow-scripts"
                 title="พรีวิวตู้สติ๊กเกอร์ Rubii"
-                style={{ width: '100%', height: '310px', border: 0, borderRadius: '14px' }}
+                style={{ width: '100%', height: '300px', border: 0, borderRadius: '14px' }}
               />
             </div>
 
-            {/* Output 1: Global CSS (Always #1 in Tag-First!) */}
-            <div className="ju-sb-code-block">
-              <div className="ju-sb-code-head">
-                <b>01 · CSS ส่วนกลาง (Global CSS — หัวใจของโหมดแท็กอิสระ)</b>
-                <button
-                  type="button"
-                  className="btn-glass sm"
-                  onClick={() => void copyText('css', generated.globalCss, 'CSS ส่วนกลาง')}
-                >
-                  {copiedKey === 'css' ? '✓ คัดลอก CSS แล้ว' : '📋 คัดลอก CSS'}
-                </button>
-              </div>
-              <pre className="ju-sb-pre">{generated.globalCss}</pre>
+            {/* 2 INSTALL METHODS CHOOSER */}
+            <div className="ju-sb-method-tabs" role="tablist" aria-label="เลือกวิธีนำโค้ดไปติดตั้ง">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={installMethod === 'manual'}
+                className={installMethod === 'manual' ? 'jelly sm' : 'btn-glass sm'}
+                onClick={() => setInstallMethod('manual')}
+              >
+                1. 📋 ก็อปวางเองทีละช่อง
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={installMethod === 'json'}
+                className={installMethod === 'json' ? 'jelly sm' : 'btn-glass sm'}
+                onClick={() => setInstallMethod('json')}
+              >
+                2. 📦 นำออกเป็นไฟล์ .json (อัปโหลดทีเดียว)
+              </button>
             </div>
 
-            {/* Output 2: Optional / Tiny Regex */}
-            {generated.needsRegex ? (
-              <div className="ju-sb-code-block">
-                <div className="ju-sb-code-head">
-                  <b>
-                    {exportMode === 'tag-first'
-                      ? '02 · กฎ Regex จิ๋ว (เฉพาะหลอด % แยกอิสระ ไม่ทำให้แท็กอื่นหลุด)'
-                      : '02 · กฎ Regex รวมก้อน (สไตล์และ Regex → เพิ่มกฎ)'}
-                  </b>
-                  <div style={{ display: 'flex', gap: '6px' }}>
-                    <button
-                      type="button"
-                      className="btn-glass sm"
-                      onClick={() => void copyText('exp', generated.regexExpression, 'Expression')}
-                    >
-                      {copiedKey === 'exp' ? '✓ Expression' : 'คัดลอก Expression'}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-glass sm"
-                      onClick={() => void copyText('rep', generated.regexReplacement, 'Replacement')}
-                    >
-                      {copiedKey === 'rep' ? '✓ Replacement' : 'คัดลอก Replacement'}
-                    </button>
-                  </div>
+            {installMethod === 'json' ? (
+              <div className="ju-sb-json-soon">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                  <span style={{ fontSize: '20px' }}>📦</span>
+                  <b>นำออกเป็นไฟล์ `.json` ฉบับที่แต่งแล้วเพื่ออัปโหลดทีเดียวใน Rubii</b>
                 </div>
-                <pre className="ju-sb-pre">{`Name: ${generated.regexName}\nApply to: Character messages\nMatches in: Raw content (with HTML tags)\n\nExpression:\n${generated.regexExpression}\n\nReplacement:\n${generated.regexReplacement}`}</pre>
+                <p className="muted small" style={{ margin: '0 0 10px', lineHeight: 1.55 }}>
+                  เตรียมเมนูไว้รองรับเรียบร้อยแล้วครับ! ในเฟสถัดไป (หลังเทสตู้สติ๊กเกอร์ผ่าน) ปุ่มนี้จะแพ็คทั้ง <b>แท็กตกแต่ง ({generated.individualTags.length} แท็ก) + CSS ส่วนกลาง + กฎ Regex ({generated.regexRules.length} กฎ)</b> เป็นไฟล์ `.json` ฉบับปรับแต่งแล้วให้กด Import ทีเดียวจบใน Rubii
+                </p>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="btn-glass sm"
+                    disabled
+                    style={{ opacity: 0.72, cursor: 'not-allowed' }}
+                  >
+                    ⏳ กำลังพัฒนาต่อในเฟส .json (เร็วๆ นี้)
+                  </button>
+                  <button
+                    type="button"
+                    className="jelly sm"
+                    onClick={() => setInstallMethod('manual')}
+                  >
+                    สลับไปวิธีที่ 1: ก็อปวางทีละช่อง →
+                  </button>
+                </div>
               </div>
             ) : (
-              <div className="ju-sb-no-regex-pill">
-                ✨ โหมดแท็กอิสระชุดนี้ <b>ไม่ต้องตั้งกฎ Regex เลย!</b> แค่วาง CSS ส่วนกลาง + Prompt ก็สวยครบและไม่มีวันหลุด
+              <div style={{ display: 'grid', gap: '12px', marginTop: '10px' }}>
+                {/* STEP 1: แท็กตกแต่ง (แยกทีละอัน!) */}
+                <div className="ju-sb-code-block">
+                  <div className="ju-sb-code-head">
+                    <b>1 · แท็กตกแต่ง (แยกทีละอัน · รหัสย่อ {stylePrefix})</b>
+                    <button
+                      type="button"
+                      className="btn-glass sm"
+                      onClick={() => void copyText('prompt', generated.fullTagPrompt, 'ชุดแท็กทั้งหมด + Prompt')}
+                    >
+                      {copiedKey === 'prompt' ? '✓ คัดลอกชุดแท็กแล้ว' : '📋 คัดลอกรวม + Prompt'}
+                    </button>
+                  </div>
+
+                  <div className="ju-sb-tag-grid">
+                    <div className="ju-sb-tag-card">
+                      <div>
+                        <small className="muted">กล่องครอบหลัก</small>
+                        <code>{`<${generated.boxTag}>...</${generated.boxTag}>`}</code>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn-glass sm"
+                        style={{ padding: '3px 9px', fontSize: '11px' }}
+                        onClick={() =>
+                          void copyText('box-tag', `<${generated.boxTag}>\n\n</${generated.boxTag}>`, 'แท็กกล่องครอบ')
+                        }
+                      >
+                        {copiedKey === 'box-tag' ? '✓' : 'ก็อป'}
+                      </button>
+                    </div>
+
+                    {generated.individualTags.map((tg) => (
+                      <div key={tg.id} className="ju-sb-tag-card">
+                        <div>
+                          <small className="muted">
+                            {tg.emoji} {tg.label}
+                          </small>
+                          <code>{tg.snippet}</code>
+                        </div>
+                        <button
+                          type="button"
+                          className="btn-glass sm"
+                          style={{ padding: '3px 9px', fontSize: '11px' }}
+                          onClick={() => void copyText(`tg-${tg.id}`, tg.snippet, `แท็ก ${tg.label}`)}
+                        >
+                          {copiedKey === `tg-${tg.id}` ? '✓' : 'ก็อป'}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* STEP 2: CSS ส่วนกลาง */}
+                <div className="ju-sb-code-block">
+                  <div className="ju-sb-code-head">
+                    <b>2 · CSS ส่วนกลาง (Global CSS)</b>
+                    <button
+                      type="button"
+                      className="btn-glass sm"
+                      onClick={() => void copyText('css', generated.globalCss, 'CSS ส่วนกลาง')}
+                    >
+                      {copiedKey === 'css' ? '✓ คัดลอก CSS แล้ว' : '📋 คัดลอก CSS'}
+                    </button>
+                  </div>
+                  <pre className="ju-sb-pre">{generated.globalCss}</pre>
+                </div>
+
+                {/* STEP 3: Regex (เฉพาะเกจบาร์ % และกันแท็กหลุดกรณี Footer ยาวมาก) */}
+                <div className="ju-sb-code-block">
+                  <div className="ju-sb-code-head">
+                    <b>3 · กฎ Regex (เกจบาร์ % / กันแท็กหลุด Footer ยาว)</b>
+                  </div>
+
+                  {generated.regexRules.length === 0 ? (
+                    <div className="ju-sb-no-regex-pill">
+                      ✨ ชุดนี้ <b>ไม่ต้องตั้งกฎ Regex เลย!</b> เพราะใช้แท็กตกแต่ง + CSS ล้วน แค่วางขั้นที่ 1 และ 2 ก็ใช้งานได้ทันที
+                    </div>
+                  ) : (
+                    <div style={{ display: 'grid', gap: '8px' }}>
+                      {generated.regexRules.map((rule) => (
+                        <div key={rule.id} className="ju-sb-regex-card">
+                          <div className="ju-sb-code-head">
+                            <span style={{ fontSize: '11.5px', fontWeight: 700 }}>
+                              ⚙️ {rule.name}
+                            </span>
+                            <div style={{ display: 'flex', gap: '5px' }}>
+                              <button
+                                type="button"
+                                className="btn-glass sm"
+                                style={{ padding: '3px 8px', fontSize: '11px' }}
+                                onClick={() =>
+                                  void copyText(`re-exp-${rule.id}`, rule.expression, `Expression (${rule.name})`)
+                                }
+                              >
+                                {copiedKey === `re-exp-${rule.id}` ? '✓ Exp' : 'ก็อป Expression'}
+                              </button>
+                              <button
+                                type="button"
+                                className="btn-glass sm"
+                                style={{ padding: '3px 8px', fontSize: '11px' }}
+                                onClick={() =>
+                                  void copyText(`re-rep-${rule.id}`, rule.replacement, `Replacement (${rule.name})`)
+                                }
+                              >
+                                {copiedKey === `re-rep-${rule.id}` ? '✓ Rep' : 'ก็อป Replacement'}
+                              </button>
+                            </div>
+                          </div>
+                          <small className="muted" style={{ fontSize: '11px' }}>
+                            {rule.purpose}
+                          </small>
+                          <pre className="ju-sb-pre">{`Expression:\n${rule.expression}\n\nReplacement:\n${rule.replacement || '(เว้นว่างเพื่อลบแท็กค้าง)'}`}</pre>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
-
-            {/* Output 3: System Prompt */}
-            <div className="ju-sb-code-block">
-              <div className="ju-sb-code-head">
-                <b>{generated.needsRegex ? '03' : '02'} · Prompt ตั้งค่าโมเมนต์ (ให้บอทพิมพ์เฉพาะแท็กที่เลือก)</b>
-                <button
-                  type="button"
-                  className="btn-glass sm"
-                  onClick={() => void copyText('prompt', generated.systemPrompt, 'Prompt ตั้งค่าโมเมนต์')}
-                >
-                  {copiedKey === 'prompt' ? '✓ คัดลอก Prompt แล้ว' : '📋 คัดลอก Prompt'}
-                </button>
-              </div>
-              <pre className="ju-sb-pre">{generated.systemPrompt}</pre>
-            </div>
           </section>
         </div>
       </div>

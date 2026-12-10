@@ -5290,3 +5290,65 @@ body[data-theme="dark"] .req-sample-note {
   color: #f3e8ff;
   border-color: rgba(216, 180, 254, 0.45);
 }
+
+/* === Sticker Box 2-Method Tabs & Individual Tag Cards (v47) === */
+.ju-sb-method-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.ju-sb-tag-grid {
+  display: grid;
+  gap: 6px;
+}
+.ju-sb-tag-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(176, 128, 206, 0.32);
+}
+.ju-sb-tag-card > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.ju-sb-tag-card code {
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b21a8;
+  word-break: break-all;
+}
+.ju-sb-json-soon {
+  margin-top: 8px;
+  padding: 14px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(255, 245, 252, 0.9), rgba(243, 232, 255, 0.88));
+  border: 1.5px dashed rgba(168, 85, 247, 0.45);
+  color: #3b1954;
+}
+.ju-sb-regex-card {
+  display: grid;
+  gap: 5px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(176, 128, 206, 0.28);
+}
+[data-theme='dark'] .ju-sb-tag-card,
+[data-theme='dark'] .ju-sb-regex-card {
+  background: rgba(34, 21, 48, 0.78);
+  border-color: rgba(196, 155, 235, 0.28);
+}
+[data-theme='dark'] .ju-sb-tag-card code {
+  color: #f5d0fe;
+}
+[data-theme='dark'] .ju-sb-json-soon {
+  background: linear-gradient(145deg, rgba(44, 26, 62, 0.9), rgba(30, 18, 44, 0.9));
+  border-color: rgba(216, 180, 254, 0.45);
+  color: #f3e8ff;
+}
