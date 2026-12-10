@@ -188,6 +188,8 @@ export function buildInlineEditHeadSnippet(enabled: boolean, includeLiveBridge =
     }
     [data-ju-ed="1"] {
       cursor: pointer;
+      touch-action: manipulation !important;
+      -webkit-tap-highlight-color: rgba(217, 70, 239, 0.22);
     }
     [data-ju-ed="1"]:hover, [data-ju-ed="1"]:focus {
       outline: 2px solid #c026d3 !important;
@@ -379,7 +381,7 @@ export function buildInlineEditHeadSnippet(enabled: boolean, includeLiveBridge =
 
 export function buildInlineEditSnippet(enabled: boolean, includeLiveBridge = true): string {
   if (!enabled && !includeLiveBridge) return '';
-  return `<div class="ju-ed-banner" id="ju-ed-banner-el">✨ หยุดแอนิเมชันชั่วคราว — จิ้มข้อความ/รูปบนการ์ด หรือกด ⏮ ย้อนหลัง / ⏭ ถัดไป ด้านบนเพื่อแก้ทีละจุด</div>
+  return `<div class="ju-ed-banner" id="ju-ed-banner-el">✨ แตะ 1 ที = เล่นลูกเล่นการ์ด · แตะ 2 ที = แก้ข้อความ/รูป (หรือกดปุ่ม 🖼 เปลี่ยนรูป)</div>
   <div id="ju-point-spotlight"></div>
   <div id="ju-point-spotlight-badge"></div>
   <div id="ju-img-overlay-layer" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483645;"></div>
@@ -799,14 +801,22 @@ export function buildInlineEditSnippet(enabled: boolean, includeLiveBridge = tru
             if (node && node.getAttribute && node.getAttribute('data-ju-img-idx') !== null) {
               var hitIdx = Number(node.getAttribute('data-ju-img-idx'));
               if (!isNaN(hitIdx) && imgTargets[hitIdx]) {
-                if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-                notifyPickImage(hitIdx);
-                return true;
+                var nowImg = Date.now();
+                if (window.__juLastImgIdx === hitIdx && (nowImg - (window.__juLastImgTap || 0)) <= 420) {
+                  window.__juLastImgTap = 0;
+                  window.__juLastImgIdx = -1;
+                  if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+                  notifyPickImage(hitIdx);
+                  return true;
+                }
+                window.__juLastImgTap = nowImg;
+                window.__juLastImgIdx = hitIdx;
+                return false;
               }
             }
           }
         }
-        /* 4. Fallback geometry hit-test against registered image bounding boxes on iPad Safari */
+        /* 4. Fallback geometry hit-test against registered image bounding boxes on iPad Safari (double-tap to edit, 1-tap keeps card gimmick) */
         var bestIdx = -1;
         var smallestArea = Infinity;
         for (var i = 0; i < imgTargets.length; i++) {
@@ -821,9 +831,17 @@ export function buildInlineEditSnippet(enabled: boolean, includeLiveBridge = tru
           }
         }
         if (bestIdx !== -1) {
-          if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-          notifyPickImage(bestIdx);
-          return true;
+          var nowGeo = Date.now();
+          if (window.__juLastImgIdx === bestIdx && (nowGeo - (window.__juLastImgTap || 0)) <= 420) {
+            window.__juLastImgTap = 0;
+            window.__juLastImgIdx = -1;
+            if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+            notifyPickImage(bestIdx);
+            return true;
+          }
+          window.__juLastImgTap = nowGeo;
+          window.__juLastImgIdx = bestIdx;
+          return false;
         }
         return false;
       }
@@ -988,9 +1006,20 @@ export function buildInlineEditSnippet(enabled: boolean, includeLiveBridge = tru
               el.setAttribute('data-ju-orig', txt);
             }
             el.addEventListener('click', function (ev) {
-              if (!window.__juEditMode && !window.__juPaused && (this.tagName === 'BUTTON' || this.tagName === 'A')) {
+              if (this.getAttribute('contenteditable') === 'true') {
                 return;
               }
+              var nowTap = Date.now();
+              var isDoubleTap = (window.__juLastTextEl === this && (nowTap - (window.__juLastTextTap || 0)) <= 420);
+              if (!isDoubleTap) {
+                /* 1st tap: let the card's own interactive gimmick (flip, tab, drawer, toggle) run normally! */
+                window.__juLastTextEl = this;
+                window.__juLastTextTap = nowTap;
+                return;
+              }
+              /* 2nd tap within 420ms: open inline text editor */
+              window.__juLastTextEl = null;
+              window.__juLastTextTap = 0;
               ev.preventDefault();
               ev.stopPropagation();
               setPausedState(true, true);
@@ -4206,8 +4235,8 @@ export default function RubiiHubApp({
 
                 <span className={`ju-transport-state-pill ${isPreviewPaused ? 'is-paused' : 'is-playing'}`}>
                   {isPreviewPaused
-                    ? '⏸ หยุดแอนิเมชันอยู่ · จิ้มแก้บนการ์ดหรือพิมพ์แก้ทีละจุดด้านล่างได้เลย'
-                    : '▶️ กำลังเล่นแอนิเมชัน · แก้ข้อมูลได้สดๆ โดยแอนิเมชันไม่เริ่มใหม่'}
+                    ? '⏸ หยุดอยู่ · แตะ 1 ทีเล่นลูกเล่น · แตะ 2 ทีแก้สดบนการ์ด หรือพิมพ์แก้ด้านล่าง'
+                    : '▶️ กำลังเล่น · แตะ 1 ทีเล่นลูกเล่นการ์ด · แตะ 2 ทีเพื่อแก้ไขจุดนั้น'}
                 </span>
               </div>
 
