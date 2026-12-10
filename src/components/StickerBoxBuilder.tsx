@@ -18,6 +18,11 @@ import {
   type StickerPartId,
 } from '../data/stickerPartsCatalog';
 import {
+  SYMBOL_CATEGORIES,
+  SYMBOL_KAOMOJI_CATALOG,
+  type SymbolCategoryId,
+} from '../data/symbolKaomojiCatalog';
+import {
   generateVerifiedShellBundle,
   type BorderKind,
   type MotionKind,
@@ -25,7 +30,6 @@ import {
 } from '../utils/stickerShellGenerator';
 
 type InstallMethod = 'none' | 'manual' | 'json';
-type SymbolTab = 'symbols' | 'kaomoji';
 
 const SURFACE_THEMES: SurfaceThemeConfig[] = [
   {
@@ -81,31 +85,6 @@ const MOTION_OPTIONS: Array<{ id: MotionKind; label: string }> = [
   { id: 'flicker', label: '⚡ กระพริบเบาๆ' },
 ];
 
-const SYMBOL_BANK: string[] = [
-  '✦', '✧', '✿', '❀', '♡', '♥', '♱', '⋆', '˚', '୨୧',
-  '꒰ ꒱', '·', '—', '☾', '☼', '♫', '⟡', '❖', '※', '₊˚⊹',
-  '°˖✧', '✩', '❦', '❥', '♰', '⊹', '☁︎', '☽', '⋆｡°', '𐙚',
-];
-
-const KAOMOJI_BANK: string[] = [
-  '(˶˃ ᵕ ˂˶)',
-  '( ˘͈ ᵕ ˘͈♡)',
-  '(｡•́︿•̀｡)',
-  '(๑•̀ㅂ•́)و✧',
-  '(っ˘̩╭╮˘̩)っ',
-  '(*ˊᗜˋ*)',
-  '( •̀ ω •́ )✧',
-  '( ˊᵕˋ )♡',
-  '(｡･ω･｡)ﾉ♡',
-  '(づ｡◕‿‿◕｡)づ',
-  '(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧',
-  '(๑˃̵ᴗ˂̵)ﻭ',
-  '( ˶ˆ꒳ˆ˵ )',
-  '(´｡• ᵕ •｡`)',
-  'ฅ^•ﻌ•^ฅ',
-  '(｡•̀ᴗ-)✧',
-];
-
 export interface StickerBoxBuilderProps {
   onBackHome: () => void;
   onNotify: (msg: string, tone?: 'ok' | 'info' | 'warn') => void;
@@ -118,7 +97,11 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   const [shellId, setShellId] = useState<VerifiedBoxShellId>('diary');
   const [shellPickerOpen, setShellPickerOpen] = useState<boolean>(false);
   const [symbolBoxOpen, setSymbolBoxOpen] = useState<boolean>(false);
-  const [symbolTab, setSymbolTab] = useState<SymbolTab>('symbols');
+  const [symbolCat, setSymbolCat] = useState<'all' | SymbolCategoryId>('coquette');
+  const [symbolSearch, setSymbolSearch] = useState<string>('');
+  const [symbolLimit, setSymbolLimit] = useState<number>(24);
+  const [comboMode, setComboMode] = useState<boolean>(false);
+  const [comboBuffer, setComboBuffer] = useState<string>('');
   const [addStickerOpen, setAddStickerOpen] = useState<boolean>(false);
   const [expandedStickerId, setExpandedStickerId] = useState<StickerPartId | null>(null);
   const [appearanceOpen, setAppearanceOpen] = useState<boolean>(false);
@@ -159,6 +142,23 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   const catalogStickers = useMemo(() => {
     return stickers.filter((s) => stickerCategory === 'all' || s.category === stickerCategory);
   }, [stickers, stickerCategory]);
+
+  const filteredSymbols = useMemo(() => {
+    const q = symbolSearch.trim().toLowerCase();
+    return SYMBOL_KAOMOJI_CATALOG.filter((item) => {
+      if (symbolCat !== 'all' && item.category !== symbolCat) return false;
+      if (!q) return true;
+      return item.text.toLowerCase().includes(q) || item.tags.toLowerCase().includes(q);
+    });
+  }, [symbolCat, symbolSearch]);
+
+  const handleSymbolTap = (text: string) => {
+    if (comboMode) {
+      setComboBuffer((prev) => (prev ? `${prev} ${text}` : text));
+      return;
+    }
+    void copyText(`sym-${text}`, text, `"${text}"`);
+  };
 
   const shell = useMemo(() => getVerifiedBoxShell(shellId), [shellId]);
   const surface = useMemo(
@@ -405,7 +405,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
             )}
           </section>
 
-          {/* COLLAPSIBLE SYMBOL & KAOMOJI BANK (Right below Box Shell picker) */}
+          {/* COLLAPSIBLE SYMBOL & KAOMOJI STUDIO (220+ items, 7 categories, progressive load & combo mode) */}
           <section className="ju-sb-soft-panel ju-sb-symbol-panel">
             <button
               type="button"
@@ -415,47 +415,126 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
             >
               <div style={{ textAlign: 'left', minWidth: 0 }}>
                 <b className="cute" style={{ fontSize: '14.5px', display: 'block' }}>
-                  ✦ คลัง Symbol / Kaomoji แต่งชื่อสติ๊กเกอร์
+                  ✦ คลัง Symbol / Kaomoji ({SYMBOL_KAOMOJI_CATALOG.length} ชิ้น)
                 </b>
-                <small className="muted">แตะเพื่อคัดลอก เอาไปวางแทนที่หรือประดับชื่อสติ๊กเกอร์ได้เลย</small>
+                <small className="muted">
+                  แตะก๊อปแต่งชื่อสติ๊กเกอร์ หรือเปิดโหมดสะสมต่อคอมโบได้เลย
+                </small>
               </div>
               <span className="btn-glass sm">{symbolBoxOpen ? 'ซ่อน ▴' : 'เปิดคลัง ▾'}</span>
             </button>
 
             {symbolBoxOpen && (
               <div className="ju-sb-symbol-body">
-                <div className="ju-font-pills" style={{ marginBottom: '8px' }}>
+                {/* Search + Combo Mode Toggle */}
+                <div className="ju-sb-symbol-toolbar">
+                  <input
+                    className="field sm"
+                    style={{ flex: '1 1 150px' }}
+                    value={symbolSearch}
+                    onChange={(e) => {
+                      setSymbolSearch(e.target.value);
+                      setSymbolLimit(24);
+                    }}
+                    placeholder="ค้นหา เช่น โบว์, หัวใจ, เส้นคั่น, แมว, เขิน..."
+                  />
                   <button
                     type="button"
-                    className={`ju-font-pill ${symbolTab === 'symbols' ? 'is-active' : ''}`}
-                    onClick={() => setSymbolTab('symbols')}
+                    className={comboMode ? 'jelly sm' : 'btn-glass sm'}
+                    style={{ fontSize: '11.5px', whiteSpace: 'nowrap' }}
+                    onClick={() => setComboMode((v) => !v)}
                   >
-                    ✦ สัญลักษณ์จิ๋ว ({SYMBOL_BANK.length})
-                  </button>
-                  <button
-                    type="button"
-                    className={`ju-font-pill ${symbolTab === 'kaomoji' ? 'is-active' : ''}`}
-                    onClick={() => setSymbolTab('kaomoji')}
-                  >
-                    ฅ^•ﻌ•^ฅ Kaomoji ({KAOMOJI_BANK.length})
+                    {comboMode ? '✨ โหมดสะสม: เปิด' : '✨ สะสมคอมโบ'}
                   </button>
                 </div>
 
-                <div className="ju-sb-symbol-grid">
-                  {(symbolTab === 'symbols' ? SYMBOL_BANK : KAOMOJI_BANK).map((item) => (
+                {/* Combo Collector Tray */}
+                {comboMode && (
+                  <div className="ju-sb-combo-tray">
+                    <input
+                      className="field sm"
+                      value={comboBuffer}
+                      onChange={(e) => setComboBuffer(e.target.value)}
+                      placeholder="แตะสัญลักษณ์ด้านล่างเพื่อต่อเป็นคอมโบ..."
+                    />
+                    <div style={{ display: 'flex', gap: '6px' }}>
+                      <button
+                        type="button"
+                        className="jelly sm"
+                        disabled={!comboBuffer.trim()}
+                        onClick={() => void copyText('sym-combo', comboBuffer, 'คอมโบสัญลักษณ์')}
+                      >
+                        {copiedKey === 'sym-combo' ? '✓ ก๊อปแล้ว' : '📋 ก๊อปคอมโบ'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-glass sm"
+                        disabled={!comboBuffer}
+                        onClick={() => setComboBuffer('')}
+                      >
+                        ล้าง
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Horizontal Scroll Category Pills */}
+                <div className="ju-sb-symbol-cats" role="tablist" aria-label="หมวดหมู่สัญลักษณ์">
+                  {SYMBOL_CATEGORIES.map((cat) => (
                     <button
-                      key={item}
+                      key={cat.id}
                       type="button"
-                      className={`btn-glass sm ju-sb-symbol-chip ${
-                        copiedKey === `sym-${item}` ? 'is-copied' : ''
-                      }`}
-                      onClick={() => void copyText(`sym-${item}`, item, `"${item}"`)}
-                      title="แตะเพื่อคัดลอก"
+                      role="tab"
+                      aria-selected={symbolCat === cat.id}
+                      className={`ju-font-pill ${symbolCat === cat.id ? 'is-active' : ''}`}
+                      onClick={() => {
+                        setSymbolCat(cat.id);
+                        setSymbolLimit(24);
+                      }}
                     >
-                      {copiedKey === `sym-${item}` ? '✓ ก๊อปแล้ว' : item}
+                      {cat.icon} {cat.label}
                     </button>
                   ))}
                 </div>
+
+                {/* Scrollable Symbol Cards Grid */}
+                {filteredSymbols.length === 0 ? (
+                  <div className="muted small" style={{ padding: '12px', textAlign: 'center' }}>
+                    ไม่พบสัญลักษณ์ที่ตรงกับ "{symbolSearch}"
+                  </div>
+                ) : (
+                  <>
+                    <div className="ju-sb-symbol-grid ju-sb-symbol-scroll">
+                      {filteredSymbols.slice(0, symbolLimit).map((item, idx) => {
+                        const isCopied = copiedKey === `sym-${item.text}`;
+                        return (
+                          <button
+                            key={`${item.category}-${idx}`}
+                            type="button"
+                            className={`ju-sb-symbol-card ${isCopied ? 'is-copied' : ''}`}
+                            onClick={() => handleSymbolTap(item.text)}
+                            title={comboMode ? 'แตะเพื่อเพิ่มลงคอมโบ' : 'แตะเพื่อคัดลอก'}
+                          >
+                            {isCopied ? '✓ ก๊อปแล้ว' : item.text}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {filteredSymbols.length > symbolLimit && (
+                      <div style={{ textAlign: 'center', marginTop: '8px' }}>
+                        <button
+                          type="button"
+                          className="btn-glass sm"
+                          style={{ fontSize: '12px' }}
+                          onClick={() => setSymbolLimit((n) => n + 24)}
+                        >
+                          ดูเพิ่มอีก (+{Math.min(24, filteredSymbols.length - symbolLimit)} · เหลือ {filteredSymbols.length - symbolLimit} ชิ้น) ▾
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
             )}
           </section>
