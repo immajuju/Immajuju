@@ -67,6 +67,12 @@ import {
   SmartOverrides,
 } from '../utils/smartCustomizer';
 import { buildCardPrepSummary } from '../utils/rawInfoParser';
+import {
+  FONT_PAIR_PRESETS,
+  applyFontPairingToCode,
+  buildFontRulesOnlyCss,
+  getFontPairPreset,
+} from '../utils/fontPairings';
 import { CardWizardModal } from './CardWizardModal';
 import {
   createCommentDb,
@@ -1176,6 +1182,36 @@ export function buildInlineEditSnippet(enabled: boolean, includeLiveBridge = tru
           document.documentElement.style.filter = (hue === 0 && sat === 100)
             ? ''
             : 'hue-rotate(' + hue + 'deg) saturate(' + sat + '%)';
+        } else if (d.type === 'immajuju-apply-font') {
+          var prevLink = document.getElementById('ju-live-font-link');
+          var prevStyle = document.getElementById('ju-live-font-style');
+          var bakedStyle = document.getElementById('ju-font-pair');
+          if (!d.googleFontsUrl || !d.cssRules) {
+            if (prevLink) prevLink.remove();
+            if (prevStyle) prevStyle.remove();
+            if (bakedStyle) bakedStyle.remove();
+          } else {
+            if (bakedStyle) bakedStyle.remove();
+            if (!prevLink) {
+              prevLink = document.createElement('link');
+              prevLink.id = 'ju-live-font-link';
+              prevLink.rel = 'stylesheet';
+              (document.head || document.documentElement).appendChild(prevLink);
+            }
+            if (prevLink.getAttribute('href') !== d.googleFontsUrl) {
+              prevLink.setAttribute('href', d.googleFontsUrl);
+            }
+            if (!prevStyle) {
+              prevStyle = document.createElement('style');
+              prevStyle.id = 'ju-live-font-style';
+              (document.head || document.documentElement).appendChild(prevStyle);
+            }
+            prevStyle.textContent = d.cssRules;
+          }
+          safeTimeout(function () {
+            placeImageButtons();
+            updateSpotlightPosition();
+          }, 180);
         }
       });
 
@@ -1463,6 +1499,7 @@ export default function RubiiHubApp({
     }
   };
   const [hueShift, setHueShift] = useState<number>(0);
+  const [fontPairId, setFontPairId] = useState<string>('original');
   const inlineHandlerRef = React.useRef<(ev: MessageEvent) => void>(() => {});
   useEffect(() => {
     const onMsg = (ev: MessageEvent) => inlineHandlerRef.current(ev);
@@ -3533,14 +3570,14 @@ export default function RubiiHubApp({
       smartOverrides[code.slug] ?? loadSavedSmartOverrides(code.slug);
     const smartScan = scanCodeForSmartCustomize(code, vals);
     const blueprintCode = isBlueprint ? applyBlueprintOverrides(code, vals) : code;
-    const effectiveCode = applySmartOverrides(blueprintCode, currentOverrides);
+    const effectiveCode = applyFontPairingToCode(applySmartOverrides(blueprintCode, currentOverrides), fontPairId);
     const blueprintEditCount = isBlueprint
       ? (code.vars || []).filter((v) => {
           const cur = (customVars[code.slug] || {})[v.key];
           return typeof cur === 'string' && cur.trim() !== '' && cur !== v.value;
         }).length
       : 0;
-    const activeEditCount = blueprintEditCount + countActiveOverrides(currentOverrides);
+    const activeEditCount = blueprintEditCount + countActiveOverrides(currentOverrides) + (fontPairId !== 'original' ? 1 : 0);
     const steps = getInstallSteps(effectiveCode, vals);
     const totalCodeChars = steps.reduce(
       (sum, s) => sum + s.boxes.reduce((bSum, b) => bSum + b.content.length, 0),
@@ -4543,6 +4580,8 @@ export default function RubiiHubApp({
                           });
                           setHueShift(0);
                           setSatShift(0);
+                          setFontPairId('original');
+                          broadcastToPreviewIframes({ type: 'immajuju-apply-font', pairId: 'original', googleFontsUrl: '', cssRules: '' });
                           setInlineImageEdit(null);
                           addToast('↺ คืนค่ากลับเป็นต้นฉบับแล้ว (โดยไม่รีโหลดพรีวิว)', 'info');
                         }}
@@ -4587,6 +4626,49 @@ export default function RubiiHubApp({
                       </label>
                     </div>
                   )}
+
+                  {/* Live Thai–English Font Pair Switcher (v44 — Rubii Font Support) */}
+                  <div className="ju-inline-strip ju-font-strip" style={{ marginTop: '8px' }}>
+                    <div className="ju-font-strip-head">
+                      <span>🔤 สลับคู่ฟอนต์ไทย–อังกฤษสด</span>
+                      <span className="ju-font-strip-sub">
+                        {fontPairId === 'original'
+                          ? 'แตะเลือกสไตล์ · ฝังโค้ดฟอนต์ให้ตอนกด Copy อัตโนมัติ'
+                          : `กำลังใช้: ${getFontPairPreset(fontPairId).icon} ${getFontPairPreset(fontPairId).label}`}
+                      </span>
+                    </div>
+                    <div className="ju-font-pills" role="group" aria-label="เลือกชุดฟอนต์ไทย-อังกฤษ">
+                      {FONT_PAIR_PRESETS.map((fp) => {
+                        const isActive = fontPairId === fp.id;
+                        return (
+                          <button
+                            key={fp.id}
+                            type="button"
+                            className={`ju-font-pill ${isActive ? 'is-active' : ''}`}
+                            aria-pressed={isActive}
+                            title={fp.vibe}
+                            onClick={() => {
+                              setFontPairId(fp.id);
+                              broadcastToPreviewIframes({
+                                type: 'immajuju-apply-font',
+                                pairId: fp.id,
+                                googleFontsUrl: fp.googleFontsUrl,
+                                cssRules: buildFontRulesOnlyCss(fp.id),
+                              });
+                              if (fp.id === 'original') {
+                                addToast('✨ กลับไปใช้ฟอนต์เดิมของการ์ดแล้ว', 'info');
+                              } else {
+                                addToast(`🔤 เปลี่ยนเป็นฟอนต์ "${fp.label}" สดบนการ์ด + ฝังในโค้ดคัดลอกแล้ว!`, 'ok');
+                              }
+                            }}
+                          >
+                            <span>{fp.icon}</span>
+                            <span>{fp.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
 
                   {activeEditCount > 0 && (
                     <div className="ju-dock-status">
