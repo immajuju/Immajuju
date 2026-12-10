@@ -1987,6 +1987,8 @@ export default function RubiiHubApp({
   const activeNavKey = useMemo(() => {
     const p0 = routeParts[0];
     if (!p0 || p0 === 'code') return 'lib';
+    if (p0 === 'sticker-box') return 'sticker-box';
+    if (p0 === 'submit') return 'submit';
     if (p0 === 'guide') return 'guide';
     if (p0 === 'requests') return 'req';
     if (p0 === 'ju') return 'ju';
@@ -3068,363 +3070,72 @@ export default function RubiiHubApp({
           </div>
         </div>
         <p className="tagline">Soft wings. Sharp teeth. ♱</p>
-        <p className="lead">
-          คลังโค้ดแต่งแชทบอทโรลเพลย์ Rubii AI โดยจูเล (immajuju) · เลือกโค้ด ปรับสี/รูป แล้วก๊อปวางได้ทันที
+        <p className="lead ju-lead-compact">
+          คลังโค้ด Rubii AI โดยจู (immajuju) · ✅ เทสใน Rubii แล้วทุกชิ้น · ก๊อปวางได้ทันที
         </p>
 
-        {/* Trust Pills — Clear Reassurance at a Glance */}
-        <div className="ju-trust-pills" aria-label="จุดเด่นของโค้ดบ้านจู">
-          <span className="ju-trust-pill">✅ จูเทสในรูบี้ (Rubii) มาให้ครบแล้ว</span>
-          <span className="ju-trust-pill">📋 ก๊อปวางตามเลขช่องได้เลย ไม่ต้องแก้โค้ดเอง</span>
-          <span className="ju-trust-pill">💬 งงตรงไหนทักถามจูได้ตลอดคับ 🫶🏻🧚🏻‍♀️</span>
-        </div>
+        {/* Compact Collapsible Welcome Note & Quick Guide (keeps first screen focused on real code cards) */}
+        <details className="ju-welcome-fold glass">
+          <summary className="ju-welcome-fold-sum">
+            <span>💌 จดหมายจากจู · วิธีวางโค้ด 3 นาที & ช่องทางติดต่อ</span>
+            <span className="ju-welcome-fold-hint">แตะอ่าน ▾</span>
+          </summary>
+          <section className="welcome-letter lace ju-welcome-inside" aria-label="จดหมายต้อนรับจากจูเล เจ้าของห้องสมุด">
+            <div>
+              <p className="cinzel-kicker" style={{ margin: '0 0 4px' }}>
+                A NOTE FROM JULE (จูเล · #IMMAJUJU)
+              </p>
+              <h2 className="cute" style={{ margin: '0 0 8px', fontSize: 'clamp(18px, 3vw, 24px)', color: '#40343F' }}>
+                หวัดดีคับเหล่าครี หรือผู้เล่นที่อยากผันตัวเป็นครี! 🫶🏻🧚🏻‍♀️
+              </h2>
+              <p style={{ margin: '0 0 10px', lineHeight: 1.7, color: '#594B5B', fontSize: '14px' }}>
+                โค้ดทุกชิ้นในคลังจูเทสใน Rubii มาให้ครบแล้ว ก๊อปวางตามเลขช่องได้เลย (ช่อง CSS ตัด <code>&lt;style&gt;</code> ออกให้แล้ว) งงตรงไหนทักถามจูได้ตลอดคับ!
+              </p>
 
-        {/* SECTION B — WELCOME NOTE (Jule's 16yo Roleplay Creator Persona + Rubii Tested Promo + Direct Contact Links) */}
-        <section className="welcome-letter lace" aria-label="จดหมายต้อนรับจากจูเล เจ้าของห้องสมุด">
-          <img
-            className="sticker-deco"
-            src={ASSETS.satinBow}
-            alt=""
-            aria-hidden="true"
-            loading="eager"
-            fetchPriority="high"
-            decoding="sync"
-            style={{ left: '22px', top: '-22px', width: '58px' }}
-          />
-          <img
-            className="sticker-deco float"
-            src={ASSETS.lily}
-            alt=""
-            aria-hidden="true"
-            loading="eager"
-            fetchPriority="high"
-            decoding="sync"
-            style={{ right: '16px', top: '-18px', width: '56px' }}
-          />
-          <div>
-            <p className="cinzel-kicker" style={{ margin: '0 0 4px' }}>
-              A NOTE FROM JULE (จูเล · 16 Y/O ROLEPLAY BOT CREATOR) · #IMMAJUJU
-            </p>
-            <h2 className="cute" style={{ margin: '0 0 8px', fontSize: 'clamp(21px, 3.5vw, 28px)', color: '#40343F' }}>
-              หวัดดีคับเหล่าครี หรือผู้เล่นที่อยากผันตัวเป็นครี! 🫶🏻🧚🏻‍♀️
-            </h2>
-            <p style={{ margin: '0 0 8px', lineHeight: 1.8, color: '#594B5B', fontSize: '15px' }}>
-              จูทำเว็บนี้มาให้เป็นตัวช่วยในการออกแบบและศึกษาระบบ <b>Tag & Regex</b> รวมถึงการ์ดแนะนำตัวละครและกล่องสถานะใน Rubii AI คับ ใครไม่มีพื้นฐานหรืองง ติดขัดตรงไหนถามได้คับ มาเมคเฟรนกับจูได้น้า ฝากเด็กๆ บ้านจู (<code>#immajuju</code>) ด้วยคับ 🫶🏻🧚🏻‍♀️
-            </p>
-
-            {/* Promotional Guarantee Callout */}
-            <div className="ju-promo-callout">
-              <b>✨ การันตีโดยจู: โค้ดทุกชิ้นในคลัง จูเทสในรูบี้ (Rubii) มาให้เรียบร้อยแล้วคับ!</b>
-              ก๊อปวางตามช่องที่จูแยกไว้ให้ได้เลย ไม่ต้องกลัวโค้ดพัง (ช่อง CSS ส่วนกลางจูก็ตัดแท็ก <code>&lt;style&gt;</code> ออกให้แล้ว) ถ้าเอาไปใส่แล้วมีปัญหาหรืองงตรงไหน ติดต่อตามช่องทางที่จูให้ไว้ด้านล่างได้เลยคับ!
-            </div>
-
-            {/* Direct Contact Strip right inside the Welcome Card */}
-            <div className="ju-contact-strip" aria-label="ช่องทางติดต่อจูโดยตรง">
-              <a
-                className="ju-contact-btn"
-                href={CONTACT_INFO.fbUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                📘 FB: {CONTACT_INFO.fbLabel} ↗
-              </a>
-              <button
-                type="button"
-                className="ju-contact-btn"
-                onClick={() =>
-                  handleCopyText(
-                    CONTACT_INFO.discordId,
-                    `คัดลอกไอดี Discord "${CONTACT_INFO.discordId}" ของจูแล้ว ทักมาเมคเฟรนได้เลยคับ! 🫶🏻`
-                  )
-                }
-              >
-                💬 Discord: {CONTACT_INFO.discordId} (กดก๊อป)
-              </button>
-              <a
-                className="ju-contact-btn"
-                href={CONTACT_INFO.discordServer}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                🏰 Discord Server บ้านจู ↗
-              </a>
-              <a
-                className="ju-contact-btn"
-                href={CONTACT_INFO.rubiiHome}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                ♱ แท็กบ้าน #immajuju ↗
-              </a>
-            </div>
-
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '12px',
-                marginTop: '14px',
-              }}
-            >
-              <span className="signature-script">With love, immajuju ♡</span>
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                <a
-                  className="jelly sm"
-                  href="#/guide"
-                  onClick={(e) => navigateTo('#/guide', e)}
-                >
-                  📖 มือใหม่ดูวิธีวางโค้ด 3 นาที
+              <div className="ju-contact-strip" aria-label="ช่องทางติดต่อจูโดยตรง">
+                <a className="ju-contact-btn" href={CONTACT_INFO.fbUrl} target="_blank" rel="noopener noreferrer">
+                  📘 FB: {CONTACT_INFO.fbLabel} ↗
                 </a>
-                <a
-                  className="btn-glass sm"
-                  href="#/contact"
-                  onClick={(e) => navigateTo('#/contact', e)}
+                <button
+                  type="button"
+                  className="ju-contact-btn"
+                  onClick={() =>
+                    handleCopyText(
+                      CONTACT_INFO.discordId,
+                      `คัดลอกไอดี Discord "${CONTACT_INFO.discordId}" ของจูแล้ว ทักมาเมคเฟรนได้เลยคับ! 🫶🏻`
+                    )
+                  }
                 >
-                  📜 กติกา & ช่องทางติดต่อจู
+                  💬 Discord: {CONTACT_INFO.discordId}
+                </button>
+                <a className="ju-contact-btn" href={CONTACT_INFO.discordServer} target="_blank" rel="noopener noreferrer">
+                  🏰 Discord Server ↗
+                </a>
+                <a className="ju-contact-btn" href={CONTACT_INFO.rubiiHome} target="_blank" rel="noopener noreferrer">
+                  ♱ #immajuju ↗
+                </a>
+              </div>
+
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '12px' }}>
+                <a className="jelly sm" href="#/guide" onClick={(e) => navigateTo('#/guide', e)}>
+                  📖 คู่มือวางโค้ด 3 นาที
+                </a>
+                <a className="btn-glass sm" href="#/doctor" onClick={(e) => navigateTo('#/doctor', e)}>
+                  🩺 หมอตรวจซ่อมโค้ด
+                </a>
+                <a className="btn-glass sm" href="#/contact" onClick={(e) => navigateTo('#/contact', e)}>
+                  📜 กติกา & ติดต่อจู
                 </a>
               </div>
             </div>
-          </div>
-          <div style={{ textAlign: 'center' }}>
-            <div className="heart-frame-wrap">
-              <img
-                className="heart-frame-bg"
-                src={ASSETS.heartFrame}
-                alt=""
-                aria-hidden="true"
-                loading="eager"
-                fetchPriority="high"
-                decoding="sync"
-              />
-              <img
-                className="welcome-ju-img float"
-                src={ASSETS.juBook}
-                alt="จิบิจูกอดหนังสือเวทมนตร์ต้อนรับเข้าห้องสมุด"
-                loading="eager"
-                fetchPriority="high"
-                decoding="sync"
-              />
+            <div style={{ textAlign: 'center' }}>
+              <div className="heart-frame-wrap">
+                <img className="heart-frame-bg" src={ASSETS.heartFrame} alt="" aria-hidden="true" loading="lazy" />
+                <img className="welcome-ju-img float" src={ASSETS.juBook} alt="จิบิจูกอดหนังสือ" loading="lazy" />
+              </div>
             </div>
-          </div>
-        </section>
-
-        {/* 3-Step Visual Roadmap so Beginners Never Feel Lost */}
-        <section className="how-steps-bar" aria-label="3 ขั้นตอนใช้งานง่ายๆ">
-          <div className="how-step-item">
-            <span className="how-step-num">1</span>
-            <div>
-              <b>เลือกหมวดโค้ดที่อยากใช้</b>
-              <span>แยก 3 หมวดชัดเจน: กล่องสถานะมือใหม่, การ์ดตัวละคร 2 ช่อง, หรือชุด Tag & Regex</span>
-            </div>
-          </div>
-          <div className="how-step-item">
-            <span className="how-step-num">2</span>
-            <div>
-              <b>กดดูหน้าโค้ด & ปรับสี/รูปได้เอง</b>
-              <span>กดปุ่ม “📖 กดดูโค้ด & ก๊อปวาง” เพื่อลองเล่นพรีวิวและเปลี่ยนสีหรือรูปตามใจชอบ</span>
-            </div>
-          </div>
-          <div className="how-step-item">
-            <span className="how-step-num">3</span>
-            <div>
-              <b>ก๊อปวางใน Rubii ได้เลย!</b>
-              <span>จูเทสในรูบี้มาให้แล้ว กดปุ่มคัดลอกทีละช่องไปวางตามเลขช่องในรูบี้ได้ทันทีคับ</span>
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION C — CLEAR CATEGORY SHORTCUTS (4 ปุ่มเลือกหมวดโค้ด ไม่งง ไม่ปนกับปุ่มเครื่องมือ) */}
-        <div className="sec-head" style={{ marginTop: '22px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <img
-              src={ASSETS.vineLeaves}
-              alt=""
-              aria-hidden="true"
-              loading="eager"
-              decoding="sync"
-              style={{ width: '38px', height: '38px', objectFit: 'contain' }}
-            />
-            <div>
-              <span className="cinzel-kicker" style={{ display: 'block', fontSize: '11px' }}>
-                STEP 1 · CHOOSE CODE CATEGORY
-              </span>
-              <h2 className="sec-title">เลือกหมวดโค้ดที่ต้องการ · {codes.length} โค้ดพร้อมใช้</h2>
-            </div>
-          </div>
-          <span className="muted small">แตะหมวดด้านล่างเพื่อกรองดูโค้ดแต่ละแบบได้ทันที</span>
-        </div>
-
-        <section className="magic-quick-bar" aria-label="เลือกหมวดโค้ด">
-          <button
-            type="button"
-            className={`magic-tool-card tap ${filterType === 'all' && !filterBeginner ? 'is-active' : ''}`}
-            onClick={() => {
-              setFilterType('all');
-              setFilterBeginner(false);
-              scrollToCatalog();
-            }}
-          >
-            <span className="magic-tool-ic">
-              <img
-                src={ASSETS.ancientBook}
-                alt=""
-                loading="eager"
-                decoding="sync"
-                style={{ width: '30px', height: '30px', objectFit: 'contain' }}
-              />
-            </span>
-            <div>
-              <b className="cute" style={{ fontSize: '15.5px', display: 'block' }}>
-                ดูโค้ดทั้งหมด ({codes.length})
-              </b>
-              <span className="muted small">
-                รวมโค้ดทุกหมวดในคลังที่จูเทสในรูบี้มาให้แล้ว พร้อมก๊อปวางทันที
-              </span>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            className={`magic-tool-card tap ${filterType === 'status_single' ? 'is-active' : ''}`}
-            onClick={() => {
-              setFilterType('status_single');
-              setFilterBeginner(false);
-              scrollToCatalog();
-            }}
-          >
-            <span className="magic-tool-ic">
-              <img
-                src={ASSETS.lantern}
-                alt=""
-                loading="eager"
-                decoding="sync"
-                style={{ width: '30px', height: '30px', objectFit: 'contain' }}
-              />
-            </span>
-            <div>
-              <b className="cute" style={{ fontSize: '15.5px', display: 'block' }}>
-                1. โค้ดสถานะมือใหม่ ({countStatus})
-              </b>
-              <span className="muted small">
-                วางใน Prompt ช่องเดียวจบ ไม่ต้องตั้ง Regex เหมาะกับมือใหม่สุดๆ
-              </span>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            className={`magic-tool-card tap ${filterType === 'card' ? 'is-active' : ''}`}
-            onClick={() => {
-              setFilterType('card');
-              setFilterBeginner(false);
-              scrollToCatalog();
-            }}
-          >
-            <span className="magic-tool-ic">
-              <img
-                src={ASSETS.heartFrame}
-                alt=""
-                loading="eager"
-                decoding="sync"
-                style={{ width: '30px', height: '30px', objectFit: 'contain' }}
-              />
-            </span>
-            <div>
-              <b className="cute" style={{ fontSize: '15.5px', display: 'block' }}>
-                2. การ์ดแนะนำตัวละคร ({countCard})
-              </b>
-              <span className="muted small">
-                แยก 2 ช่องพร้อมวาง: ช่อง 1 HTML+JS คำโปรย และช่อง 2 CSS ส่วนกลาง
-              </span>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            className={`magic-tool-card tap ${filterType === 'tag_regex' ? 'is-active' : ''}`}
-            onClick={() => {
-              setFilterType('tag_regex');
-              setFilterBeginner(false);
-              scrollToCatalog();
-            }}
-          >
-            <span className="magic-tool-ic">
-              <img
-                src={ASSETS.satinBow}
-                alt=""
-                loading="eager"
-                decoding="sync"
-                style={{ width: '30px', height: '30px', objectFit: 'contain' }}
-              />
-            </span>
-            <div>
-              <b className="cute" style={{ fontSize: '15.5px', display: 'block' }}>
-                3. ชุด Tag & Regex ({countTagRegex})
-              </b>
-              <span className="muted small">
-                ครบ 4 ส่วน: แท็กตกแต่ง ($1) + CSS แยกพาร์ท + Regex ช่องเดียว + Prompt
-              </span>
-            </div>
-          </button>
-        </section>
-
-        {/* Secondary Creator Tools Strip — Separated from Category Filters so UI is Clean */}
-        <section className="creator-tools-bar glass" aria-label="เครื่องมือช่วยครีเอเตอร์">
-          <div>
-            <b className="cute" style={{ fontSize: '15px', color: 'var(--ink)' }}>
-              🛠️ เครื่องมือช่วยครีเอเตอร์ & คู่มือมือใหม่:
-            </b>
-            <span className="muted small" style={{ marginLeft: '8px' }}>
-              รวมโค้ดหลายชิ้น ตรวจเช็กโค้ดพัง หรือลงผลงานโค้ดของคุณเอง
-            </span>
-          </div>
-          <div className="creator-tools-links">
-            <a
-              className="btn-glass sm"
-              href="#/guide"
-              onClick={(e) => navigateTo('#/guide', e)}
-            >
-              📖 คู่มือวิธีวางโค้ด
-            </a>
-            <button
-              type="button"
-              className="btn-glass sm"
-              onClick={() => setBasketOpen(true)}
-            >
-              🧺 ตะกร้ารวมโค้ด ({basketSlugs.size})
-            </button>
-            <a
-              className="jelly sm"
-              href="#/sticker-box"
-              onClick={(e) => navigateTo('#/sticker-box', e)}
-            >
-              🎀 ตู้สติ๊กเกอร์ DIY
-            </a>
-            <a
-              className="btn-glass sm"
-              href="#/doctor"
-              onClick={(e) => navigateTo('#/doctor', e)}
-            >
-              🩺 หมอตรวจซ่อมโค้ด
-            </a>
-            <a
-              className="btn-glass sm"
-              href="#/requests"
-              onClick={(e) => navigateTo('#/requests', e)}
-            >
-              🗳️ รีเควสโค้ดกับจู
-            </a>
-            <a
-              className="jelly sm"
-              href="#/submit"
-              onClick={(e) => navigateTo('#/submit', e)}
-            >
-              ✦ สร้าง / ลงโค้ดใหม่
-            </a>
-          </div>
-        </section>
+          </section>
+        </details>
 
         {/* SECTION D — CODE CATALOG */}
         <section id="catalog-toolbar" className="toolbar glass" aria-label="ค้นหาและกรองโค้ด">
@@ -8709,17 +8420,10 @@ export default function RubiiHubApp({
               คลังโค้ด
             </a>
             <a
-              href="#/submit"
-              onClick={(e) => navigateTo('#/submit', e)}
-              aria-current={routeParts[0] === 'submit' ? 'page' : undefined}
-            >
-              สร้างโค้ด
-            </a>
-            <a
               href="#/sticker-box"
               className="nav-sticker-featured"
               onClick={(e) => navigateTo('#/sticker-box', e)}
-              aria-current={routeParts[0] === 'sticker-box' ? 'page' : undefined}
+              aria-current={activeNavKey === 'sticker-box' ? 'page' : undefined}
               title="ตู้สติ๊กเกอร์ DIY โค้ดสถานะสายแท็ก (จุดขายของจู)"
             >
               🎀 ตู้สติ๊กเกอร์
@@ -8732,32 +8436,26 @@ export default function RubiiHubApp({
               รีเควส
             </a>
             <a
-              href={`#/u/${currentUser?.id || 'mochi'}`}
-              onClick={(e) => navigateTo(`#/u/${currentUser?.id || 'mochi'}`, e)}
-              aria-current={routeParts[0] === 'u' ? 'page' : undefined}
-              title="โปรไฟล์ครีเอเตอร์"
-            >
-              โปรไฟล์
-            </a>
-            <a
               href="#/ju"
               onClick={(e) => navigateTo('#/ju', e)}
               aria-current={activeNavKey === 'ju' ? 'page' : undefined}
               title="หน้าหลักจู (ผู้พัฒนา)"
             >
-              หน้าหลักจู
+              บ้านจู
             </a>
           </nav>
 
           <div className="top-actions">
-            <button
-              type="button"
-              className="btn-glass sm top-cta"
-              onClick={() => setBasketOpen(true)}
-              aria-label="เปิดตะกร้าเวทมนตร์รวมโค้ด"
-            >
-              🧺 ตะกร้า ({basketSlugs.size})
-            </button>
+            {basketSlugs.size > 0 && (
+              <button
+                type="button"
+                className="btn-glass sm top-cta top-basket-btn"
+                onClick={() => setBasketOpen(true)}
+                aria-label="เปิดตะกร้าเวทมนตร์รวมโค้ด"
+              >
+                🧺 {basketSlugs.size}
+              </button>
+            )}
             <a
               className="jelly sm top-cta"
               href="#/submit"
@@ -8808,7 +8506,7 @@ export default function RubiiHubApp({
               </button>
             ) : (
               <a
-                className="top-login-btn tap"
+                className="top-login-btn top-login-desktop-only tap"
                 href="#/login"
                 onClick={(e) => navigateTo('#/login', e)}
               >
@@ -9084,7 +8782,7 @@ export default function RubiiHubApp({
         <a
           href="#/submit"
           onClick={(e) => navigateTo('#/submit', e)}
-          aria-current={routeParts[0] === 'submit' ? 'page' : undefined}
+          aria-current={activeNavKey === 'submit' ? 'page' : undefined}
         >
           <span className="ic">✦</span>
           สร้างโค้ด
@@ -9093,7 +8791,7 @@ export default function RubiiHubApp({
           href="#/sticker-box"
           className="dock-sticker-featured"
           onClick={(e) => navigateTo('#/sticker-box', e)}
-          aria-current={routeParts[0] === 'sticker-box' ? 'page' : undefined}
+          aria-current={activeNavKey === 'sticker-box' ? 'page' : undefined}
         >
           <span className="ic">🎀</span>
           ตู้สติ๊กเกอร์
@@ -9109,11 +8807,7 @@ export default function RubiiHubApp({
         <a
           href={currentUser ? '#/me' : '#/login'}
           onClick={(e) => navigateTo(currentUser ? '#/me' : '#/login', e)}
-          aria-current={
-            routeParts[0] === 'login' || routeParts[0] === 'u' || routeParts[0] === 'ju' || activeNavKey === 'me'
-              ? 'page'
-              : undefined
-          }
+          aria-current={activeNavKey === 'me' || activeNavKey === 'ju' ? 'page' : undefined}
         >
           <span className="ic">{currentUser ? '🧚' : '🔑'}</span>
           {currentUser ? 'โปรไฟล์' : 'เข้าสู่ระบบ'}

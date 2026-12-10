@@ -5532,3 +5532,564 @@ body[data-theme="dark"] .req-sample-note {
   color: #6ee7b7;
   border-color: rgba(52, 211, 153, 0.35);
 }
+
+/* ==========================================================================
+   V52: Mobile-First Layout Polish (360px / 430px) + Clean Sticker Box Studio
+   ========================================================================== */
+
+html,
+body,
+main {
+  overflow-x: clip;
+}
+
+/* Compact Collapsible Welcome Note on Homepage */
+.ju-lead-compact {
+  margin: 4px auto 10px !important;
+  font-size: 13.5px !important;
+  max-width: 640px;
+}
+
+.ju-welcome-fold {
+  margin: 0 auto 14px;
+  border-radius: 18px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(196, 152, 224, 0.32);
+  background: rgba(255, 255, 255, 0.68);
+}
+
+[data-theme='dark'] .ju-welcome-fold {
+  background: rgba(28, 19, 44, 0.72);
+  border-color: rgba(196, 152, 224, 0.25);
+}
+
+.ju-welcome-fold-sum {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ju-welcome-fold-sum::-webkit-details-marker {
+  display: none;
+}
+
+.ju-welcome-fold-hint {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink3);
+  white-space: nowrap;
+}
+
+.ju-welcome-inside {
+  margin: 0 !important;
+  border: 0 !important;
+  border-top: 1px solid rgba(196, 152, 224, 0.22) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 14px !important;
+}
+
+/* Sticker Box V52: Soft Form Panels + Progressive Disclosure */
+.ju-sb-page {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ju-sb-hero {
+  padding: 12px 16px !important;
+  border-radius: 20px !important;
+  gap: 10px !important;
+}
+
+.ju-sb-hero-copy {
+  min-width: 0;
+}
+
+.ju-sb-title {
+  margin: 0 !important;
+  font-size: 21px !important;
+  line-height: 1.25 !important;
+}
+
+.ju-sb-subtitle {
+  margin: 2px 0 0 !important;
+  font-size: 12.5px !important;
+}
+
+.ju-sb-controls,
+.ju-sb-preview-col {
+  min-width: 0;
+}
+
+.ju-sb-soft-panel {
+  min-width: 0;
+  max-width: 100%;
+  padding: 14px 15px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(186, 146, 214, 0.28);
+  box-shadow: 0 6px 20px rgba(92, 54, 128, 0.06);
+}
+
+[data-theme='dark'] .ju-sb-soft-panel {
+  background: rgba(26, 18, 42, 0.78);
+  border-color: rgba(196, 156, 232, 0.24);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.26);
+}
+
+.ju-sb-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ju-sb-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ju-sb-shell-current {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 180px;
+}
+
+.ju-sb-shell-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 14.5px;
+}
+
+.ju-sb-shell-grid-resp {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@media (min-width: 430px) {
+  .ju-sb-shell-grid-resp {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Active Stickers Compact List */
+.ju-sb-active-list {
+  display: grid;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.ju-sb-active-row {
+  border-radius: 13px;
+  border: 1px solid rgba(186, 146, 214, 0.26);
+  background: rgba(255, 255, 255, 0.72);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.ju-sb-active-row.is-expanded {
+  border-color: rgba(217, 70, 239, 0.44);
+  background: rgba(255, 249, 254, 0.94);
+}
+
+[data-theme='dark'] .ju-sb-active-row {
+  background: rgba(34, 24, 54, 0.65);
+  border-color: rgba(196, 156, 232, 0.22);
+}
+
+[data-theme='dark'] .ju-sb-active-row.is-expanded {
+  background: rgba(46, 30, 74, 0.85);
+  border-color: rgba(232, 121, 249, 0.48);
+}
+
+.ju-sb-active-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  text-align: left;
+  min-height: 42px;
+}
+
+.ju-sb-active-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.ju-sb-active-label {
+  font-size: 13.5px;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.ju-sb-active-chevron {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink3);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ju-sb-active-drawer {
+  padding: 0 12px 12px;
+  display: grid;
+  gap: 9px;
+  border-top: 1px solid rgba(186, 146, 214, 0.18);
+  padding-top: 10px;
+}
+
+.ju-sb-drawer-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ju-sb-drawer-meta .ju-sb-tag-chip {
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.ju-sb-sticker-edit-stack {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.ju-sb-mini-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ju-sb-mini-field span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink3);
+}
+
+.ju-sb-mini-field-full {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 420px) {
+  .ju-sb-sticker-edit-stack {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ju-sb-drawer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Add Sticker Catalog Drawer */
+.ju-sb-add-drawer {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(186, 146, 214, 0.35);
+}
+
+.ju-sb-catalog-list {
+  display: grid;
+  gap: 6px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.ju-sb-catalog-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(186, 146, 214, 0.22);
+  background: rgba(255, 255, 255, 0.56);
+  cursor: pointer;
+  min-height: 40px;
+  min-width: 0;
+}
+
+.ju-sb-catalog-row.is-on {
+  border-color: rgba(217, 70, 239, 0.45);
+  background: rgba(255, 245, 253, 0.9);
+}
+
+[data-theme='dark'] .ju-sb-catalog-row {
+  background: rgba(34, 24, 54, 0.58);
+  border-color: rgba(196, 156, 232, 0.2);
+}
+
+[data-theme='dark'] .ju-sb-catalog-row.is-on {
+  background: rgba(54, 34, 86, 0.85);
+}
+
+.ju-sb-catalog-name {
+  font-size: 13px;
+  font-weight: 700;
+  flex: 1 1 auto;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.ju-sb-catalog-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* Appearance Accordion */
+.ju-sb-accordion-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 42px;
+}
+
+.ju-sb-appearance-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  margin-top: 2px;
+  flex-wrap: wrap;
+}
+
+.ju-sb-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+}
+
+/* Preview + Apply to Rubii */
+.ju-sb-preview-iframe {
+  width: 100%;
+  height: 360px;
+  border: 0;
+  border-radius: 14px;
+  display: block;
+}
+
+.ju-sb-apply-box {
+  margin-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.ju-sb-apply-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+}
+
+/* Keep horizontal scroll strictly inside code blocks */
+.ju-sb-code-block,
+.ju-sb-dec-card,
+.ju-sb-regex-card,
+.ju-sb-json-soon {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ju-sb-pre,
+.ju-sb-dec-html {
+  max-width: 100%;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ju-sb-mobile-only {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .ju-sb-mobile-only {
+    display: inline-flex;
+  }
+}
+
+/* Active highlight polish on Bottom Dock */
+.dock a[aria-current='page'] {
+  color: #a21caf !important;
+  font-weight: 800 !important;
+  background: rgba(232, 121, 249, 0.14);
+  border-radius: 14px;
+}
+
+[data-theme='dark'] .dock a[aria-current='page'] {
+  color: #f0abfc !important;
+  background: rgba(217, 70, 239, 0.22);
+}
+
+.dock a.dock-sticker-featured[aria-current='page'] {
+  box-shadow: 0 0 0 2px rgba(244, 114, 182, 0.72), 0 6px 18px rgba(217, 70, 239, 0.35) !important;
+}
+
+/* Mobile Phone Compact Scale (<= 640px) */
+@media (max-width: 640px) {
+  .topbar {
+    padding: 8px 10px !important;
+    min-height: 52px;
+  }
+
+  .top-login-desktop-only {
+    display: none !important;
+  }
+
+  .top-actions {
+    gap: 6px !important;
+  }
+
+  .top-actions .top-cta:not(.top-basket-btn) {
+    display: none !important;
+  }
+
+  .top-actions .icon-btn {
+    width: 34px !important;
+    height: 34px !important;
+    font-size: 14px !important;
+  }
+
+  /* Compact Hero so first real code card appears right away */
+  .hero {
+    margin-bottom: 6px !important;
+  }
+
+  .hero-frame {
+    max-height: 150px !important;
+    border-radius: 18px !important;
+  }
+
+  .hero-ribbon {
+    margin-top: -12px !important;
+  }
+
+  .ribbon {
+    padding: 4px 16px !important;
+    font-size: 12px !important;
+  }
+
+  .tagline {
+    font-size: 12.5px !important;
+    margin: 4px 0 2px !important;
+  }
+
+  .ju-lead-compact {
+    font-size: 12px !important;
+    margin: 2px auto 8px !important;
+  }
+
+  .toolbar {
+    padding: 10px !important;
+    border-radius: 16px !important;
+    gap: 8px !important;
+  }
+
+  .toolbar .field {
+    font-size: 13.5px !important;
+    padding: 8px 10px 8px 34px !important;
+  }
+
+  .chips {
+    gap: 5px !important;
+  }
+
+  .chip {
+    font-size: 12px !important;
+    padding: 6px 10px !important;
+  }
+
+  /* Ensure bottom dock NEVER covers the last button or input on 360px phones */
+  main,
+  .ju-sb-page {
+    padding-bottom: 96px !important;
+  }
+
+  .ju-sb-hero {
+    padding: 10px 12px !important;
+  }
+
+  .ju-sb-title {
+    font-size: 18px !important;
+  }
+
+  .ju-sb-subtitle {
+    font-size: 11.5px !important;
+  }
+
+  .ju-sb-soft-panel {
+    padding: 12px !important;
+    border-radius: 16px !important;
+  }
+
+  .ju-sb-preview-iframe {
+    height: 310px;
+  }
+
+  .ju-sb-method-tabs {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px !important;
+  }
+
+  .ju-sb-method-tabs button {
+    width: 100%;
+    justify-content: center;
+    padding: 8px 6px !important;
+    font-size: 12px !important;
+  }
+
+  .dock {
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .dock a {
+    font-size: 10.5px !important;
+    padding: 5px 2px !important;
+  }
+
+  .dock a .ic {
+    font-size: 16px !important;
+  }
+}
+
+@media (max-width: 390px) {
+  .ju-sb-method-tabs {
+    grid-template-columns: 1fr;
+  }
+}
