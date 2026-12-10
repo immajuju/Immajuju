@@ -38,7 +38,10 @@ export const CharacterCardBuilder: React.FC<CharacterCardBuilderProps> = ({
   const [rawMasterInput, setRawMasterInput] = useState<string>('');
   const [profile, setProfile] = useState<ParsedMasterProfile>(() => ({
     name: '',
+    subtitle: '',
     age: '',
+    speciesOrRole: '',
+    heightOrBirthday: '',
     heightWeight: '',
     gender: '',
     species: '',
@@ -47,6 +50,7 @@ export const CharacterCardBuilder: React.FC<CharacterCardBuilderProps> = ({
     personality: '',
     likes: '',
     dislikes: '',
+    secret: '',
     backstory: '',
     extraTags: [],
   }));
@@ -191,7 +195,7 @@ export const CharacterCardBuilder: React.FC<CharacterCardBuilderProps> = ({
     }
 
     if (!found) {
-      onToast('โค้ดแยก 2 ช่องสะอาดอยู่แล้ว (ไม่มี <style> ปน)', 'info');
+      onToast('โค้ดแยก 2 ช่องสะอาดอยู่แล้ว (ไม่มี &lt;style&gt; ปน)', 'info');
       return;
     }
 
@@ -881,3 +885,4 @@ export const CharacterCardBuilder: React.FC<CharacterCardBuilderProps> = ({
     </div>
   );
 };
+

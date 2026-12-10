@@ -10,3 +10,4 @@ export const supabaseBrowser = (): SupabaseClient | null => {
   if (!url || !key) return null;
   return (client ??= createBrowserClient(url, key));
 };
+

@@ -1,27 +1,25 @@
-import React, { useState } from 'react';
-import type { SmartOverrides, SmartScanResult } from '../utils/smartCustomizer';
-import { buildHueShiftColorPatch, shiftHexHsl } from '../utils/smartCustomizer';
-import { toFastWebp } from '../utils/rubiiHelpers';
+import React, { useMemo, useState } from 'react';
+import { CodeVariable } from '../data/seedData';
 import {
-  buildAiPromptForCard,
-  parseRawCharacterInfo,
-  type CardPrepSummary,
+  buildHueShiftColorPatch,
+  shiftHexHsl,
+  SmartOverrides,
+  SmartScanResult,
+} from '../utils/smartCustomizer';
+import {
+  buildExternalAiPrompt,
+  CardPrepSummary,
+  CHARACTER_THEME_PRESETS,
+  parseAndMatchRawInfo,
+  requestInAppAiCardFill,
+  TargetSlot,
 } from '../utils/rawInfoParser';
-
-interface BlueprintVar {
-  key: string;
-  label: string;
-  type: string;
-  value: string;
-  group?: string;
-  placeholder?: string;
-}
 
 export interface CardWizardModalProps {
   codeTitle: string;
   prepSummary: CardPrepSummary;
   isBlueprint: boolean;
-  blueprintVars: BlueprintVar[];
+  blueprintVars: CodeVariable[];
   blueprintValues: Record<string, string>;
   smartScan: SmartScanResult;
   smartOverrides: SmartOverrides;
@@ -30,12 +28,12 @@ export interface CardWizardModalProps {
   onClose: () => void;
   onSetBlueprintVal: (key: string, val: string) => void;
   onApplyBlueprintPatch: (patch: Record<string, string>) => void;
-  onUpdateSmartOverride: (kind: 'colors' | 'images' | 'texts', key: string, val: string) => void;
-  onApplySmartColorBatch: (patch: Record<string, string>) => void;
-  onApplyRawParsed: (textMatches: Record<string, string>, imageUrls: string[]) => number;
-  onHueSatChange: (hue: number, sat: number) => void;
-  onCopyText: (text: string, msg: string) => void;
-  onCopyAll: () => void;
+  onUpdateSmartOverride: (category: 'colors' | 'images' | 'texts', key: string, val: string) => void;
+  onApplySmartColorBatch: (patches: Record<string, string>) => void;
+  onApplyRawParsed: (textMatches: Record<string, string>, imageUrls: string[]) => number | void;
+  onSetHueSat: (hue: number, sat: number) => void;
+  onCopyPromptAndClose: (promptText: string) => void;
+  onFinishAndCopyCode: () => void;
 }
 
 export const CardWizardModal: React.FC<CardWizardModalProps> = ({
@@ -54,365 +52,440 @@ export const CardWizardModal: React.FC<CardWizardModalProps> = ({
   onUpdateSmartOverride,
   onApplySmartColorBatch,
   onApplyRawParsed,
-  onHueSatChange,
-  onCopyText,
-  onCopyAll,
+  onSetHueSat,
+  onCopyPromptAndClose,
+  onFinishAndCopyCode,
 }) => {
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [rawDraft, setRawDraft] = useState<string>('');
-  const [lastMatched, setLastMatched] = useState<number | null>(null);
+  const [selectedThemeId, setSelectedThemeId] = useState<string>('dark-romance');
+  const [isAiWorking, setIsAiWorking] = useState<boolean>(false);
+  const [statusBanner, setStatusBanner] = useState<string>('');
 
-  const bpTextVars = blueprintVars.filter((v) => v.type !== 'color' && v.type !== 'image');
-  const bpImgVars = blueprintVars.filter((v) => v.type === 'image');
-  const bpColorVars = blueprintVars.filter((v) => v.type === 'color');
-
-  const applyWheelToCard = (nextHue: number, nextSat: number) => {
-    onHueSatChange(nextHue, nextSat);
+  const textSlots: TargetSlot[] = useMemo(() => {
     if (isBlueprint) {
-      const patch: Record<string, string> = {};
-      bpColorVars.forEach((cv) => {
-        patch[cv.key] = shiftHexHsl(cv.value, nextHue, nextSat);
+      return blueprintVars
+        .filter((v) => v.type !== 'color' && v.type !== 'image' && v.type !== 'gif')
+        .map((v) => ({
+          key: v.key,
+          label: v.label,
+          original: v.value,
+        }));
+    }
+    return smartScan.texts.map((t) => ({
+      key: t.original,
+      label: t.label,
+      original: t.original,
+    }));
+  }, [isBlueprint, blueprintVars, smartScan.texts]);
+
+  const imageSlots = useMemo(() => {
+    if (isBlueprint) {
+      return blueprintVars
+        .filter((v) => v.type === 'image' || v.type === 'gif')
+        .map((v) => ({
+          key: v.key,
+          label: v.label,
+          originalUrl: v.value,
+          currentVal: blueprintValues[v.key] ?? '',
+        }));
+    }
+    return smartScan.images.map((im) => ({
+      key: im.url,
+      label: im.label,
+      originalUrl: im.url,
+      currentVal: smartOverrides.images[im.url] ?? '',
+    }));
+  }, [isBlueprint, blueprintVars, blueprintValues, smartScan.images, smartOverrides.images]);
+
+  const handleInAppGenerate = async (themeOverride?: string) => {
+    const themeToUse = themeOverride || selectedThemeId;
+    setIsAiWorking(true);
+    setStatusBanner('✨ กำลังแต่งข้อมูลตัวละครและจัดลงช่อง [...] ให้ครบทุกช่องในเว็บ...');
+    try {
+      const result = await requestInAppAiCardFill({
+        codeTitle,
+        mode: 'generate',
+        rawText: rawDraft.trim(),
+        themeId: themeToUse,
+        slots: textSlots,
+        imageCount: imageSlots.length,
       });
-      onApplyBlueprintPatch(patch);
-    } else {
-      onApplySmartColorBatch(buildHueShiftColorPatch(smartScan.colors, nextHue, nextSat));
+      if (result.rawSheet) {
+        setRawDraft(result.rawSheet);
+      }
+      onApplyRawParsed(result.textMatches, result.imageUrls);
+      const filledCount = Object.keys(result.textMatches).length;
+      setStatusBanner(
+        `✓ เสกข้อมูลใส่ครบ ${filledCount} ช่องเรียบร้อย (${
+          result.source === 'gemini-api' ? 'Gemini AI Server Route' : 'Smart In-App Generator'
+        }) — ตรวจแก้ต่อในขั้นที่ 2 ได้เลย!`
+      );
+      setStep(2);
+    } finally {
+      setIsAiWorking(false);
     }
   };
 
-  const handleParseRaw = () => {
-    if (!rawDraft.trim()) return;
-    const res = parseRawCharacterInfo(rawDraft, prepSummary.slots);
-    const applied = onApplyRawParsed(res.textMatches, res.imageUrls);
-    setLastMatched(applied);
-    if (applied > 0) {
+  const handleInAppOrganizeRaw = async () => {
+    if (!rawDraft.trim()) {
+      await handleInAppGenerate(selectedThemeId);
+      return;
+    }
+    setIsAiWorking(true);
+    setStatusBanner('🪄 กำลังแยกแยะข้อมูลดิบและจับคู่ลงช่อง [...] อัตโนมัติ...');
+    try {
+      // First run fast local parser, then enrich via server AI route if needed
+      const localParsed = parseAndMatchRawInfo(rawDraft, textSlots);
+      const localCount = Object.keys(localParsed.textMatches).length;
+      if (localCount >= Math.max(1, Math.floor(textSlots.length * 0.7))) {
+        onApplyRawParsed(localParsed.textMatches, localParsed.imageUrls);
+        setStatusBanner(`✓ แยกข้อมูลดิบลงช่องสำเร็จ ${localCount} ช่อง!`);
+        setStep(2);
+        return;
+      }
+      const aiResult = await requestInAppAiCardFill({
+        codeTitle,
+        mode: 'organize',
+        rawText: rawDraft,
+        themeId: selectedThemeId,
+        slots: textSlots,
+        imageCount: imageSlots.length,
+      });
+      const mergedText = { ...aiResult.textMatches, ...localParsed.textMatches };
+      const mergedImgs = localParsed.imageUrls.length > 0 ? localParsed.imageUrls : aiResult.imageUrls;
+      onApplyRawParsed(mergedText, mergedImgs);
+      setStatusBanner(`✓ จัดระเบียบและเติมข้อมูลลงช่องครบ ${Object.keys(mergedText).length} ช่องแล้ว!`);
       setStep(2);
+    } finally {
+      setIsAiWorking(false);
     }
   };
 
   return (
     <div className="ju-modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
-      <div className="ju-modal-card" onClick={(e) => e.stopPropagation()}>
+      <div className="ju-modal-card paper lace" onClick={(e) => e.stopPropagation()}>
         <div className="ju-modal-head">
           <div>
-            <h3 className="cute" style={{ margin: 0, fontSize: '18.5px' }}>
-              🪄 ผู้ช่วยกรอกการ์ดทีละขั้น
+            <h3 className="cute" style={{ margin: 0, fontSize: '18px', color: '#3b1954' }}>
+              🪄 ผู้ช่วยกรอกข้อมูลทีละขั้น · {codeTitle}
             </h3>
             <p className="muted small" style={{ margin: '2px 0 0' }}>
-              {codeTitle}
+              ต้องใช้รูป {prepSummary.imageCount} ใบ · ข้อมูลตัวละคร {prepSummary.textCount} ช่อง (สร้างและแยกข้อมูลจบในเว็บได้เลย)
             </p>
           </div>
           <button type="button" className="btn-glass sm" onClick={onClose} aria-label="ปิดหน้าต่าง">
-            ✕
+            ✕ ปิด
           </button>
         </div>
 
-        <div className="ju-stepper" style={{ marginBottom: '12px' }}>
-          {[
-            { n: 1 as const, label: '1. เตรียมข้อมูล' },
-            { n: 2 as const, label: `2. ข้อความ (${prepSummary.textCount})` },
-            { n: 3 as const, label: `3. รูป (${prepSummary.imageCount})` },
-            { n: 4 as const, label: '4. สี & จบ' },
-          ].map((s) => (
-            <button
-              key={s.n}
-              type="button"
-              className={`ju-step-pill ${step === s.n ? 'is-on' : ''}`}
-              onClick={() => setStep(s.n)}
-            >
-              {s.label}
-            </button>
-          ))}
+        {/* Step Indicator Pills */}
+        <div className="ju-wizard-steps" role="tablist">
+          <button
+            type="button"
+            className={`ju-step-tab ${step === 1 ? 'active' : ''}`}
+            onClick={() => setStep(1)}
+          >
+            1. เสกข้อมูล / วางข้อมูลดิบ
+          </button>
+          <button
+            type="button"
+            className={`ju-step-tab ${step === 2 ? 'active' : ''}`}
+            onClick={() => setStep(2)}
+          >
+            2. ตรวจช่องข้อมูล ({textSlots.length})
+          </button>
+          <button
+            type="button"
+            className={`ju-step-tab ${step === 3 ? 'active' : ''}`}
+            onClick={() => setStep(3)}
+          >
+            3. รูปภาพ ({imageSlots.length}) & โทนสี
+          </button>
         </div>
 
+        {statusBanner && (
+          <div
+            style={{
+              margin: '0 0 10px',
+              padding: '8px 12px',
+              borderRadius: '12px',
+              background: 'linear-gradient(135deg, rgba(244, 184, 212, 0.35), rgba(216, 180, 254, 0.35))',
+              border: '1px solid rgba(192, 132, 252, 0.45)',
+              fontSize: '12.5px',
+              fontWeight: 700,
+              color: '#4a2160',
+            }}
+          >
+            {statusBanner}
+          </div>
+        )}
+
         <div className="ju-modal-body">
-          {/* STEP 1: PREP CHECKLIST + RAW DATA SMART PARSER */}
           {step === 1 && (
             <div style={{ display: 'grid', gap: '12px' }}>
-              {/* Card Prep Checklist */}
-              <div className="ju-prep-box">
-                <div className="ju-prep-title">📋 สิ่งที่ควรเตรียมสำหรับการ์ดใบนี้</div>
-                <ul className="ju-prep-list">
-                  <li>
-                    <strong>ลิงก์รูปภาพ:</strong>{' '}
-                    {prepSummary.imageCount > 0
-                      ? `ต้องใช้ ${prepSummary.imageCount} ใบ (${prepSummary.imageLabels.slice(0, 3).join(', ')}${prepSummary.imageLabels.length > 3 ? ' ...' : ''})`
-                      : 'ไม่ต้องใช้รูปภาพ'}
-                  </li>
-                  <li>
-                    <strong>ข้อมูลในการ์ด ({prepSummary.textCount} ช่อง):</strong>{' '}
-                    {prepSummary.essentialTopics.length > 0
-                      ? `${prepSummary.essentialTopics.join(', ')}${prepSummary.textCount > prepSummary.essentialTopics.length ? ' และรายละเอียดอื่นๆ' : ''}`
-                      : 'การ์ดนี้พร้อมใช้งานทันที'}
-                  </li>
-                </ul>
+              {/* In-App Character Generator Box (Zero external AI required) */}
+              <div
+                className="ju-prep-guide-box"
+                style={{
+                  background: 'linear-gradient(145deg, rgba(255,245,251,0.92), rgba(243,232,255,0.92))',
+                  border: '1.5px solid rgba(192, 132, 252, 0.45)',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                  <b style={{ color: '#4a2160', fontSize: '13.5px' }}>
+                    ✨ ไม่มีข้อมูลมาก่อน? เลือกแนวตัวละครแล้วเสกข้อมูลลงช่อง [...] ในเว็บได้เลย!
+                  </b>
+                  <span className="badge" style={{ background: '#ede9fe', color: '#5b21b6', fontSize: '11px' }}>
+                    ไม่ต้องออกไปก๊อป AI ข้างนอก
+                  </span>
+                </div>
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '8px' }}>
+                  {CHARACTER_THEME_PRESETS.map((preset) => {
+                    const active = selectedThemeId === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        className={active ? 'jelly sm' : 'btn-glass sm'}
+                        style={{ fontSize: '12px', padding: '5px 10px' }}
+                        disabled={isAiWorking}
+                        onClick={() => {
+                          setSelectedThemeId(preset.id);
+                          void handleInAppGenerate(preset.id);
+                        }}
+                      >
+                        {preset.icon} {preset.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              {/* Raw Data Smart Parser */}
-              <div className="ju-raw-box">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <strong style={{ fontSize: '13.5px', color: '#4a2160' }}>
-                    ⚡ มีข้อมูลดิบอยู่แล้ว? วางตรงนี้ให้ระบบแยกเข้าช่องให้อัตโนมัติ
-                  </strong>
+              <label style={{ display: 'grid', gap: '6px', fontSize: '12.5px', fontWeight: 700, color: '#3b1954' }}>
+                <span>
+                  📝 หรือพิมพ์คอนเซ็ปต์สั้นๆ / วางข้อมูลดิบของตัวละคร (รูปแบบไหนก็ได้ ระบบแยกเข้าช่อง{' '}
+                  <code>[...]</code> ให้อัตโนมัติ):
+                </span>
+                <textarea
+                  className="field"
+                  rows={6}
+                  value={rawDraft}
+                  onChange={(e) => setRawDraft(e.target.value)}
+                  placeholder={
+                    'พิมพ์แค่ไอเดียสั้นๆ เช่น "แวมไพร์บรรณารักษ์ปากแข็งแต่คลั่งรัก"\nหรือวางประวัติตัวละครยาวๆ / รูปแบบ หัวข้อ: ข้อมูล ที่นี่ได้เลย:\nชื่อตัวละคร: คาเอล น็อกทิส\nอายุ: 24 ปี\nส่วนสูง: 188 cm\nMBTI: INTJ\nนิสัย: สุขุม เย็นชา แต่อ่อนโยนกับเธอคนเดียว\nรูปที่ 1: https://...'
+                  }
+                  style={{ fontSize: '12.5px', lineHeight: 1.55 }}
+                />
+              </label>
+
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="jelly sm"
+                    disabled={isAiWorking}
+                    onClick={() => void handleInAppOrganizeRaw()}
+                  >
+                    {isAiWorking
+                      ? '⏳ กำลังจัดข้อมูลลงช่อง...'
+                      : rawDraft.trim()
+                      ? '🪄 แยกข้อมูลดิบ / แต่งเพิ่มลงช่องอัตโนมัติ'
+                      : '✨ เสกข้อมูลตัวละครลงทุกช่องทันที'}
+                  </button>
                   <button
                     type="button"
                     className="btn-glass sm"
+                    disabled={isAiWorking}
                     onClick={() => {
-                      const promptTxt = buildAiPromptForCard(codeTitle, prepSummary);
-                      onCopyText(
-                        promptTxt,
-                        '📋 คัดลอกโพยช่องการ์ดนี้แล้ว! เอาไปวางให้ AI ช่วยคิดข้อมูลตัวละครแล้วก๊อปกลับมาวางช่องนี้ได้เลย'
-                      );
+                      const promptText = buildExternalAiPrompt(codeTitle, textSlots, imageSlots.length);
+                      onCopyPromptAndClose(promptText);
                     }}
                   >
-                    📋 ก๊อปโพยไปให้ AI ช่วยคิดข้อมูล
+                    📋 ก๊อปโพย Prompt (เผื่อใช้ข้างนอก)
                   </button>
                 </div>
-                <p className="muted small" style={{ margin: 0 }}>
-                  ยังไม่มีข้อมูลมาก่อน? กดปุ่มก๊อปโพยด้านบนไปให้ AI ช่วยแต่งให้ หรือพิมพ์ข้อมูลแบบ <code>ชื่อ: ...</code> ทีละบรรทัดแล้วกดแยกช่องได้เลย
-                </p>
-                <textarea
-                  className="field"
-                  rows={5}
-                  value={rawDraft}
-                  onChange={(e) => setRawDraft(e.target.value)}
-                  placeholder={'ตัวอย่าง:\nชื่อตัวละคร: คชา\nอายุ: 25\nส่วนสูง: 184 ซม.\nMBTI: ENTP-A\nประโยคเด็ด: อย่าไว้ใจคนยิ้มง่าย\nhttps://ลิงก์รูปของคุณ.jpg'}
-                  style={{ fontSize: '13px' }}
-                />
-                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-                  <button
-                    type="button"
-                    className="jelly sm"
-                    disabled={!rawDraft.trim()}
-                    onClick={handleParseRaw}
-                  >
-                    ⚡ แยกข้อมูลดิบลงช่องการ์ดอัตโนมัติ
-                  </button>
-                  <button type="button" className="btn-glass sm" onClick={() => setStep(2)}>
-                    ข้ามไปกรอกทีละช่องเอง →
-                  </button>
-                </div>
-                {lastMatched === 0 && (
-                  <p className="muted small" style={{ margin: 0, color: '#b91c1c' }}>
-                    ยังจับคู่ช่องไม่เจอ ลองใส่เครื่องหมายโคลอน เช่น <code>ชื่อ: ...</code> หรือกดข้ามไปกรอกทีละช่องได้เลยครับ
-                  </p>
-                )}
+                <button
+                  type="button"
+                  className="btn-glass sm"
+                  onClick={() => setStep(2)}
+                >
+                  ข้ามไปพิมพ์เองทีละช่อง →
+                </button>
               </div>
             </div>
           )}
 
-          {/* STEP 2: TEXT SLOTS */}
           {step === 2 && (
-            <div style={{ display: 'grid', gap: '10px', maxHeight: '48vh', overflowY: 'auto', paddingRight: '2px' }}>
-              {isBlueprint ? (
-                bpTextVars.length > 0 ? (
-                  bpTextVars.map((v) => {
-                    const cur = blueprintValues[v.key] ?? '';
-                    return (
-                      <label key={v.key} className="ju-mini-lbl">
-                        <span>{v.label}</span>
+            <div style={{ display: 'grid', gap: '10px' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '8px',
+                  flexWrap: 'wrap',
+                  marginBottom: '2px',
+                }}
+              >
+                <span style={{ fontSize: '12px', color: '#5e3a73' }}>
+                  💡 ตรวจสอบหรือแก้ไขข้อความแต่ละช่องของการ์ด พรีวิวด้านหลังจะเปลี่ยนตามทันที
+                </span>
+                <button
+                  type="button"
+                  className="btn-glass sm"
+                  style={{ fontSize: '11.5px', padding: '4px 10px' }}
+                  disabled={isAiWorking}
+                  onClick={() => void handleInAppGenerate(selectedThemeId)}
+                >
+                  ✨ เติมช่องที่ยังว่างให้อัตโนมัติ
+                </button>
+              </div>
+              <div className="ju-wizard-grid">
+                {textSlots.map((slot, idx) => {
+                  const cleanLabel = slot.label
+                    .replace(/^📝\s*ช่องกรอก\s*/, '')
+                    .replace(/^ข้อความ\s*#\d+:\s*/, '')
+                    .trim();
+                  const currentVal = isBlueprint
+                    ? blueprintValues[slot.key] ?? ''
+                    : smartOverrides.texts[slot.key] ?? '';
+                  const isLong = slot.original.length > 55 || currentVal.length > 55;
+                  return (
+                    <label
+                      key={`${slot.key}-${idx}`}
+                      className="ju-wiz-field"
+                      style={isLong ? { gridColumn: '1 / -1' } : undefined}
+                    >
+                      <span className="ju-wiz-label">
+                        {idx + 1}. {cleanLabel}
+                      </span>
+                      {isLong ? (
+                        <textarea
+                          className="field sm"
+                          rows={2}
+                          value={currentVal}
+                          placeholder={slot.original}
+                          onChange={(e) => {
+                            if (isBlueprint) onSetBlueprintVal(slot.key, e.target.value);
+                            else onUpdateSmartOverride('texts', slot.key, e.target.value);
+                          }}
+                        />
+                      ) : (
                         <input
                           className="field sm"
-                          value={cur && cur !== v.value ? cur : ''}
-                          onChange={(e) => onSetBlueprintVal(v.key, e.target.value || v.value)}
-                          placeholder={v.value}
+                          value={currentVal}
+                          placeholder={slot.original}
+                          onChange={(e) => {
+                            if (isBlueprint) onSetBlueprintVal(slot.key, e.target.value);
+                            else onUpdateSmartOverride('texts', slot.key, e.target.value);
+                          }}
                         />
-                      </label>
-                    );
-                  })
-                ) : (
-                  <p className="muted small">การ์ดนี้ไม่มีช่องข้อความให้กรอก กดถัดไปได้เลย</p>
-                )
-              ) : smartScan.texts.length > 0 ? (
-                smartScan.texts.map((t) => (
-                  <label key={t.original} className="ju-mini-lbl">
-                    <span>{t.label}</span>
-                    <input
-                      className="field sm"
-                      value={smartOverrides.texts[t.original] || ''}
-                      onChange={(e) => onUpdateSmartOverride('texts', t.original, e.target.value)}
-                      placeholder={t.original}
-                    />
-                  </label>
-                ))
-              ) : (
-                <p className="muted small">ไม่พบช่องข้อความในโค้ดนี้ กดถัดไปได้เลย</p>
-              )}
+                      )}
+                    </label>
+                  );
+                })}
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px' }}>
+                <button type="button" className="btn-glass sm" onClick={() => setStep(1)}>
+                  ← กลับไปหน้าเสก/วางข้อมูลดิบ
+                </button>
+                <button type="button" className="jelly sm" onClick={() => setStep(3)}>
+                  ถัดไป: รูปภาพ & สี →
+                </button>
+              </div>
             </div>
           )}
 
-          {/* STEP 3: IMAGES */}
           {step === 3 && (
-            <div style={{ display: 'grid', gap: '10px', maxHeight: '48vh', overflowY: 'auto', paddingRight: '2px' }}>
-              {prepSummary.imageCount > 0 && (
-                <div className="muted small" style={{ fontWeight: 700 }}>
-                  การ์ดนี้ใช้ลิงก์รูปทั้งหมด {prepSummary.imageCount} ใบ
-                </div>
-              )}
-              {isBlueprint ? (
-                bpImgVars.length > 0 ? (
-                  bpImgVars.map((v, idx) => {
-                    const cur = blueprintValues[v.key] ?? v.value;
-                    return (
-                      <div key={v.key} className="ju-img-row">
-                        <img src={toFastWebp(cur)} alt={v.label} className="ju-img-thumb" />
-                        <label className="ju-mini-lbl" style={{ flex: 1 }}>
-                          <span>ใบที่ {idx + 1}: {v.label}</span>
+            <div style={{ display: 'grid', gap: '14px' }}>
+              {imageSlots.length > 0 && (
+                <div style={{ display: 'grid', gap: '8px' }}>
+                  <b style={{ fontSize: '13px', color: '#3b1954' }}>
+                    🖼 ลิงก์รูปภาพ ({imageSlots.length} รูป)
+                  </b>
+                  <div className="ju-wizard-grid">
+                    {imageSlots.map((im, idx) => (
+                      <label key={`${im.key}-${idx}`} className="ju-wiz-field">
+                        <span className="ju-wiz-label">
+                          รูปที่ {idx + 1}: {im.label}
+                        </span>
+                        <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                          <img
+                            src={im.currentVal || im.originalUrl}
+                            alt=""
+                            loading="lazy"
+                            style={{
+                              width: '34px',
+                              height: '34px',
+                              borderRadius: '8px',
+                              objectFit: 'cover',
+                              border: '1px solid rgba(160,120,190,0.35)',
+                              flexShrink: 0,
+                            }}
+                          />
                           <input
                             className="field sm"
-                            value={cur !== v.value ? cur : ''}
-                            onChange={(e) => onSetBlueprintVal(v.key, e.target.value || v.value)}
-                            placeholder="วางลิงก์รูปใหม่ (https://...)"
+                            value={im.currentVal}
+                            placeholder="วางลิงก์รูป https://..."
+                            onChange={(e) => {
+                              if (isBlueprint) onSetBlueprintVal(im.key, e.target.value);
+                              else onUpdateSmartOverride('images', im.key, e.target.value);
+                            }}
                           />
-                        </label>
-                      </div>
-                    );
-                  })
-                ) : (
-                  <p className="muted small">การ์ดนี้ไม่ต้องใช้ลิงก์รูป กดถัดไปเพื่อจูนสีได้เลย</p>
-                )
-              ) : smartScan.images.length > 0 ? (
-                smartScan.images.map((img, idx) => {
-                  const cur = smartOverrides.images[img.url] || '';
-                  return (
-                    <div key={img.url} className="ju-img-row">
-                      <img src={toFastWebp(cur.trim() || img.url)} alt={img.label} className="ju-img-thumb" />
-                      <label className="ju-mini-lbl" style={{ flex: 1 }}>
-                        <span>ใบที่ {idx + 1}: {img.label}</span>
-                        <input
-                          className="field sm"
-                          value={cur}
-                          onChange={(e) => onUpdateSmartOverride('images', img.url, e.target.value)}
-                          placeholder="วางลิงก์รูปใหม่ (https://...)"
-                        />
+                        </div>
                       </label>
-                    </div>
-                  );
-                })
-              ) : (
-                <p className="muted small">โค้ดนี้ไม่ต้องใช้ลิงก์รูป กดถัดไปเพื่อจูนสีได้เลย</p>
-              )}
-            </div>
-          )}
-
-          {/* STEP 4: COLOR WHEEL + FINISH */}
-          {step === 4 && (
-            <div style={{ display: 'grid', gap: '12px', maxHeight: '48vh', overflowY: 'auto', paddingRight: '2px' }}>
-              <div className="ju-wheel-box">
-                <div className="ju-wheel-head">
-                  <span>วงล้อหมุนเฉดสีทั้งการ์ด</span>
-                  <div style={{ display: 'flex', gap: '6px' }}>
-                    <button
-                      type="button"
-                      className="btn-glass sm"
-                      onClick={() => applyWheelToCard(Math.floor(Math.random() * 320) - 160, satShift)}
-                    >
-                      สุ่มองศาสี
-                    </button>
-                    {(hueShift !== 0 || satShift !== 0) && (
-                      <button
-                        type="button"
-                        className="btn-glass sm"
-                        onClick={() => applyWheelToCard(0, 0)}
-                      >
-                        รีเซ็ตสี
-                      </button>
-                    )}
+                    ))}
                   </div>
                 </div>
-                <label className="ju-slider-row">
-                  <span>หมุนเฉด ({hueShift > 0 ? `+${hueShift}` : hueShift}°)</span>
-                  <input
-                    type="range"
-                    min={-180}
-                    max={180}
-                    value={hueShift}
-                    className="ju-hue-range"
-                    onChange={(e) => applyWheelToCard(Number(e.target.value), satShift)}
-                  />
-                </label>
-                <label className="ju-slider-row">
-                  <span>ความสด ({satShift > 0 ? `+${satShift}` : satShift}%)</span>
-                  <input
-                    type="range"
-                    min={-40}
-                    max={40}
-                    value={satShift}
-                    className="ju-sat-range"
-                    onChange={(e) => applyWheelToCard(hueShift, Number(e.target.value))}
-                  />
-                </label>
+              )}
+
+              {/* Color Wheel / Hue Shift Slider */}
+              <div className="ju-prep-guide-box">
+                <b style={{ fontSize: '13px', color: '#3b1954' }}>
+                  🎨 หมุนวงล้อเปลี่ยนโทนสีทั้งการ์ด (Hue & Saturation)
+                </b>
+                <div style={{ display: 'grid', gap: '8px', marginTop: '8px' }}>
+                  <label className="ju-slider-row">
+                    <span>โทนสี (Hue: {hueShift > 0 ? `+${hueShift}` : hueShift}°)</span>
+                    <input
+                      type="range"
+                      min={-180}
+                      max={180}
+                      value={hueShift}
+                      className="ju-hue-range"
+                      onChange={(e) => {
+                        const nextHue = Number(e.target.value);
+                        onSetHueSat(nextHue, satShift);
+                        if (isBlueprint) {
+                          const patch: Record<string, string> = {};
+                          blueprintVars
+                            .filter((v) => v.type === 'color')
+                            .forEach((cv) => {
+                              patch[cv.key] = shiftHexHsl(cv.value, nextHue, satShift);
+                            });
+                          onApplyBlueprintPatch(patch);
+                        } else {
+                          const patches = buildHueShiftColorPatch(smartScan.colors, nextHue, satShift);
+                          onApplySmartColorBatch(patches);
+                        }
+                      }}
+                    />
+                  </label>
+                </div>
               </div>
 
-              {(isBlueprint ? bpColorVars : smartScan.colors).length > 0 && (
-                <div style={{ display: 'grid', gap: '6px' }}>
-                  <span className="muted small" style={{ fontWeight: 700 }}>แตะแก้รายสีเพิ่มเติม</span>
-                  <div className="ju-color-mini-grid">
-                    {isBlueprint
-                      ? bpColorVars.map((cv) => {
-                          const cur = blueprintValues[cv.key] ?? cv.value;
-                          return (
-                            <label key={cv.key} className="ju-color-mini-item">
-                              <input
-                                type="color"
-                                value={/^#[0-9a-f]{6}$/i.test(cur) ? cur : '#f2b5ce'}
-                                onChange={(e) => onSetBlueprintVal(cv.key, e.target.value)}
-                              />
-                              <span>{cv.label}</span>
-                            </label>
-                          );
-                        })
-                      : smartScan.colors.map((c) => {
-                          const cur = smartOverrides.colors[c.hex] || c.hex;
-                          return (
-                            <label key={c.hex} className="ju-color-mini-item">
-                              <input
-                                type="color"
-                                value={/^#[0-9a-f]{6}$/i.test(cur) ? cur : '#f2b5ce'}
-                                onChange={(e) => onUpdateSmartOverride('colors', c.hex, e.target.value)}
-                              />
-                              <span>{c.label}</span>
-                            </label>
-                          );
-                        })}
-                  </div>
-                </div>
-              )}
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '6px' }}>
+                <button type="button" className="btn-glass sm" onClick={() => setStep(2)}>
+                  ← ย้อนกลับ
+                </button>
+                <button type="button" className="jelly sm" onClick={onFinishAndCopyCode}>
+                  ✓ เสร็จสิ้น & คัดลอกโค้ดไปวางใน Rubii
+                </button>
+              </div>
             </div>
           )}
-
-          {/* Footer Navigation */}
-          <div className="ju-modal-foot">
-            {step > 1 ? (
-              <button type="button" className="btn-glass sm" onClick={() => setStep((s) => (s - 1) as 1 | 2 | 3 | 4)}>
-                ← ย้อนกลับ
-              </button>
-            ) : (
-              <span />
-            )}
-            <div style={{ display: 'flex', gap: '8px' }}>
-              {step < 4 ? (
-                <button type="button" className="jelly sm" onClick={() => setStep((s) => (s + 1) as 1 | 2 | 3 | 4)}>
-                  ถัดไป →
-                </button>
-              ) : (
-                <>
-                  <button type="button" className="btn-glass sm" onClick={onClose}>
-                    ดูพรีวิว
-                  </button>
-                  <button
-                    type="button"
-                    className="jelly sm"
-                    onClick={() => {
-                      onCopyAll();
-                      onClose();
-                    }}
-                  >
-                    ⧉ คัดลอกโค้ดเลย
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
         </div>
       </div>
     </div>

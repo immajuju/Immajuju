@@ -412,3 +412,4 @@ export async function markAllNotifsReadDb(userId: string) {
   if (!sb) return;
   await sb.from('notifications').update({ read: true }).eq('recipient_id', userId).eq('read', false);
 }
+

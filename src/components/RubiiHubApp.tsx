@@ -120,38 +120,74 @@ function fillVars(str: string | undefined, vals: Record<string, string>): string
   return String(str || '').replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vals ? vals[k] : m));
 }
 
-function buildInlineEditSnippet(enabled: boolean): string {
+export function buildInlineEditHeadSnippet(enabled: boolean): string {
   if (!enabled) return '';
   return `<style id="ju-inline-edit-css">
-    /* Freeze all intro/loop animations & hide blocking loaders while editing */
+    /* 1. Freeze all CSS @keyframes, transitions, and smooth scrolling before first paint */
     *, *::before, *::after {
       animation: none !important;
+      animation-play-state: paused !important;
       animation-delay: 0s !important;
       animation-duration: 0s !important;
       transition: none !important;
+      transition-delay: 0s !important;
+      transition-duration: 0s !important;
+      scroll-behavior: auto !important;
     }
     html, body {
-      overflow: auto !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      pointer-events: auto !important;
+      height: auto !important;
+      min-height: 100% !important;
     }
-    .oc-loader, .pp-loader, [class*="loader"], [id*="loader"], [class*="splash"], [class*="curtain"] {
+    /* 2. Completely neutralize all card intro loaders, splash curtains, and gate overlays */
+    .oc-loader, .pp-loader, .loader, .preloader, .intro-loader, .splash, .curtain,
+    [class*="loader"], [id*="loader"], [class*="preloader"], [id*="preloader"],
+    [class*="splash"], [id*="splash"], [class*="curtain"], [id*="curtain"],
+    [class*="intro-overlay"], [class*="boot-screen"] {
       display: none !important;
       opacity: 0 !important;
       pointer-events: none !important;
       visibility: hidden !important;
+      z-index: -99999 !important;
+      width: 0 !important;
+      height: 0 !important;
+      max-height: 0 !important;
+      overflow: hidden !important;
     }
-    .reveal, [class*="reveal"], [class*="fade"] {
+    /* 3. Force reveal / scroll-triggered / fade-in elements into their final visible state */
+    .reveal, [class*="reveal"], [class*="fade"], [data-aos], [class*=" hidden-"], .is-hidden {
       opacity: 1 !important;
       transform: none !important;
+      filter: none !important;
+      visibility: visible !important;
+    }
+    /* 4. Let touches/taps pierce purely decorative glass/frame/vignette overlays on iPad Safari */
+    [class*="vignette"], [class*="scanline"], [class*="noise"], [class*="grain"],
+    [class*="glare"], [class*="shine"], .glass-overlay, .frame-overlay, .img-overlay, .pic-overlay {
+      pointer-events: none !important;
     }
     [data-ju-ed="1"] {
-      outline: 1.5px dashed rgba(217, 70, 239, 0.65) !important;
+      outline: 1.5px dashed rgba(217, 70, 239, 0.72) !important;
       outline-offset: 2px;
       border-radius: 6px;
       cursor: text !important;
+      pointer-events: auto !important;
+      -webkit-user-select: text !important;
+      user-select: text !important;
     }
     [data-ju-ed="1"]:hover, [data-ju-ed="1"]:focus {
       outline: 2px solid #c026d3 !important;
-      background: rgba(242, 181, 206, 0.28) !important;
+      background: rgba(242, 181, 206, 0.32) !important;
+    }
+    [data-ju-img-idx] {
+      cursor: pointer !important;
+      pointer-events: auto !important;
+      touch-action: manipulation !important;
+      -webkit-tap-highlight-color: rgba(139, 92, 246, 0.28) !important;
+      outline: 2px dashed rgba(59, 130, 246, 0.75) !important;
+      outline-offset: -3px !important;
     }
     .ju-ed-banner {
       position: fixed;
@@ -169,100 +205,353 @@ function buildInlineEditSnippet(enabled: boolean): string {
       white-space: nowrap;
     }
     .ju-img-float-btn {
-      position: absolute;
-      z-index: 2147483645;
-      padding: 5px 10px;
+      position: fixed;
+      z-index: 2147483646;
+      padding: 6px 11px;
       border-radius: 999px;
       border: 1.5px solid #ffffff;
-      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      background: linear-gradient(135deg, #2563eb, #9333ea);
       color: #ffffff;
       font: 700 12px/1.2 'IBM Plex Sans Thai', sans-serif;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.35);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.42);
       cursor: pointer !important;
       pointer-events: auto !important;
+      touch-action: manipulation !important;
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      -webkit-tap-highlight-color: transparent !important;
     }
     .ju-img-float-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.94);
     }
   </style>
-  <div class="ju-ed-banner">✨ หยุดแอนิเมชันชั่วคราว — แตะข้อความเพื่อพิมพ์แก้ หรือกดปุ่ม 🖼 เปลี่ยนรูป</div>
-  <div id="ju-img-overlay-layer" style="position:absolute;inset:0;pointer-events:none;z-index:2147483644;"></div>
+  <script id="ju-inline-freeze-pre">
+    (function () {
+      /* Intercept card timers BEFORE any card <script> executes */
+      var origSetTimeout = window.setTimeout.bind(window);
+      var origSetInterval = window.setInterval.bind(window);
+      var origRAF = window.requestAnimationFrame ? window.requestAnimationFrame.bind(window) : null;
+      window.__juOrigSetTimeout = origSetTimeout;
+      window.__juOrigSetInterval = origSetInterval;
+      window.__juOrigRAF = origRAF;
+
+      /* Block all recurring setInterval loops (auto-carousels, typing tickers, color/emoji cyclers) */
+      window.setInterval = function () {
+        return 0;
+      };
+
+      /* Fast-forward init/loader timeouts immediately & block delayed animation loops */
+      window.setTimeout = function (fn, delay) {
+        if (typeof fn === 'function') {
+          var src = String(fn);
+          var d = Number(delay || 0);
+          if (d <= 50 || /loader|lock|ready|loaded|init|render|reveal|show/i.test(src)) {
+            return origSetTimeout(function () {
+              try { fn(); } catch (e) {}
+            }, 0);
+          }
+        }
+        return 0;
+      };
+
+      /* Freeze requestAnimationFrame particle/canvas loops */
+      window.requestAnimationFrame = function () {
+        return 0;
+      };
+
+      /* Freeze Web Animations API */
+      if (typeof Element !== 'undefined' && Element.prototype) {
+        Element.prototype.animate = function () {
+          return {
+            cancel: function () {},
+            finish: function () {},
+            pause: function () {},
+            play: function () {},
+            onfinish: null,
+            finished: Promise.resolve()
+          };
+        };
+      }
+
+      /* Auto-trigger IntersectionObserver reveals immediately */
+      if (typeof window.IntersectionObserver !== 'undefined') {
+        window.IntersectionObserver = function (cb) {
+          this._cb = cb;
+        };
+        window.IntersectionObserver.prototype.observe = function (el) {
+          try {
+            if (typeof this._cb === 'function') {
+              this._cb([{ isIntersecting: true, intersectionRatio: 1, target: el }], this);
+            }
+          } catch (e) {}
+        };
+        window.IntersectionObserver.prototype.unobserve = function () {};
+        window.IntersectionObserver.prototype.disconnect = function () {};
+      }
+    })();
+  </script>`;
+}
+
+export function buildInlineEditSnippet(enabled: boolean): string {
+  if (!enabled) return '';
+  return `<div class="ju-ed-banner">✨ หยุดแอนิเมชันชั่วคราว — แตะข้อความเพื่อพิมพ์แก้ หรือแตะที่รูป / ปุ่ม 🖼 เพื่อเปลี่ยนรูป</div>
+  <div id="ju-img-overlay-layer" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483645;"></div>
   <script id="ju-inline-edit-js">
     (function () {
+      var safeTimeout = window.__juOrigSetTimeout || window.setTimeout.bind(window);
       var imgTargets = [];
+
       function extractBgUrl(el) {
-        var bg = window.getComputedStyle(el).backgroundImage || '';
-        var m = bg.match(/url\(["']?(https?:\/\/[^"')]+)["']?\)/i);
+        if (!el || el.nodeType !== 1) return '';
+        var inlineBg = (el.style && el.style.backgroundImage) || '';
+        var computedBg = '';
+        try {
+          computedBg = window.getComputedStyle(el).backgroundImage || '';
+        } catch (e) {}
+        var combined = inlineBg + ' ' + computedBg;
+        var m = combined.match(/url\\(\\s*["']?(https?:\\/\\/[^"')\\s]+)["']?\\s*\\)/i);
         return m ? m[1] : '';
       }
-      function placeImageButtons() {
-        var layer = document.getElementById('ju-img-overlay-layer');
-        if (!layer) return;
-        layer.innerHTML = '';
+
+      function extractImgUrl(el) {
+        if (!el || el.nodeType !== 1) return '';
+        if (el.tagName === 'IMG') {
+          return el.getAttribute('src') || el.getAttribute('data-src') || el.currentSrc || '';
+        }
+        if (el.tagName === 'IMAGE') {
+          return el.getAttribute('href') || el.getAttribute('xlink:href') || '';
+        }
+        return '';
+      }
+
+      function notifyPickImage(targetIdx) {
+        var item = imgTargets[targetIdx];
+        if (!item || !item.url) return;
+        try {
+          item.el.style.outline = '3px solid #ec4899';
+          safeTimeout(function () {
+            if (item && item.el) item.el.style.outline = '';
+          }, 900);
+        } catch (e) {}
+        window.parent.postMessage({
+          type: 'immajuju-inline-pick-image',
+          oldUrl: item.url,
+          index: targetIdx
+        }, '*');
+      }
+
+      function scanImageTargets() {
         imgTargets = [];
-        var seenRects = [];
+        var seenEls = [];
         var all = document.querySelectorAll('body *');
         for (var i = 0; i < all.length; i++) {
           var el = all[i];
-          if (el.id === 'ju-img-overlay-layer' || el.classList.contains('ju-ed-banner') || el.classList.contains('ju-img-float-btn')) continue;
+          if (
+            el.id === 'ju-img-overlay-layer' ||
+            el.classList.contains('ju-ed-banner') ||
+            el.classList.contains('ju-img-float-btn')
+          ) continue;
+
           var url = '';
           var kind = '';
-          if (el.tagName === 'IMG' && el.getAttribute('src')) {
-            url = el.getAttribute('src') || '';
+          var directImg = extractImgUrl(el);
+          if (directImg && /^https?:\\/\\//i.test(directImg)) {
+            url = directImg;
             kind = 'img';
           } else {
             var bgUrl = extractBgUrl(el);
-            if (bgUrl) {
+            if (bgUrl && /^https?:\\/\\//i.test(bgUrl)) {
               url = bgUrl;
               kind = 'bg';
             }
           }
-          if (!url || !/^https?:\/\//i.test(url)) continue;
+          if (!url) continue;
+          if (seenEls.indexOf(el) !== -1) continue;
           var rect = el.getBoundingClientRect();
-          if (rect.width < 28 || rect.height < 28) continue;
-          var key = Math.round(rect.left) + ',' + Math.round(rect.top);
-          if (seenRects.indexOf(key) !== -1) continue;
-          seenRects.push(key);
+          if (rect.width < 22 || rect.height < 22) continue;
+          seenEls.push(el);
           var idx = imgTargets.length;
+          el.setAttribute('data-ju-img-idx', String(idx));
           imgTargets.push({ el: el, kind: kind, url: url });
+
+          /* Neutralize non-text overlay children/siblings that cover this image on iPad Safari */
+          var parent = el.parentElement;
+          if (parent && parent !== document.body) {
+            var parentStyle = window.getComputedStyle(parent);
+            if (parentStyle.position === 'static') {
+              parent.style.position = 'relative';
+            }
+            var siblings = parent.children;
+            for (var s = 0; s < siblings.length; s++) {
+              var sib = siblings[s];
+              if (sib === el || sib.tagName === 'BUTTON' || sib.tagName === 'A' || sib.tagName === 'INPUT') continue;
+              var sibTxt = (sib.textContent || '').trim();
+              var sibHasImg = sib.tagName === 'IMG' || sib.querySelector('img, button, a, input, [data-ju-ed="1"]');
+              if (!sibTxt && !sibHasImg) {
+                sib.style.setProperty('pointer-events', 'none', 'important');
+              }
+            }
+          }
+        }
+      }
+
+      function placeImageButtons() {
+        var layer = document.getElementById('ju-img-overlay-layer');
+        if (!layer) return;
+        scanImageTargets();
+        layer.innerHTML = '';
+        var placedCoords = [];
+        for (var i = 0; i < imgTargets.length; i++) {
+          var item = imgTargets[i];
+          var rect = item.el.getBoundingClientRect();
+          if (rect.width < 22 || rect.height < 22) continue;
+          if (rect.bottom < 0 || rect.top > window.innerHeight || rect.right < 0 || rect.left > window.innerWidth) continue;
+
+          var leftPx = Math.max(6, Math.min(window.innerWidth - 135, Math.round(rect.left + 6)));
+          var topPx = Math.max(40, Math.min(window.innerHeight - 36, Math.round(rect.top + 6)));
+          /* Prevent overlapping badges when multiple images share a container */
+          for (var p = 0; p < placedCoords.length; p++) {
+            if (Math.abs(placedCoords[p].x - leftPx) < 70 && Math.abs(placedCoords[p].y - topPx) < 28) {
+              topPx = Math.min(window.innerHeight - 36, topPx + 30);
+            }
+          }
+          placedCoords.push({ x: leftPx, y: topPx });
+
           var btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'ju-img-float-btn';
-          btn.textContent = '🖼 เปลี่ยนรูป #' + (idx + 1);
-          btn.style.left = Math.max(6, rect.left + window.scrollX + 6) + 'px';
-          btn.style.top = Math.max(40, rect.top + window.scrollY + 6) + 'px';
+          btn.setAttribute('data-ju-btn-idx', String(i));
+          btn.textContent = '🖼 เปลี่ยนรูป #' + (i + 1);
+          btn.style.left = leftPx + 'px';
+          btn.style.top = topPx + 'px';
+
           (function (targetIdx) {
-            btn.addEventListener('click', function (ev) {
+            var handleTrigger = function (ev) {
               ev.preventDefault();
               ev.stopPropagation();
-              var item = imgTargets[targetIdx];
-              if (!item) return;
-              window.parent.postMessage({
-                type: 'immajuju-inline-pick-image',
-                oldUrl: item.url,
-                index: targetIdx
-              }, '*');
-            }, true);
-          })(idx);
+              notifyPickImage(targetIdx);
+            };
+            btn.addEventListener('touchend', handleTrigger, { passive: false, capture: true });
+            btn.addEventListener('click', handleTrigger, true);
+          })(i);
+
           layer.appendChild(btn);
         }
       }
 
+      /* iPad Safari Overlay-Piercing Image Tap Detector (elementsFromPoint + bounding rect hit-test) */
+      var touchStartPt = null;
+      document.addEventListener('touchstart', function (ev) {
+        if (ev.touches && ev.touches.length === 1) {
+          touchStartPt = { x: ev.touches[0].clientX, y: ev.touches[0].clientY, t: Date.now() };
+        } else {
+          touchStartPt = null;
+        }
+      }, { passive: true, capture: true });
+
+      function tryPierceImageTap(clientX, clientY, rawTarget, ev) {
+        if (!rawTarget || rawTarget.nodeType !== 1) return false;
+        /* 1. If tapped directly on floating button, let button handler fire */
+        var btnEl = rawTarget.closest ? rawTarget.closest('.ju-img-float-btn') : null;
+        if (btnEl) {
+          var bIdx = Number(btnEl.getAttribute('data-ju-btn-idx'));
+          if (!isNaN(bIdx)) {
+            if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+            notifyPickImage(bIdx);
+            return true;
+          }
+        }
+        /* 2. If tapped on editable text or interactive tab/button control, let text/tab click work */
+        if (rawTarget.closest && rawTarget.closest('[data-ju-ed="1"], [contenteditable="true"], button:not(.ju-img-float-btn), input, textarea, select')) {
+          return false;
+        }
+        /* 3. Pierce through overlays using document.elementsFromPoint */
+        if (typeof document.elementsFromPoint === 'function') {
+          var stack = document.elementsFromPoint(clientX, clientY) || [];
+          for (var s = 0; s < stack.length; s++) {
+            var node = stack[s];
+            if (node && node.getAttribute && node.getAttribute('data-ju-img-idx') !== null) {
+              var hitIdx = Number(node.getAttribute('data-ju-img-idx'));
+              if (!isNaN(hitIdx) && imgTargets[hitIdx]) {
+                if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+                notifyPickImage(hitIdx);
+                return true;
+              }
+            }
+          }
+        }
+        /* 4. Fallback geometry hit-test against registered image bounding boxes (handles ::after pseudo-element overlays & background-image frames on iPad Safari) */
+        var bestIdx = -1;
+        var smallestArea = Infinity;
+        for (var i = 0; i < imgTargets.length; i++) {
+          var r = imgTargets[i].el.getBoundingClientRect();
+          if (r.width < 22 || r.height < 22) continue;
+          if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
+            var area = r.width * r.height;
+            if (area < smallestArea) {
+              smallestArea = area;
+              bestIdx = i;
+            }
+          }
+        }
+        if (bestIdx !== -1) {
+          if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+          notifyPickImage(bestIdx);
+          return true;
+        }
+        return false;
+      }
+
+      document.addEventListener('touchend', function (ev) {
+        if (!touchStartPt || !ev.changedTouches || ev.changedTouches.length === 0) return;
+        var touch = ev.changedTouches[0];
+        var dx = touch.clientX - touchStartPt.x;
+        var dy = touch.clientY - touchStartPt.y;
+        var dt = Date.now() - touchStartPt.t;
+        touchStartPt = null;
+        if (Math.hypot(dx, dy) < 14 && dt < 650) {
+          tryPierceImageTap(touch.clientX, touch.clientY, ev.target, ev);
+        }
+      }, { passive: false, capture: true });
+
+      document.addEventListener('click', function (ev) {
+        if (tryPierceImageTap(ev.clientX, ev.clientY, ev.target, ev)) {
+          return;
+        }
+        /* If user clicked a card tab/spoiler, refresh floating image button positions */
+        safeTimeout(placeImageButtons, 60);
+      }, true);
+
+      function unlockAndCleanLoaders() {
+        document.documentElement.classList.remove('oc-lock', 'pp-lock', 'lock', 'loading', 'no-scroll');
+        if (document.body) {
+          document.body.classList.remove('oc-lock', 'pp-lock', 'lock', 'loading', 'no-scroll');
+          document.body.style.setProperty('overflow-y', 'auto', 'important');
+        }
+        var loaders = document.querySelectorAll('.oc-loader, .pp-loader, [class*="loader"], [id*="loader"], [class*="splash"], [class*="curtain"]');
+        for (var i = 0; i < loaders.length; i++) {
+          loaders[i].style.setProperty('display', 'none', 'important');
+          loaders[i].style.setProperty('pointer-events', 'none', 'important');
+        }
+      }
+
       function initJuInline() {
-        document.body.classList.remove('oc-lock', 'pp-lock', 'lock');
-        var skipTags = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, SVG: 1, PATH: 1, INPUT: 1, TEXTAREA: 1, SELECT: 1, BUTTON: 1 };
+        unlockAndCleanLoaders();
+        var skipTags = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, SVG: 1, PATH: 1, INPUT: 1, TEXTAREA: 1, SELECT: 1, IMG: 1 };
         var els = document.querySelectorAll('body *');
         for (var i = 0; i < els.length; i++) {
           var el = els[i];
-          if (skipTags[el.tagName] || el.classList.contains('ju-ed-banner') || el.id === 'ju-img-overlay-layer') continue;
+          if (skipTags[el.tagName] || el.classList.contains('ju-ed-banner') || el.id === 'ju-img-overlay-layer' || el.classList.contains('ju-img-float-btn')) continue;
           var hasElChild = false;
           for (var c = 0; c < el.childNodes.length; c++) {
-            if (el.childNodes[c].nodeType === 1) { hasElChild = true; break; }
+            if (el.childNodes[c].nodeType === 1 && el.childNodes[c].tagName !== 'BR') { hasElChild = true; break; }
           }
           var txt = (el.textContent || '').trim();
           if (!hasElChild && txt.length >= 1 && txt.length <= 260) {
             el.setAttribute('data-ju-ed', '1');
-            el.setAttribute('data-ju-orig', txt);
+            if (!el.getAttribute('data-ju-orig')) {
+              el.setAttribute('data-ju-orig', txt);
+            }
             el.addEventListener('click', function (ev) {
               ev.preventDefault();
               ev.stopPropagation();
@@ -281,6 +570,14 @@ function buildInlineEditSnippet(enabled: boolean): string {
               var next = (this.textContent || '').trim();
               if (next && next !== prev) {
                 this.setAttribute('data-ju-orig', next);
+                /* Also sync any duplicate nodes showing the same placeholder text */
+                var allEd = document.querySelectorAll('[data-ju-ed="1"]');
+                for (var k = 0; k < allEd.length; k++) {
+                  if (allEd[k] !== this && (allEd[k].getAttribute('data-ju-orig') === prev || (allEd[k].textContent || '').trim() === prev)) {
+                    allEd[k].textContent = next;
+                    allEd[k].setAttribute('data-ju-orig', next);
+                  }
+                }
                 window.parent.postMessage({
                   type: 'immajuju-inline-edit',
                   kind: 'text',
@@ -292,11 +589,12 @@ function buildInlineEditSnippet(enabled: boolean): string {
           }
         }
         placeImageButtons();
-        setTimeout(placeImageButtons, 350);
+        safeTimeout(placeImageButtons, 250);
         window.addEventListener('resize', placeImageButtons);
+        window.addEventListener('scroll', placeImageButtons, true);
       }
 
-      /* Receive live image & color-wheel updates WITHOUT reloading the iframe! */
+      /* Receive live image, text & color-wheel updates WITHOUT reloading the iframe! */
       window.addEventListener('message', function (ev) {
         var d = ev.data;
         if (!d || typeof d !== 'object') return;
@@ -305,10 +603,28 @@ function buildInlineEditSnippet(enabled: boolean): string {
             if (imgTargets[i].url === d.oldUrl) {
               if (imgTargets[i].kind === 'img') {
                 imgTargets[i].el.setAttribute('src', d.newUrl);
+                if (imgTargets[i].el.hasAttribute('data-src')) {
+                  imgTargets[i].el.setAttribute('data-src', d.newUrl);
+                }
               } else {
-                imgTargets[i].el.style.backgroundImage = 'url("' + d.newUrl + '")';
+                imgTargets[i].el.style.setProperty('background-image', 'url("' + d.newUrl + '")', 'important');
               }
               imgTargets[i].url = d.newUrl;
+            }
+          }
+          /* Also update any other <img> or inline style referencing oldUrl */
+          var allImgs = document.querySelectorAll('img');
+          for (var j = 0; j < allImgs.length; j++) {
+            if (allImgs[j].getAttribute('src') === d.oldUrl) allImgs[j].setAttribute('src', d.newUrl);
+            if (allImgs[j].getAttribute('data-src') === d.oldUrl) allImgs[j].setAttribute('data-src', d.newUrl);
+          }
+          placeImageButtons();
+        } else if (d.type === 'immajuju-apply-text' && d.oldText && d.newText) {
+          var allEd = document.querySelectorAll('[data-ju-ed="1"]');
+          for (var k = 0; k < allEd.length; k++) {
+            if (allEd[k].getAttribute('data-ju-orig') === d.oldText || (allEd[k].textContent || '').trim() === d.oldText) {
+              allEd[k].textContent = d.newText;
+              allEd[k].setAttribute('data-ju-orig', d.newText);
             }
           }
         } else if (d.type === 'immajuju-apply-filter') {
@@ -323,13 +639,13 @@ function buildInlineEditSnippet(enabled: boolean): string {
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initJuInline);
       } else {
-        setTimeout(initJuInline, 60);
+        safeTimeout(initJuInline, 20);
       }
     })();
   </script>`;
 }
 
-function buildPreviewSrcDoc(
+export function buildPreviewSrcDoc(
   code: CodeEntry,
   vals: Record<string, string>,
   bg: 'dark' | 'light' = 'dark',
@@ -387,15 +703,18 @@ function buildPreviewSrcDoc(
     bodyContent = `<style>${cleanCss}</style><div class="chat">${t.replace(/\n/g, '<br>')}</div>`;
   }
 
+  const headFreeze = buildInlineEditHeadSnippet(inlineEdit);
+  const bodyInline = buildInlineEditSnippet(inlineEdit);
+
   if (code.type === 'card') {
-    return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><style>*,*::before,*::after{box-sizing:border-box}html,body{margin:0;padding:0;width:100%;max-width:100%;min-height:100%;overflow-x:hidden;background:${
+    return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">${headFreeze}<style>*,*::before,*::after{box-sizing:border-box}html,body{margin:0;padding:0;width:100%;max-width:100%;min-height:100%;overflow-x:hidden;background:${
       isDark ? '#160c1f' : '#fff8fc'
     };color:${
       isDark ? '#f6eaf5' : '#3a1d4a'
-    };font-family:'IBM Plex Sans Thai',sans-serif}</style></head><body>${bodyContent}${buildInlineEditSnippet(inlineEdit)}</body></html>`;
+    };font-family:'IBM Plex Sans Thai',sans-serif}</style></head><body>${bodyContent}${bodyInline}</body></html>`;
   }
 
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><style>*,*::before,*::after{box-sizing:border-box}html,body{margin:0;padding:0;width:100%;max-width:100%;min-height:100%;overflow-x:hidden}body{display:flex;align-items:flex-start;justify-content:center;padding:12px;background:${
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">${headFreeze}<style>*,*::before,*::after{box-sizing:border-box}html,body{margin:0;padding:0;width:100%;max-width:100%;min-height:100%;overflow-x:hidden}body{display:flex;align-items:flex-start;justify-content:center;padding:12px;background:${
     isDark
       ? 'radial-gradient(circle at 30% 10%,#3b1f4f,#160c1f 75%)'
       : 'radial-gradient(circle at 30% 10%,#fff,#f3e2ea 82%)'
@@ -405,7 +724,7 @@ function buildPreviewSrcDoc(
     isDark ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.88)'
   };line-height:1.75;font-size:14px;border:1px solid ${
     isDark ? 'rgba(255,255,255,.14)' : '#ead6e3'
-  }}</style></head><body>${bodyContent}${buildInlineEditSnippet(inlineEdit)}</body></html>`;
+  }}</style></head><body>${bodyContent}${bodyInline}</body></html>`;
 }
 
 function fmtDate(ts: number): string {
@@ -870,15 +1189,22 @@ export default function RubiiHubApp({
     return null;
   }, [authUserId, role, users]);
 
-  // Hydrate strictly live Supabase data on client mount (no demo starter codes)
+  // Hydrate live Supabase data on client mount, or fall back to INITIAL_CODES when Supabase is not configured locally
   useEffect(() => {
     let active = true;
     fetchHubSnapshot(authUserId)
       .then((snap) => {
-        if (!active || !snap) return;
+        if (!active) return;
+        if (!snap) {
+          setCodes(INITIAL_CODES);
+          setComments(INITIAL_COMMENTS);
+          setRequests(INITIAL_REQUESTS);
+          setNotifs(INITIAL_NOTIFS);
+          return;
+        }
         setUsers((prev) => ({ ...prev, ...snap.users }));
         setCodeIdBySlug(snap.codeIdBySlug);
-        setCodes(snap.codes);
+        setCodes(snap.codes.length > 0 ? snap.codes : INITIAL_CODES);
         setComments(snap.comments);
         setRequests(snap.requests);
         if (authUserId) {
@@ -1651,7 +1977,7 @@ export default function RubiiHubApp({
               navigateTo(detailHref, e);
             }}
           >
-            <span>📖 กดดูโค้ด &amp; ก๊อปวาง</span>
+            <span>📖 กดดูโค้ด & ก๊อปวาง</span>
             <span aria-hidden="true">→</span>
           </a>
           <div className="cfoot" onClick={(e) => e.stopPropagation()}>
@@ -1754,10 +2080,10 @@ export default function RubiiHubApp({
           kind: 'css',
           partBadge: '🎨 CSS ส่วนกลาง',
           shortNav: 'วาง CSS ส่วนกลาง',
-          pathCrumbs: ['สไตล์และ Regex', 'CSS ส่วนกลาง', 'วางต่อท้ายได้เลย (ไม่มี <style>)'],
-          title: 'ช่องที่ 2: CSS ส่วนกลาง (ไม่มี <style></style>)',
+          pathCrumbs: ['สไตล์และ Regex', 'CSS ส่วนกลาง', 'วางต่อท้ายได้เลย (ไม่มี &lt;style&gt;)'],
+          title: 'ช่องที่ 2: CSS ส่วนกลาง (ไม่มี &lt;style&gt;&lt;/style&gt;)',
           where: 'คัดลอกไปวางในเมนู “สไตล์และ Regex → CSS ส่วนกลาง” (ไม่มีแท็ก <style> ครอบ วางต่อท้ายได้เลย)',
-          boxes: [{ label: '2. CSS ส่วนกลาง (ไม่มี <style>)', content: cleanCss }],
+          boxes: [{ label: '2. CSS ส่วนกลาง (ไม่มี &lt;style&gt;)', content: cleanCss }],
         }
       );
     } else if (code.type === 'status_single') {
@@ -1805,9 +2131,9 @@ export default function RubiiHubApp({
           kind: 'css',
           partBadge: '🎨 CSS ส่วนกลาง',
           shortNav: 'วาง CSS ส่วนกลาง',
-          pathCrumbs: ['สไตล์และ Regex', 'CSS ส่วนกลาง', 'วางโค้ด CSS ล้วน (ไม่มี <style>)'],
+          pathCrumbs: ['สไตล์และ Regex', 'CSS ส่วนกลาง', 'วางโค้ด CSS ล้วน (ไม่มี &lt;style&gt;)'],
           title: 'ส่วนที่ 2 · CSS ส่วนกลาง (รวมทุกโค้ด มีคอมเมนต์แยกพาร์ทชัดเจน)',
-          where: 'วางในช่อง สไตล์และ Regex → CSS ส่วนกลาง (ไม่มี <style></style>)',
+          where: 'วางในช่อง สไตล์และ Regex → CSS ส่วนกลาง (ไม่มี &lt;style&gt;&lt;/style&gt;)',
           boxes: [
             {
               label: 'CSS ส่วนกลาง (แยกพาร์ทชัดเจน)',
@@ -2177,7 +2503,7 @@ export default function RubiiHubApp({
               หวัดดีคับเหล่าครี หรือผู้เล่นที่อยากผันตัวเป็นครี! 🫶🏻🧚🏻‍♀️
             </h2>
             <p style={{ margin: '0 0 8px', lineHeight: 1.8, color: '#594B5B', fontSize: '15px' }}>
-              จูทำเว็บนี้มาให้เป็นตัวช่วยในการออกแบบและศึกษาระบบ <b>Tag &amp; Regex</b> รวมถึงการ์ดแนะนำตัวละครและกล่องสถานะใน Rubii AI คับ ใครไม่มีพื้นฐานหรืองง ติดขัดตรงไหนถามได้คับ มาเมคเฟรนกับจูได้น้า ฝากเด็กๆ บ้านจู (<code>#immajuju</code>) ด้วยคับ 🫶🏻🧚🏻‍♀️
+              จูทำเว็บนี้มาให้เป็นตัวช่วยในการออกแบบและศึกษาระบบ <b>Tag & Regex</b> รวมถึงการ์ดแนะนำตัวละครและกล่องสถานะใน Rubii AI คับ ใครไม่มีพื้นฐานหรืองง ติดขัดตรงไหนถามได้คับ มาเมคเฟรนกับจูได้น้า ฝากเด็กๆ บ้านจู (<code>#immajuju</code>) ด้วยคับ 🫶🏻🧚🏻‍♀️
             </p>
 
             {/* Promotional Guarantee Callout */}
@@ -2250,7 +2576,7 @@ export default function RubiiHubApp({
                   href="#/contact"
                   onClick={(e) => navigateTo('#/contact', e)}
                 >
-                  📜 กติกา &amp; ช่องทางติดต่อจู
+                  📜 กติกา & ช่องทางติดต่อจู
                 </a>
               </div>
             </div>
@@ -2284,14 +2610,14 @@ export default function RubiiHubApp({
             <span className="how-step-num">1</span>
             <div>
               <b>เลือกหมวดโค้ดที่อยากใช้</b>
-              <span>แยก 3 หมวดชัดเจน: กล่องสถานะมือใหม่, การ์ดตัวละคร 2 ช่อง, หรือชุด Tag &amp; Regex</span>
+              <span>แยก 3 หมวดชัดเจน: กล่องสถานะมือใหม่, การ์ดตัวละคร 2 ช่อง, หรือชุด Tag & Regex</span>
             </div>
           </div>
           <div className="how-step-item">
             <span className="how-step-num">2</span>
             <div>
-              <b>กดดูหน้าโค้ด &amp; ปรับสี/รูปได้เอง</b>
-              <span>กดปุ่ม “📖 กดดูโค้ด &amp; ก๊อปวาง” เพื่อลองเล่นพรีวิวและเปลี่ยนสีหรือรูปตามใจชอบ</span>
+              <b>กดดูหน้าโค้ด & ปรับสี/รูปได้เอง</b>
+              <span>กดปุ่ม “📖 กดดูโค้ด & ก๊อปวาง” เพื่อลองเล่นพรีวิวและเปลี่ยนสีหรือรูปตามใจชอบ</span>
             </div>
           </div>
           <div className="how-step-item">
@@ -2429,7 +2755,7 @@ export default function RubiiHubApp({
             </span>
             <div>
               <b className="cute" style={{ fontSize: '15.5px', display: 'block' }}>
-                3. ชุด Tag &amp; Regex ({countTagRegex})
+                3. ชุด Tag & Regex ({countTagRegex})
               </b>
               <span className="muted small">
                 ครบ 4 ส่วน: แท็กตกแต่ง ($1) + CSS แยกพาร์ท + Regex ช่องเดียว + Prompt
@@ -2442,7 +2768,7 @@ export default function RubiiHubApp({
         <section className="creator-tools-bar glass" aria-label="เครื่องมือช่วยครีเอเตอร์">
           <div>
             <b className="cute" style={{ fontSize: '15px', color: 'var(--ink)' }}>
-              🛠️ เครื่องมือช่วยครีเอเตอร์ &amp; คู่มือมือใหม่:
+              🛠️ เครื่องมือช่วยครีเอเตอร์ & คู่มือมือใหม่:
             </b>
             <span className="muted small" style={{ marginLeft: '8px' }}>
               รวมโค้ดหลายชิ้น ตรวจเช็กโค้ดพัง หรือลงผลงานโค้ดของคุณเอง
@@ -2555,7 +2881,7 @@ export default function RubiiHubApp({
           <>
             <div className="sec-head">
               <h2 className="sec-title">📌 โค้ดปักหมุดแนะนำโดยจู ({pinnedList.length})</h2>
-              <span className="muted small">จูเทสในรูบี้มาให้ครบแล้ว แตะปุ่ม “📖 กดดูโค้ด &amp; ก๊อปวาง” บนการ์ดได้เลยคับ</span>
+              <span className="muted small">จูเทสในรูบี้มาให้ครบแล้ว แตะปุ่ม “📖 กดดูโค้ด & ก๊อปวาง” บนการ์ดได้เลยคับ</span>
             </div>
             <div className="rail">{pinnedList.map((c) => renderCodeCard(c, true))}</div>
           </>
@@ -3061,21 +3387,23 @@ export default function RubiiHubApp({
               const d = ev.data;
               if (!d || typeof d !== 'object') return;
               if (d.type === 'immajuju-inline-edit' && d.kind === 'text' && d.oldText && d.newText) {
-                const oldText = String(d.oldText);
-                const newText = String(d.newText);
+                const oldText = String(d.oldText).trim();
+                const newText = String(d.newText).trim();
                 if (isBlueprint) {
                   const matchedVar = (code.vars || []).find(
                     (v) =>
                       v.type !== 'color' &&
                       v.type !== 'image' &&
-                      ((customVars[code.slug]?.[v.key] || v.value).trim() === oldText || v.value.trim() === oldText)
+                      ((customVars[code.slug]?.[v.key] || v.value).trim() === oldText ||
+                        v.value.trim() === oldText ||
+                        (v.target || '').trim() === oldText)
                   );
                   if (matchedVar) {
                     setCustomVars((prev) => ({
                       ...prev,
                       [code.slug]: { ...(prev[code.slug] || {}), [matchedVar.key]: newText },
                     }));
-                    addToast(`✨ แก้ "${matchedVar.label}" บนการ์ดแล้ว`, 'ok');
+                    addToast(`✨ แก้ "${matchedVar.label}" บนการ์ดแล้ว (แอนิเมชันไม่รีเซ็ต)`, 'ok');
                     return;
                   }
                 }
@@ -3084,11 +3412,19 @@ export default function RubiiHubApp({
                     t.original === oldText ||
                     (currentOverrides.texts[t.original] || '').trim() === oldText
                 );
-                const targetKey = matchedToken ? matchedToken.original : oldText;
+                const chainedEntry = Object.entries(currentOverrides.texts).find(
+                  ([, curVal]) => (curVal || '').trim() === oldText
+                );
+                const targetKey = matchedToken
+                  ? matchedToken.original
+                  : chainedEntry
+                  ? chainedEntry[0]
+                  : oldText;
                 updateSmartOverride('texts', targetKey, newText);
                 addToast('✨ บันทึกคำที่แก้บนการ์ดแล้ว (แอนิเมชันไม่รีเซ็ต)', 'ok');
               } else if (d.type === 'immajuju-inline-pick-image' && d.oldUrl) {
                 setInlineImageEdit({ oldUrl: String(d.oldUrl), draftUrl: '' });
+                addToast('🖼 แตะเลือกรูปแล้ว — วางลิงก์รูปใหม่ในช่องด้านล่างได้เลย', 'info');
               }
             };
 
@@ -3149,7 +3485,7 @@ export default function RubiiHubApp({
                           const snap = buildPreviewSrcDoc(effectiveCode, vals, pvBg, simUser, simChar, true);
                           setFrozenInlineDoc(snap);
                           setInlineEditMode(true);
-                          addToast('✨ หยุดแอนิเมชันชั่วคราวแล้ว — แตะข้อความหรือกดปุ่ม 🖼 เปลี่ยนรูปบนการ์ดได้เลย', 'info');
+                          addToast('✨ หยุดแอนิเมชันชั่วคราวแล้ว — แตะข้อความหรือแตะรูปบนการ์ดเพื่อแก้สดได้เลย', 'info');
                         } else {
                           setInlineEditMode(false);
                           setFrozenInlineDoc(null);
@@ -3205,13 +3541,26 @@ export default function RubiiHubApp({
                   {inlineEditMode && (
                     <div className="ju-inline-strip">
                       <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#4a2160' }}>
-                        ✨ แอนิเมชันหยุดชั่วคราวเพื่อให้แก้สะดวก — แตะข้อความเพื่อพิมพ์แก้ หรือกดปุ่ม 🖼 เปลี่ยนรูปบนพรีวิวด้านบน
+                        ✨ แอนิเมชันและไทม์เมอร์หยุดชั่วคราวแล้ว — แตะข้อความเพื่อพิมพ์แก้ หรือแตะที่รูป / ปุ่ม 🖼 บนพรีวิวด้านบน (รองรับ iPad Safari 100%)
                       </div>
                       {inlineImageEdit && (
-                        <div className="ju-inline-img-bar">
+                        <div className="ju-inline-img-bar" style={{ flexWrap: 'wrap' }}>
+                          <img
+                            src={inlineImageEdit.draftUrl.trim() || inlineImageEdit.oldUrl}
+                            alt=""
+                            style={{
+                              width: '36px',
+                              height: '36px',
+                              borderRadius: '8px',
+                              objectFit: 'cover',
+                              border: '1.5px solid #d8b4fe',
+                              flexShrink: 0,
+                            }}
+                          />
                           <input
                             className="field sm"
-                            style={{ flex: 1 }}
+                            style={{ flex: '1 1 220px' }}
+                            autoFocus
                             value={inlineImageEdit.draftUrl}
                             onChange={(e) => setInlineImageEdit({ ...inlineImageEdit, draftUrl: e.target.value })}
                             placeholder="วางลิงก์รูปใหม่ (https://...) แล้วกดเปลี่ยนรูป"
@@ -3229,8 +3578,10 @@ export default function RubiiHubApp({
                               if (isBlueprint) {
                                 const mv = (code.vars || []).find(
                                   (v) =>
-                                    v.type === 'image' &&
-                                    (v.value === inlineImageEdit.oldUrl || (customVars[code.slug]?.[v.key] || '') === inlineImageEdit.oldUrl)
+                                    (v.type === 'image' || v.type === 'gif') &&
+                                    (v.value === inlineImageEdit.oldUrl ||
+                                      v.target === inlineImageEdit.oldUrl ||
+                                      (customVars[code.slug]?.[v.key] || '') === inlineImageEdit.oldUrl)
                                 );
                                 if (mv) {
                                   setCustomVars((prev) => ({
@@ -3238,19 +3589,27 @@ export default function RubiiHubApp({
                                     [code.slug]: { ...(prev[code.slug] || {}), [mv.key]: url },
                                   }));
                                   setInlineImageEdit(null);
-                                  addToast('🖼 เปลี่ยนรูปบนการ์ดเรียบร้อย', 'ok');
+                                  addToast('🖼 เปลี่ยนรูปบนการ์ดเรียบร้อย (ไม่รีโหลดพรีวิว)', 'ok');
                                   return;
                                 }
                               }
                               const matchedImg = smartScan.images.find(
                                 (im) => im.url === inlineImageEdit.oldUrl || currentOverrides.images[im.url] === inlineImageEdit.oldUrl
                               );
-                              updateSmartOverride('images', matchedImg ? matchedImg.url : inlineImageEdit.oldUrl, url);
+                              const chainedImg = Object.entries(currentOverrides.images).find(
+                                ([, curUrl]) => curUrl === inlineImageEdit.oldUrl
+                              );
+                              const targetUrlKey = matchedImg
+                                ? matchedImg.url
+                                : chainedImg
+                                ? chainedImg[0]
+                                : inlineImageEdit.oldUrl;
+                              updateSmartOverride('images', targetUrlKey, url);
                               setInlineImageEdit(null);
-                              addToast('🖼 เปลี่ยนรูปบนการ์ดเรียบร้อย', 'ok');
+                              addToast('🖼 เปลี่ยนรูปบนการ์ดเรียบร้อย (ไม่รีโหลดพรีวิว)', 'ok');
                             }}
                           >
-                            เปลี่ยนรูป
+                            ✓ เปลี่ยนรูปทันที
                           </button>
                           <button type="button" className="btn-glass sm" onClick={() => setInlineImageEdit(null)}>
                             ยกเลิก
@@ -3369,12 +3728,14 @@ export default function RubiiHubApp({
                       }
                       return count;
                     }}
-                    onHueSatChange={(h, s) => {
+                    onSetHueSat={(h: number, s: number) => {
                       setHueShift(h);
                       setSatShift(s);
                     }}
-                    onCopyText={(t, m) => handleCopyText(t, m)}
-                    onCopyAll={() => {
+                    onCopyPromptAndClose={(promptText: string) =>
+                      handleCopyText(promptText, '📋 คัดลอกโพย Prompt เรียบร้อย!')
+                    }
+                    onFinishAndCopyCode={() => {
                       const allTxt = steps
                         .map(
                           (s, i) =>
@@ -3383,6 +3744,7 @@ export default function RubiiHubApp({
                         )
                         .join('\n\n');
                       handleCopyText(allTxt, '⧉ คัดลอกโค้ดที่ใส่ข้อมูลแล้วเรียบร้อย!');
+                      setWizardOpen(false);
                     }}
                   />
                 )}
@@ -4080,7 +4442,7 @@ export default function RubiiHubApp({
                   </span>
                   <span className="chip" style={{ fontSize: '12px', cursor: 'default' }}>
                     {submitGlobalCss.trim()
-                      ? `✓ ช่อง 2 CSS ส่วนกลาง (ไม่มี <style>): ${submitGlobalCss.length.toLocaleString()} ตัวอักษร`
+                      ? `✓ ช่อง 2 CSS ส่วนกลาง (ไม่มี &lt;style&gt;): ${submitGlobalCss.length.toLocaleString()} ตัวอักษร`
                       : '○ ช่อง 2 CSS ส่วนกลาง: รออัปโหลดไฟล์ .html'}
                   </span>
                   <span className="chip" style={{ fontSize: '12px', cursor: 'default' }}>
@@ -5989,7 +6351,7 @@ export default function RubiiHubApp({
                 color: 'var(--ink2)',
               }}
             >
-              จูเป็นครีเอเตอร์แชทบอทโรลเพลย์อายุ 16 ปีคับ! จูทำเว็บนี้มาให้เป็นตัวช่วยในการออกแบบและศึกษาระบบ <b>Tag &amp; Regex</b> การ์ดตัวละคร และกล่องสถานะสำหรับเหล่าครี หรือผู้เล่นที่อยากผันตัวเป็นครี ใครไม่มีพื้นฐานหรืองง ติดขัดตรงไหนถามได้คับ มาเมคเฟรนกับจูได้น้า ฝากเด็กๆ บ้านจูด้วยคับ 🫶🏻🧚🏻‍♀️
+              จูเป็นครีเอเตอร์แชทบอทโรลเพลย์อายุ 16 ปีคับ! จูทำเว็บนี้มาให้เป็นตัวช่วยในการออกแบบและศึกษาระบบ <b>Tag & Regex</b> การ์ดตัวละคร และกล่องสถานะสำหรับเหล่าครี หรือผู้เล่นที่อยากผันตัวเป็นครี ใครไม่มีพื้นฐานหรืองง ติดขัดตรงไหนถามได้คับ มาเมคเฟรนกับจูได้น้า ฝากเด็กๆ บ้านจูด้วยคับ 🫶🏻🧚🏻‍♀️
             </p>
             <p
               style={{
@@ -6012,7 +6374,7 @@ export default function RubiiHubApp({
                 👤 ดูหน้าโปรไฟล์ครีเอเตอร์ของจู
               </a>
               <a className="btn-glass" href="#/contact" onClick={(e) => navigateTo('#/contact', e)}>
-                📜 ช่องทางติดต่อ &amp; กติกากลาง
+                📜 ช่องทางติดต่อ & กติกากลาง
               </a>
             </div>
           </div>
@@ -6065,7 +6427,7 @@ export default function RubiiHubApp({
 
           <section className="paper">
             <h2 className="cute" style={{ fontSize: '19px' }}>
-              ✉ ช่องทางติดต่อ &amp; เมคเฟรนกับจู
+              ✉ ช่องทางติดต่อ & เมคเฟรนกับจู
             </h2>
             <p className="muted small" style={{ margin: '4px 0 10px' }}>
               ถ้าก๊อปโค้ดไปใส่แล้วมีปัญหา งงตรงไหน หรืออยากมาเมคเฟรน คุยเรื่องทำบอทโรลเพลย์ ทักจูตามช่องทางด้านล่างได้เลยคับ 🫶🏻🧚🏻‍♀️
@@ -6146,7 +6508,7 @@ export default function RubiiHubApp({
           style={{ width: '96px', height: '96px', objectFit: 'contain' }}
         />
         <div>
-          <span className="cinzel-kicker">LIBRARY ASSISTANT · JULE &amp; LITTLE BLACK GOAT</span>
+          <span className="cinzel-kicker">LIBRARY ASSISTANT · JULE & LITTLE BLACK GOAT</span>
           <h2 className="cute" style={{ margin: '2px 0 6px', fontSize: '21px', color: '#40343F' }}>
             ไม่มีพื้นฐานก็ทำตามได้ใน 3 นาทีคับ! 🫶🏻🧚🏻‍♀️
           </h2>
@@ -6178,7 +6540,7 @@ export default function RubiiHubApp({
             </ol>
             <div className="caution-box">
               ⚠️ <b>ข้อควรระวังสำคัญ:</b> ในช่อง “CSS ส่วนกลาง” ของ Rubii ห้ามมีแท็ก{' '}
-              <code>&lt;style&gt;...&lt;/style&gt;</code> ครอบเด็ดขาด (ระบบของจูตัดออกให้อัตโนมัติแล้ว
+              <code><style>...</style></code> ครอบเด็ดขาด (ระบบของจูตัดออกให้อัตโนมัติแล้ว
               กดคัดลอกไปวางได้เลยคับ!)
             </div>
           </div>
@@ -6202,7 +6564,7 @@ export default function RubiiHubApp({
           <div className="step-n">3</div>
           <div>
             <h3 className="cute" style={{ margin: '2px 0 6px', fontSize: '18.5px' }}>
-              การตั้งค่า “แท็กตกแต่ง &amp; Regex” (ครบทั้ง 4 ส่วน)
+              การตั้งค่า “แท็กตกแต่ง & Regex” (ครบทั้ง 4 ส่วน)
             </h3>
             <ol style={{ margin: 0, paddingLeft: '20px', lineHeight: 1.85 }}>
               <li>
@@ -6246,7 +6608,7 @@ export default function RubiiHubApp({
             หวัดดีคับ จูเลเองน้า (immajuju) · มาเมคเฟรนกันได้คับ! 🫶🏻🧚🏻‍♀️
           </h1>
           <p style={{ margin: '0 0 10px', color: '#594B5B', lineHeight: 1.75, fontSize: '15px' }}>
-            จูเป็นครีเอเตอร์แชทบอทโรลเพลย์อายุ 16 ปีคับ ตั้งใจทำเว็บนี้มาแจกโค้ดที่จูเทสในรูบี้มาให้แล้ว และเป็นตัวช่วยในการออกแบบและศึกษาระบบ Tag &amp; Regex ใครไม่มีพื้นฐานหรืองง ติดขัดตรงไหนทักถามจูได้ตามช่องทางด้านล่างเลยคับ มาเมคเฟรนกับจูได้น้า ฝากเด็กๆ บ้านจู (<code>#immajuju</code>) ด้วยคับ 🫶🏻🧚🏻‍♀️
+            จูเป็นครีเอเตอร์แชทบอทโรลเพลย์อายุ 16 ปีคับ ตั้งใจทำเว็บนี้มาแจกโค้ดที่จูเทสในรูบี้มาให้แล้ว และเป็นตัวช่วยในการออกแบบและศึกษาระบบ Tag & Regex ใครไม่มีพื้นฐานหรืองง ติดขัดตรงไหนทักถามจูได้ตามช่องทางด้านล่างเลยคับ มาเมคเฟรนกับจูได้น้า ฝากเด็กๆ บ้านจู (<code>#immajuju</code>) ด้วยคับ 🫶🏻🧚🏻‍♀️
           </p>
           <p
             style={{
@@ -6722,7 +7084,7 @@ export default function RubiiHubApp({
 
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
             <a className="jelly sm" href={`#/u/${currentUser?.id || 'mochi'}`}>
-              🧚 โปรไฟล์ครีเอเตอร์ &amp; แก้ไขกติกา
+              🧚 โปรไฟล์ครีเอเตอร์ & แก้ไขกติกา
             </a>
             <a className="btn-glass sm" href="#/ju">
               🏰 หน้าหลักผู้พัฒนา (จู)
@@ -6832,7 +7194,7 @@ export default function RubiiHubApp({
 
         <section className="paper" style={{ marginTop: '20px' }}>
           <h2 className="cute" style={{ fontSize: '18px' }}>
-            ⚙ ตั้งค่าโหมดห้องสมุด &amp; สลับบัญชีทดสอบ
+            ⚙ ตั้งค่าโหมดห้องสมุด & สลับบัญชีทดสอบ
           </h2>
           <div
             style={{
@@ -7540,7 +7902,7 @@ export default function RubiiHubApp({
             </a>
             <span>·</span>
             <a href="#/contact" onClick={(e) => navigateTo('#/contact', e)} style={{ textDecoration: 'underline' }}>
-              ติดต่อ &amp; กติกาของจู
+              ติดต่อ & กติกาของจู
             </a>
             <span>·</span>
             <a href="#/ju" onClick={(e) => navigateTo('#/ju', e)} style={{ textDecoration: 'underline' }}>
@@ -7885,7 +8247,7 @@ export default function RubiiHubApp({
                 href={`#/code/${quickPreviewCode.slug}`}
                 onClick={(e) => navigateTo(`#/code/${quickPreviewCode.slug}`, e)}
               >
-                เปิดหน้าปรับแต่ง &amp; คัดลอกโค้ด →
+                เปิดหน้าปรับแต่ง & คัดลอกโค้ด →
               </a>
             </div>
           </div>
@@ -8094,3 +8456,4 @@ export default function RubiiHubApp({
     </>
   );
 }
+

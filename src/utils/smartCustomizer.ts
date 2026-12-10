@@ -130,11 +130,14 @@ function isHumanBracketPlaceholder(inner: string): boolean {
   // Skip CSS attribute selectors & HTML/JS syntax
   if (/^(?:data-|aria-|type=|class=|id=|href=|src=|name=|value=|true$|false$)/i.test(inner)) return false;
   if (/^[a-z0-9_-]+\s*=/i.test(inner)) return false;
-  // Skip JS arrays, spread operators, regex character classes, quotes, method calls, semicolons
-  if (/^\.\.\.|^['"`]|['"`]$|[\\;{}()=]/.test(inner)) return false;
+  // Skip JS arrays, operators (%, +, *, etc.), regex character classes, quotes, method calls, semicolons
+  if (/^\.\.\.|^['"`]|['"`]$|[\\;{}()=%+*&!~^<>?]/.test(inner)) return false;
+  if (/\.(?:length|dataset|style|classList|value|trim|split|slice|indexOf|match|replace|target)\b/i.test(inner)) return false;
+  // Skip camelCase JS variable identifiers like [pSel], [curIdx], [tabId], [imgIdx]
+  if (/^[a-z_$]+[A-Z][a-zA-Z0-9_$]*$/.test(inner)) return false;
   if (/^[a-zA-Z_$][a-zA-Z0-9_$,\s]*$/.test(inner) && (inner.length <= 2 || inner.includes(','))) return false;
-  // Skip JS dotted property access like [b.dataset.i] or [e.target]
-  if (/^[a-zA-Z_$][a-zA-Z0-9_$.]*\.[a-zA-Z_$][a-zA-Z0-9_$.]*$/.test(inner)) return false;
+  // Skip JS dotted property access like [b.dataset.i] or [e.target] or [i%PAL.length]
+  if (/^[a-zA-Z0-9_$]+\.[a-zA-Z_$][a-zA-Z0-9_$.]*$/.test(inner)) return false;
   // Skip JS array indices like [0], [1], [i], [ti] (but ALLOW 3+ digit template numbers like [000])
   if (/^\d{1,2}$/.test(inner)) return false;
   // Skip Rubii Regex syntax tokens such as [gls_chibi:url|mood], [gls_round:01], [g4_rel:...|80]
@@ -235,9 +238,10 @@ export function scanCodeForSmartCustomize(
     texts.push({ original: clean, label, kind });
   };
 
-  // 3a) Bracket placeholders like [Nickname], [ชื่อตัวละคร], [000], [ข้อความจากผู้สร้าง...] (excludes CSS/JS/Regex tokens)
+  // 3a) Bracket placeholders like [Nickname], [ชื่อตัวละคร], [000], [ข้อความจากผู้สร้าง...] (excludes <script>/<style>/comments)
   const bracketSource = `${html}\n${sample}`
     .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, ' ');
   const bracketRe = /\[([^\[\]\n<>]{1,120})\]/g;
   while ((m = bracketRe.exec(bracketSource)) !== null) {
@@ -553,9 +557,9 @@ function stripTagsClean(raw: string): string {
   return raw
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'")
+    .replace(/&/gi, '&')
+    .replace(/"/gi, '"')
+    .replace(/'/gi, "'")
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -691,7 +695,12 @@ export function extractBlueprintFromRawCode(input: {
     addImageField(m[0], '', /\.gif(\?|$)/i.test(m[0]));
   }
 
-  // 3) Character Profile Key-Value Stats
+  // 3) Character Profile Key-Value Stats (strip <script> and <style> first so JS/CSS never leaks)
+  const htmlMarkupOnly = fullHtml
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, ' ');
+
   const addTextField = (label: string, val: string, group: string, multiline = false) => {
     const cleanVal = val.trim();
     if (!cleanVal || cleanVal.length < 1 || cleanVal.length > 260) return;
@@ -710,7 +719,7 @@ export function extractBlueprintFromRawCode(input: {
 
   // Pattern A: <div class="k">Label</div><div class="v">Value</div> (Dutchmill Strawberry & Neon)
   const kvDivRe = /<div\b[^>]*class=["'][^"']*\bk\b[^"']*["'][^>]*>([\s\S]*?)<\/div>\s*<div\b[^>]*class=["'][^"']*\bv\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi;
-  while ((m = kvDivRe.exec(fullHtml)) !== null) {
+  while ((m = kvDivRe.exec(htmlMarkupOnly)) !== null) {
     const k = stripTagsClean(m[1]);
     const v = stripTagsClean(m[2]);
     if (k && v) addTextField(k, v, '👤 ข้อมูลตัวละคร');
@@ -718,7 +727,7 @@ export function extractBlueprintFromRawCode(input: {
 
   // Pattern B: <div class="dossier-cell"><small>Label</small><strong>Value</strong></div> (Phop)
   const dossierRe = /<small[^>]*>([\s\S]*?)<\/small>\s*<strong[^>]*>([\s\S]*?)<\/strong>/gi;
-  while ((m = dossierRe.exec(fullHtml)) !== null) {
+  while ((m = dossierRe.exec(htmlMarkupOnly)) !== null) {
     const k = stripTagsClean(m[1]);
     const v = stripTagsClean(m[2]);
     if (k && v) addTextField(k, v, '👤 ข้อมูลตัวละคร');
@@ -726,14 +735,14 @@ export function extractBlueprintFromRawCode(input: {
 
   // Pattern C: <dt>Label</dt><dd>Value</dd> (Chol 1707)
   const dtddRe = /<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/gi;
-  while ((m = dtddRe.exec(fullHtml)) !== null) {
+  while ((m = dtddRe.exec(htmlMarkupOnly)) !== null) {
     const k = stripTagsClean(m[1]);
     const v = stripTagsClean(m[2]);
     if (k && v) addTextField(k, v, '👤 ข้อมูลตัวละคร');
   }
 
   // 4) Titles, Hero Name, Quotes & Bracket Placeholders
-  const titleM = fullHtml.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const titleM = htmlMarkupOnly.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
   if (titleM) {
     const t = stripTagsClean(titleM[1]);
     if (t) addTextField('ชื่อหน้าการ์ด (Title)', t, '💬 หัวข้อ & ข้อความ');
@@ -741,7 +750,7 @@ export function extractBlueprintFromRawCode(input: {
 
   const h1Re = /<h1[^>]*>([\s\S]*?)<\/h1>/gi;
   let h1Count = 0;
-  while ((m = h1Re.exec(fullHtml)) !== null && h1Count < 2) {
+  while ((m = h1Re.exec(htmlMarkupOnly)) !== null && h1Count < 2) {
     const txt = stripTagsClean(m[1]);
     if (txt && txt.length >= 2) {
       h1Count++;
@@ -751,7 +760,7 @@ export function extractBlueprintFromRawCode(input: {
 
   const quoteRe = /<(?:div|p)\b[^>]*class=["'][^"']*(?:say|bubble|r-first-quote|hero-real|r-fullname)[^"']*["'][^>]*>([\s\S]*?)<\/(?:div|p)>/gi;
   let qIdx = 0;
-  while ((m = quoteRe.exec(fullHtml)) !== null && qIdx < 6) {
+  while ((m = quoteRe.exec(htmlMarkupOnly)) !== null && qIdx < 6) {
     const txt = stripTagsClean(m[1]);
     if (txt && txt.length >= 4) {
       qIdx++;
@@ -759,10 +768,8 @@ export function extractBlueprintFromRawCode(input: {
     }
   }
 
-  // Bracket placeholders like [ชื่อตัวละคร], [000], [ข้อความจากผู้สร้าง...] — extract ALL without the old 10-item cap
-  const bpBracketSource = fullHtml
-    .replace(/<!--[\s\S]*?-->/g, ' ')
-    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, ' ');
+  // Bracket placeholders like [ชื่อตัวละคร], [000], [ข้อความจากผู้สร้าง...] — extract ALL from clean HTML markup only (no <script>/<style>)
+  const bpBracketSource = htmlMarkupOnly;
   const bracketRe = /\[([^\[\]\n<>]{1,120})\]/g;
   let brCount = 0;
   while ((m = bracketRe.exec(bpBracketSource)) !== null && brCount < 120) {
@@ -828,3 +835,4 @@ export function applyBlueprintOverrides(
     rules: (code.rules || []).map((r) => ({ ...r, replace: applyStr(r.replace, false) || r.replace })),
   };
 }
+

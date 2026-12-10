@@ -10,3 +10,4 @@ export const GET: APIRoute = async ({ url, locals, redirect }) => {
   }
   return redirect(next);
 };
+

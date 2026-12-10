@@ -197,11 +197,11 @@ function parseJsStudioHelperHtml(raw: string, baseName: string): HtmlImportResul
     const domTexts: Record<string, string> = {};
     for (const m of raw.matchAll(/<(?:input|textarea)\b([^>]*)>/gi)) {
       const attrs = m[1] || '';
-      const idM = attrs.match(/\bid=["']([^"']+)["']/i);
-      const valM = attrs.match(/\bvalue=["']([^"']*)["']/i);
+      const idM = attrs.match(/\bid=["'](%5B%5E%22%27%5D%2B)["']/i);
+      const valM = attrs.match(/\bvalue=["'](%5B%5E%22%27%5D*)["']/i);
       if (idM?.[1]) domValues[idM[1]] = valM ? decodeBasicHtmlEntities(valM[1]) : '';
     }
-    for (const m of raw.matchAll(/<pre\b[^>]*\bid=["']([^"']+)["'][^>]*>([\s\S]*?)<\/pre>/gi)) {
+    for (const m of raw.matchAll(/<pre\b[^>]*\bid=["'](%5B%5E%22%27%5D%2B)["'][^>]*>([\s\S]*?)<\/pre>/gi)) {
       if (m[1]) domTexts[m[1]] = decodeBasicHtmlEntities((m[2] || '').replace(/<[^>]+>/g, '')).trim();
     }
 
@@ -984,3 +984,4 @@ export function parseRubiiHelperHtml(htmlText: string, filename = ''): HtmlImpor
     ],
   };
 }
+
