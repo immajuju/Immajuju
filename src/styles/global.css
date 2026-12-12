@@ -6528,3 +6528,88 @@ main {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* ==========================================================================
+   V60: 1-Tap Theme Presets Grid & Preview Chat Backdrop Toggle
+   ========================================================================== */
+.ju-sb-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+@media (min-width: 430px) {
+  .ju-sb-preset-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.ju-sb-preset-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(186, 146, 214, 0.28);
+  background: rgba(255, 255, 255, 0.88);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.ju-sb-preset-card:active {
+  transform: scale(0.97);
+}
+
+.ju-sb-preset-card.is-active {
+  border-color: #d946ef;
+  box-shadow: 0 0 0 2px rgba(217, 70, 239, 0.22);
+}
+
+[data-theme='dark'] .ju-sb-preset-card {
+  background: rgba(34, 24, 54, 0.78);
+  border-color: rgba(196, 156, 232, 0.24);
+}
+
+.ju-sb-preset-swatch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 40px;
+  border-radius: 8px;
+  font-size: 18px;
+  border: 1px solid rgba(120, 90, 140, 0.2);
+}
+
+.ju-sb-preset-name {
+  font-size: 11.5px;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ju-sb-preset-vibe {
+  font-size: 10px;
+  line-height: 1.25;
+  opacity: 0.76;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ju-sb-backdrop-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.ju-sb-backdrop-bar .ju-font-pill {
+  font-size: 11px;
+  padding: 4px 8px;
+}

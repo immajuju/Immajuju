@@ -26,6 +26,10 @@ import {
   type StickerPartId,
 } from '../data/stickerPartsCatalog';
 import {
+  STICKER_THEME_PRESETS,
+  type StickerThemePreset,
+} from '../data/stickerThemePresets';
+import {
   BG_PATTERN_CATEGORIES,
   BG_PATTERN_THEMES,
   getBgPatternById,
@@ -40,6 +44,7 @@ import {
   generateVerifiedShellBundle,
   type BorderKind,
   type MotionKind,
+  type PreviewBackdrop,
   type SurfaceThemeConfig,
 } from '../utils/stickerShellGenerator';
 
@@ -86,7 +91,7 @@ const SURFACE_THEMES: SurfaceThemeConfig[] = [
 
 const BORDER_OPTIONS: Array<{ id: BorderKind; code: string; label: string }> = [
   { id: 'solid', code: 's', label: 'เส้นทึบเรียบ' },
-  { id: 'dotted', code: 't', label: 'เส้นจุดปรุ (กำลังปรับ)' },
+  { id: 'dotted', code: 't', label: 'เส้นประ (ผ่าน Rubii ✓)' },
   { id: 'double', code: 'b', label: 'กรอบคู่หรู' },
   { id: 'glow', code: 'g', label: 'เรืองแสงนีออน' },
 ];
@@ -110,6 +115,11 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
 }) => {
   const [shellId, setShellId] = useState<VerifiedBoxShellId>('diary');
   const [shellPickerOpen, setShellPickerOpen] = useState<boolean>(false);
+  const [presetsOpen, setPresetsOpen] = useState<boolean>(false);
+  const [activePresetId, setActivePresetId] = useState<string>('');
+  const [collapsibleBox, setCollapsibleBox] = useState<boolean>(false);
+  const [customPrefix, setCustomPrefix] = useState<string>('');
+  const [previewBackdrop, setPreviewBackdrop] = useState<PreviewBackdrop>('auto');
   const [symbolBoxOpen, setSymbolBoxOpen] = useState<boolean>(false);
   const [symbolCat, setSymbolCat] = useState<'all' | SymbolCategoryId>('coquette');
   const [symbolSearch, setSymbolSearch] = useState<string>('');
@@ -294,10 +304,15 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     }
   };
 
-  const stylePrefix =
+  const autoPrefix =
     shell.id === 'card'
       ? `${surface.code}${borderObj.code}`
       : `${shell.code}${borderObj.code}`;
+  const cleanCustomPrefix = customPrefix.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 6);
+  const stylePrefix =
+    cleanCustomPrefix.length >= 2 && /^[a-z]/.test(cleanCustomPrefix)
+      ? cleanCustomPrefix
+      : autoPrefix;
 
   const selectBoxShell = (nextId: VerifiedBoxShellId) => {
     const meta = getVerifiedBoxShell(nextId);
@@ -325,8 +340,35 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     setSurfaceId(meta.defaultSurfaceId);
     setPackNameCustom('');
     setPackIntroCustom('');
+    setCollapsibleBox(nextId === 'ios-glass');
+    setActivePresetId('');
     setShellPickerOpen(false);
     onNotify(`${meta.icon} เปลี่ยนเป็นทรง "${meta.name}" แล้ว!`, 'ok');
+  };
+
+  const applyThemePreset = (preset: StickerThemePreset) => {
+    const meta = getVerifiedBoxShell(preset.shellId);
+    setShellId(preset.shellId);
+    setBoxTitle(meta.defaultTitle);
+    setCornerEmoji(meta.defaultCorner);
+    setBgPatternId(preset.bgPatternId);
+    setTransparentBox(preset.transparentBox);
+    setBgImageUrl('');
+    setAccentColor(preset.accentColor);
+    setSecondaryColor(preset.secondaryColor);
+    setBorderKind(preset.borderKind);
+    setBorderWidth(preset.borderWidth);
+    setBorderColor(preset.borderColor);
+    setGlowSize(preset.glowSize);
+    setGlowColor(preset.glowColor);
+    setBorderRadius(preset.borderRadius);
+    setHeadingFontId(preset.headingFontId);
+    setBodyFontId(preset.bodyFontId);
+    setSplitFontMode(preset.splitFontMode);
+    setCollapsibleBox(preset.collapsibleBox || preset.shellId === 'ios-glass');
+    setActivePresetId(preset.id);
+    if (preset.transparentBox) setPreviewBackdrop('wallpaper');
+    onNotify(`${preset.icon} ใช้ธีมสำเร็จรูป "${preset.name}" แล้ว!`, 'ok');
   };
 
   const toggleSticker = (id: StickerPartId) => {
@@ -416,6 +458,8 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       fontPair,
       headingFontId,
       bodyFontId: splitFontMode ? bodyFontId : headingFontId,
+      collapsibleBox: shell.id === 'ios-glass' ? true : collapsibleBox,
+      previewBackdrop,
       enableFooterGuardRegex,
     });
 
@@ -485,6 +529,8 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     headingFontId,
     bodyFontId,
     splitFontMode,
+    collapsibleBox,
+    previewBackdrop,
     enableFooterGuardRegex,
     packNameCustom,
     packIntroCustom,
@@ -612,6 +658,52 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                       </div>
                       <b className="ju-sb-shell-name">{sh.name}</b>
                       <small className="ju-sb-shell-vibe">{sh.vibe}</small>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* 1-TAP CURATED THEME PRESETS (12 LOOKS) */}
+          <section className="ju-sb-soft-panel">
+            <button
+              type="button"
+              className="ju-sb-accordion-head"
+              onClick={() => setPresetsOpen((v) => !v)}
+              aria-expanded={presetsOpen}
+            >
+              <div style={{ textAlign: 'left', minWidth: 0 }}>
+                <b className="cute" style={{ fontSize: '14.5px', display: 'block' }}>
+                  ✨ ธีมสำเร็จรูป 1 คลิก ({STICKER_THEME_PRESETS.length} ลุค)
+                </b>
+                <small className="muted">
+                  แตะทีเดียวจับคู่ครบทั้งทรงกล่อง + พื้นหลัง + สี + ฟอนต์ + ขอบ
+                </small>
+              </div>
+              <span className="btn-glass sm">{presetsOpen ? 'ซ่อน ▴' : 'เลือกธีม ▾'}</span>
+            </button>
+
+            {presetsOpen && (
+              <div className="ju-sb-preset-grid">
+                {STICKER_THEME_PRESETS.map((pr) => {
+                  const isAct = activePresetId === pr.id;
+                  return (
+                    <button
+                      key={pr.id}
+                      type="button"
+                      className={`ju-sb-preset-card ${isAct ? 'is-active' : ''}`}
+                      onClick={() => applyThemePreset(pr)}
+                    >
+                      <span
+                        className="ju-sb-preset-swatch"
+                        style={{ background: pr.swatchBg }}
+                      >
+                        <span>{pr.icon}</span>
+                        {isAct && <span className="ju-sb-pattern-check">✓</span>}
+                      </span>
+                      <b className="ju-sb-preset-name">{pr.name}</b>
+                      <small className="ju-sb-preset-vibe">{pr.vibe}</small>
                     </button>
                   );
                 })}
@@ -1488,6 +1580,48 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                   )}
                 </div>
 
+                {/* V60: Collapsible toggle for ALL 5 shells */}
+                <label className="ju-sb-check" style={{ paddingTop: '4px' }}>
+                  <input
+                    type="checkbox"
+                    checked={shell.id === 'ios-glass' ? true : collapsibleBox}
+                    disabled={shell.id === 'ios-glass'}
+                    onChange={(e) => setCollapsibleBox(e.target.checked)}
+                  />
+                  <span>
+                    📂 พับ/กางกล่องได้ (แตะหัวกล่องเพื่อพับเก็บ){shell.id === 'ios-glass' ? ' · เปิดอัตโนมัติในทรง iOS' : ''}
+                  </span>
+                </label>
+
+                {/* V60: Custom Namespace Prefix to prevent CSS/Tag collisions with Footer/Dialog/Summary */}
+                <label className="ju-sb-field">
+                  <span>🏷️ รหัส Prefix กันชน (ใช้คู่กับ Footer / Dialog / สรุป 4–8 รอบได้ไม่ตีกัน)</span>
+                  <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                    <input
+                      className="field sm"
+                      style={{ flex: 1, minWidth: 0 }}
+                      value={customPrefix}
+                      onChange={(e) =>
+                        setCustomPrefix(e.target.value.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 6))
+                      }
+                      placeholder={`อัตโนมัติ (${autoPrefix}) · หรือตั้งเองเช่น cha, ju1`}
+                    />
+                    {customPrefix && (
+                      <button
+                        type="button"
+                        className="btn-glass sm"
+                        onClick={() => setCustomPrefix('')}
+                        title="กลับไปใช้รหัสอัตโนมัติ"
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+                  <small className="muted" style={{ fontSize: '11px' }}>
+                    ใช้ตัวอักษร a–z + ตัวเลข 2–6 ตัว (ขึ้นต้นด้วย a–z) · รหัสที่ใช้อยู่ตอนนี้: <code>{stylePrefix}</code>
+                  </small>
+                </label>
+
                 <label className="ju-sb-check" style={{ paddingTop: '2px' }}>
                   <input
                     type="checkbox"
@@ -1511,6 +1645,24 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
               <span className="badge" style={{ fontSize: '11px' }}>
                 รหัส {stylePrefix.toUpperCase()}
               </span>
+            </div>
+
+            <div className="ju-sb-backdrop-bar" role="group" aria-label="สลับพื้นหลังห้องแชทจำลอง">
+              {([
+                { id: 'auto', label: '✨ อัตโนมัติ' },
+                { id: 'dark', label: '🌙 แชทมืด' },
+                { id: 'light', label: '☀️ แชทสว่าง' },
+                { id: 'wallpaper', label: '🖼️ วอลเปเปอร์' },
+              ] as const).map((bd) => (
+                <button
+                  key={bd.id}
+                  type="button"
+                  className={`ju-font-pill ${previewBackdrop === bd.id ? 'is-active' : ''}`}
+                  onClick={() => setPreviewBackdrop(bd.id)}
+                >
+                  {bd.label}
+                </button>
+              ))}
             </div>
 
             <div className="ju-sb-iframe-wrap">

@@ -19,6 +19,7 @@ export interface SurfaceThemeConfig {
 
 export type BorderKind = 'solid' | 'dotted' | 'double' | 'glow';
 export type MotionKind = 'none' | 'float' | 'jelly' | 'pulse' | 'flicker';
+export type PreviewBackdrop = 'auto' | 'dark' | 'light' | 'wallpaper';
 
 export interface ShellGenInput {
   shell: VerifiedBoxShellMeta;
@@ -44,6 +45,8 @@ export interface ShellGenInput {
   fontPair: FontPairPreset;
   headingFontId?: string;
   bodyFontId?: string;
+  collapsibleBox?: boolean;
+  previewBackdrop?: PreviewBackdrop;
   enableFooterGuardRegex: boolean;
   singleStickerOnly?: boolean;
 }
@@ -103,6 +106,8 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     fontPair,
     headingFontId,
     bodyFontId,
+    collapsibleBox,
+    previewBackdrop,
     enableFooterGuardRegex,
     singleStickerOnly,
   } = input;
@@ -142,31 +147,45 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   const effGlowSize = glowSize ?? (borderKind === 'glow' ? 18 : 0);
   const effGlowColor = glowColor || accentColor;
 
+  // V60: Rubii-safe Dashed Border using 4-edge repeating-linear-gradient (zero border-style:dashed/dotted!)
+  const useSafeDashed = borderKind === 'dotted' && effBorderWidth > 0;
+  const dashPx = Math.max(2, Math.round(effBorderWidth));
+  const dashEdgesBg = useSafeDashed
+    ? `repeating-linear-gradient(90deg,${effBorderColor} 0px,${effBorderColor} 8px,transparent 8px,transparent 14px) 0 0/100% ${dashPx}px no-repeat,` +
+      `repeating-linear-gradient(90deg,${effBorderColor} 0px,${effBorderColor} 8px,transparent 8px,transparent 14px) 0 100%/100% ${dashPx}px no-repeat,` +
+      `repeating-linear-gradient(180deg,${effBorderColor} 0px,${effBorderColor} 8px,transparent 8px,transparent 14px) 0 0/${dashPx}px 100% no-repeat,` +
+      `repeating-linear-gradient(180deg,${effBorderColor} 0px,${effBorderColor} 8px,transparent 8px,transparent 14px) 100% 0/${dashPx}px 100% no-repeat,`
+    : '';
+  const dashEdgeSizes = `100% ${dashPx}px,100% ${dashPx}px,${dashPx}px 100%,${dashPx}px 100%`;
+
   const resolveBoxBg = (defaultBg: string): string => {
     if (cleanBgUrl) {
       const scrim =
         isLightBox && !transparentBox
           ? `rgba(255,250,245,${overlayAlpha.toFixed(2)})`
           : `rgba(12,10,22,${overlayAlpha.toFixed(2)})`;
-      return `background:linear-gradient(${scrim},${scrim}),url('${cleanBgUrl}') center/cover no-repeat !important;`;
+      return `background:${dashEdgesBg}linear-gradient(${scrim},${scrim}),url('${cleanBgUrl}') center/cover no-repeat !important;`;
     }
     if (transparentBox) {
       const glassBg = isLightBox ? 'rgba(255,255,255,0.34)' : 'rgba(16,18,30,0.22)';
-      return `background:${glassBg} !important;backdrop-filter:blur(8px) !important;-webkit-backdrop-filter:blur(8px) !important;`;
+      return `background:${dashEdgesBg}${glassBg} !important;backdrop-filter:blur(8px) !important;-webkit-backdrop-filter:blur(8px) !important;`;
     }
     if (bgPattern) {
+      const gradCount = (bgPattern.background.match(/gradient\(/g) || []).length;
       const sz = bgPattern.backgroundSize
-        ? `background-size:${bgPattern.backgroundSize} !important;`
+        ? useSafeDashed
+          ? `background-size:${dashEdgeSizes},${Array(Math.max(1, gradCount)).fill(bgPattern.backgroundSize).join(',')} !important;`
+          : `background-size:${bgPattern.backgroundSize} !important;`
         : '';
-      return `background:${bgPattern.background} !important;${sz}`;
+      return `background:${dashEdgesBg}${bgPattern.background} !important;${sz}`;
     }
-    return `background:${defaultBg} !important;`;
+    return `background:${dashEdgesBg}${defaultBg} !important;`;
   };
 
   const resolveBoxBorder = (defaultBorder: string): string => {
     if (effBorderWidth <= 0) return 'border:none !important;';
     if (borderKind === 'double') return `border:${Math.max(3, effBorderWidth)}px double ${effBorderColor} !important;`;
-    if (borderKind === 'dotted') return `border:${effBorderWidth}px dotted ${effBorderColor} !important;`;
+    if (borderKind === 'dotted') return `border:1px solid ${effBorderColor}38 !important;`;
     if (borderColor || borderWidth !== undefined || borderKind === 'glow') {
       return `border:${effBorderWidth}px solid ${effBorderColor} !important;`;
     }
@@ -247,10 +266,14 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     tagDecorators.push({
       id: 'box',
       tagName: boxTagName,
-      title: 'กล่องไดอารี่หลัก (DN1)',
-      replacement: `<div class="${p}-box"><div class="${p}-tape"><span class="${p}-tape-txt">${escapeHtml(boxTitle)}</span>${
-        cornerEmoji ? `<span class="${p}-tape-ic">${escapeHtml(cornerEmoji)}</span>` : ''
-      }</div><div class="${p}-body">$1</div></div>`,
+      title: collapsibleBox ? 'กล่องไดอารี่หลัก (DN1 · พับได้)' : 'กล่องไดอารี่หลัก (DN1)',
+      replacement: collapsibleBox
+        ? `<div class="${p}-box"><details class="${p}-det"><summary class="${p}-tape ${p}-sum-bar"><span class="${p}-tape-txt">${escapeHtml(boxTitle)}</span><span class="${p}-tape-ic">${
+            cornerEmoji ? `${escapeHtml(cornerEmoji)} ` : ''
+          }▾</span></summary><div class="${p}-body">$1</div></details></div>`
+        : `<div class="${p}-box"><div class="${p}-tape"><span class="${p}-tape-txt">${escapeHtml(boxTitle)}</span>${
+            cornerEmoji ? `<span class="${p}-tape-ic">${escapeHtml(cornerEmoji)}</span>` : ''
+          }</div><div class="${p}-body">$1</div></div>`,
     });
 
     for (const s of baseTagStickers) {
@@ -410,8 +433,10 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
       {
         id: 'box',
         tagName: boxTagName,
-        title: 'กล่องตั๋วหลัก (TK3)',
-        replacement: `<div class="${p}-box"><div class="${p}-hdr"><span class="${p}-hdr-l">${escapeHtml(boxTitle)}</span><span class="${p}-hdr-r">${escapeHtml(cornerEmoji || 'NO. 0214')}</span></div>$1</div>`,
+        title: collapsibleBox ? 'กล่องตั๋วหลัก (TK3 · พับได้)' : 'กล่องตั๋วหลัก (TK3)',
+        replacement: collapsibleBox
+          ? `<div class="${p}-box"><details class="${p}-det"><summary class="${p}-hdr ${p}-sum-bar"><span class="${p}-hdr-l">${escapeHtml(boxTitle)}</span><span class="${p}-hdr-r">${escapeHtml(cornerEmoji || 'NO. 0214')} ▾</span></summary>$1</details></div>`
+          : `<div class="${p}-box"><div class="${p}-hdr"><span class="${p}-hdr-l">${escapeHtml(boxTitle)}</span><span class="${p}-hdr-r">${escapeHtml(cornerEmoji || 'NO. 0214')}</span></div>$1</div>`,
       },
       {
         id: 'top',
@@ -502,10 +527,14 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     tagDecorators.push({
       id: 'box',
       tagName: boxTagName,
-      title: 'กล่องตารางเมทริกซ์ Y2K (Y2K9)',
-      replacement: `<div class="${p}-box"><div class="${p}-mhdr"><span class="${p}-mhdr-t">${escapeHtml(boxTitle)}</span>${
-        cornerEmoji ? `<span class="${p}-mhdr-ic">${escapeHtml(cornerEmoji)}</span>` : ''
-      }</div>$1</div>`,
+      title: collapsibleBox ? 'กล่องตารางเมทริกซ์ Y2K (Y2K9 · พับได้)' : 'กล่องตารางเมทริกซ์ Y2K (Y2K9)',
+      replacement: collapsibleBox
+        ? `<div class="${p}-box"><details class="${p}-det"><summary class="${p}-mhdr ${p}-sum-bar"><span class="${p}-mhdr-t">${escapeHtml(boxTitle)}</span><span class="${p}-mhdr-ic">${
+            cornerEmoji ? `${escapeHtml(cornerEmoji)} ` : ''
+          }▾</span></summary><div class="${p}-mgrid">$1</div></details></div>`
+        : `<div class="${p}-box"><div class="${p}-mhdr"><span class="${p}-mhdr-t">${escapeHtml(boxTitle)}</span>${
+            cornerEmoji ? `<span class="${p}-mhdr-ic">${escapeHtml(cornerEmoji)}</span>` : ''
+          }</div>$1</div>`,
     });
 
     for (const s of baseTagStickers) {
@@ -574,10 +603,14 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     tagDecorators.push({
       id: 'box',
       tagName: boxTagName,
-      title: 'กล่องการ์ดสติ๊กเกอร์หลัก (v48)',
-      replacement: `<div class="${p}-box"><div class="${p}-head"><span class="${p}-title">${escapeHtml(boxTitle)}</span>${
-        cornerEmoji ? `<span class="${p}-corner">${escapeHtml(cornerEmoji)}</span>` : ''
-      }</div><div class="${p}-body">$1</div></div>`,
+      title: collapsibleBox ? 'กล่องการ์ดสติ๊กเกอร์หลัก (v48 · พับได้)' : 'กล่องการ์ดสติ๊กเกอร์หลัก (v48)',
+      replacement: collapsibleBox
+        ? `<div class="${p}-box"><details class="${p}-det"><summary class="${p}-head ${p}-sum-bar"><span class="${p}-title">${escapeHtml(boxTitle)}</span><span class="${p}-corner">${
+            cornerEmoji ? `${escapeHtml(cornerEmoji)} ` : ''
+          }▾</span></summary><div class="${p}-body">$1</div></details></div>`
+        : `<div class="${p}-box"><div class="${p}-head"><span class="${p}-title">${escapeHtml(boxTitle)}</span>${
+            cornerEmoji ? `<span class="${p}-corner">${escapeHtml(cornerEmoji)}</span>` : ''
+          }</div><div class="${p}-body">$1</div></div>`,
     });
 
     for (const s of baseTagStickers) {
@@ -666,6 +699,16 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
         `${p}-lbl{color:#d8b4fe !important;-webkit-text-fill-color:#d8b4fe !important;}`,
       ].join('\n.');
     }
+  }
+
+  // V60: Collapsible <details> CSS for any non-iOS shell
+  if (collapsibleBox && shell.id !== 'ios-glass') {
+    baseCss += '\n.' + [
+      `${p}-det{width:100% !important;margin:0 !important;padding:0 !important;background:transparent !important;border:none !important;box-shadow:none !important;}`,
+      `${p}-sum-bar{cursor:pointer !important;list-style:none !important;}`,
+      `${p}-sum-bar::-webkit-details-marker{display:none !important;}`,
+      `${p}-mgrid{display:flex !important;flex-direction:row !important;flex-wrap:wrap !important;align-items:stretch !important;gap:6px !important;width:100% !important;margin-top:6px !important;box-sizing:border-box !important;}`,
+    ].join('\n.');
   }
 
   // Append special Tag Decorators & Regex Rules
@@ -809,7 +852,7 @@ ${rawSampleBlock}
 
   const boxDec = tagDecorators[0];
   let renderedBoxHtml = boxDec.replacement.replace('$1', innerBoxHtml);
-  if (shell.hasCollapsible) {
+  if (shell.hasCollapsible || collapsibleBox) {
     renderedBoxHtml = renderedBoxHtml.replace('<details class="', '<details open class="');
   }
 
@@ -847,12 +890,34 @@ ${globalCss}
 ${globalCss}
 </style>
 <style>
-  body { margin: 0; padding: 14px 12px; background: ${transparentBox ? (isLightBox ? 'linear-gradient(135deg,#fce7f3 0%,#e0e7ff 50%,#fae8ff 100%)' : 'linear-gradient(135deg,#1e1b4b 0%,#311042 50%,#0f172a 100%)') : (isLightBox ? '#faf5ff' : shell.previewBg)}; min-height: 100vh; box-sizing: border-box; font-family: 'IBM Plex Sans Thai', system-ui, sans-serif; }
+  body { margin: 0; padding: 14px 12px; background: ${
+    previewBackdrop === 'dark'
+      ? '#0d0f18'
+      : previewBackdrop === 'light'
+      ? '#f5f2f9'
+      : previewBackdrop === 'wallpaper'
+      ? 'radial-gradient(circle at 18% 22%,rgba(244,114,182,0.48),transparent 46%),radial-gradient(circle at 82% 76%,rgba(129,140,248,0.48),transparent 46%),linear-gradient(135deg,#1e1b4b 0%,#3b1d54 52%,#0f172a 100%)'
+      : transparentBox
+      ? isLightBox
+        ? 'linear-gradient(135deg,#fce7f3 0%,#e0e7ff 50%,#fae8ff 100%)'
+        : 'linear-gradient(135deg,#1e1b4b 0%,#311042 50%,#0f172a 100%)'
+      : isLightBox
+      ? '#faf5ff'
+      : shell.previewBg
+  }; min-height: 100vh; box-sizing: border-box; font-family: 'IBM Plex Sans Thai', system-ui, sans-serif; }
 </style>
 </head>
 <body>
   ${renderedBoxHtml}
-  <div style="margin-top:12px;padding:10px 12px;border-radius:14px;background:${isLightBox ? 'rgba(139,92,246,0.08)' : 'rgba(255,255,255,0.05)'};color:${isLightBox ? '#4a2160' : '#d8c8eb'};font-size:12.5px;line-height:1.55;">
+  <div style="margin-top:12px;padding:10px 12px;border-radius:14px;background:${
+    previewBackdrop === 'light' || (previewBackdrop !== 'dark' && previewBackdrop !== 'wallpaper' && isLightBox)
+      ? 'rgba(139,92,246,0.1)'
+      : 'rgba(255,255,255,0.08)'
+  };color:${
+    previewBackdrop === 'light' || (previewBackdrop !== 'dark' && previewBackdrop !== 'wallpaper' && isLightBox)
+      ? '#3c1e52'
+      : '#e8dff5'
+  };font-size:12.5px;line-height:1.55;">
     “ยืนนิ่งทำไมตรงนั้นล่ะครับ... เข้ามาใกล้ๆ สิ เดี๋ยวเปียกฝนหมดนะ”
   </div>
 </body>
