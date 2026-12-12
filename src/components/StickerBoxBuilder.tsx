@@ -26,6 +26,12 @@ import {
   type StickerPartId,
 } from '../data/stickerPartsCatalog';
 import {
+  BG_PATTERN_CATEGORIES,
+  BG_PATTERN_THEMES,
+  getBgPatternById,
+  type BgPatternCategory,
+} from '../data/bgPatternThemes';
+import {
   SYMBOL_CATEGORIES,
   SYMBOL_KAOMOJI_CATALOG,
   type SymbolCategoryId,
@@ -129,6 +135,10 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   const [glowSize, setGlowSize] = useState<number>(0);
   const [glowColor, setGlowColor] = useState<string>('#e67aa5');
   const [transparentBox, setTransparentBox] = useState<boolean>(false);
+  const [bgPatternId, setBgPatternId] = useState<string>('');
+  const [patternPickerOpen, setPatternPickerOpen] = useState<boolean>(false);
+  const [patternCat, setPatternCat] = useState<'all' | BgPatternCategory>('all');
+  const [patternLimit, setPatternLimit] = useState<number>(18);
   const [bgImageUrl, setBgImageUrl] = useState<string>('');
   const [bgOverlayOpacity, setBgOverlayOpacity] = useState<number>(45);
   const [borderRadius, setBorderRadius] = useState<number>(16);
@@ -175,6 +185,15 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       return item.text.toLowerCase().includes(q) || item.tags.toLowerCase().includes(q);
     });
   }, [symbolCat, symbolSearch]);
+
+  const activeBgPattern = useMemo(() => getBgPatternById(bgPatternId), [bgPatternId]);
+  const filteredBgPatterns = useMemo(
+    () =>
+      patternCat === 'all'
+        ? BG_PATTERN_THEMES
+        : BG_PATTERN_THEMES.filter((pat) => pat.category === patternCat),
+    [patternCat]
+  );
 
   const handleSymbolTap = (text: string) => {
     if (comboMode) {
@@ -388,6 +407,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       glowSize,
       glowColor,
       transparentBox,
+      bgPatternId,
       bgImageUrl,
       bgOverlayOpacity,
       borderRadius,
@@ -455,6 +475,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     glowSize,
     glowColor,
     transparentBox,
+    bgPatternId,
     bgImageUrl,
     bgOverlayOpacity,
     borderRadius,
@@ -484,6 +505,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       accentColor,
       secondaryColor,
       borderKind,
+      bgPatternId,
       borderRadius,
       motionKind: 'none',
       motionSpeed,
@@ -505,6 +527,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     accentColor,
     secondaryColor,
     borderKind,
+    bgPatternId,
     borderRadius,
     motionSpeed,
     fontPair,
@@ -957,7 +980,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                 <span className="ju-sb-appearance-summary muted">
                   <span className="ju-sb-dot" style={{ background: accentColor }} />
                   <span className="ju-sb-dot" style={{ background: secondaryColor }} />
-                  🔤 {splitFontMode && headingFontObj.id !== bodyFontObj.id ? `${headingFontObj.family} + ${bodyFontObj.family}` : headingFontObj.family} · มุม {borderRadius}px
+                  🔤 {splitFontMode && headingFontObj.id !== bodyFontObj.id ? `${headingFontObj.family} + ${bodyFontObj.family}` : headingFontObj.family}{activeBgPattern ? ` · 🎨 ${activeBgPattern.name}` : ''} · มุม {borderRadius}px
                 </span>
               </div>
               <span className="btn-glass sm">{appearanceOpen ? 'ซ่อน ▴' : 'ปรับแต่ง ▾'}</span>
@@ -984,15 +1007,16 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                   />
                 </label>
 
-                {/* พื้นหลังกล่องใสตั้งต้น + GIF/รูปพื้นหลัง (ใช้ได้กับทุกทรงกล่อง) */}
+                {/* พื้นหลังกล่อง: ทรงเดิม / กล่องใส / แพทเทิร์น 50 ธีม / GIF-รูปภาพ */}
                 <div className="ju-sb-field">
-                  <span>🧊 พื้นหลังกล่อง (กล่องใส / ใส่ภาพหรือ GIF)</span>
+                  <span>🧊 พื้นหลังกล่อง (ทรงเดิม · กล่องใส · แพทเทิร์น 50 ธีม · ภาพ/GIF)</span>
                   <div className="ju-font-pills">
                     <button
                       type="button"
-                      className={`ju-font-pill ${!transparentBox && !bgImageUrl.trim() ? 'is-active' : ''}`}
+                      className={`ju-font-pill ${!transparentBox && !bgImageUrl.trim() && !bgPatternId ? 'is-active' : ''}`}
                       onClick={() => {
                         setTransparentBox(false);
+                        setBgPatternId('');
                         setBgImageUrl('');
                       }}
                     >
@@ -1001,14 +1025,117 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                     <button
                       type="button"
                       className={`ju-font-pill ${transparentBox ? 'is-active' : ''}`}
-                      onClick={() => setTransparentBox((v) => !v)}
+                      onClick={() => {
+                        setTransparentBox((v) => {
+                          if (!v) setBgPatternId('');
+                          return !v;
+                        });
+                      }}
                     >
                       🧊 กล่องใสตั้งต้น {transparentBox ? '✓' : ''}
                     </button>
+                    <button
+                      type="button"
+                      className={`ju-font-pill ${bgPatternId || patternPickerOpen ? 'is-active' : ''}`}
+                      onClick={() => setPatternPickerOpen((v) => !v)}
+                    >
+                      ✨ แพทเทิร์น {BG_PATTERN_THEMES.length} ธีม {patternPickerOpen ? '▴' : '▾'}
+                    </button>
                   </div>
+
+                  {activeBgPattern && (
+                    <div className="ju-sb-pattern-active-bar">
+                      <span
+                        className="ju-sb-pattern-mini-dot"
+                        style={{
+                          background: activeBgPattern.background,
+                          backgroundSize: activeBgPattern.backgroundSize,
+                        }}
+                      />
+                      <span className="ju-sb-pattern-active-txt">
+                        กำลังใช้: <b>{activeBgPattern.name}</b>
+                      </span>
+                      <button
+                        type="button"
+                        className="btn-glass sm"
+                        style={{ fontSize: '11px', padding: '3px 8px' }}
+                        onClick={() => setBgPatternId('')}
+                      >
+                        ✕ ล้างลาย
+                      </button>
+                    </div>
+                  )}
+
+                  {patternPickerOpen && (
+                    <div className="ju-sb-pattern-drawer">
+                      <div className="ju-sb-symbol-cats" role="tablist" aria-label="หมวดแพทเทิร์นพื้นหลัง">
+                        {BG_PATTERN_CATEGORIES.map((cat) => (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={patternCat === cat.id}
+                            className={`ju-font-pill ${patternCat === cat.id ? 'is-active' : ''}`}
+                            onClick={() => {
+                              setPatternCat(cat.id);
+                              setPatternLimit(18);
+                            }}
+                          >
+                            {cat.icon} {cat.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="ju-sb-pattern-grid">
+                        {filteredBgPatterns.slice(0, patternLimit).map((pat) => {
+                          const isSelected = bgPatternId === pat.id;
+                          return (
+                            <button
+                              key={pat.id}
+                              type="button"
+                              className={`ju-sb-pattern-card ${isSelected ? 'is-active' : ''}`}
+                              onClick={() => {
+                                setBgPatternId(pat.id);
+                                setTransparentBox(false);
+                                setBgImageUrl('');
+                                onNotify(`✨ เปลี่ยนพื้นหลังเป็น "${pat.name}" แล้ว!`, 'ok');
+                              }}
+                            >
+                              <span
+                                className="ju-sb-pattern-swatch"
+                                style={{
+                                  background: pat.background,
+                                  backgroundSize: pat.backgroundSize,
+                                }}
+                              >
+                                <span className="ju-sb-pattern-tone">
+                                  {pat.tone === 'light' ? '☀️' : '🌙'}
+                                </span>
+                                {isSelected && <span className="ju-sb-pattern-check">✓</span>}
+                              </span>
+                              <span className="ju-sb-pattern-name">{pat.name}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {filteredBgPatterns.length > patternLimit && (
+                        <div style={{ textAlign: 'center', marginTop: '8px' }}>
+                          <button
+                            type="button"
+                            className="btn-glass sm"
+                            style={{ fontSize: '12px' }}
+                            onClick={() => setPatternLimit((n) => n + 18)}
+                          >
+                            ดูแพทเทิร์นเพิ่ม (+{Math.min(18, filteredBgPatterns.length - patternLimit)} · เหลือ {filteredBgPatterns.length - patternLimit} ธีม) ▾
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
-                {shell.id === 'card' && !transparentBox && (
+                {shell.id === 'card' && !transparentBox && !bgPatternId && (
                   <div className="ju-sb-field">
                     <span>โทนพื้นหลังการ์ดมาตรฐาน</span>
                     <div className="ju-font-pills">

@@ -1,5 +1,6 @@
 import type { FontPairPreset } from './fontPairings';
 import { generateFontCss } from '../data/fonts';
+import { getBgPatternById } from '../data/bgPatternThemes';
 import type { VerifiedBoxShellMeta } from '../data/stickerBoxShells';
 import type { StickerPartConfig } from '../data/stickerPartsCatalog';
 import { buildSpecialStickerPart, type SpecialPartResult } from './stickerSpecialParts';
@@ -34,6 +35,7 @@ export interface ShellGenInput {
   glowSize?: number;
   glowColor?: string;
   transparentBox?: boolean;
+  bgPatternId?: string;
   bgImageUrl?: string;
   bgOverlayOpacity?: number;
   borderRadius: number;
@@ -92,6 +94,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     glowSize,
     glowColor,
     transparentBox,
+    bgPatternId,
     bgImageUrl,
     bgOverlayOpacity,
     borderRadius,
@@ -114,9 +117,13 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     (s) => s.kind === 'special_tag' || s.kind === 'special_regex'
   );
 
-  const isLightBox =
+  const bgPattern = getBgPatternById(bgPatternId);
+  const cleanBgUrl = (bgImageUrl || '').trim().replace(/['"\n\r()]/g, '');
+  const baseIsLight =
     shell.id === 'diary' ||
     (shell.id === 'card' && (surface.id === 'pastel-cream' || surface.id === 'vintage-paper'));
+  const isLightBox =
+    bgPattern && !cleanBgUrl && !transparentBox ? bgPattern.tone === 'light' : baseIsLight;
 
   // Split stickers for 2-part shells (iOS Glass collapsible / Ticket top+stub)
   const isTopSticker = (s: StickerPartConfig) =>
@@ -128,8 +135,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   // Note: When pulse is active, omit !important on base box-shadow so @keyframes can animate it cleanly.
   const shadowImp = motionKind === 'pulse' ? '' : ' !important';
 
-  // V58: Background GIF/Photo, Clear Glass Transparent Box, Custom Border & Glow
-  const cleanBgUrl = (bgImageUrl || '').trim().replace(/['"\n\r()]/g, '');
+  // V58/V59: Background GIF/Photo, Clear Glass Transparent Box, 50 Pattern Themes, Custom Border & Glow
   const overlayAlpha = Math.min(0.85, Math.max(0, (bgOverlayOpacity ?? 45) / 100));
   const effBorderColor = borderColor || accentColor;
   const effBorderWidth = borderWidth ?? 1.5;
@@ -147,6 +153,12 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     if (transparentBox) {
       const glassBg = isLightBox ? 'rgba(255,255,255,0.34)' : 'rgba(16,18,30,0.22)';
       return `background:${glassBg} !important;backdrop-filter:blur(8px) !important;-webkit-backdrop-filter:blur(8px) !important;`;
+    }
+    if (bgPattern) {
+      const sz = bgPattern.backgroundSize
+        ? `background-size:${bgPattern.backgroundSize} !important;`
+        : '';
+      return `background:${bgPattern.background} !important;${sz}`;
     }
     return `background:${defaultBg} !important;`;
   };
@@ -631,6 +643,29 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
       `${p}-bar-bg{width:100% !important;height:8px !important;border-radius:999px !important;background:${secondaryColor}2b !important;overflow:hidden !important;}`,
       `${p}-bar-fill{height:100% !important;border-radius:999px !important;background:linear-gradient(90deg,${accentColor},${secondaryColor}) !important;}`,
     ].join('\n.');
+  }
+
+  // V59: Auto-adjust inner text contrast when a 50-theme pattern flips the shell's default light/dark tone
+  if (bgPattern && !cleanBgUrl && !transparentBox && isLightBox !== baseIsLight) {
+    if (isLightBox) {
+      baseCss += '\n.' + [
+        `${p}-box{color:#2f1d3d !important;-webkit-text-fill-color:#2f1d3d !important;}`,
+        `${p}-bar,.${p}-mhdr{background:rgba(255,255,255,0.72) !important;border-bottom:1px solid rgba(90,60,110,0.18) !important;}`,
+        `${p}-brand,.${p}-loc,.${p}-val,.${p}-mval,.${p}-mind-txt,.${p}-th-txt{color:#2f1d3d !important;-webkit-text-fill-color:#2f1d3d !important;}`,
+        `${p}-pill,.${p}-chip{background:rgba(255,255,255,0.82) !important;border:1px solid ${accentColor}66 !important;color:#351b49 !important;-webkit-text-fill-color:#351b49 !important;}`,
+        `${p}-row,.${p}-mrow,.${p}-mind,.${p}-thought,.${p}-stat{background:rgba(255,255,255,0.78) !important;border-color:rgba(90,60,110,0.2) !important;}`,
+        `${p}-stub{background:rgba(255,255,255,0.42) !important;}`,
+        `${p}-lbl{color:#6d4c7d !important;-webkit-text-fill-color:#6d4c7d !important;}`,
+      ].join('\n.');
+    } else {
+      baseCss += '\n.' + [
+        `${p}-box{color:#f5f2ff !important;-webkit-text-fill-color:#f5f2ff !important;}`,
+        `${p}-tape-txt,.${p}-val,.${p}-mind-txt,.${p}-th-txt{color:#f5f2ff !important;-webkit-text-fill-color:#f5f2ff !important;}`,
+        `${p}-pill{background:rgba(16,14,30,0.72) !important;border:1px solid ${accentColor}88 !important;color:#f8f4ff !important;-webkit-text-fill-color:#f8f4ff !important;}`,
+        `${p}-row,.${p}-mind,.${p}-thought,.${p}-stat{background:rgba(14,12,26,0.62) !important;border-color:rgba(255,255,255,0.14) !important;}`,
+        `${p}-lbl{color:#d8b4fe !important;-webkit-text-fill-color:#d8b4fe !important;}`,
+      ].join('\n.');
+    }
   }
 
   // Append special Tag Decorators & Regex Rules
