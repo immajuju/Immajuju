@@ -124,6 +124,13 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   const [accentColor, setAccentColor] = useState<string>('#e67aa5');
   const [secondaryColor, setSecondaryColor] = useState<string>('#c084fc');
   const [borderKind, setBorderKind] = useState<BorderKind>('solid');
+  const [borderWidth, setBorderWidth] = useState<number>(1.5);
+  const [borderColor, setBorderColor] = useState<string>('#e67aa5');
+  const [glowSize, setGlowSize] = useState<number>(0);
+  const [glowColor, setGlowColor] = useState<string>('#e67aa5');
+  const [transparentBox, setTransparentBox] = useState<boolean>(false);
+  const [bgImageUrl, setBgImageUrl] = useState<string>('');
+  const [bgOverlayOpacity, setBgOverlayOpacity] = useState<number>(45);
   const [borderRadius, setBorderRadius] = useState<number>(16);
   const [motionKind, setMotionKind] = useState<MotionKind>('none');
   const [motionSpeed, setMotionSpeed] = useState<number>(2.0);
@@ -280,6 +287,8 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     setCornerEmoji(meta.defaultCorner);
     setAccentColor(meta.defaultAccent);
     setSecondaryColor(meta.defaultSecondary);
+    setBorderColor(meta.defaultAccent);
+    setGlowColor(meta.defaultAccent);
     setFontPairId(meta.defaultFontPairId);
     const shellDefaultFonts: Record<VerifiedBoxShellId, { h: string; b: string; split: boolean }> = {
       diary: { h: 'mali', b: 'mali', split: false },
@@ -374,6 +383,13 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       accentColor,
       secondaryColor,
       borderKind,
+      borderWidth,
+      borderColor,
+      glowSize,
+      glowColor,
+      transparentBox,
+      bgImageUrl,
+      bgOverlayOpacity,
       borderRadius,
       motionKind,
       motionSpeed,
@@ -434,6 +450,13 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     accentColor,
     secondaryColor,
     borderKind,
+    borderWidth,
+    borderColor,
+    glowSize,
+    glowColor,
+    transparentBox,
+    bgImageUrl,
+    bgOverlayOpacity,
     borderRadius,
     motionKind,
     motionSpeed,
@@ -961,40 +984,83 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                   />
                 </label>
 
-                {shell.id === 'card' && (
-                  <>
-                    <div className="ju-sb-field">
-                      <span>พื้นหลังกล่อง (เฉพาะทรงการ์ดมาตรฐาน)</span>
-                      <div className="ju-font-pills">
-                        {SURFACE_THEMES.map((t) => (
-                          <button
-                            key={t.id}
-                            type="button"
-                            className={`ju-font-pill ${surfaceId === t.id ? 'is-active' : ''}`}
-                            onClick={() => setSurfaceId(t.id)}
-                          >
-                            {t.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                {/* พื้นหลังกล่องใสตั้งต้น + GIF/รูปพื้นหลัง (ใช้ได้กับทุกทรงกล่อง) */}
+                <div className="ju-sb-field">
+                  <span>🧊 พื้นหลังกล่อง (กล่องใส / ใส่ภาพหรือ GIF)</span>
+                  <div className="ju-font-pills">
+                    <button
+                      type="button"
+                      className={`ju-font-pill ${!transparentBox && !bgImageUrl.trim() ? 'is-active' : ''}`}
+                      onClick={() => {
+                        setTransparentBox(false);
+                        setBgImageUrl('');
+                      }}
+                    >
+                      🎨 พื้นหลังตามทรงเดิม
+                    </button>
+                    <button
+                      type="button"
+                      className={`ju-font-pill ${transparentBox ? 'is-active' : ''}`}
+                      onClick={() => setTransparentBox((v) => !v)}
+                    >
+                      🧊 กล่องใสตั้งต้น {transparentBox ? '✓' : ''}
+                    </button>
+                  </div>
+                </div>
 
-                    <div className="ju-sb-field">
-                      <span>เส้นกรอบ (Border)</span>
-                      <div className="ju-font-pills">
-                        {BORDER_OPTIONS.map((b) => (
-                          <button
-                            key={b.id}
-                            type="button"
-                            className={`ju-font-pill ${borderKind === b.id ? 'is-active' : ''}`}
-                            onClick={() => setBorderKind(b.id)}
-                          >
-                            {b.label}
-                          </button>
-                        ))}
-                      </div>
+                {shell.id === 'card' && !transparentBox && (
+                  <div className="ju-sb-field">
+                    <span>โทนพื้นหลังการ์ดมาตรฐาน</span>
+                    <div className="ju-font-pills">
+                      {SURFACE_THEMES.map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          className={`ju-font-pill ${surfaceId === t.id ? 'is-active' : ''}`}
+                          onClick={() => setSurfaceId(t.id)}
+                        >
+                          {t.label}
+                        </button>
+                      ))}
                     </div>
-                  </>
+                  </div>
+                )}
+
+                <label className="ju-sb-field">
+                  <span>🖼️ ลิงก์ภาพ หรือ GIF พื้นหลังกล่อง (เว้นว่างถ้าไม่ใช้)</span>
+                  <div style={{ display: 'flex', gap: '6px' }}>
+                    <input
+                      className="field sm"
+                      style={{ flex: 1, minWidth: 0 }}
+                      value={bgImageUrl}
+                      onChange={(e) => setBgImageUrl(e.target.value)}
+                      placeholder="วางลิงก์ https://... (.gif / .png / .jpg / .webp)"
+                    />
+                    {bgImageUrl && (
+                      <button
+                        type="button"
+                        className="btn-glass sm"
+                        onClick={() => setBgImageUrl('')}
+                        title="ล้างภาพพื้นหลัง"
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+                </label>
+
+                {bgImageUrl.trim() && (
+                  <label className="ju-sb-field">
+                    <span>ความเข้มแผ่นรองข้อความบนภาพ/GIF ({bgOverlayOpacity}%)</span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={85}
+                      step={5}
+                      value={bgOverlayOpacity}
+                      onChange={(e) => setBgOverlayOpacity(Number(e.target.value))}
+                    />
+                  </label>
                 )}
 
                 <div className="ju-sb-color-row">
@@ -1018,16 +1084,115 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                   </label>
                 </div>
 
-                <label className="ju-sb-field">
-                  <span>ความโค้งมุมกล่อง ({borderRadius}px)</span>
+                {/* เส้นกรอบ & สีฟุ้งเรืองแสง (ใช้ได้ทุกทรงกล่อง) */}
+                <div className="ju-sb-field">
+                  <span>🖼️ เส้นกรอบกล่อง (Border)</span>
+                  <div className="ju-font-pills">
+                    <button
+                      type="button"
+                      className={`ju-font-pill ${borderWidth === 0 ? 'is-active' : ''}`}
+                      onClick={() => setBorderWidth(0)}
+                    >
+                      🚫 ไม่มีเส้นกรอบ
+                    </button>
+                    {BORDER_OPTIONS.map((b) => (
+                      <button
+                        key={b.id}
+                        type="button"
+                        className={`ju-font-pill ${borderWidth > 0 && borderKind === b.id ? 'is-active' : ''}`}
+                        onClick={() => {
+                          setBorderKind(b.id);
+                          if (borderWidth === 0) setBorderWidth(1.5);
+                          if (b.id === 'glow' && glowSize === 0) setGlowSize(18);
+                        }}
+                      >
+                        {b.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {borderWidth > 0 && (
+                  <div className="ju-sb-color-row">
+                    <label className="ju-sb-color-pick">
+                      <span>🖍️ สีเส้นกรอบ</span>
+                      <input
+                        type="color"
+                        value={borderColor}
+                        onChange={(e) => setBorderColor(e.target.value)}
+                      />
+                      <code>{borderColor}</code>
+                    </label>
+                    <label className="ju-sb-field" style={{ flex: '1 1 120px' }}>
+                      <span>ความหนาเส้น ({borderWidth}px)</span>
+                      <input
+                        type="range"
+                        min={1}
+                        max={4}
+                        step={0.5}
+                        value={borderWidth}
+                        onChange={(e) => setBorderWidth(Number(e.target.value))}
+                      />
+                    </label>
+                  </div>
+                )}
+
+                <div className="ju-sb-color-row">
+                  <label className="ju-sb-color-pick">
+                    <span>✨ สีฟุ้งเรืองแสง</span>
+                    <input
+                      type="color"
+                      value={glowColor}
+                      onChange={(e) => {
+                        setGlowColor(e.target.value);
+                        if (glowSize === 0) setGlowSize(16);
+                      }}
+                    />
+                    <code>{glowColor}</code>
+                  </label>
+                  <label className="ju-sb-field" style={{ flex: '1 1 130px' }}>
+                    <span>ความฟุ้ง ({glowSize === 0 ? 'ปิด' : `${glowSize}px`})</span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={36}
+                      step={2}
+                      value={glowSize}
+                      onChange={(e) => setGlowSize(Number(e.target.value))}
+                    />
+                  </label>
+                </div>
+
+                {/* มุมเหลี่ยม - โค้งอิสระ 0px - 32px */}
+                <div className="ju-sb-field">
+                  <span>📐 มุมกล่องเหลี่ยม–โค้ง ({borderRadius === 0 ? '0px เหลี่ยมเป๊ะ' : `${borderRadius}px`})</span>
                   <input
                     type="range"
-                    min={4}
-                    max={28}
+                    min={0}
+                    max={32}
+                    step={1}
                     value={borderRadius}
                     onChange={(e) => setBorderRadius(Number(e.target.value))}
                   />
-                </label>
+                  <div className="ju-font-pills" style={{ marginTop: '4px' }}>
+                    {[
+                      { r: 0, lbl: '⬜ เหลี่ยม 0px' },
+                      { r: 8, lbl: '8px' },
+                      { r: 16, lbl: '16px' },
+                      { r: 24, lbl: '24px' },
+                      { r: 32, lbl: '🫧 โค้งสุด 32px' },
+                    ].map((opt) => (
+                      <button
+                        key={opt.r}
+                        type="button"
+                        className={`ju-font-pill ${borderRadius === opt.r ? 'is-active' : ''}`}
+                        onClick={() => setBorderRadius(opt.r)}
+                      >
+                        {opt.lbl}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
                 <div className="ju-sb-field">
                   <span>แอนิเมชันดุ๊กดิ๊ก (ปลอดภัยบน Rubii)</span>

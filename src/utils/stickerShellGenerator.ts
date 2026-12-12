@@ -29,6 +29,13 @@ export interface ShellGenInput {
   accentColor: string;
   secondaryColor: string;
   borderKind: BorderKind;
+  borderWidth?: number;
+  borderColor?: string;
+  glowSize?: number;
+  glowColor?: string;
+  transparentBox?: boolean;
+  bgImageUrl?: string;
+  bgOverlayOpacity?: number;
   borderRadius: number;
   motionKind: MotionKind;
   motionSpeed: number;
@@ -80,6 +87,13 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     accentColor,
     secondaryColor,
     borderKind,
+    borderWidth,
+    borderColor,
+    glowSize,
+    glowColor,
+    transparentBox,
+    bgImageUrl,
+    bgOverlayOpacity,
     borderRadius,
     motionKind,
     motionSpeed,
@@ -113,6 +127,47 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   // Rubii-safe keyframes using from/to + px (no % keyframes!)
   // Note: When pulse is active, omit !important on base box-shadow so @keyframes can animate it cleanly.
   const shadowImp = motionKind === 'pulse' ? '' : ' !important';
+
+  // V58: Background GIF/Photo, Clear Glass Transparent Box, Custom Border & Glow
+  const cleanBgUrl = (bgImageUrl || '').trim().replace(/['"\n\r()]/g, '');
+  const overlayAlpha = Math.min(0.85, Math.max(0, (bgOverlayOpacity ?? 45) / 100));
+  const effBorderColor = borderColor || accentColor;
+  const effBorderWidth = borderWidth ?? 1.5;
+  const effGlowSize = glowSize ?? (borderKind === 'glow' ? 18 : 0);
+  const effGlowColor = glowColor || accentColor;
+
+  const resolveBoxBg = (defaultBg: string): string => {
+    if (cleanBgUrl) {
+      const scrim =
+        isLightBox && !transparentBox
+          ? `rgba(255,250,245,${overlayAlpha.toFixed(2)})`
+          : `rgba(12,10,22,${overlayAlpha.toFixed(2)})`;
+      return `background:linear-gradient(${scrim},${scrim}),url('${cleanBgUrl}') center/cover no-repeat !important;`;
+    }
+    if (transparentBox) {
+      const glassBg = isLightBox ? 'rgba(255,255,255,0.34)' : 'rgba(16,18,30,0.22)';
+      return `background:${glassBg} !important;backdrop-filter:blur(8px) !important;-webkit-backdrop-filter:blur(8px) !important;`;
+    }
+    return `background:${defaultBg} !important;`;
+  };
+
+  const resolveBoxBorder = (defaultBorder: string): string => {
+    if (effBorderWidth <= 0) return 'border:none !important;';
+    if (borderKind === 'double') return `border:${Math.max(3, effBorderWidth)}px double ${effBorderColor} !important;`;
+    if (borderKind === 'dotted') return `border:${effBorderWidth}px dotted ${effBorderColor} !important;`;
+    if (borderColor || borderWidth !== undefined || borderKind === 'glow') {
+      return `border:${effBorderWidth}px solid ${effBorderColor} !important;`;
+    }
+    return `border:${defaultBorder} !important;`;
+  };
+
+  const resolveBoxShadow = (defaultShadow: string): string => {
+    if (effGlowSize > 0) {
+      const innerBlur = Math.max(4, Math.round(effGlowSize * 0.45));
+      return `box-shadow:0 0 ${effGlowSize}px ${effGlowColor}99,0 6px 20px ${effGlowColor}44,inset 0 0 ${innerBlur}px ${effGlowColor}38${shadowImp};`;
+    }
+    return `box-shadow:${defaultShadow}${shadowImp};`;
+  };
 
   const motionKeyframes =
     motionKind === 'float'
@@ -218,7 +273,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
 
     baseCss = `${fontImport}.` + [
       `${p}-init{display:none !important;}`,
-      `${p}-box{display:flex !important;flex-direction:column !important;width:100% !important;max-width:500px !important;margin:12px auto !important;padding:0 !important;box-sizing:border-box !important;${bodyFontRule}background:linear-gradient(180deg,#fffaf2 0%,#f9efe0 100%) !important;border:1.5px solid #e4cbb0 !important;border-radius:${borderRadius}px !important;overflow:hidden !important;box-shadow:0 8px 22px rgba(92,58,33,0.16)${shadowImp};color:#3d281c !important;-webkit-text-fill-color:#3d281c !important;${cardAnimRule}}`,
+      `${p}-box{display:flex !important;flex-direction:column !important;width:100% !important;max-width:500px !important;margin:12px auto !important;padding:0 !important;box-sizing:border-box !important;${bodyFontRule}${resolveBoxBg('linear-gradient(180deg,#fffaf2 0%,#f9efe0 100%)')}${resolveBoxBorder('1.5px solid #e4cbb0')}border-radius:${borderRadius}px !important;overflow:hidden !important;${resolveBoxShadow('0 8px 22px rgba(92,58,33,0.16)')}color:#3d281c !important;-webkit-text-fill-color:#3d281c !important;${cardAnimRule}}`,
       `${p}-box br{display:none !important;}`,
       `${p}-box p{margin:0 !important;padding:0 !important;display:inline !important;}`,
       `${p}-ghost{font-size:1px !important;line-height:1px !important;color:transparent !important;-webkit-text-fill-color:transparent !important;user-select:none !important;}`,
@@ -306,7 +361,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
 
     baseCss = `${fontImport}.` + [
       `${p}-init{display:none !important;}`,
-      `${p}-box{display:flex !important;flex-direction:column !important;width:100% !important;max-width:500px !important;margin:12px auto !important;padding:0 !important;box-sizing:border-box !important;${bodyFontRule}background:linear-gradient(155deg,rgba(24,29,46,0.96) 0%,rgba(16,20,34,0.97) 100%) !important;border:1px solid rgba(255,255,255,0.22) !important;border-radius:${borderRadius}px !important;overflow:hidden !important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.24),0 12px 28px rgba(0,0,0,0.48)${shadowImp};color:#f3f6ff !important;-webkit-text-fill-color:#f3f6ff !important;${cardAnimRule}}`,
+      `${p}-box{display:flex !important;flex-direction:column !important;width:100% !important;max-width:500px !important;margin:12px auto !important;padding:0 !important;box-sizing:border-box !important;${bodyFontRule}${resolveBoxBg('linear-gradient(155deg,rgba(24,29,46,0.96) 0%,rgba(16,20,34,0.97) 100%)')}${resolveBoxBorder('1px solid rgba(255,255,255,0.22)')}border-radius:${borderRadius}px !important;overflow:hidden !important;${resolveBoxShadow('inset 0 1px 0 rgba(255,255,255,0.24),0 12px 28px rgba(0,0,0,0.48)')}color:#f3f6ff !important;-webkit-text-fill-color:#f3f6ff !important;${cardAnimRule}}`,
       `${p}-box br{display:none !important;}`,
       `${p}-box p{margin:0 !important;padding:0 !important;display:inline !important;}`,
       `${p}-ghost{font-size:1px !important;line-height:1px !important;color:transparent !important;-webkit-text-fill-color:transparent !important;user-select:none !important;}`,
@@ -406,7 +461,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
 
     baseCss = `${fontImport}.` + [
       `${p}-init{display:none !important;}`,
-      `${p}-box{display:flex !important;flex-direction:column !important;width:100% !important;max-width:500px !important;margin:12px auto !important;padding:0 !important;box-sizing:border-box !important;${bodyFontRule}background:linear-gradient(180deg,#181523 0%,#100e18 100%) !important;border:1.5px solid ${accentColor} !important;border-radius:${borderRadius}px !important;overflow:hidden !important;box-shadow:0 10px 24px rgba(0,0,0,0.55)${shadowImp};color:#f7f2e8 !important;-webkit-text-fill-color:#f7f2e8 !important;${cardAnimRule}}`,
+      `${p}-box{display:flex !important;flex-direction:column !important;width:100% !important;max-width:500px !important;margin:12px auto !important;padding:0 !important;box-sizing:border-box !important;${bodyFontRule}${resolveBoxBg('linear-gradient(180deg,#181523 0%,#100e18 100%)')}${resolveBoxBorder(`1.5px solid ${accentColor}`)}border-radius:${borderRadius}px !important;overflow:hidden !important;${resolveBoxShadow('0 10px 24px rgba(0,0,0,0.55)')}color:#f7f2e8 !important;-webkit-text-fill-color:#f7f2e8 !important;${cardAnimRule}}`,
       `${p}-box br{display:none !important;}`,
       `${p}-box p{margin:0 !important;padding:0 !important;display:inline !important;}`,
       `${p}-ghost{font-size:1px !important;line-height:1px !important;color:transparent !important;-webkit-text-fill-color:transparent !important;user-select:none !important;}`,
@@ -480,7 +535,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
 
     baseCss = `${fontImport}.` + [
       `${p}-init{display:none !important;}`,
-      `${p}-box{display:flex !important;flex-direction:row !important;flex-wrap:wrap !important;align-items:stretch !important;width:100% !important;max-width:520px !important;margin:12px auto !important;padding:8px !important;box-sizing:border-box !important;${bodyFontRule}background:#0f172a !important;border:2px solid #e2e8f0 !important;border-radius:${Math.min(10, borderRadius)}px !important;gap:6px !important;color:#f8fafc !important;-webkit-text-fill-color:#f8fafc !important;${cardAnimRule}}`,
+      `${p}-box{display:flex !important;flex-direction:row !important;flex-wrap:wrap !important;align-items:stretch !important;width:100% !important;max-width:520px !important;margin:12px auto !important;padding:8px !important;box-sizing:border-box !important;${bodyFontRule}${resolveBoxBg('#0f172a')}${resolveBoxBorder('2px solid #e2e8f0')}border-radius:${borderRadius}px !important;${resolveBoxShadow('0 8px 20px rgba(0,0,0,0.38)')}gap:6px !important;color:#f8fafc !important;-webkit-text-fill-color:#f8fafc !important;${cardAnimRule}}`,
       `${p}-box br{display:none !important;}`,
       `${p}-box p{margin:0 !important;padding:0 !important;display:inline !important;}`,
       `${p}-ghost{font-size:1px !important;line-height:1px !important;color:transparent !important;-webkit-text-fill-color:transparent !important;user-select:none !important;}`,
@@ -554,7 +609,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
 
     baseCss = `${fontImport}.` + [
       `${p}-init{display:none !important;}`,
-      `${p}-box{display:flex !important;flex-direction:column !important;width:100% !important;max-width:520px !important;margin:12px auto !important;padding:13px 14px !important;box-sizing:border-box !important;border-radius:${borderRadius}px !important;background:${surface.bg} !important;color:${surface.ink} !important;-webkit-text-fill-color:${surface.ink} !important;${borderCss}${bodyFontRule}${cardAnimRule}}`,
+      `${p}-box{display:flex !important;flex-direction:column !important;width:100% !important;max-width:520px !important;margin:12px auto !important;padding:13px 14px !important;box-sizing:border-box !important;border-radius:${borderRadius}px !important;${resolveBoxBg(surface.bg)}${resolveBoxBorder(`1.8px solid ${accentColor}`)}${resolveBoxShadow(`0 10px 24px -12px ${accentColor}40`)}color:${surface.ink} !important;-webkit-text-fill-color:${surface.ink} !important;${bodyFontRule}${cardAnimRule}}`,
       `${p}-box br{display:none !important;}`,
       `${p}-box p{margin:0 !important;padding:0 !important;display:inline !important;}`,
       `${p}-ghost{font-size:1px !important;line-height:1px !important;color:transparent !important;-webkit-text-fill-color:transparent !important;user-select:none !important;}`,
@@ -757,7 +812,7 @@ ${globalCss}
 ${globalCss}
 </style>
 <style>
-  body { margin: 0; padding: 14px 12px; background: ${isLightBox ? '#faf5ff' : shell.previewBg}; min-height: 100vh; box-sizing: border-box; font-family: 'IBM Plex Sans Thai', system-ui, sans-serif; }
+  body { margin: 0; padding: 14px 12px; background: ${transparentBox ? (isLightBox ? 'linear-gradient(135deg,#fce7f3 0%,#e0e7ff 50%,#fae8ff 100%)' : 'linear-gradient(135deg,#1e1b4b 0%,#311042 50%,#0f172a 100%)') : (isLightBox ? '#faf5ff' : shell.previewBg)}; min-height: 100vh; box-sizing: border-box; font-family: 'IBM Plex Sans Thai', system-ui, sans-serif; }
 </style>
 </head>
 <body>
