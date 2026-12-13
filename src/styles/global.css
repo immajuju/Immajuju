@@ -7291,3 +7291,12 @@ body[data-theme] .jd-page .ed-tabs button:not([aria-pressed=true]){color:#572e56
 body[data-theme] .ju-master .jm-content :is(label,small,button.btn-glass){color:#603659}
 body[data-theme] .ju-master .jm-content .field{min-width:0;width:100%;box-sizing:border-box;font-size:16px;background:#fffcff;color:#482541}
 .ju-master .jm-warn{background:#ffe4d9;padding:7px;border-radius:12px}
+
+.jc79 details{padding:8px;background:#fffaff;border:1px solid #edcee0;border-radius:16px;min-width:0;margin-block:6px}
+.jc79 details summary{padding:6px;font-size:15px}
+.jc79 details[open]>summary{border-bottom:1px solid #f1d9ea;margin-bottom:10px}
+.jc79 .jc79-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr));gap:9px;margin:10px 0}
+.jc79 .jc79-fields label{display:flex;flex-direction:column;gap:4px;min-width:0}
+.jc79 .jc79-fields :is(textarea,input,button){min-height:43px}
+.jc79 .jc79-fields textarea{resize:vertical}
+.jc79 input[type=checkbox]{accent-color:#914774;width:19px;height:19px;vertical-align:middle}

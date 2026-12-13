@@ -1,7 +1,7 @@
 import {build} from 'esbuild';
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
-const modules=['data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
+const modules=['utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
 const b=await build({stdin:{contents:modules.map(m=>"export * from './src/"+m+"'").join(';'),resolveDir:process.cwd()},platform:'node',format:'esm',bundle:true,write:false});
 const a=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
 const parts=a.INITIAL_VERIFIED_STICKERS;
@@ -53,3 +53,21 @@ const sample78=a.combine('Rose Diary',[{slot:'dialog',pack:dialog},{slot:'status
 assert(!sample78.pack.prompt.includes('เมื่อครบ 4 รอบ'));
 if(process.argv.includes('--v78'))writeFileSync('../immajuju-v78-prompt.txt',sample78.pack.prompt);
 console.log('PASS V78 levels, routing, warnings, rounds, source prompts');
+const opts79={...a.standard,level:'Strict',profile:a.sample,rules:a.presets.slice(0,4)};
+const draft79=JSON.parse(JSON.stringify({name:'ชา',items:['a','b'],rounds:4,master:opts79}));
+const combined79=a.combine('ชา',[{slot:'status',pack:status},{slot:'dialog',pack:dialog}],4,a.settings(draft79.master));
+a.checkRubii(a.readPack(combined79.pack));
+assert.equal(combined79.pack.prompt,combined79.report.prompt);
+for(const word of ['อีโก้','คชา','ความหึง','ความปากแข็ง','วันที่เหลือ','NPC'])assert(combined79.pack.prompt.includes(word));
+for(let mode=0;mode<8;mode++){
+ const r={...a.presets[0],mode};
+ assert(a.profileText({},[r]).includes(a.modes79[mode]));
+ assert(!a.profileText({},[{...r,on:false}]).includes(r.title));
+}
+assert.throws(()=>a.profileText({},[a.rule('ค่า','120')]));
+assert.throws(()=>a.profileText({},[a.rule(),a.rule()]));
+assert.throws(()=>a.profileText({},[{...a.rule(),down:'-1'}]));
+assert.equal(a.profileText({},[]),'');
+assert.throws(()=>a.combine('bad',[{slot:'dialog',pack:dialog}],4,{...opts79,profile:{name:'script'}}));
+if(process.argv.includes('--v79'))writeFileSync('../immajuju-v79-example.txt',combined79.pack.prompt);
+console.log('PASS V79 profile, 8 modes, JSON round trip, bounds, duplicates, disabled and Rubii guards');

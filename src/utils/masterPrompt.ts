@@ -1,16 +1,17 @@
+import {cleanProfile,cleanRules,profileText,type Profile,type Rule} from './profile79';
 import type {Slot} from './vaultPack';
 export const levels=['Lite','Balanced','Detailed','Strict'] as const;
-export type Settings={level:typeof levels[number];budget:number;notes:string};
+export type Settings={level:typeof levels[number];budget:number;notes:string;profile?:Profile;rules?:Rule[]};
 export const standard:Settings={level:'Balanced',budget:0,notes:''};
 export type Block={slot:Slot;name:string;sample:string;prompt:string};
 export function settings(value?:Partial<Settings>):Settings{
  const n=Number(value?.budget);
- return {level:value?.level&&levels.includes(value.level)?value.level:'Balanced',
+ return {profile:cleanProfile(value?.profile),rules:cleanRules(value?.rules),level:value?.level&&levels.includes(value.level)?value.level:'Balanced',
  budget:Number.isInteger(n)&&n>=0&&n<=20000?n:0,notes:typeof value?.notes==='string'?value.notes.slice(0,1500):''};
 }
 const labels={status:'กล่องสถานะ',dialog:'บทบรรยายและบทพูด',footer:'ท้ายฉาก',summary:'สรุป'};
 export function master(blocks:Block[],rounds:number,options:Settings){
- const {level,budget,notes}=settings(options);
+ const {level,budget,notes,profile,rules}=settings(options);
  const rank=levels.indexOf(level);
  const warnings=new Set<string>(),fields=new Map<string,number>(),counts=new Map<string,number>();
  const has=(slot:Slot)=>blocks.some(b=>b.slot===slot);
@@ -26,6 +27,8 @@ export function master(blocks:Block[],rounds:number,options:Settings){
  if(rank>0)lines.push('ปิดเฉพาะแท็กคู่ รหัสในวงเล็บเหลี่ยมไม่มีแท็กปิด ห้ามเติมตัวคั่น | หรือขึ้นบรรทัดใหม่ภายในค่า ใช้ URL ดิบที่กำหนด ห้ามแต่งลิงก์เอง');
  if(rank>=2)lines.push('อัปเดตเวลาและค่าต่อเนื่องจากเหตุการณ์จริง อย่าหักยอดหรือเปลี่ยนสถานะซ้ำ ถ้าเนื้อที่จำกัดให้ย่อคำบรรยายก่อน ห้ามย่อโครงสร้างข้อมูล');
  }
+ const bio=profileText(profile,rules);
+ if(bio)lines.push(bio);
  if(notes.trim())lines.push('กฎของผู้สร้าง\n'+notes.trim());
  const ordered=['status','dialog','footer','summary'].flatMap(slot=>blocks.filter(b=>b.slot===slot));
  let sampleSize=0;
