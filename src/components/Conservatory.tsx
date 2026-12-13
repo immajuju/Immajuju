@@ -27,11 +27,11 @@ export function Conservatory({calm,go}:{calm:boolean;go:(s:string,e:React.MouseE
   <section className="pc-banner" aria-label="immajuju Code Hub">
     {still||calm||failed?<img src="/pearl/poster.webp" alt="immajuju Code Hub"/>:
       <video src="/pearl/banner.mp4" autoPlay muted playsInline loop poster="/pearl/poster.webp" onError={()=>fail(true)}/>}
-    <img className="pc-pearls" src="/pearl/pearls.webp" alt=""/>
+    <span className="pc-trim pc-upper" aria-hidden="true"/><span className="pc-trim pc-lower" aria-hidden="true"/>
   </section>
   <section className="pc-hero">
     <div><small>IMMAJUJU　✧　RUBII AI</small>
-      <h1>แต่งบอทในแบบคุณ</h1>
+      <h1>เสกโค้ดบอทในแบบคุณ</h1>
       <p>เลือกโค้ดที่ชอบ ปรับสี แล้วเก็บเป็นชุดประจำบอท</p>
       <a className="jelly sm" href="#/sticker-box" onClick={e=>go('#/sticker-box',e)}>เริ่มแต่งสติ๊กเกอร์</a>
     </div>

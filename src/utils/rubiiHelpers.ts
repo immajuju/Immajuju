@@ -261,7 +261,7 @@ export function generateTwoChannelCardCode(cfg: CardGeneratorConfig): {
       : [
           {
             id: 'default-1',
-            url: toFastWebp('https://ik.imagekit.io/q3xhbnnn4/2AF7979E-8843-41F1-B088-F47CE7ECA323.png'),
+            url: toFastWebp('https://ik.imagekit.io/ziu76ls1o/552AE397-9750-4C50-8604-191030FB64B3.png'),
             caption: p.name,
           },
         ];

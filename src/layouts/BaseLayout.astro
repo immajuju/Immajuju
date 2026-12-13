@@ -41,14 +41,9 @@ const fullOgImage = ogImage.startsWith('http')
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={fullOgImage} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Itim&family=JetBrains+Mono:wght@400;500;600&family=Mali:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Pinyon+Script&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href="/pearl/fonts/itim-thai-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   </head>
-  <body data-theme="day">
+  <body data-theme="night">
     <slot />
   </body>
 </html>

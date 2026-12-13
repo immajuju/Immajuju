@@ -35,7 +35,6 @@ import {
   type RequestStatusType,
   type RubiiMessageTarget,
   type RubiiRegexSearchScope,
-  STICKER_ASSETS,
   type TagItem,
 } from '../data/seedData';
 import {
@@ -1415,7 +1414,7 @@ export default function RubiiHubApp({
   initialProfile = null,
   initialHash = '#/',
 }: RubiiHubProps) {
-  const [theme, setTheme] = useState<'night' | 'day'>(()=>{try{return localStorage.getItem('pc-theme')==='night'?'night':'day'}catch{return 'day'}});
+  const [theme, setTheme] = useState<'night' | 'day'>(()=>{try{return localStorage.getItem('pc-v66-theme')==='day'?'day':'night'}catch{return 'night'}});
   const [calm, setCalm] = useState<boolean>(false);
   const [authUserId] = useState<string | null>(initialUser?.id ?? null);
   const vault=useVault(authUserId);
@@ -1547,7 +1546,7 @@ export default function RubiiHubApp({
 
   // Interactive Rubii Code Doctor standalone state (#/doctor)
   const [docHtmlInput, setDocHtmlInput] = useState<string>(
-    '```html\n<style>\n.my-card { color: #f4b8d4; border-radius: 18px; }\n</style>\n<div class="my-card">การ์ดแนะนำตัวละครของฉัน <img src="https://ik.imagekit.io/q3xhbnnn4/2AF7979E-8843-41F1-B088-F47CE7ECA323.png" /></div>\n```'
+    '```html\n<style>\n.my-card { color: #f4b8d4; border-radius: 18px; }\n</style>\n<div class="my-card">การ์ดแนะนำตัวละครของฉัน <img src="https://ik.imagekit.io/ziu76ls1o/552AE397-9750-4C50-8604-191030FB64B3.png" /></div>\n```'
   );
   const [docCssInput, setDocCssInput] = useState<string>(
     '<style>\n.my-bubble { background: rgba(40, 20, 56, 0.85); padding: 12px; }\n</style>'
@@ -1867,7 +1866,7 @@ export default function RubiiHubApp({
   // Sync theme and calm mode to document.body
   useEffect(() => {
     document.body.dataset.theme = theme;
-    try{localStorage.setItem('pc-theme',theme)}catch{}
+    try{localStorage.setItem('pc-v66-theme',theme)}catch{}
   }, [theme]);
 
   useEffect(() => {
@@ -1994,15 +1993,6 @@ export default function RubiiHubApp({
     document.addEventListener('click', onClickRipple);
     return () => document.removeEventListener('click', onClickRipple);
   }, [calm]);
-
-  // Warm-cache all 11 WebP decorative stickers immediately in browser memory so they render with zero loading delay
-  useEffect(() => {
-    for (const st of STICKER_ASSETS) {
-      const img = new Image();
-      img.decoding = 'sync';
-      img.src = st.url;
-    }
-  }, []);
 
   // Parse active route
   const routeParts = useMemo(() => {
@@ -3036,8 +3026,8 @@ export default function RubiiHubApp({
             </div>
             <div style={{ textAlign: 'center' }}>
               <div className="heart-frame-wrap">
-                <img className="heart-frame-bg" src={ASSETS.heartFrame} alt="" aria-hidden="true" loading="lazy" />
-                <img className="welcome-ju-img float" src={ASSETS.juBook} alt="จิบิจูกอดหนังสือ" loading="lazy" />
+                
+                <img className="welcome-ju-img float" src="/pearl/save.webp" alt="จิบิจูกอดหนังสือ" loading="lazy" />
               </div>
             </div>
           </section>
@@ -3134,7 +3124,7 @@ export default function RubiiHubApp({
           <div className="glass pearl" style={{ padding: '36px 20px', textAlign: 'center' }}>
             <img
               className="float"
-              src={ASSETS.goat}
+              src="/pearl/welcome.webp"
               alt="น้องแพะผู้ช่วยประจำห้องสมุด"
               style={{ width: '126px', margin: '0 auto 12px', objectFit: 'contain' }}
             />
@@ -3179,7 +3169,7 @@ export default function RubiiHubApp({
         <section className="glass" style={{ padding: '32px', textAlign: 'center', marginTop: '24px' }}>
           <img
             className="float"
-            src={ASSETS.goat}
+            src="/pearl/welcome.webp"
             alt=""
             style={{ width: '110px', margin: '0 auto 10px' }}
           />
@@ -3911,7 +3901,7 @@ export default function RubiiHubApp({
             </div>
 
             {/* Simulator {{user}} and {{char}} test bar */}
-            <div
+            <div className="pc-simulator"
               style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
@@ -6479,7 +6469,7 @@ export default function RubiiHubApp({
               ★
             </span>
             <img
-              src={ASSETS.goat}
+              src="/pearl/welcome.webp"
               alt=""
               className="float"
               style={{
@@ -6857,7 +6847,7 @@ export default function RubiiHubApp({
         >
           <div style={{ textAlign: 'center' }}>
             <img
-              src={ASSETS.juBook}
+              src="/pearl/save.webp"
               alt="จิบิจูกอดหนังสือ"
               className="float"
               loading="eager"
@@ -6875,7 +6865,7 @@ export default function RubiiHubApp({
                 fontWeight: 700,
                 letterSpacing: '0.12em',
                 textTransform: 'uppercase',
-                color: '#8a3e6b',
+                color: 'var(--ink2)',
                 margin: 0,
               }}
             >
@@ -7043,7 +7033,7 @@ export default function RubiiHubApp({
         style={{ marginTop: '14px', gridTemplateColumns: 'auto 1fr' }}
       >
         <img
-          src={ASSETS.goat}
+          src="/pearl/welcome.webp"
           alt="น้องแพะผู้ช่วยสอนตั้งค่า"
           className="float"
           style={{ width: '96px', height: '96px', objectFit: 'contain' }}
@@ -7225,7 +7215,7 @@ export default function RubiiHubApp({
 
         <div style={{ textAlign: 'center' }}>
           <img
-            src={ASSETS.juBook}
+            src="/pearl/save.webp"
             alt="จิบิจูเต็มตัวกอดหนังสือ"
             className="welcome-ju-img float"
             loading="eager"
@@ -7283,7 +7273,7 @@ export default function RubiiHubApp({
             }}
           >
             <img
-              src={ASSETS.goat}
+              src="/pearl/welcome.webp"
               alt="น้องแพะเฝ้าชั้นหนังสือตัวละคร"
               className="float"
               style={{ width: '84px', height: '84px', objectFit: 'contain' }}
@@ -7444,7 +7434,7 @@ export default function RubiiHubApp({
         </div>
         <div style={{ textAlign: 'center' }}>
           <img
-            src={ASSETS.juBook}
+            src="/pearl/save.webp"
             alt="จิบิจูกอดหนังสือ"
             className="welcome-ju-img float"
             style={{ width: '165px' }}
@@ -7479,7 +7469,7 @@ export default function RubiiHubApp({
           aria-hidden="true"
         >
           <img
-            src={ASSETS.crescentMoon}
+            src="/pearl/library.webp"
             alt=""
             loading="eager"
             decoding="sync"
@@ -7487,14 +7477,14 @@ export default function RubiiHubApp({
             style={{ width: '48px', height: '48px', objectFit: 'contain' }}
           />
           <img
-            src={ASSETS.satinBow}
+            src="/pearl/wing.webp"
             alt=""
             loading="eager"
             decoding="sync"
             style={{ width: '54px', height: '54px', objectFit: 'contain' }}
           />
           <img
-            src={ASSETS.lantern}
+            src="/pearl/vault.webp"
             alt=""
             loading="eager"
             decoding="sync"
@@ -7504,16 +7494,9 @@ export default function RubiiHubApp({
         </div>
 
         <div className="heart-frame-wrap" style={{ width: '172px', marginBottom: '8px' }}>
+          
           <img
-            className="heart-frame-bg"
-            src={ASSETS.heartFrame}
-            alt=""
-            aria-hidden="true"
-            loading="eager"
-            decoding="sync"
-          />
-          <img
-            src={ASSETS.juBook}
+            src="/pearl/save.webp"
             alt="จิบิจูต้อนรับหน้าประตูห้องสมุด"
             className="welcome-ju-img float"
             loading="eager"
@@ -7521,7 +7504,7 @@ export default function RubiiHubApp({
           />
         </div>
 
-        <span className="cinzel-kicker">MOONLIT DOLL ATELIER · GOOGLE AUTH</span>
+        <span className="cinzel-kicker">PEARLY CLOUD CONSERVATORY · GOOGLE AUTH</span>
         <h1 className="cute" style={{ fontSize: '26px', margin: '4px 0 8px' }}>
           เข้าสู่ระบบครีเอเตอร์ ♡
         </h1>
@@ -7718,7 +7701,7 @@ export default function RubiiHubApp({
           ) : (
             <div className="glass pearl" style={{ padding: '28px 18px', textAlign: 'center' }}>
               <img
-                src={ASSETS.goat}
+                src="/pearl/welcome.webp"
                 alt="น้องแพะเฝ้าชั้นหนังสือ"
                 className="float"
                 style={{ width: '100px', margin: '0 auto 10px', objectFit: 'contain' }}
@@ -7793,8 +7776,8 @@ export default function RubiiHubApp({
             }}
           >
             <div>
-              <b>โหมดสีห้องสมุด (Pearly White / Opal Fairy)</b>
-              <div className="muted small">Pearly Cottagecore Coquette · White Pearl / Opaline Fairy Glass</div>
+              <b>ธีมเรือนกระจก</b>
+              <div className="muted small">Pearly Cloud Conservatory</div>
             </div>
             <div className="seg">
               <button
@@ -7802,14 +7785,14 @@ export default function RubiiHubApp({
                 aria-pressed={theme === 'day'}
                 onClick={() => setTheme('day')}
               >
-                ☀ เพิร์ลไวท์ (White)
+                ☀ กลางวัน
               </button>
               <button
                 type="button"
                 aria-pressed={theme === 'night'}
                 onClick={() => setTheme('night')}
               >
-                ✧ โอปอลแฟรี่ (Opal)
+                ✧ กลางคืน
               </button>
             </div>
           </div>
@@ -7889,7 +7872,7 @@ export default function RubiiHubApp({
                 className="btn-glass sm"
                 onClick={() => {
                   setDocHtmlInput(
-                    '```html\n<style>\n.fairy-box { color: #f4b8d4; border: 1px solid #fff; }\n</style>\n<div class="fairy-box">ทดสอบการ์ด <img src="https://ik.imagekit.io/q3xhbnnn4/2AF7979E-8843-41F1-B088-F47CE7ECA323.png" /></div>\n```'
+                    '```html\n<style>\n.fairy-box { color: #f4b8d4; border: 1px solid #fff; }\n</style>\n<div class="fairy-box">ทดสอบการ์ด <img src="https://ik.imagekit.io/ziu76ls1o/552AE397-9750-4C50-8604-191030FB64B3.png" /></div>\n```'
                   );
                   setDocCssInput('<style>\n.global-bub { background: #261235; padding: 12px; }\n</style>');
                   addToast('โหลดตัวอย่างโค้ดที่มีปัญหาเพื่อทดสอบซ่อมแล้ว', 'info');
@@ -8079,6 +8062,11 @@ export default function RubiiHubApp({
 
   return (
     <>
+      <div className="pc-sky" aria-hidden="true">
+        {[0,1,2].map(i=><div className="pc-flight" key={i}>
+          <img src="/pearl/wing.webp" alt=""/><i>✦</i><i>✧</i><i>✦</i>
+        </div>)}
+      </div>
       {/* Sticky Top Header */}
       <div className="wrap">
         <header className="topbar">
@@ -8130,10 +8118,10 @@ export default function RubiiHubApp({
               onClick={() => {
                 const next = theme === 'night' ? 'day' : 'night';
                 setTheme(next);
-                addToast(next === 'day' ? 'เรือนกระจกยามเช้า' : 'เรือนกระจกใต้แสงดาว', 'info');
+
               }}
-              aria-label="สลับโหมดสีเพิร์ลไวท์/โอปอลแฟรี่"
-              title="สลับโหมดสีเพิร์ลไวท์/โอปอลแฟรี่"
+              aria-label={theme==='night'?'เปลี่ยนเป็นโหมดกลางวัน':'เปลี่ยนเป็นโหมดกลางคืน'}
+              title="สลับกลางวันและกลางคืน"
             >
               {theme === 'night' ? '✧' : '☀'}
             </button>

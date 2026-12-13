@@ -1,5 +1,4 @@
 import {
-  toFastWebp,
   parseMasterProfileText,
   generateTwoChannelCardCode,
   type CharacterImageItem,
@@ -7,117 +6,13 @@ import {
   type ParsedMasterProfile,
 } from '../utils/rubiiHelpers';
 
+// Public URLs keep exported example cards usable outside the hub.
 export const ASSETS = {
-  bannerVideo: 'https://ik.imagekit.io/q3xhbnnn4/copy_A6DAE035-6403-4AC8-A78A-08D96CABC6DA.mov',
-  banner: 'https://ik.imagekit.io/q3xhbnnn4/copy_A6DAE035-6403-4AC8-A78A-08D96CABC6DA.mov',
-  bannerPoster: toFastWebp('https://ik.imagekit.io/q3xhbnnn4/IMG_6572.gif'),
-  goat: toFastWebp('https://ik.imagekit.io/q3xhbnnn4/0C40C862-3450-4349-BBC8-7CC465096F25.png'),
-  juBook: toFastWebp('https://ik.imagekit.io/q3xhbnnn4/EA56CC97-E591-4D50-9F45-BB2060630AB1.png'),
-  juStar: toFastWebp('https://ik.imagekit.io/q3xhbnnn4/2AF7979E-8843-41F1-B088-F47CE7ECA323.png'),
-  goatKiss: toFastWebp('https://ik.imagekit.io/q3xhbnnn4/D9582417-1C53-45D6-8D95-9F211EF8FE1C.png'),
-  ribbon: toFastWebp('https://ik.imagekit.io/q3xhbnnn4/41D9513B-5011-4E5A-9964-84FD0FE79925.png'),
-  ribbonClassic: toFastWebp('https://ik.imagekit.io/q3xhbnnn4/617AC711-FA46-45D2-929A-8694F8576018.png'),
-  /* 11 Decorative Sticker Assets (Instant WebP · Preloaded) */
-  satinBow: toFastWebp('https://ik.imagekit.io/q3xhbnnn4/5B09E4A1-AAC3-41CE-AEBC-5B4BE1D95ED2.png'),
-  ivoryLace: toFastWebp('https://ik.imagekit.io/q3xhbnnn4/841F73EA-59EA-4D2C-9DD9-7E2DB6810D15.png'),
-  crescentMoon: toFastWebp('https://ik.imagekit.io/q3xhbnnn4/AFCFA83B-0367-46B0-9859-909ADB102645.png'),
-  butterfly: toFastWebp('https://ik.imagekit.io/q3xhbnnn4/41D9A215-6194-49B9-AB7D-AA47B8069524.png'),
-  lily: toFastWebp('https://ik.imagekit.io/q3xhbnnn4/1DCCAF47-DC7E-4E95-88A4-8DDE33967EE5.png'),
-  hydrangea: toFastWebp('https://ik.imagekit.io/q3xhbnnn4/0355B28D-914F-4E95-804D-9FBC7A8B0465.png'),
-  vineLeaves: toFastWebp('https://ik.imagekit.io/q3xhbnnn4/05662651-C1BB-4A37-ABCC-1F46DEFFB09E.png'),
-  ancientBook: toFastWebp('https://ik.imagekit.io/q3xhbnnn4/A52927E8-A827-4958-9434-D34275878D9F.png'),
-  lantern: toFastWebp('https://ik.imagekit.io/q3xhbnnn4/95A71B50-786B-4286-8CC2-47FC90681238.png'),
-  heartFrame: toFastWebp('https://ik.imagekit.io/q3xhbnnn4/DAEDF678-E4C0-4D79-B141-23508A323640.png'),
-  ribbonBlank: toFastWebp('https://ik.imagekit.io/q3xhbnnn4/41D9513B-5011-4E5A-9964-84FD0FE79925.png'),
+  goat: 'https://ik.imagekit.io/ziu76ls1o/586B7E08-96CE-4833-92CF-082D488AD51E.png',
+  juBook: 'https://ik.imagekit.io/ziu76ls1o/AD2FA842-4B15-4077-ABAA-DC49468505B3.png',
+  juStar: 'https://ik.imagekit.io/ziu76ls1o/552AE397-9750-4C50-8604-191030FB64B3.png',
+  goatKiss: 'https://ik.imagekit.io/ziu76ls1o/BCDBF24B-91D1-43B8-BAF1-74D99D23CA82.png',
 };
-
-export interface StickerAssetItem {
-  id: string;
-  num: number;
-  name: string;
-  usage: string;
-  url: string;
-}
-
-export const STICKER_ASSETS: StickerAssetItem[] = [
-  {
-    id: 'satinBow',
-    num: 1,
-    name: 'โบว์ริบบิ้นซาตินสีม่วงหม่น',
-    usage: 'ประดับหัวการ์ด / มุมกรอบรูป / หัวข้อคำโปรย',
-    url: ASSETS.satinBow,
-  },
-  {
-    id: 'ivoryLace',
-    num: 2,
-    name: 'แถบลูกไม้สีขาวงาช้าง',
-    usage: 'คั่นขอบบน-ล่างกระดาษจดหมายและแบนเนอร์',
-    url: ASSETS.ivoryLace,
-  },
-  {
-    id: 'crescentMoon',
-    num: 3,
-    name: 'พระจันทร์เสี้ยว',
-    usage: 'ตกแต่งมุมแบนเนอร์ / หน้าต่างโค้งทางเข้าห้องสมุด',
-    url: ASSETS.crescentMoon,
-  },
-  {
-    id: 'butterfly',
-    num: 4,
-    name: 'ผีเสื้อสีขาวขอบม่วง',
-    usage: 'สติกเกอร์เกาะมุมการ์ดตัวละคร & จดหมายต้อนรับ',
-    url: ASSETS.butterfly,
-  },
-  {
-    id: 'lily',
-    num: 5,
-    name: 'ดอกลิลลี่',
-    usage: 'ประดับมุมจดหมายจากเจ้าของห้องสมุด & กติกา',
-    url: ASSETS.lily,
-  },
-  {
-    id: 'hydrangea',
-    num: 6,
-    name: 'ดอกไฮเดรนเยีย',
-    usage: 'ช่อดอกไม้ประดับมุมการ์ดและฟุตเตอร์ห้องสมุด',
-    url: ASSETS.hydrangea,
-  },
-  {
-    id: 'vineLeaves',
-    num: 7,
-    name: 'เถาวัลย์และใบไม้',
-    usage: 'ประดับกรอบหน้าต่างโค้งและคั่นหัวข้อ',
-    url: ASSETS.vineLeaves,
-  },
-  {
-    id: 'ancientBook',
-    num: 8,
-    name: 'หนังสือโบราณ',
-    usage: 'ไอคอนหมวดคู่มือเวทมนตร์ & คลังโค้ด',
-    url: ASSETS.ancientBook,
-  },
-  {
-    id: 'lantern',
-    num: 9,
-    name: 'ตะเกียง',
-    usage: 'แขวนส่องสว่างมุมแบนเนอร์ & ประตูห้องสมุด',
-    url: ASSETS.lantern,
-  },
-  {
-    id: 'heartFrame',
-    num: 10,
-    name: 'หัวใจลายดินสอสีแบบกรอบประดับ',
-    usage: 'กรอบรูปจิบิจู / กรอบอวาตาร์ตัวละคร',
-    url: ASSETS.heartFrame,
-  },
-  {
-    id: 'ribbonBlank',
-    num: 11,
-    name: 'ป้ายริบบิ้นเว้นกลางสำหรับใส่ข้อความ',
-    usage: 'ป้ายหัวข้อหลักทุกหน้า (ใส่ข้อความตรงกลางได้ทันที)',
-    url: ASSETS.ribbonBlank,
-  },
-];
 
 export const CONTACT_INFO = {
   fbUrl: 'https://www.facebook.com/profile.php?id=61595230921945',
