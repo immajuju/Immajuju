@@ -1,17 +1,21 @@
+import {transfer,type Group} from '../utils/dialogProject';
 import React,{useState} from 'react';
 import {duets,dressPair,swapLooks} from '../data/dialogDuets';
 import {frames,portraitUrl,type Pair,type Voice} from '../utils/dialogStudio';
 
-export function DuetShelf({pair,set}:{pair:Pair;set:(p:Pair)=>void}){
+export function DuetShelf({pair,set,locks=[]}:{locks?:Group[];pair:Pair;set:(p:Pair)=>void}){
  const [last,remember]=useState(-1);
  const active=duets.findIndex(({styles})=>(['character','user'] as const).every((k,j)=>Object.entries(styles[j]).every(([key,val])=>JSON.stringify(pair[k][key as keyof Voice])===JSON.stringify(val))));
  const [history,snapshot]=useState<{back:Pair;result:Pair}>();
  const back=history?.result===pair?history.back:undefined;
  function change(p:Pair){snapshot({back:pair,result:p});set(p)}
- function pick(i:number){remember(i);change(dressPair(pair,i))}
+ function pick(i:number,random=false){
+  remember(i);const next=dressPair(pair,i);
+  change(random?{character:transfer(next.character,pair.character,locks),user:transfer(next.user,pair.user,locks)}:next)
+ }
  return <div className="duet-shelf">
   <div className="jd-pills">
-   <button onClick={()=>pick((last+1+Math.floor(Math.random()*(last<0?duets.length:duets.length-1)))%duets.length)}>🎲 สุ่มคู่</button>
+   <button onClick={()=>pick((last+1+Math.floor(Math.random()*(last<0?duets.length:duets.length-1)))%duets.length,true)}>🎲 สุ่มคู่</button>
    <button onClick={()=>change(swapLooks(pair))}>⇄ สลับลุค</button>
    <button disabled={!back} onClick={()=>{if(back){set(back);snapshot(undefined);remember(-1)}}}>ย้อนกลับ</button>
   </div>

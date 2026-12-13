@@ -1,3 +1,5 @@
+import {DialogProjects} from './DialogProjects';
+import {contrast,fresh,step,transfer,type History,type Group,type Project} from '../utils/dialogProject';
 import React,{useMemo,useState,useRef,useEffect} from 'react';
 import {DialogCast} from './DialogCast';
 import {Profile,DuetShelf} from './DialogProfile';
@@ -42,18 +44,25 @@ function ChatFrame({doc,side}:{doc:string;side:Speaker}){
 
 type Props={standalone?:boolean;go:Go;save:(p:RubiiStylePackV1)=>void;notify:(msg:string,kind:'ok'|'err')=>void};
 export function DialogStudio({go,save,notify,standalone}:Props){
- const [scene,update]=useState(newScene);
+ const [history,send]=React.useReducer(step,{past:[],now:fresh(),future:[]} as History);
+ const {scene,cast,name,custom}=history.now;
+ const update=(scene:Project['scene'])=>send({scene});
+ const setCast=(cast:Project['cast'])=>send({cast});
+ const typeLines=(custom:Project['custom'])=>send({custom});
+ const rename=(name:string)=>send({name});
+ const [locks,lock]=useState<Group[]>([]);
+ const [before,pin]=useState(''),[compare,toggle]=useState(false);
  const [mode,selectMode]=useState<Mode>('talk');
  const pair=scene[mode];
  function setPair(p:Pair){update({...scene,[mode]:p})}
  const [syncs,setSyncs]=useState<Partial<Record<Mode,boolean>>>({});
  const linked=!!syncs[mode];
  function sync(on:boolean){setSyncs({...syncs,[mode]:on})}
- const [custom,typeLines]=useState<ReturnType<typeof sceneLines>|null>(null);
+ 
  const [full,overview]=useState(false);
  const [tab,show]=useState(standalone?5:0);
- const [cast,setCast]=useState(newCast);
- const [who,pick]=useState(0);
+ 
+ const [selected,pick]=useState(0); const who=Math.min(selected,cast.people.length);
  const actors=useMemo(()=>cast.on?[...cast.people,cast.guest]:[],[cast]);
  const lines=useMemo(()=>{
   if(custom)return custom;
@@ -83,7 +92,7 @@ export function DialogStudio({go,save,notify,standalone}:Props){
  const [room,setRoom]=useState(0);
 
 
- const [name,rename]=useState('เสียงของเรา');
+ 
  const [duo,duet]=useState(false);
  const v=pair[side];
  const other=side==='user'?'character':'user';
@@ -108,17 +117,37 @@ export function DialogStudio({go,save,notify,standalone}:Props){
    if(!navigator.clipboard){notify('เลือกข้อความในช่องเพื่อคัดลอก','err');return}
    navigator.clipboard.writeText(text).then(()=>notify('คัดลอกแล้ว','ok')).catch(()=>notify('เลือกข้อความในช่องเพื่อคัดลอก','err'));
  }
- return <div className="ju-sb-page jd-page">
+ const npc=tab===5&&cast.on?actors[who]:null;
+ const current=npc?.v||v;
+ const rgb=current.ink.slice(1).match(/../g)!.map(n=>parseInt(n,16));
+ const background=current.frame==='inline'?(room===1?'#fff7f9':'#251f31'):(rgb[0]*.299+rgb[1]*.587+rgb[2]*.114>145?'#241e30':'#fffafd');
+ const ratio=Math.min(...[current.ink,...current.extra].map(c=>contrast(c,background)));
+ function apply(style:Voice){
+  if(!npc){setPair({...pair,[side]:style});return}
+  const next={...npc,v:style};
+  setCast(npc===cast.guest?{...cast,guest:next}:{...cast,people:cast.people.map(a=>a===npc?next:a)});
+ }
+ return <div className="ju-sb-page jd-page" onChangeCapture={()=>toggle(false)}>
   <div className="ju-sb-hero glass pearl">
     <select className="jd-channel" aria-label="เลือกประเภทข้อความ" value={mode} onChange={e=>changeMode(e.target.value as Mode)}>
       {modes.map(m=><option key={m} value={m}>{channel[m].sign} {channel[m].title} · {speakers.filter(k=>scene[m][k].enabled).length}/2</option>)}
     </select>
-    {standalone?<small>V74 · immajuju</small>:<button className="btn-glass sm" onClick={()=>go('#/sticker-box')}>← เลือกตู้</button>}
+    {standalone?<small>V75 · immajuju</small>:<button className="btn-glass sm" onClick={()=>go('#/sticker-box')}>← เลือกตู้</button>}
+  </div>
+  <div className="jp-tools">
+    <button className="btn-glass" disabled={!history.past.length} onClick={()=>{send('undo');toggle(false)}}>↶ ย้อน</button>
+    <button className="btn-glass" disabled={!history.future.length} onClick={()=>{send('redo');toggle(false)}}>↷ ทำซ้ำ</button>
+    <DialogProjects p={history.now} v={current} locks={locks} lock={lock} apply={apply}
+     copy={npc?undefined:g=>setPair({...pair,[other]:transfer(pair[other],v,[g])})}
+     load={p=>{send(p);pick(0);selectMode('talk');choose('character');show(p.cast.on?5:6);setSyncs({});pin('');toggle(false);notify('เปิดโปรเจกต์แล้ว','ok')}}
+     pin={()=>{pin(doc);toggle(false);notify('เก็บภาพก่อนแต่งแล้ว','ok')}}/>
+    {before&&<button className="btn-glass" aria-pressed={compare} onClick={()=>toggle(!compare)}>{compare?'ดูหลังแต่ง':'ดูก่อนแต่ง'}</button>}
+    {ratio<4.5&&<small>⚠ {current.speaker} อาจอ่านยาก · สีพื้นประมาณ {ratio.toFixed(1)}:1</small>}
   </div>
   <EditDesk title="แต่งบทพูด" kind="sticker" active={tab} onTab={show} tabs={['แบบ','แต่ง','สี','ฟอนต์','อารมณ์','NPC','ลอง','รับโค้ด']}
    bar={<div className="ed-options">{['กลางคืน','กลางวัน','วอลเปเปอร์'].map((x,i)=>
     <button key={x} aria-pressed={room===i} onClick={()=>setRoom(i)}>{x}</button>)}</div>}
-   preview={<ChatFrame key={repeat} side={tab===5?'character':side} doc={doc}/>}>
+   preview={<ChatFrame key={repeat} side={tab===5?'character':side} doc={compare?before:doc}/>}>
    <section className="jd-form jd-frame-form">{controls}
      <div className="jd-mode-line">{common}
        <button aria-pressed={full} onClick={()=>overview(!full)}>{full?'ดูเฉพาะแบบ':'ดูรวม'}</button>
@@ -127,7 +156,7 @@ export function DialogStudio({go,save,notify,standalone}:Props){
      {!v.enabled&&<button className="jd-recap" onClick={()=>setPair({character:{...pair.character,enabled:true},user:{...pair.user,enabled:true}})}>＋ เปิด{channel[mode].title}ทั้งสองฝั่ง</button>}
      {mode==='hush'&&<small>เปิดกระซิบ 「…」 แล้วบทพูดฝั่งนั้นจะใช้ “…” จนกว่าจะปิดกระซิบ</small>}
      <div className="dv-filter duo-mode"><button aria-pressed={!duo} onClick={()=>duet(false)}>รายคน · 50 แบบ</button><button aria-pressed={duo} onClick={()=>duet(true)}>♡ ธีมคู่ · 20 คู่</button></div>
-     {duo?<DuetShelf pair={pair} set={setPair}/>:<Library v={v} edit={edit} side={side}/>}
+     {duo?<DuetShelf locks={locks} pair={pair} set={setPair}/>:<Library v={v} edit={edit} side={side}/>}
    </section>
    <section className="jd-form">{controls}
      {common}
@@ -178,6 +207,7 @@ export function DialogStudio({go,save,notify,standalone}:Props){
      <div className="jd-pills">{['“…”','『…』','「…」','【…】'].map(x=><button key={x} onClick={()=>typeLines({...lines,[side]:lines[side]+x[0]+'ลองอีกครั้ง'+x[2]})}>+ {x}</button>)}</div>
      <small>เพิ่มข้อความให้ {side==='character'?'Char':'User'} · เขียนทีละคู่ในบรรทัดเดียว หลีกเลี่ยงการซ้อนเครื่องหมาย</small>
      <small>ข้อความที่พิมพ์ใช้ลองในหน้านี้เท่านั้น ไฟล์และตู้ใช้บทสนทนาตัวอย่าง</small>
+     <button className="btn-glass sm" onClick={()=>typeLines({character:[...actors.map(npcLine),'“เดี๋ยวก่อน!” เขาเดินกลับมา “ยังฟังอยู่ไหม?”','“'+('มีเรื่องอยากเล่าให้ฟังอีกนิดนะ '.repeat(18))+'…”'].join('\n'),user:'“ได้สิ” ฉันยิ้ม “ค่อย ๆ เล่านะ♡”'})}>ลองฉากยาวหลายประโยค</button>
      <button className="btn-glass sm" onClick={()=>typeLines(null)}>คืนตัวอย่าง</button>
    </section>
    <section className="jd-form">

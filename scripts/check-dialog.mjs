@@ -1,7 +1,7 @@
 // Run from project root with node scripts/check-dialog.mjs
 import assert from 'node:assert/strict';
 import { build } from 'vite';
-const files = ['utils/dialogEmotion','data/dialogDuets','data/dialogPresets','utils/dialogInk','utils/dialogStudio','utils/dialogText','utils/vaultPost','utils/vaultPack','utils/rubiiStylePack','utils/stickerShellGenerator','utils/fontPairings','data/stickerBoxShells','data/stickerPartsCatalog','data/bgPatternThemes','data/fonts','data/stickerLooks'];
+const files = ['utils/dialogProject','utils/dialogEmotion','data/dialogDuets','data/dialogPresets','utils/dialogInk','utils/dialogStudio','utils/dialogText','utils/vaultPost','utils/vaultPack','utils/rubiiStylePack','utils/stickerShellGenerator','utils/fontPairings','data/stickerBoxShells','data/stickerPartsCatalog','data/bgPatternThemes','data/fonts','data/stickerLooks'];
 const result = await build({configFile:false,logLevel:'silent',build:{write:false,minify:false,lib:{entry:'entry',formats:['es']}},plugins:[{
   name:'sticker-check', resolveId(id){if(id==='entry'||id.endsWith('/entry'))return '\0entry'},
   load(id){if(id==='\0entry')return files.map(f=>'export * from '+JSON.stringify(process.cwd()+'/src/'+f+'.ts')).join(';')}
@@ -296,4 +296,35 @@ console.log('PASS V73 • endings, disabled mode, mixed messages, 45 motion/fram
  assert.equal(demo.error,'');
  if(process.argv.includes('--v74'))writeFileSync('../immajuju-v74-npc.json',JSON.stringify(demo.pack,null,2));
  console.log('PASS V74 • NPC aliases, escaping, guest, mixed lines, moods, user isolation, duplicate names, vault');
+}
+{
+ const p=api.fresh();
+ p.name='สามคนในร้านกาแฟ';
+ p.cast.on=true;
+ p.cast.people[0].aliases='พี่ชา, ชาช่า';
+ p.cast.people[1].v.font='mali';
+ p.cast.people[2].v.emotions={enabled:true,items:api.defaultFeelings()};
+ p.custom={character:p.cast.people.map(api.npcLine).join('\n'),user:'“ใครหวงใครนะ?”'};
+ const data=api.encode(p),q=api.decode(data);
+ assert.deepEqual(q,p);
+ assert.throws(()=>api.decode(JSON.stringify(defaults)));
+ const bad=JSON.parse(data);bad.project.cast.people[0].v.tint='bad';assert.throws(()=>api.decode(JSON.stringify(bad)));
+ let h={now:p,past:[],future:[]};
+ h=api.step(h,{cast:api.newCast()});assert.equal(h.now.cast.on,false);
+ h=api.step(h,'undo');assert.deepEqual(h.now,p);
+ h=api.step(h,'redo');assert.equal(h.now.cast.on,false);
+ h=api.step(api.step(h,'undo'),{name:'อื่น'});assert.equal(h.future.length,0);
+ const [a,b]=p.cast.people;
+ for(const g of api.keys){
+  const v=api.transfer(a.v,b.v,[g]);
+  assert.equal(v.speaker,a.v.speaker);
+  for(const k of api.groups[g])assert.deepEqual(v[k],b.v[k]);
+ }
+ assert.equal(api.contrast('#ffffff','#000000'),21);
+ assert.equal(api.contrast('#ffffff','#ffffff'),1);
+ const out=api.makeScene(q.scene,q.name,q.cast);
+ assert.equal(out.error,'');
+ assert.throws(()=>combine('คู่',[out.pack,out.pack].map(pack=>({slot:'dialog',pack}))),/เครื่องหมาย/);
+ if(process.argv.includes('--v75'))writeFileSync('../immajuju-v75.project.json',data);
+ console.log('PASS V75 · project round trip, malformed input, history, transfers, contrast, NPC collisions');
 }

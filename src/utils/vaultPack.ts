@@ -53,10 +53,26 @@ function overlappingQuotes(a:string,b:string){
   const signs=(s:string)=>['“','「','『','【'].filter(c=>s.includes('('+c+'(?!')||s.includes('|'+c+'(?!'));
   return signs(a).some(c=>signs(b).includes(c));
 }
+export function dialogConflict(items:Piece[]){
+ for(const [i,{pack:a}] of items.entries())for(const {pack:b} of items.slice(i+1)){
+  for(const x of a.regex_rules)for(const y of b.regex_rules){
+   if(!x.enabled||!y.enabled||x.scope!==y.scope||!(x.target===y.target||x.target==='both'||y.target==='both'))continue;
+   const npc=(n:string)=>/^jud\d*-npc/.test(n);
+   const other=npc(x.name)?y:x;
+   const both=npc(x.name)&&npc(y.name);
+   const mixed=(npc(x.name)||npc(y.name))&&overlappingQuotes(other.expression,'(“(?!');
+   if(overlappingQuotes(x.expression,y.expression)||both||mixed)
+    return 'เครื่องหมายบทพูดหรือ Regex ซ้ำ · '+a.name+' ('+x.name+') กับ '+b.name+' ('+y.name+') เลือกชุดเดียวหรือรวมในตู้บทพูด';
+  }
+ }
+ return '';
+}
 export function combine(name:string,pieces:Piece[],rounds=4){
   requireValue(name.trim(),'ตั้งชื่อชุดประจำบอทก่อน');
   requireValue(pieces.length,'เลือกชิ้นงานอย่างน้อย 1 ชิ้น');
   requireValue(Number.isInteger(rounds)&&rounds>=4&&rounds<=8,'เลือกรอบสรุป 4–8 รอบ');
+  const conflict=dialogConflict(pieces.map(p=>({...p,pack:readPack(p.pack)})));
+  requireValue(!conflict,conflict);
   const imports=new Set<string>(),faces=new Set<string>(),used=new Set<string>(),classes=new Set<string>(),names=new Set<string>();
   const headers:string[]=[],bodies:string[]=[],changes:string[]=[],prompts:string[]=[],samples:string[]=[];
   const tags:Pack['tags']=[],rules:Pack['regex_rules']=[];
