@@ -1,4 +1,4 @@
-import { CodeEntry } from '../data/seedData';
+import { type CodeEntry } from '../data/seedData';
 
 export interface FontPairPreset {
   id: string;

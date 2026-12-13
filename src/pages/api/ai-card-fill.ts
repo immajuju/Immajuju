@@ -43,7 +43,7 @@ export const POST: APIRoute = async ({ request }) => {
 
     const apiKey =
       (typeof import.meta !== 'undefined' && (import.meta as any).env?.GEMINI_API_KEY) ||
-      process.env.GEMINI_API_KEY ||
+      (globalThis as typeof globalThis & { process?: { env: Record<string, string> } }).process?.env.GEMINI_API_KEY ||
       '';
 
     if (apiKey && apiKey !== 'MY_GEMINI_API_KEY') {

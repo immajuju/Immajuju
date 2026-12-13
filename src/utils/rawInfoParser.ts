@@ -1,5 +1,5 @@
-import { CodeVariable } from '../data/seedData';
-import { SmartScanResult } from './smartCustomizer';
+import { type CodeVariable } from '../data/seedData';
+import { type SmartScanResult } from './smartCustomizer';
 
 export interface CardPrepSummary {
   imageCount: number;

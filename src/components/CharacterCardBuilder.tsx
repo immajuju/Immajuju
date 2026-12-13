@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import {
-  CharacterImageItem,
-  ContactLinkItem,
+  type CharacterImageItem,
+  type ContactLinkItem,
   diagnoseAndFixRubiiCode,
   MAGIC_PALETTE_PRESETS,
-  MagicPalettePreset,
-  ParsedMasterProfile,
+  type MagicPalettePreset,
+  type ParsedMasterProfile,
   parseMasterProfileText,
   generateTwoChannelCardCode,
   toFastWebp,

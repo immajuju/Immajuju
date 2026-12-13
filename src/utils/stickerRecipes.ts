@@ -1,0 +1,62 @@
+import { INITIAL_VERIFIED_STICKERS as catalog, type StickerPartConfig } from '../data/stickerPartsCatalog';
+import { VERIFIED_BOX_SHELLS } from '../data/stickerBoxShells';
+import { getFontById } from '../data/fonts';
+import { getBgPatternById } from '../data/bgPatternThemes';
+import { FONT_PAIR_PRESETS } from './fontPairings';
+
+const choices: Record<string, readonly string[]> = {
+  shellId: VERIFIED_BOX_SHELLS.map(s => s.id),
+  surfaceId: ['pastel-cream','dark-glass','cyber-neon','vintage-paper'],
+  fontPairId: FONT_PAIR_PRESETS.map(f => f.id),
+  room: ['dark','light','wallpaper'], density: ['compact','normal','airy'],
+  motionKind: ['none','float','jelly','flicker','pulse'],
+  borderKind: ['solid','double','glow','dotted'],
+};
+const limits: Record<string,number> = {borderWidth:4, glowSize:36, motionSpeed:4, borderRadius:32, bgOverlayOpacity:85};
+type Config = { stickers:StickerPartConfig[] };
+function check(ok: unknown): asserts ok {
+  if (!ok) throw Error('Invalid recipe');
+}
+
+// Store only editable fields. Never accept markup, CSS or prompt rules from a recipe.
+export function encodeRecipe<T extends Config>(state:T) {
+  const stickers = state.stickers.map(s => {
+    const base = catalog.find(x=>x.id===s.id)!;
+    return [s.id, s.enabled?1:0, ...(['emoji','label','sampleValue'] as const).map(k=>s[k]===base[k]?null:s[k])];
+  });
+  const bytes = new TextEncoder().encode(JSON.stringify({...state,stickers}));
+  check(bytes.length <= 60000);
+  return 'JU60.'+btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+
+export function decodeRecipe<T extends Config>(code:string, template:T):T {
+  check(code.length <= 80100 && /^JU60\.[\w-]+$/.test(code));
+  const binary = atob(code.slice(5).replace(/-/g,'+').replace(/_/g,'/'));
+  const raw = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(binary,c=>c.charCodeAt(0))));
+  const result:Record<string,unknown> = {};
+  for (const [key,example] of Object.entries(template)) {
+    if (key==='stickers') continue;
+    const v=raw[key];
+    check(typeof v===typeof example);
+    if (choices[key]) check(choices[key].includes(v));
+    if (typeof v==='number') check(v >= (key==='motionSpeed'?0.8:0) && v<=limits[key]);
+    if (key.endsWith('Color')) check(/^#[0-9a-f]{6}$/i.test(v));
+    if (key.endsWith('FontId')) check(getFontById(v));
+    if (key==='bgPatternId' && v) check(getBgPatternById(v));
+    if (key==='bgImageUrl' && v.trim()) check(/^https?:\/\/[^\s"'()<>\\{}]+$/i.test(v.trim()));
+    result[key]=v;
+  }
+  check(Array.isArray(raw.stickers) && raw.stickers.length===catalog.length);
+  const seen=new Set<string>();
+  const stickers:StickerPartConfig[]=raw.stickers.map((row:unknown[])=>{
+    check(Array.isArray(row) && row.length===5);
+    const [id,enabled,emoji,label,sampleValue]=row;
+    const base=catalog.find(s=>s.id===id);
+    check(typeof id==="string" && base && !seen.has(id) && (enabled===0 || enabled===1));
+    seen.add(id);
+    check([emoji,label,sampleValue].every(v=>v===null || typeof v==='string'));
+    return {...base,enabled:!!enabled,emoji:emoji??base.emoji,label:label??base.label,sampleValue:sampleValue??base.sampleValue};
+  });
+  check(stickers.some(s=>s.enabled));
+  return {...result,stickers} as T;
+}

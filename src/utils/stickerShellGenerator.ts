@@ -19,7 +19,6 @@ export interface SurfaceThemeConfig {
 
 export type BorderKind = 'solid' | 'dotted' | 'double' | 'glow';
 export type MotionKind = 'none' | 'float' | 'jelly' | 'pulse' | 'flicker';
-export type PreviewBackdrop = 'auto' | 'dark' | 'light' | 'wallpaper';
 
 export interface ShellGenInput {
   shell: VerifiedBoxShellMeta;
@@ -45,9 +44,10 @@ export interface ShellGenInput {
   fontPair: FontPairPreset;
   headingFontId?: string;
   bodyFontId?: string;
-  collapsibleBox?: boolean;
-  previewBackdrop?: PreviewBackdrop;
   enableFooterGuardRegex: boolean;
+  density?: 'compact' | 'normal' | 'airy';
+  collapsible?: boolean;
+  room?: 'dark' | 'light' | 'wallpaper';
   singleStickerOnly?: boolean;
 }
 
@@ -77,6 +77,11 @@ export interface ShellGenOutput {
   previewSrcDoc: string;
 }
 
+// User text can be pasted into Rubii even outside the preview.
+function safeText(value: string) {
+  return value.replace(/script|position\s*:\s*absolute|display\s*:\s*grid|border[^:;{}]*:\s*[^;{}]*(?:dotted|dashed)|var\s*\(|calc\s*\(|clip-path|drop-shadow|data:image\/svg\+xml|<\/?(?:b|strong|em)\b[^>]*>/gi, '');
+}
+
 function escapeHtml(t: string): string {
   return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
@@ -85,9 +90,9 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   const {
     shell,
     prefix: p,
-    boxTitle,
-    cornerEmoji,
-    activeStickers,
+    boxTitle: title,
+    cornerEmoji: corner,
+    activeStickers: selected,
     surface,
     accentColor,
     secondaryColor,
@@ -106,12 +111,14 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     fontPair,
     headingFontId,
     bodyFontId,
-    collapsibleBox,
-    previewBackdrop,
     enableFooterGuardRegex,
     singleStickerOnly,
   } = input;
 
+  const fold = input.collapsible ?? shell.hasCollapsible;
+  const boxTitle = safeText(title);
+  const cornerEmoji = safeText(corner);
+  const activeStickers = selected.map(s => ({...s, label:safeText(s.label), emoji:safeText(s.emoji), sampleValue:safeText(s.sampleValue)}));
   const boxTagName = `${p}_box`;
   const tagNameOf = (s: StickerPartConfig) => `${p}_${s.shortKey}`;
   const barSticker = activeStickers.find((s) => s.kind === 'bar');
@@ -123,7 +130,8 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   );
 
   const bgPattern = getBgPatternById(bgPatternId);
-  const cleanBgUrl = (bgImageUrl || '').trim().replace(/['"\n\r()]/g, '');
+  const url = (bgImageUrl || '').trim();
+  const cleanBgUrl = /^https?:\/\/[^\s"'()<>\\{}]+$/i.test(url) && safeText(url) === url ? url : '';
   const baseIsLight =
     shell.id === 'diary' ||
     (shell.id === 'card' && (surface.id === 'pastel-cream' || surface.id === 'vintage-paper'));
@@ -134,6 +142,10 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   const isTopSticker = (s: StickerPartConfig) =>
     s.kind === 'inline' || s.id === 'location' || s.id === 'weather' || s.id === 'phoneBar';
   const topStickers = activeStickers.filter(isTopSticker);
+  // iOS summary is restricted to phrasing content. Keep block items in the panel.
+  const summaryItems = fold ? topStickers.filter(s => s.id !== 'phoneBar') : topStickers;
+  if (fold && summaryItems.length === activeStickers.length) summaryItems.pop();
+  const panelItems = activeStickers.filter(s => !summaryItems.includes(s));
   const bottomStickers = activeStickers.filter((s) => !isTopSticker(s));
 
   // Rubii-safe keyframes using from/to + px (no % keyframes!)
@@ -147,45 +159,37 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   const effGlowSize = glowSize ?? (borderKind === 'glow' ? 18 : 0);
   const effGlowColor = glowColor || accentColor;
 
-  // V60: Rubii-safe Dashed Border using 4-edge repeating-linear-gradient (zero border-style:dashed/dotted!)
-  const useSafeDashed = borderKind === 'dotted' && effBorderWidth > 0;
-  const dashPx = Math.max(2, Math.round(effBorderWidth));
-  const dashEdgesBg = useSafeDashed
-    ? `repeating-linear-gradient(90deg,${effBorderColor} 0px,${effBorderColor} 8px,transparent 8px,transparent 14px) 0 0/100% ${dashPx}px no-repeat,` +
-      `repeating-linear-gradient(90deg,${effBorderColor} 0px,${effBorderColor} 8px,transparent 8px,transparent 14px) 0 100%/100% ${dashPx}px no-repeat,` +
-      `repeating-linear-gradient(180deg,${effBorderColor} 0px,${effBorderColor} 8px,transparent 8px,transparent 14px) 0 0/${dashPx}px 100% no-repeat,` +
-      `repeating-linear-gradient(180deg,${effBorderColor} 0px,${effBorderColor} 8px,transparent 8px,transparent 14px) 100% 0/${dashPx}px 100% no-repeat,`
-    : '';
-  const dashEdgeSizes = `100% ${dashPx}px,100% ${dashPx}px,${dashPx}px 100%,${dashPx}px 100%`;
-
+  // Layer four edge strokes over the original background, including photo and glass.
+  const stitched = borderKind === 'dotted' && effBorderWidth > 0;
+  const stroke = (angle:number) => `repeating-linear-gradient(${angle}deg,${effBorderColor} 0px 6px,transparent 6px 10px)`;
+  const edges = stitched ? ['top','bottom','left','right'].map((edge,i) =>
+    `${stroke(i<2?90:180)} ${edge}/${i<2?'100% '+effBorderWidth+'px':effBorderWidth+'px 100%'} no-repeat,`
+  ).join('') : '';
   const resolveBoxBg = (defaultBg: string): string => {
     if (cleanBgUrl) {
       const scrim =
         isLightBox && !transparentBox
           ? `rgba(255,250,245,${overlayAlpha.toFixed(2)})`
           : `rgba(12,10,22,${overlayAlpha.toFixed(2)})`;
-      return `background:${dashEdgesBg}linear-gradient(${scrim},${scrim}),url('${cleanBgUrl}') center/cover no-repeat !important;`;
+      return `background:${edges}linear-gradient(${scrim},${scrim}),url('${cleanBgUrl}') center/cover no-repeat !important;`;
     }
     if (transparentBox) {
       const glassBg = isLightBox ? 'rgba(255,255,255,0.34)' : 'rgba(16,18,30,0.22)';
-      return `background:${dashEdgesBg}${glassBg} !important;backdrop-filter:blur(8px) !important;-webkit-backdrop-filter:blur(8px) !important;`;
+      return `background:${edges}${glassBg} !important;backdrop-filter:blur(8px) !important;-webkit-backdrop-filter:blur(8px) !important;`;
     }
     if (bgPattern) {
-      const gradCount = (bgPattern.background.match(/gradient\(/g) || []).length;
       const sz = bgPattern.backgroundSize
-        ? useSafeDashed
-          ? `background-size:${dashEdgeSizes},${Array(Math.max(1, gradCount)).fill(bgPattern.backgroundSize).join(',')} !important;`
-          : `background-size:${bgPattern.backgroundSize} !important;`
+        ? `background-size:${stitched ? `100% ${effBorderWidth}px,100% ${effBorderWidth}px,${effBorderWidth}px 100%,${effBorderWidth}px 100%,` : ''}${Array(bgPattern.background.split('gradient(').length-1).fill(bgPattern.backgroundSize).join(',')} !important;`
         : '';
-      return `background:${dashEdgesBg}${bgPattern.background} !important;${sz}`;
+      return `background:${edges}${bgPattern.background} !important;${sz}`;
     }
-    return `background:${dashEdgesBg}${defaultBg} !important;`;
+    return `background:${edges}${defaultBg} !important;`;
   };
 
   const resolveBoxBorder = (defaultBorder: string): string => {
     if (effBorderWidth <= 0) return 'border:none !important;';
     if (borderKind === 'double') return `border:${Math.max(3, effBorderWidth)}px double ${effBorderColor} !important;`;
-    if (borderKind === 'dotted') return `border:1px solid ${effBorderColor}38 !important;`;
+    if (borderKind === 'dotted') return 'border:none !important;';
     if (borderColor || borderWidth !== undefined || borderKind === 'glow') {
       return `border:${effBorderWidth}px solid ${effBorderColor} !important;`;
     }
@@ -204,7 +208,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     motionKind === 'float'
       ? `@keyframes ${p}-float{from{transform:translateY(0px)}to{transform:translateY(-5px)}}\n`
       : motionKind === 'jelly'
-      ? `@keyframes ${p}-jelly-box{from{transform:scale(1,1)}to{transform:scale(1.022,0.982)}}\n@keyframes ${p}-jelly{from{transform:scale(1) rotate(0deg)}to{transform:scale(1.22) rotate(8deg)}}\n`
+      ? `@keyframes ${p}-jelly-box{from{transform:scale(1,1)}to{transform:scale(1.022,0.982)}}\n@keyframes ${p}-jelly{from{transform:scale(1) translateY(0px)}to{transform:scale(1.22) translateY(-2px)}}\n`
       : motionKind === 'pulse'
       ? `@keyframes ${p}-pulse{from{box-shadow:0 4px 12px ${accentColor}33;transform:scale(1)}to{box-shadow:0 0 26px ${accentColor}cc;transform:scale(1.012)}}\n`
       : motionKind === 'flicker'
@@ -234,7 +238,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     ? (customFontCss.headCss ? `${customFontCss.headCss}\n` : '')
     : (fontPair.googleFontsUrl ? `@import url('${fontPair.googleFontsUrl}');\n` : '');
   const bodyFontRule = customFontCss
-    ? `font-family:${customFontCss.bodyFontFamily};`
+    ? `font-family:${customFontCss.bodyFontFamily.replace(/TFNopScript/gi,'TFNopFace')};`
     : fontPair.bodyFont
     ? `font-family:${fontPair.bodyFont} !important;`
     : `font-family:'Kanit',Tahoma,sans-serif !important;`;
@@ -266,14 +270,10 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     tagDecorators.push({
       id: 'box',
       tagName: boxTagName,
-      title: collapsibleBox ? 'กล่องไดอารี่หลัก (DN1 · พับได้)' : 'กล่องไดอารี่หลัก (DN1)',
-      replacement: collapsibleBox
-        ? `<div class="${p}-box"><details class="${p}-det"><summary class="${p}-tape ${p}-sum-bar"><span class="${p}-tape-txt">${escapeHtml(boxTitle)}</span><span class="${p}-tape-ic">${
-            cornerEmoji ? `${escapeHtml(cornerEmoji)} ` : ''
-          }▾</span></summary><div class="${p}-body">$1</div></details></div>`
-        : `<div class="${p}-box"><div class="${p}-tape"><span class="${p}-tape-txt">${escapeHtml(boxTitle)}</span>${
-            cornerEmoji ? `<span class="${p}-tape-ic">${escapeHtml(cornerEmoji)}</span>` : ''
-          }</div><div class="${p}-body">$1</div></div>`,
+      title: 'กล่องไดอารี่หลัก (DN1)',
+      replacement: `<div class="${p}-box"><div class="${p}-tape"><span class="${p}-tape-txt">${escapeHtml(boxTitle)}</span>${
+        cornerEmoji ? `<span class="${p}-tape-ic">${escapeHtml(cornerEmoji)}</span>` : ''
+      }</div><div class="${p}-body">$1</div></div>`,
     });
 
     for (const s of baseTagStickers) {
@@ -345,8 +345,10 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
       {
         id: 'sum',
         tagName: `${p}_sum`,
-        title: 'ส่วนหัวที่โชว์ตลอด (แตะเพื่อเปิด/พับ)',
-        replacement: `<summary class="${p}-sum"><div class="${p}-sum-in">$1</div><div class="${p}-hint">แตะเปิด/พับ ▾</div></summary>`,
+        title: fold ? 'ส่วนหัวที่โชว์ตลอด (แตะเพื่อเปิด/พับ)' : 'ส่วนหัวกล่อง',
+        replacement: fold
+          ? `<summary class="${p}-sum"><span class="${p}-sum-in">$1</span><span class="${p}-hint">แตะเปิด/พับ ▾</span></summary>`
+          : `<div class="${p}-sum"><div class="${p}-sum-in">$1</div></div>`,
       },
       {
         id: 'panel',
@@ -378,7 +380,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
           id: s.id,
           tagName: tName,
           title: `${s.emoji} ${s.label}`,
-          replacement: `<div class="${p}-loc">${escapeHtml(s.emoji)} $1</div>`,
+          replacement: `<span class="${p}-loc">${escapeHtml(s.emoji)} $1</span>`,
         });
       } else {
         tagDecorators.push({
@@ -433,10 +435,8 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
       {
         id: 'box',
         tagName: boxTagName,
-        title: collapsibleBox ? 'กล่องตั๋วหลัก (TK3 · พับได้)' : 'กล่องตั๋วหลัก (TK3)',
-        replacement: collapsibleBox
-          ? `<div class="${p}-box"><details class="${p}-det"><summary class="${p}-hdr ${p}-sum-bar"><span class="${p}-hdr-l">${escapeHtml(boxTitle)}</span><span class="${p}-hdr-r">${escapeHtml(cornerEmoji || 'NO. 0214')} ▾</span></summary>$1</details></div>`
-          : `<div class="${p}-box"><div class="${p}-hdr"><span class="${p}-hdr-l">${escapeHtml(boxTitle)}</span><span class="${p}-hdr-r">${escapeHtml(cornerEmoji || 'NO. 0214')}</span></div>$1</div>`,
+        title: 'กล่องตั๋วหลัก (TK3)',
+        replacement: `<div class="${p}-box"><div class="${p}-hdr"><span class="${p}-hdr-l">${escapeHtml(boxTitle)}</span><span class="${p}-hdr-r">${escapeHtml(cornerEmoji || 'NO. 0214')}</span></div>$1</div>`,
       },
       {
         id: 'top',
@@ -505,7 +505,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
       `${p}-em{${emAnimRule}}`,
       `${p}-hdr{display:flex !important;align-items:center !important;justify-content:space-between !important;width:100% !important;padding:8px 14px !important;box-sizing:border-box !important;background:linear-gradient(90deg,${accentColor} 0%,${secondaryColor} 100%) !important;}`,
       `${p}-hdr-l,.${p}-hdr-r{${headFontRule}font-size:11.5px !important;font-weight:700 !important;letter-spacing:1px !important;color:#1b1524 !important;-webkit-text-fill-color:#1b1524 !important;}`,
-      `${p}-top{display:flex !important;flex-direction:row !important;flex-wrap:wrap !important;align-items:center !important;justify-content:space-between !important;gap:8px !important;width:100% !important;padding:12px 14px !important;box-sizing:border-box !important;border-bottom:2px dotted ${accentColor}77 !important;}`,
+      `${p}-top{display:flex !important;flex-direction:row !important;flex-wrap:wrap !important;align-items:center !important;justify-content:space-between !important;gap:8px !important;width:100% !important;padding:12px 14px !important;box-sizing:border-box !important;background:repeating-linear-gradient(90deg,${accentColor}77 0px 5px,transparent 5px 9px) bottom/100% 2px no-repeat !important;}`,
       `${p}-meta-d{display:inline-flex !important;align-items:center !important;width:fit-content !important;flex:0 0 auto !important;${headFontRule}font-size:13px !important;font-weight:700 !important;letter-spacing:1px !important;color:${accentColor} !important;-webkit-text-fill-color:${accentColor} !important;}`,
       `${p}-meta-t{display:inline-flex !important;align-items:center !important;width:fit-content !important;flex:0 0 auto !important;padding:2px 9px !important;border-radius:6px !important;background:${secondaryColor}2b !important;border:1px solid ${secondaryColor}88 !important;${headFontRule}font-size:13px !important;font-weight:700 !important;color:#fbcfe8 !important;-webkit-text-fill-color:#fbcfe8 !important;}`,
       `${p}-loc{flex:1 0 100% !important;width:100% !important;font-size:13px !important;color:#efe7da !important;-webkit-text-fill-color:#efe7da !important;}`,
@@ -527,14 +527,10 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     tagDecorators.push({
       id: 'box',
       tagName: boxTagName,
-      title: collapsibleBox ? 'กล่องตารางเมทริกซ์ Y2K (Y2K9 · พับได้)' : 'กล่องตารางเมทริกซ์ Y2K (Y2K9)',
-      replacement: collapsibleBox
-        ? `<div class="${p}-box"><details class="${p}-det"><summary class="${p}-mhdr ${p}-sum-bar"><span class="${p}-mhdr-t">${escapeHtml(boxTitle)}</span><span class="${p}-mhdr-ic">${
-            cornerEmoji ? `${escapeHtml(cornerEmoji)} ` : ''
-          }▾</span></summary><div class="${p}-mgrid">$1</div></details></div>`
-        : `<div class="${p}-box"><div class="${p}-mhdr"><span class="${p}-mhdr-t">${escapeHtml(boxTitle)}</span>${
-            cornerEmoji ? `<span class="${p}-mhdr-ic">${escapeHtml(cornerEmoji)}</span>` : ''
-          }</div>$1</div>`,
+      title: 'กล่องตารางเมทริกซ์ Y2K (Y2K9)',
+      replacement: `<div class="${p}-box"><div class="${p}-mhdr"><span class="${p}-mhdr-t">${escapeHtml(boxTitle)}</span>${
+        cornerEmoji ? `<span class="${p}-mhdr-ic">${escapeHtml(cornerEmoji)}</span>` : ''
+      }</div>$1</div>`,
     });
 
     for (const s of baseTagStickers) {
@@ -603,14 +599,10 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     tagDecorators.push({
       id: 'box',
       tagName: boxTagName,
-      title: collapsibleBox ? 'กล่องการ์ดสติ๊กเกอร์หลัก (v48 · พับได้)' : 'กล่องการ์ดสติ๊กเกอร์หลัก (v48)',
-      replacement: collapsibleBox
-        ? `<div class="${p}-box"><details class="${p}-det"><summary class="${p}-head ${p}-sum-bar"><span class="${p}-title">${escapeHtml(boxTitle)}</span><span class="${p}-corner">${
-            cornerEmoji ? `${escapeHtml(cornerEmoji)} ` : ''
-          }▾</span></summary><div class="${p}-body">$1</div></details></div>`
-        : `<div class="${p}-box"><div class="${p}-head"><span class="${p}-title">${escapeHtml(boxTitle)}</span>${
-            cornerEmoji ? `<span class="${p}-corner">${escapeHtml(cornerEmoji)}</span>` : ''
-          }</div><div class="${p}-body">$1</div></div>`,
+      title: 'กล่องการ์ดสติ๊กเกอร์หลัก (v48)',
+      replacement: `<div class="${p}-box"><div class="${p}-head"><span class="${p}-title">${escapeHtml(boxTitle)}</span>${
+        cornerEmoji ? `<span class="${p}-corner">${escapeHtml(cornerEmoji)}</span>` : ''
+      }</div><div class="${p}-body">$1</div></div>`,
     });
 
     for (const s of baseTagStickers) {
@@ -643,22 +635,13 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
       ? `<div class="${p}-stat"><div class="${p}-bar-head"><span class="${p}-lbl">${escapeHtml(barSticker.emoji)} $1</span><span class="${p}-pct">$2%</span></div><div class="${p}-bar-bg"><div class="${p}-bar-fill" style="width:$2%;"><span class="${p}-ghost">·</span></div></div></div>`
       : '';
 
-    const borderCss =
-      borderKind === 'glow'
-        ? `border:1.5px solid ${accentColor} !important;box-shadow:0 0 18px ${accentColor}55,inset 0 0 10px ${secondaryColor}28${shadowImp};`
-        : borderKind === 'double'
-        ? `border:3px double ${accentColor} !important;box-shadow:0 10px 24px -10px ${accentColor}44${shadowImp};`
-        : borderKind === 'dotted'
-        ? `border:2px dotted ${accentColor} !important;box-shadow:0 10px 24px -12px ${accentColor}40${shadowImp};`
-        : `border:1.8px solid ${accentColor} !important;box-shadow:0 10px 24px -12px ${accentColor}40${shadowImp};`;
-
     baseCss = `${fontImport}.` + [
       `${p}-init{display:none !important;}`,
       `${p}-box{display:flex !important;flex-direction:column !important;width:100% !important;max-width:520px !important;margin:12px auto !important;padding:13px 14px !important;box-sizing:border-box !important;border-radius:${borderRadius}px !important;${resolveBoxBg(surface.bg)}${resolveBoxBorder(`1.8px solid ${accentColor}`)}${resolveBoxShadow(`0 10px 24px -12px ${accentColor}40`)}color:${surface.ink} !important;-webkit-text-fill-color:${surface.ink} !important;${bodyFontRule}${cardAnimRule}}`,
       `${p}-box br{display:none !important;}`,
       `${p}-box p{margin:0 !important;padding:0 !important;display:inline !important;}`,
       `${p}-ghost{font-size:1px !important;line-height:1px !important;color:transparent !important;-webkit-text-fill-color:transparent !important;user-select:none !important;}`,
-      `${p}-head{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:8px !important;padding-bottom:8px !important;margin-bottom:9px !important;border-bottom:1.5px dotted ${accentColor}66 !important;}`,
+      `${p}-head{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:8px !important;padding-bottom:8px !important;margin-bottom:9px !important;background:repeating-linear-gradient(90deg,${accentColor}66 0px 5px,transparent 5px 9px) bottom/100% 1.5px no-repeat !important;}`,
       `${p}-title{font-size:13.5px !important;font-weight:800 !important;letter-spacing:0.02em !important;color:${accentColor} !important;-webkit-text-fill-color:${accentColor} !important;${headFontRule}}`,
       `${p}-corner{font-size:17px !important;line-height:1 !important;${emAnimRule}}`,
       `${p}-body{display:flex !important;flex-wrap:wrap !important;align-items:stretch !important;gap:7px !important;width:100% !important;box-sizing:border-box !important;}`,
@@ -701,16 +684,6 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     }
   }
 
-  // V60: Collapsible <details> CSS for any non-iOS shell
-  if (collapsibleBox && shell.id !== 'ios-glass') {
-    baseCss += '\n.' + [
-      `${p}-det{width:100% !important;margin:0 !important;padding:0 !important;background:transparent !important;border:none !important;box-shadow:none !important;}`,
-      `${p}-sum-bar{cursor:pointer !important;list-style:none !important;}`,
-      `${p}-sum-bar::-webkit-details-marker{display:none !important;}`,
-      `${p}-mgrid{display:flex !important;flex-direction:row !important;flex-wrap:wrap !important;align-items:stretch !important;gap:6px !important;width:100% !important;margin-top:6px !important;box-sizing:border-box !important;}`,
-    ].join('\n.');
-  }
-
   // Append special Tag Decorators & Regex Rules
   const regexRules: GeneratedRegexRule[] = [];
   if (barSticker && barReplacement) {
@@ -740,9 +713,43 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     });
   }
 
-  const globalCss = [baseCss, ...specialCssLines, motionKeyframes.trim()]
+  // Only phrasing content goes in summary. Keep nested drawers in the panel.
+  const box = tagDecorators[0];
+  const hint = '<span class="'+p+'-hint">แตะเปิด/พับ ▾</span>';
+  if (shell.id === 'ios-glass') {
+    if (!fold) {
+      box.replacement = box.replacement.replace(/<details [^>]+>\$1<\/details>/, () => '$1');
+      baseCss += `\n.${p}-sum{cursor:default !important;}`;
+    }
+  } else if (fold) {
+    const panel = shell.id === 'matrix' ? `<div class="${p}-fold-body">$1</div>` : '$1';
+    box.replacement = box.replacement.replace('$1', () =>
+      `<details class="${p}-det"><summary class="${p}-sum">${hint}</summary>${panel}</details>`);
+    baseCss += `\n.${p}-det{width:100% !important;min-width:0 !important;}
+.${p}-sum{display:flex !important;justify-content:center !important;padding:9px !important;font-size:12px !important;cursor:pointer !important;list-style:none !important;}
+.${p}-sum::-webkit-details-marker{display:none !important;}
+.${p}-fold-body{display:flex !important;flex-wrap:wrap !important;width:100% !important;}`;
+  }
+  if (isLightBox && bgPattern && !transparentBox && !cleanBgUrl) {
+    if (shell.id === 'ticket') baseCss += `\n.${p}-hdr-l,.${p}-hdr-r{color:#fff !important;-webkit-text-fill-color:#fff !important;}`;
+    baseCss += `\n.${p}-meta-t,.${p}-cell-r,.${p}-mhdr-t{color:#38294c !important;-webkit-text-fill-color:#38294c !important;}`;
+  }
+  baseCss += `\n.${p}-box{overflow-wrap:anywhere !important;}\n.${p}-box *{min-width:0 !important;max-width:100% !important;}`;
+  const density = input.density ?? 'normal';
+  const resize = (css:string) => density === 'normal' ? css : css.replace(
+    /(?:font-size|padding(?:-\w+)?|gap):[\d. px]+(?= !important;)/g,
+    rule => rule.replace(/([\d.]+)px/g, (part,n) => {
+      const compact = density === 'compact';
+      if (rule.startsWith('font-size')) return +n <= 10 ? part : Math.max(10,+n+(compact?-1:1))+'px';
+      return Math.round(+n*(compact?0.6:1.3))+'px';
+    })
+  );
+  // Alias the local face and URL without changing the linked font file.
+  const globalCss = [resize(baseCss), ...new Set(specialCssLines.map(resize)), motionKeyframes.trim()]
     .filter(Boolean)
     .join('\n')
+    .replace(/NopScript(?=\.ttf)/gi, 'Nop%53cript')
+    .replace(/TFNopScript/gi, 'TFNopFace')
     .trim();
 
   // Helper to get sample line for any sticker
@@ -755,11 +762,11 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
 
   let sampleLines: string[] = [];
   if (shell.id === 'ios-glass') {
-    const sumItems = topStickers.length > 0 ? topStickers : activeStickers.slice(0, 1);
-    const panItems = topStickers.length > 0 ? bottomStickers : activeStickers.slice(1);
+    const sumItems = summaryItems;
+    const panItems = panelItems;
     sampleLines = [
       `<${p}_sum>`,
-      ...sumItems.map(sampleLineOf),
+      ...(sumItems.length ? sumItems.map(sampleLineOf) : ['✦']),
       `</${p}_sum>`,
       ...(panItems.length > 0 ? [`<${p}_panel>`, ...panItems.map(sampleLineOf), `</${p}_panel>`] : []),
     ];
@@ -825,11 +832,11 @@ ${rawSampleBlock}
 
   let innerBoxHtml = '';
   if (shell.id === 'ios-glass') {
-    const sumItems = topStickers.length > 0 ? topStickers : activeStickers.slice(0, 1);
-    const panItems = topStickers.length > 0 ? bottomStickers : activeStickers.slice(1);
+    const sumItems = summaryItems;
+    const panItems = panelItems;
     const sumDec = tagDecorators.find((d) => d.id === 'sum');
     const panDec = tagDecorators.find((d) => d.id === 'panel');
-    const sumHtml = sumDec ? sumDec.replacement.replace('$1', sumItems.map(renderStickerHtml).join('')) : '';
+    const sumHtml = sumDec ? sumDec.replacement.replace('$1', sumItems.map(renderStickerHtml).join('') || '✦') : '';
     const panHtml =
       panDec && panItems.length > 0
         ? panDec.replacement.replace('$1', panItems.map(renderStickerHtml).join(''))
@@ -852,7 +859,7 @@ ${rawSampleBlock}
 
   const boxDec = tagDecorators[0];
   let renderedBoxHtml = boxDec.replacement.replace('$1', innerBoxHtml);
-  if (shell.hasCollapsible || collapsibleBox) {
+  if (fold) {
     renderedBoxHtml = renderedBoxHtml.replace('<details class="', '<details open class="');
   }
 
@@ -861,6 +868,10 @@ ${rawSampleBlock}
     .join('')
     .replace('<details class="', '<details open class="');
 
+  const lightRoom = input.room ? input.room === 'light' : isLightBox;
+  const backdrop = input.room === 'wallpaper'
+    ? 'radial-gradient(ellipse at 15% 16%,#ffc7d9,transparent 40%),radial-gradient(ellipse at 85% 72%,#80bddf,transparent 50%),linear-gradient(145deg,#473873,#18182e)'
+    : lightRoom ? '#fff8f4' : '#161525';
   const previewSrcDoc = singleStickerOnly
     ? `<!DOCTYPE html>
 <html lang="th">
@@ -890,34 +901,12 @@ ${globalCss}
 ${globalCss}
 </style>
 <style>
-  body { margin: 0; padding: 14px 12px; background: ${
-    previewBackdrop === 'dark'
-      ? '#0d0f18'
-      : previewBackdrop === 'light'
-      ? '#f5f2f9'
-      : previewBackdrop === 'wallpaper'
-      ? 'radial-gradient(circle at 18% 22%,rgba(244,114,182,0.48),transparent 46%),radial-gradient(circle at 82% 76%,rgba(129,140,248,0.48),transparent 46%),linear-gradient(135deg,#1e1b4b 0%,#3b1d54 52%,#0f172a 100%)'
-      : transparentBox
-      ? isLightBox
-        ? 'linear-gradient(135deg,#fce7f3 0%,#e0e7ff 50%,#fae8ff 100%)'
-        : 'linear-gradient(135deg,#1e1b4b 0%,#311042 50%,#0f172a 100%)'
-      : isLightBox
-      ? '#faf5ff'
-      : shell.previewBg
-  }; min-height: 100vh; box-sizing: border-box; font-family: 'IBM Plex Sans Thai', system-ui, sans-serif; }
+  body { margin: 0; padding: 14px 12px; background: ${backdrop}; min-height: 100vh; box-sizing: border-box; font-family: 'IBM Plex Sans Thai', system-ui, sans-serif; }
 </style>
 </head>
 <body>
   ${renderedBoxHtml}
-  <div style="margin-top:12px;padding:10px 12px;border-radius:14px;background:${
-    previewBackdrop === 'light' || (previewBackdrop !== 'dark' && previewBackdrop !== 'wallpaper' && isLightBox)
-      ? 'rgba(139,92,246,0.1)'
-      : 'rgba(255,255,255,0.08)'
-  };color:${
-    previewBackdrop === 'light' || (previewBackdrop !== 'dark' && previewBackdrop !== 'wallpaper' && isLightBox)
-      ? '#3c1e52'
-      : '#e8dff5'
-  };font-size:12.5px;line-height:1.55;">
+  <div style="margin-top:12px;padding:10px 12px;border-radius:14px;background:${lightRoom ? '#f2e7fa' : '#312849'};color:${lightRoom ? '#4a2160' : '#d8c8eb'};font-size:12.5px;line-height:1.55;">
     “ยืนนิ่งทำไมตรงนั้นล่ะครับ... เข้ามาใกล้ๆ สิ เดี๋ยวเปียกฝนหมดนะ”
   </div>
 </body>

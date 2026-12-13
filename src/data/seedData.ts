@@ -2,9 +2,9 @@ import {
   toFastWebp,
   parseMasterProfileText,
   generateTwoChannelCardCode,
-  CharacterImageItem,
-  ContactLinkItem,
-  ParsedMasterProfile,
+  type CharacterImageItem,
+  type ContactLinkItem,
+  type ParsedMasterProfile,
 } from '../utils/rubiiHelpers';
 
 export const ASSETS = {

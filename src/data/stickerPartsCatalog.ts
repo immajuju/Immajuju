@@ -40,13 +40,18 @@ export type StickerPartId =
   | 'clue'
   | 'dangerAlert'
   | 'socialNote'
-  | 'sealedLetter';
+  | 'sealedLetter'
+  | 'mask'
+  | 'pocket'
+  | 'encore'
+  | 'spoiler'
+  | 'promise';
 
 export interface StickerPartConfig {
   id: StickerPartId;
   shortKey: string;
   category: StickerPartCategory;
-  verifiedBatch: 'v48' | 'SP1' | 'SP2' | 'SP3' | 'SP4';
+  verifiedBatch: 'v48' | 'SP1' | 'SP2' | 'SP3' | 'SP4' | 'SP5';
   defaultLabel: string;
   defaultEmoji: string;
   sampleValue: string;
@@ -523,5 +528,35 @@ export const INITIAL_VERIFIED_STICKERS: StickerPartConfig[] = [
     enabled: false,
     label: 'จดหมายตราประทับ',
     emoji: '🕯️',
+  },
+  {
+    id: 'mask', shortKey: 'mask', category: 'roleplay', verifiedBatch: 'SP5',
+    defaultLabel: 'ท่าที vs ความรู้สึกจริง', label: 'ท่าที vs ความรู้สึกจริง', defaultEmoji: '🎭', emoji: '🎭',
+    sampleValue: 'ยิ้มแล้วบอกให้ไปสิ|กลัวว่าเธอจะไม่กลับมา', promptRule: 'ท่าทีที่เห็น|ความรู้สึกจริงของตัวละคร คั่นด้วย |',
+    kind: 'special_regex', regexHint: 'ท่าที|ความรู้สึกจริง', enabled: false,
+  },
+  {
+    id: 'pocket', shortKey: 'pocket', category: 'roleplay', verifiedBatch: 'SP5',
+    defaultLabel: 'ของที่เพิ่งได้มา', label: 'ของที่เพิ่งได้มา', defaultEmoji: '🎒', emoji: '🎒',
+    sampleValue: 'คีย์การ์ดสำรอง · รับจากไผ่หน้าลิฟต์', promptRule: 'ระบุของชิ้นล่าสุดที่ได้มาและที่มา ถ้ายังไม่มีให้ตอบว่าว่าง',
+    kind: 'special_tag', enabled: false,
+  },
+  {
+    id: 'encore', shortKey: 'encore', category: 'roleplay', verifiedBatch: 'SP5',
+    defaultLabel: 'เพลงถัดไป', label: 'เพลงถัดไป', defaultEmoji: '🎵', emoji: '🎵',
+    sampleValue: 'คืนฝนพรำ · เมื่อทั้งคู่สบตากัน', promptRule: 'ตั้งชื่อเพลงถัดไปและบอกจังหวะในฉากที่จะเปลี่ยนเพลง',
+    kind: 'special_tag', enabled: false,
+  },
+  {
+    id: 'spoiler', shortKey: 'spoiler', category: 'roleplay', verifiedBatch: 'SP5',
+    defaultLabel: 'ความลับของซีน', label: 'ความลับของซีน', defaultEmoji: '🔒', emoji: '🔒',
+    sampleValue: 'เขาจำรหัสได้ตั้งแต่ครั้งแรก แต่ยังอยากให้เธอเปิดประตูให้', promptRule: 'เผยความลับหนึ่งอย่างที่ตัวละครยังไม่ยอมพูดในฉากนี้',
+    kind: 'special_tag', enabled: false,
+  },
+  {
+    id: 'promise', shortKey: 'promise', category: 'roleplay', verifiedBatch: 'SP5',
+    defaultLabel: 'สัญญาที่ยังค้าง', label: 'สัญญาที่ยังค้าง', defaultEmoji: '🪢', emoji: '🪢',
+    sampleValue: 'กลับไปคืนกุญแจให้เธอก่อนเที่ยงคืน', promptRule: 'สรุปสัญญาที่ยังไม่ได้ทำและกำหนดเวลา ถ้าไม่มีให้ตอบว่าไม่มี',
+    kind: 'special_tag', enabled: false,
   },
 ];

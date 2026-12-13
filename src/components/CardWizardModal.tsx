@@ -1,18 +1,18 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { CodeVariable } from '../data/seedData';
+import { type CodeVariable } from '../data/seedData';
 import {
   buildHueShiftColorPatch,
   shiftHexHsl,
-  SmartOverrides,
-  SmartScanResult,
+  type SmartOverrides,
+  type SmartScanResult,
 } from '../utils/smartCustomizer';
 import {
   buildExternalAiPrompt,
-  CardPrepSummary,
+  type CardPrepSummary,
   CHARACTER_THEME_PRESETS,
   parseAndMatchRawInfo,
   requestInAppAiCardFill,
-  TargetSlot,
+  type TargetSlot,
 } from '../utils/rawInfoParser';
 
 export interface CardWizardModalProps {

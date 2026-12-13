@@ -1,3 +1,5 @@
+import { STICKER_LOOKS } from '../data/stickerLooks';
+import { encodeRecipe, decodeRecipe } from '../utils/stickerRecipes';
 import React, { useEffect, useMemo, useState } from 'react';
 import { getFontPairPreset } from '../utils/fontPairings';
 import {
@@ -26,10 +28,6 @@ import {
   type StickerPartId,
 } from '../data/stickerPartsCatalog';
 import {
-  STICKER_THEME_PRESETS,
-  type StickerThemePreset,
-} from '../data/stickerThemePresets';
-import {
   BG_PATTERN_CATEGORIES,
   BG_PATTERN_THEMES,
   getBgPatternById,
@@ -44,7 +42,6 @@ import {
   generateVerifiedShellBundle,
   type BorderKind,
   type MotionKind,
-  type PreviewBackdrop,
   type SurfaceThemeConfig,
 } from '../utils/stickerShellGenerator';
 
@@ -91,7 +88,7 @@ const SURFACE_THEMES: SurfaceThemeConfig[] = [
 
 const BORDER_OPTIONS: Array<{ id: BorderKind; code: string; label: string }> = [
   { id: 'solid', code: 's', label: 'เส้นทึบเรียบ' },
-  { id: 'dotted', code: 't', label: 'เส้นประ (ผ่าน Rubii ✓)' },
+  { id: 'dotted', code: 't', label: 'เส้นประ' },
   { id: 'double', code: 'b', label: 'กรอบคู่หรู' },
   { id: 'glow', code: 'g', label: 'เรืองแสงนีออน' },
 ];
@@ -106,7 +103,7 @@ const MOTION_OPTIONS: Array<{ id: MotionKind; label: string }> = [
 
 export interface StickerBoxBuilderProps {
   onBackHome: () => void;
-  onNotify: (msg: string, tone?: 'ok' | 'info' | 'warn') => void;
+  onNotify: (msg: string, tone?: 'ok' | 'info' | 'err') => void;
 }
 
 export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
@@ -115,11 +112,6 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
 }) => {
   const [shellId, setShellId] = useState<VerifiedBoxShellId>('diary');
   const [shellPickerOpen, setShellPickerOpen] = useState<boolean>(false);
-  const [presetsOpen, setPresetsOpen] = useState<boolean>(false);
-  const [activePresetId, setActivePresetId] = useState<string>('');
-  const [collapsibleBox, setCollapsibleBox] = useState<boolean>(false);
-  const [customPrefix, setCustomPrefix] = useState<string>('');
-  const [previewBackdrop, setPreviewBackdrop] = useState<PreviewBackdrop>('auto');
   const [symbolBoxOpen, setSymbolBoxOpen] = useState<boolean>(false);
   const [symbolCat, setSymbolCat] = useState<'all' | SymbolCategoryId>('coquette');
   const [symbolSearch, setSymbolSearch] = useState<string>('');
@@ -168,6 +160,93 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   const [packNameCustom, setPackNameCustom] = useState<string>('');
   const [packIntroCustom, setPackIntroCustom] = useState<string>('');
   const [packAuthor, setPackAuthor] = useState<string>('immajuju');
+
+  const [density,setDensity] = useState<'compact'|'normal'|'airy'>('normal');
+  const [collapsible,setCollapsible] = useState(false);
+  const [room,setRoom] = useState<'dark'|'light'|'wallpaper'>('dark');
+  const [recipeName,setRecipeName] = useState('');
+  const [recipeCode,setRecipeCode] = useState('');
+  const [saved,setSaved] = useState<{name:string;code:string}[]>([]);
+  const storageKey = 'immajuju.sticker.v60';
+  useEffect(()=>{
+    try {
+      const rows = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      if(Array.isArray(rows)) setSaved(rows.filter(x=>typeof x?.code==='string' && typeof x.name==='string'));
+    } catch { onNotify('อ่านสูตรในเครื่องไม่ได้ ลองใช้รหัสสูตรแทนนะ','err'); }
+  },[]);
+  const recipe = {shellId, boxTitle, cornerEmoji, stickers, surfaceId, accentColor, secondaryColor, borderKind, borderWidth, borderColor, glowSize, glowColor, transparentBox, bgPatternId, bgImageUrl, bgOverlayOpacity, borderRadius, motionKind, motionSpeed, fontPairId, headingFontId, bodyFontId, splitFontMode, enableFooterGuardRegex, packNameCustom, packIntroCustom, packAuthor, density, collapsible, room};
+  function restore(code:string) {
+    try {
+      const r = decodeRecipe(code.trim(),recipe);
+      setShellId(r.shellId);
+      setBoxTitle(r.boxTitle);
+      setCornerEmoji(r.cornerEmoji);
+      setStickers(r.stickers);
+      setSurfaceId(r.surfaceId);
+      setAccentColor(r.accentColor);
+      setSecondaryColor(r.secondaryColor);
+      setBorderKind(r.borderKind);
+      setBorderWidth(r.borderWidth);
+      setBorderColor(r.borderColor);
+      setGlowSize(r.glowSize);
+      setGlowColor(r.glowColor);
+      setTransparentBox(r.transparentBox);
+      setBgPatternId(r.bgPatternId);
+      setBgImageUrl(r.bgImageUrl);
+      setBgOverlayOpacity(r.bgOverlayOpacity);
+      setBorderRadius(r.borderRadius);
+      setMotionKind(r.motionKind);
+      setMotionSpeed(r.motionSpeed);
+      setFontPairId(r.fontPairId);
+      setHeadingFontId(r.headingFontId);
+      setBodyFontId(r.bodyFontId);
+      setSplitFontMode(r.splitFontMode);
+      setEnableFooterGuardRegex(r.enableFooterGuardRegex);
+      setPackNameCustom(r.packNameCustom);
+      setPackIntroCustom(r.packIntroCustom);
+      setPackAuthor(r.packAuthor);
+      setDensity(r.density);
+      setCollapsible(r.collapsible);
+      setRoom(r.room);
+      setExpandedStickerId(null);
+      setCatalogPreviewId(null);
+      setRecipeCode('');
+      onNotify('เปิดสูตรแล้ว แต่งต่อได้เลย','ok');
+    } catch { onNotify('รหัสสูตรไม่ถูกต้อง ลองคัดลอกใหม่ให้ครบนะ','err'); }
+  }
+  function persist(next:typeof saved) {
+    try {
+      localStorage.setItem(storageKey,JSON.stringify(next));
+      setSaved(next);
+      setRecipeName('');
+      onNotify('อัปเดตสูตรในเครื่องแล้ว','ok');
+    } catch { onNotify('บันทึกไม่ได้ ลองตรวจพื้นที่ว่างหรือคัดลอกรหัสสูตร','err'); }
+  }
+  function useRecipe(action:'save'|'copy') {
+    try {
+      const code = encodeRecipe(recipe);
+      decodeRecipe(code,recipe);
+      if(action==='save') persist([{name:recipeName.trim() || boxTitle || shellId,code},...saved]);
+      else { setRecipeCode(code); void copyText('recipe',code,'รหัสสูตร'); }
+    } catch { onNotify('ตรวจลิงก์รูปและความยาวข้อความก่อนบันทึกสูตร','err'); }
+  }
+  function applyLook([,id,a,b,c,h,font]:typeof STICKER_LOOKS[number]) {
+    setTransparentBox(false); setBgImageUrl(''); setBgPatternId(id);
+    setAccentColor(a); setSecondaryColor(b); setBorderColor(c); setGlowColor(c);
+    setBorderWidth(1.5); setBorderKind('solid'); setGlowSize(0);
+    setSurfaceId(getBgPatternById(id)?.tone==='light'?'pastel-cream':'dark-glass');
+    setHeadingFontId(h); setBodyFontId(font); setSplitFontMode(h!==font);
+
+  }
+  function shuffleLook() {
+    const shells=VERIFIED_BOX_SHELLS.filter(x=>x.id!==shellId);
+    const looks=STICKER_LOOKS.filter(x=>x[1]!==bgPatternId);
+    const next = shells[Math.floor(Math.random()*shells.length)];
+    setShellId(next.id);
+    if (boxTitle === shell.defaultTitle) setBoxTitle(next.defaultTitle);
+    if (cornerEmoji === shell.defaultCorner) setCornerEmoji(next.defaultCorner);
+    applyLook(looks[Math.floor(Math.random()*looks.length)]);
+  }
 
   const activeStickers = useMemo(() => stickers.filter((s) => s.enabled), [stickers]);
 
@@ -304,19 +383,15 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     }
   };
 
-  const autoPrefix =
+  const stylePrefix =
     shell.id === 'card'
       ? `${surface.code}${borderObj.code}`
       : `${shell.code}${borderObj.code}`;
-  const cleanCustomPrefix = customPrefix.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 6);
-  const stylePrefix =
-    cleanCustomPrefix.length >= 2 && /^[a-z]/.test(cleanCustomPrefix)
-      ? cleanCustomPrefix
-      : autoPrefix;
 
   const selectBoxShell = (nextId: VerifiedBoxShellId) => {
     const meta = getVerifiedBoxShell(nextId);
     setShellId(nextId);
+    setCollapsible(meta.hasCollapsible);
     setBoxTitle(meta.defaultTitle);
     setCornerEmoji(meta.defaultCorner);
     setAccentColor(meta.defaultAccent);
@@ -328,7 +403,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       diary: { h: 'mali', b: 'mali', split: false },
       'ios-glass': { h: 'anuphan', b: 'anuphan', split: false },
       ticket: { h: 'cinzel', b: 'ibm-plex-sans-thai', split: true },
-      ribbon: { h: 'chakra-petch', b: 'chakra-petch', split: false },
+      matrix: { h: 'chakra-petch', b: 'chakra-petch', split: false },
       card: { h: 'playpen-sans-thai', b: 'playpen-sans-thai', split: false },
     };
     const df = shellDefaultFonts[nextId];
@@ -340,35 +415,8 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     setSurfaceId(meta.defaultSurfaceId);
     setPackNameCustom('');
     setPackIntroCustom('');
-    setCollapsibleBox(nextId === 'ios-glass');
-    setActivePresetId('');
     setShellPickerOpen(false);
     onNotify(`${meta.icon} เปลี่ยนเป็นทรง "${meta.name}" แล้ว!`, 'ok');
-  };
-
-  const applyThemePreset = (preset: StickerThemePreset) => {
-    const meta = getVerifiedBoxShell(preset.shellId);
-    setShellId(preset.shellId);
-    setBoxTitle(meta.defaultTitle);
-    setCornerEmoji(meta.defaultCorner);
-    setBgPatternId(preset.bgPatternId);
-    setTransparentBox(preset.transparentBox);
-    setBgImageUrl('');
-    setAccentColor(preset.accentColor);
-    setSecondaryColor(preset.secondaryColor);
-    setBorderKind(preset.borderKind);
-    setBorderWidth(preset.borderWidth);
-    setBorderColor(preset.borderColor);
-    setGlowSize(preset.glowSize);
-    setGlowColor(preset.glowColor);
-    setBorderRadius(preset.borderRadius);
-    setHeadingFontId(preset.headingFontId);
-    setBodyFontId(preset.bodyFontId);
-    setSplitFontMode(preset.splitFontMode);
-    setCollapsibleBox(preset.collapsibleBox || preset.shellId === 'ios-glass');
-    setActivePresetId(preset.id);
-    if (preset.transparentBox) setPreviewBackdrop('wallpaper');
-    onNotify(`${preset.icon} ใช้ธีมสำเร็จรูป "${preset.name}" แล้ว!`, 'ok');
   };
 
   const toggleSticker = (id: StickerPartId) => {
@@ -377,7 +425,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       return prev.map((s) => {
         if (s.id !== id) return s;
         if (s.enabled && enabledCount <= 1) {
-          onNotify('ต้องเปิดไว้อย่างน้อย 1 สติ๊กเกอร์นะครับ 🎀', 'warn');
+          onNotify('ต้องเปิดไว้อย่างน้อย 1 สติ๊กเกอร์นะครับ 🎀', 'err');
           return s;
         }
         if (s.enabled && expandedStickerId === id) {
@@ -437,6 +485,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     const bundle = generateVerifiedShellBundle({
       shell,
       prefix: stylePrefix,
+      density, collapsible, room,
       boxTitle,
       cornerEmoji,
       activeStickers,
@@ -458,8 +507,6 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       fontPair,
       headingFontId,
       bodyFontId: splitFontMode ? bodyFontId : headingFontId,
-      collapsibleBox: shell.id === 'ios-glass' ? true : collapsibleBox,
-      previewBackdrop,
       enableFooterGuardRegex,
     });
 
@@ -506,7 +553,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     };
   }, [
     shell,
-    stylePrefix,
+    stylePrefix, density, collapsible, room,
     boxTitle,
     cornerEmoji,
     activeStickers,
@@ -529,8 +576,6 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     headingFontId,
     bodyFontId,
     splitFontMode,
-    collapsibleBox,
-    previewBackdrop,
     enableFooterGuardRegex,
     packNameCustom,
     packIntroCustom,
@@ -544,13 +589,14 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     return generateVerifiedShellBundle({
       shell,
       prefix: stylePrefix,
+      density, collapsible, room,
       boxTitle,
       cornerEmoji,
       activeStickers: [target],
       surface,
       accentColor,
       secondaryColor,
-      borderKind,
+      borderKind, borderWidth, borderColor, transparentBox, bgImageUrl, bgOverlayOpacity,
       bgPatternId,
       borderRadius,
       motionKind: 'none',
@@ -566,13 +612,13 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     catalogPreviewId,
     stickers,
     shell,
-    stylePrefix,
+    stylePrefix, density, collapsible, room,
     boxTitle,
     cornerEmoji,
     surface,
     accentColor,
     secondaryColor,
-    borderKind,
+    borderKind, borderWidth, borderColor, transparentBox, bgImageUrl, bgOverlayOpacity,
     bgPatternId,
     borderRadius,
     motionSpeed,
@@ -596,7 +642,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       onNotify(`✓ คัดลอก ${label} แล้ว!`, 'ok');
       setTimeout(() => setCopiedKey((cur) => (cur === key ? null : cur)), 1800);
     } catch {
-      onNotify('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณากดค้างเพื่อคัดลอก', 'warn');
+      onNotify('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณากดค้างเพื่อคัดลอก', 'err');
     }
   };
 
@@ -607,7 +653,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
         <div className="ju-sb-hero-copy">
           <h1 className="cute ju-sb-title">🎀 ตู้สติ๊กเกอร์</h1>
           <p className="muted ju-sb-subtitle">
-            {VERIFIED_BOX_SHELLS.length} ทรง · {stickers.length} สติ๊กเกอร์ · เทสใน Rubii แล้ว
+            {VERIFIED_BOX_SHELLS.length} ทรง · {stickers.length} สติ๊กเกอร์
           </p>
         </div>
         <button type="button" className="btn-glass sm" onClick={onBackHome}>
@@ -618,6 +664,53 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       <div className="ju-sb-grid">
         {/* LEFT COLUMN: 1. SHELL -> SYMBOL/KAOMOJI DRAWER -> 2. STICKERS -> 3. APPEARANCE */}
         <div className="ju-sb-controls">
+          <section className="ju-sb-soft-panel ju-studio">
+            <div className="ju-tools">
+              <h2 className="cute ju-sb-sec-title">แต่งลุคในแตะเดียว</h2>
+              <button type="button" className="jelly sm" onClick={shuffleLook}>🎲 สุ่มลุคเข้าคู่</button>
+            </div>
+            {activeBgPattern && !transparentBox && !bgImageUrl && <small aria-live="polite">ลายที่ใช้ · {activeBgPattern.name}</small>}
+            <details>
+              <summary>เลือกจาก 12 ธีม · แต่งสีและฟอนต์ต่อได้</summary>
+              <div className="ju-looks">
+                {STICKER_LOOKS.map(look=>{
+                  const [name,id,a,b,c]=look;
+                  const pat=getBgPatternById(id)!;
+                  return <button type="button" key={id} onClick={()=>applyLook(look)}
+                    aria-pressed={bgPatternId===id && !bgImageUrl && !transparentBox}>
+                    <span style={{background:pat.background,backgroundSize:pat.backgroundSize,borderColor:c}}>
+                      <i style={{background:a}}/><i style={{background:b}}/><i style={{background:c}}/>
+                    </span>{name}
+                  </button>
+                })}
+              </div>
+            </details>
+            <div className="ju-choices" aria-label="ขนาดกล่อง" role="group">
+              {(['compact','normal','airy'] as const).map((id,i)=><button type="button" key={id}
+                aria-pressed={density===id} onClick={()=>setDensity(id)}>{['กระชับ','ปกติ','โปร่ง'][i]}</button>)}
+            </div>
+            <div className="ju-tools">
+              <label><input type="checkbox" checked={collapsible} onChange={e=>setCollapsible(e.target.checked)}/> พับ/กางกล่องได้</label>
+              <button type="button" className="btn-glass sm" onClick={jumpToPreview}>ดูตัวอย่าง ↓</button>
+            </div>
+            <details>
+              <summary>♡ สูตรของฉัน ({saved.length}) · บันทึกและส่งเพื่อน</summary>
+              <div className="ju-recipes">
+                <input className="field" aria-label="ชื่อสูตร" placeholder="ตั้งชื่อสูตร เช่น ชา · คืนฝนตก" value={recipeName} onChange={e=>setRecipeName(e.target.value)} />
+                <div className="ju-tools">
+                  <button type="button" className="jelly sm" onClick={()=>useRecipe('save')}>เซฟในเครื่อง</button>
+                  <button type="button" className="btn-glass sm" onClick={()=>useRecipe('copy')}>คัดลอกรหัสสูตร</button>
+                </div>
+                <small>เก็บไว้ในเบราว์เซอร์นี้ รหัสรวมข้อความตัวอย่างและลิงก์รูปด้วย เช็กก่อนแชร์นะ</small>
+                <textarea className="field" aria-label="รหัสสูตร" rows={2} placeholder="วางรหัส JU60. จากเพื่อนที่นี่" value={recipeCode} onChange={e=>setRecipeCode(e.target.value)} />
+                <button type="button" className="btn-glass sm" disabled={!recipeCode.trim()} onClick={()=>restore(recipeCode)}>เปิดสูตรจากรหัส</button>
+                {saved.map(({name,code},i)=><div className="ju-tools" key={i}>
+                  <button type="button" className="btn-glass sm" onClick={()=>restore(code)}>เปิด · {name}</button>
+                  <button type="button" className="btn-glass sm" onClick={()=>{if(confirm('ลบสูตร '+name+' จากเครื่องนี้?'))persist(saved.filter((_,j)=>i!==j))}}>ลบ</button>
+                </div>)}
+              </div>
+            </details>
+          </section>
           {/* 1. BOX SHELL (Compact selected card + เปลี่ยนทรง toggle) */}
           <section className="ju-sb-soft-panel">
             <div className="ju-sb-panel-head">
@@ -658,52 +751,6 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                       </div>
                       <b className="ju-sb-shell-name">{sh.name}</b>
                       <small className="ju-sb-shell-vibe">{sh.vibe}</small>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-
-          {/* 1-TAP CURATED THEME PRESETS (12 LOOKS) */}
-          <section className="ju-sb-soft-panel">
-            <button
-              type="button"
-              className="ju-sb-accordion-head"
-              onClick={() => setPresetsOpen((v) => !v)}
-              aria-expanded={presetsOpen}
-            >
-              <div style={{ textAlign: 'left', minWidth: 0 }}>
-                <b className="cute" style={{ fontSize: '14.5px', display: 'block' }}>
-                  ✨ ธีมสำเร็จรูป 1 คลิก ({STICKER_THEME_PRESETS.length} ลุค)
-                </b>
-                <small className="muted">
-                  แตะทีเดียวจับคู่ครบทั้งทรงกล่อง + พื้นหลัง + สี + ฟอนต์ + ขอบ
-                </small>
-              </div>
-              <span className="btn-glass sm">{presetsOpen ? 'ซ่อน ▴' : 'เลือกธีม ▾'}</span>
-            </button>
-
-            {presetsOpen && (
-              <div className="ju-sb-preset-grid">
-                {STICKER_THEME_PRESETS.map((pr) => {
-                  const isAct = activePresetId === pr.id;
-                  return (
-                    <button
-                      key={pr.id}
-                      type="button"
-                      className={`ju-sb-preset-card ${isAct ? 'is-active' : ''}`}
-                      onClick={() => applyThemePreset(pr)}
-                    >
-                      <span
-                        className="ju-sb-preset-swatch"
-                        style={{ background: pr.swatchBg }}
-                      >
-                        <span>{pr.icon}</span>
-                        {isAct && <span className="ju-sb-pattern-check">✓</span>}
-                      </span>
-                      <b className="ju-sb-preset-name">{pr.name}</b>
-                      <small className="ju-sb-preset-vibe">{pr.vibe}</small>
                     </button>
                   );
                 })}
@@ -905,7 +952,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                               ? `[${stylePrefix}_${st.shortKey}:${st.regexHint || 'ค่า'}]`
                               : `${stylePrefix}_${st.shortKey}`}
                           </code>
-                          <span className="ju-sb-batch-pill">✅ {st.verifiedBatch}</span>
+                          <span className="ju-sb-batch-pill">{st.verifiedBatch === 'SP5' ? 'ใหม่ · SP5' : '✅ ' + st.verifiedBatch}</span>
                         </div>
 
                         <div className="ju-sb-sticker-edit-stack">
@@ -972,7 +1019,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
               })}
             </div>
 
-            {/* ADD STICKER DRAWER (Opens categories + full 30-part catalog) */}
+            {/* ADD STICKER DRAWER (Opens categories + full catalog) */}
             {addStickerOpen && (
               <div className="ju-sb-add-drawer">
                 <div className="ju-sb-panel-head" style={{ marginBottom: '8px' }}>
@@ -1037,7 +1084,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                           <div className="ju-sb-mini-preview-box">
                             <iframe
                               srcDoc={catalogPreviewDoc}
-                              sandbox="allow-scripts"
+                              sandbox=""
                               title={`ตัวอย่าง ${st.label}`}
                               style={{
                                 width: '100%',
@@ -1118,6 +1165,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                       type="button"
                       className={`ju-font-pill ${transparentBox ? 'is-active' : ''}`}
                       onClick={() => {
+                        setBgImageUrl('');
                         setTransparentBox((v) => {
                           if (!v) setBgPatternId('');
                           return !v;
@@ -1252,7 +1300,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                       className="field sm"
                       style={{ flex: 1, minWidth: 0 }}
                       value={bgImageUrl}
-                      onChange={(e) => setBgImageUrl(e.target.value)}
+                      onChange={(e) => {setBgImageUrl(e.target.value); if(e.target.value) setTransparentBox(false);}}
                       placeholder="วางลิงก์ https://... (.gif / .png / .jpg / .webp)"
                     />
                     {bgImageUrl && (
@@ -1580,48 +1628,6 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                   )}
                 </div>
 
-                {/* V60: Collapsible toggle for ALL 5 shells */}
-                <label className="ju-sb-check" style={{ paddingTop: '4px' }}>
-                  <input
-                    type="checkbox"
-                    checked={shell.id === 'ios-glass' ? true : collapsibleBox}
-                    disabled={shell.id === 'ios-glass'}
-                    onChange={(e) => setCollapsibleBox(e.target.checked)}
-                  />
-                  <span>
-                    📂 พับ/กางกล่องได้ (แตะหัวกล่องเพื่อพับเก็บ){shell.id === 'ios-glass' ? ' · เปิดอัตโนมัติในทรง iOS' : ''}
-                  </span>
-                </label>
-
-                {/* V60: Custom Namespace Prefix to prevent CSS/Tag collisions with Footer/Dialog/Summary */}
-                <label className="ju-sb-field">
-                  <span>🏷️ รหัส Prefix กันชน (ใช้คู่กับ Footer / Dialog / สรุป 4–8 รอบได้ไม่ตีกัน)</span>
-                  <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-                    <input
-                      className="field sm"
-                      style={{ flex: 1, minWidth: 0 }}
-                      value={customPrefix}
-                      onChange={(e) =>
-                        setCustomPrefix(e.target.value.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 6))
-                      }
-                      placeholder={`อัตโนมัติ (${autoPrefix}) · หรือตั้งเองเช่น cha, ju1`}
-                    />
-                    {customPrefix && (
-                      <button
-                        type="button"
-                        className="btn-glass sm"
-                        onClick={() => setCustomPrefix('')}
-                        title="กลับไปใช้รหัสอัตโนมัติ"
-                      >
-                        ✕
-                      </button>
-                    )}
-                  </div>
-                  <small className="muted" style={{ fontSize: '11px' }}>
-                    ใช้ตัวอักษร a–z + ตัวเลข 2–6 ตัว (ขึ้นต้นด้วย a–z) · รหัสที่ใช้อยู่ตอนนี้: <code>{stylePrefix}</code>
-                  </small>
-                </label>
-
                 <label className="ju-sb-check" style={{ paddingTop: '2px' }}>
                   <input
                     type="checkbox"
@@ -1647,28 +1653,15 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
               </span>
             </div>
 
-            <div className="ju-sb-backdrop-bar" role="group" aria-label="สลับพื้นหลังห้องแชทจำลอง">
-              {([
-                { id: 'auto', label: '✨ อัตโนมัติ' },
-                { id: 'dark', label: '🌙 แชทมืด' },
-                { id: 'light', label: '☀️ แชทสว่าง' },
-                { id: 'wallpaper', label: '🖼️ วอลเปเปอร์' },
-              ] as const).map((bd) => (
-                <button
-                  key={bd.id}
-                  type="button"
-                  className={`ju-font-pill ${previewBackdrop === bd.id ? 'is-active' : ''}`}
-                  onClick={() => setPreviewBackdrop(bd.id)}
-                >
-                  {bd.label}
-                </button>
-              ))}
+            <div className="ju-choices" role="group" aria-label="พื้นหลังห้องจำลอง">
+              {(['dark','light','wallpaper'] as const).map((id,i)=><button type="button" key={id}
+                aria-pressed={room===id} onClick={()=>setRoom(id)}>{['มืด','สว่าง','วอลเปเปอร์'][i]}</button>)}
             </div>
-
+            <small className="muted">พื้นหลังห้องใช้ดูตัวอย่างเท่านั้น</small>
             <div className="ju-sb-iframe-wrap">
               <iframe
                 srcDoc={generated.previewSrcDoc}
-                sandbox="allow-scripts"
+                sandbox=""
                 title="พรีวิวตู้สติ๊กเกอร์ Rubii"
                 className="ju-sb-preview-iframe"
               />

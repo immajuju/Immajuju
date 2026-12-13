@@ -182,7 +182,7 @@ export const BG_PATTERN_THEMES: BgPatternTheme[] = [
     name: 'กำมะหยี่ไวน์แดง',
     category: 'gothic',
     tone: 'dark',
-    background: 'repeating-linear-gradient(90deg,rgba(159,18,57,0.22) 0px,rgba(159,18,57,0.22) 14px,rgba(24,10,18,0.92) 14px,rgba(24,10,18,0.92) 28px)',
+    background: 'repeating-linear-gradient(90deg,rgba(159,18,57,0.22) 0px,rgba(159,18,57,0.22) 14px,rgba(24,10,18,0.92) 14px,rgba(24,10,18,0.92) 28px),#301422',
   },
   {
     id: 'goth-obsidian-grid',

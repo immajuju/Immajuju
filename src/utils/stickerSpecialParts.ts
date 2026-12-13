@@ -10,7 +10,7 @@ export interface SpecialPartResult {
 }
 
 function escapeHtml(t: string): string {
-  return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function splitPipes(raw: string, expected: number, defaults: string[]): string[] {
@@ -62,8 +62,9 @@ export function buildSpecialStickerPart(
       };
     }
 
+    case 'encore':
     case 'bgm': {
-      const html = `<div class="${p}-bgm"><div class="${p}-bgm-ic">${em}</div><div class="${p}-bgm-info"><div class="${p}-bgm-lbl">NOW PLAYING // ${lbl}</div><div class="${p}-bgm-txt">$1</div></div><div class="${p}-bgm-eq">▮▯▮</div></div>`;
+      const html = `<div class="${p}-bgm"><div class="${p}-bgm-ic">${em}</div><div class="${p}-bgm-info"><div class="${p}-bgm-lbl">${s.id === 'encore' ? 'UP NEXT' : 'NOW PLAYING'} // ${lbl}</div><div class="${p}-bgm-txt">$1</div></div><div class="${p}-bgm-eq">▮▯▮</div></div>`;
       return {
         tagDecorator: { id: s.id, tagName: tName, title: `${s.emoji} ${s.label}`, replacement: html },
         cssLines: [
@@ -156,6 +157,7 @@ export function buildSpecialStickerPart(
       };
     }
 
+    case 'pocket':
     case 'inventory': {
       const html = `<div class="${p}-inv"><div class="${p}-inv-lbl">${em} ${lbl}</div><div class="${p}-inv-val">$1</div></div>`;
       return {
@@ -170,6 +172,7 @@ export function buildSpecialStickerPart(
       };
     }
 
+    case 'promise':
     case 'quest': {
       const html = `<div class="${p}-quest"><span class="${p}-q-box">☐</span><div class="${p}-q-col"><div class="${p}-q-lbl">${em} ${lbl}</div><div class="${p}-q-txt">$1</div></div></div>`;
       return {
@@ -183,6 +186,28 @@ export function buildSpecialStickerPart(
         ],
         sampleLine: `<${tName}>${s.sampleValue}</${tName}>`,
         previewHtml: html.replace('$1', escapeHtml(s.sampleValue)),
+      };
+    }
+
+    case 'mask': {
+      const [outward, inward] = splitPipes(s.sampleValue, 2, ['นิ่งเฉย', 'ใจเต้นแรง']);
+      const rep = `<div class="${p}-mask"><div class="${p}-mask-top"><span class="${p}-mask-app">${em} ${lbl}</span></div><div class="${p}-mask-msg">ภายนอก · $1</div><div class="${p}-mask-msg">ในใจ · $2</div></div>`;
+      return {
+        regexRule: {
+          id: s.id,
+          name: `${p}-mask`,
+          purpose: 'ท่าทีและความรู้สึกจริง',
+          expression: `/\\[${p}_mask:([^|\\[\\]<>\\r\\n]+)\\|([^|\\[\\]<>\\r\\n]+)\\]/g`,
+          replacement: rep,
+        },
+        cssLines: [
+          `.${p}-mask{display:flex !important;flex-direction:column !important;gap:3px !important;flex:1 0 100% !important;width:100% !important;padding:9px 11px !important;border-radius:14px !important;background:${isLightBox ? '#f1f5f9' : 'rgba(30,41,59,0.92)'} !important;border:1px solid ${isLightBox ? '#cbd5e1' : 'rgba(148,163,184,0.34)'} !important;box-sizing:border-box !important;}`,
+          `.${p}-mask-top{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:6px !important;width:100% !important;}`,
+          `.${p}-mask-app{font-size:11px !important;font-weight:600 !important;color:${isLightBox ? '#1d4ed8' : '#93c5fd'} !important;-webkit-text-fill-color:${isLightBox ? '#1d4ed8' : '#93c5fd'} !important;}`,
+          `.${p}-mask-msg{font-size:12.5px !important;line-height:1.45 !important;color:${isLightBox ? '#0f172a' : '#f8fafc'} !important;-webkit-text-fill-color:${isLightBox ? '#0f172a' : '#f8fafc'} !important;}`,
+        ],
+        sampleLine: `[${p}_mask:${outward}|${inward}]`,
+        previewHtml: rep.replace('$1', escapeHtml(outward)).replace('$2', escapeHtml(inward)),
       };
     }
 
@@ -249,6 +274,7 @@ export function buildSpecialStickerPart(
       };
     }
 
+    case 'spoiler':
     case 'secretDrawer': {
       const html = `<details class="${p}-sdet"><summary class="${p}-ssum"><span class="${p}-ssum-l">${em} แตะเปิดอ่าน${lbl}</span><span class="${p}-ssum-r">OPEN ▾</span></summary><div class="${p}-sbody">$1</div></details>`;
       return {
@@ -440,11 +466,11 @@ export function buildSpecialStickerPart(
         },
         cssLines: [
           `.${p}-rc{display:flex !important;flex-direction:column !important;gap:5px !important;flex:1 0 100% !important;width:100% !important;padding:9px 11px !important;border-radius:8px !important;background:#faf7f0 !important;border:1px solid #d6cbb8 !important;box-sizing:border-box !important;color:#2b231d !important;-webkit-text-fill-color:#2b231d !important;}`,
-          `.${p}-rc-top{display:flex !important;align-items:center !important;justify-content:space-between !important;width:100% !important;padding-bottom:5px !important;border-bottom:1.5px dotted #b8aa96 !important;}`,
+          `.${p}-rc-top{display:flex !important;align-items:center !important;justify-content:space-between !important;width:100% !important;padding-bottom:5px !important;background:repeating-linear-gradient(90deg,#b8aa96 0px 4px,transparent 4px 8px) bottom / 100% 1.5px no-repeat !important;}`,
           `.${p}-rc-ttl{${headFontRule}font-size:11px !important;font-weight:700 !important;color:#57483c !important;-webkit-text-fill-color:#57483c !important;}`,
           `.${p}-rc-ok{${headFontRule}font-size:10px !important;font-weight:700 !important;padding:1px 6px !important;border-radius:4px !important;background:#dcfce7 !important;color:#166534 !important;-webkit-text-fill-color:#166534 !important;}`,
           `.${p}-rc-item{font-size:12px !important;line-height:1.45 !important;color:#2b231d !important;-webkit-text-fill-color:#2b231d !important;}`,
-          `.${p}-rc-tot{display:flex !important;align-items:center !important;justify-content:space-between !important;width:100% !important;padding-top:5px !important;border-top:1.5px dotted #b8aa96 !important;}`,
+          `.${p}-rc-tot{display:flex !important;align-items:center !important;justify-content:space-between !important;width:100% !important;padding-top:5px !important;background:repeating-linear-gradient(90deg,#b8aa96 0px 4px,transparent 4px 8px) top / 100% 1.5px no-repeat !important;}`,
           `.${p}-rc-tlbl{${headFontRule}font-size:11px !important;font-weight:700 !important;color:#6b5b4e !important;-webkit-text-fill-color:#6b5b4e !important;}`,
           `.${p}-rc-tval{${headFontRule}font-size:13.5px !important;font-weight:700 !important;color:#9f1239 !important;-webkit-text-fill-color:#9f1239 !important;}`,
         ],
