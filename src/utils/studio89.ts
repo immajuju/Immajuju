@@ -8,7 +8,7 @@ import {off86} from './chat86';
 import {off87} from './life87';
 import {start81} from './mind81';
 
-export const tabs89=['✨ เริ่มต้น','🪞 เจ้าของ','♡ ความคิด','💗 เกจ','📱 มือถือ','📷 โซเชียล','◈ บัญชี','💬 แชท','🗝 ชีวิตลับ','🎨 ดีไซน์','📋 พรอมต์'];
+export const tabs89=['✨ เริ่มต้น','🪞 เจ้าของ','♡ ความคิด','💗 เกจ','📱 มือถือ','📷 โซเชียล','◈ บัญชี','💬 แชท','🗝 ชีวิตลับ','🎨 ดีไซน์','📋 พรอมต์','🔍 ตรวจงาน'];
 export const presets89=[
  {name:'ปากแข็งแต่หวง',hint:'พิรุธ · ความหึง · กลุ่มเพื่อน',theme:6,tone:'พูดห้วน กลบเกลื่อนความห่วงด้วยคำประชด',keys:['mask','inner','tell'],meters:[0,1],phone:['search'],chat:[true,false,false]},
  {name:'แอบชอบรุ่นพี่',hint:'ร่างข้อความ · ความหวั่นไหว · สตอรี่',theme:0,tone:'สุภาพ เขินง่าย มักพิมพ์แล้วลบ',keys:['inner','draft','wish'],meters:[2],phone:[],social:[false,true,false,false]},

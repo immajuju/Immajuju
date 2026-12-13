@@ -7409,3 +7409,9 @@ body[data-theme] .ju-master .jm-content .field{min-width:0;width:100%;box-sizing
 }
 @media(min-width:801px){.studio89 aside[data-preview="2"] iframe{height:min(56dvh,calc(100dvh - 320px))}}
 @media(max-height:520px){.studio89>aside.glass{position:static}}
+.assistant90{min-width:0;overflow-wrap:anywhere}
+.assistant90 details{margin:12px 0}
+.assistant90 textarea{resize:vertical}
+.assistant90 .note90{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:10px;margin:6px 0;background:linear-gradient(120deg,#ffeff7,#f0eaff);color:#643455;border-radius:14px}
+.assistant90 .note90 small{color:#803c55}
+.assistant90 p{margin:8px 0}
