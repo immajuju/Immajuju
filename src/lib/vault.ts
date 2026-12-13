@@ -19,7 +19,8 @@ function decode(input:unknown):Entries{
         if(!order.includes(v.slot))throw Error('ไม่พบประเภทชิ้นงาน');
         v.pack=readPack(v.pack);
       }else if(typeof v.name!=='string'||!v.items||!Number.isInteger(v.rounds)||
-        Object.entries(v.items).some(([s,x])=>!order.some(k=>k===s)||typeof x!=='string'))throw Error('อ่านชุดไม่ได้');
+        Object.entries(v.items).some(([s,x])=>!order.some(k=>k===s)||typeof x!=='string')||
+        (v.pieceIds!==undefined&&(!Array.isArray(v.pieceIds)||v.pieceIds.some(x=>typeof x!=='string'))))throw Error('อ่านชุดไม่ได้');
     }
     result[id]=row;
   }

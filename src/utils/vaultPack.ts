@@ -4,7 +4,11 @@ export const slots={status:'🎀 กล่องสถานะ',dialog:'💬 �
 export type Slot=keyof typeof slots;
 export const order=Object.keys(slots) as Slot[];
 export type Piece={slot:Slot;pack:Pack};
-export type Outfit={name:string;items:Partial<Record<Slot,string>>;rounds:number};
+export type Outfit={name:string;items:Partial<Record<Slot,string>>;pieceIds?:string[];rounds:number};
+export function outfitPieceIds(o:Outfit):string[]{
+  if(Array.isArray(o.pieceIds))return o.pieceIds;
+  return order.flatMap(k=>o.items[k]?[o.items[k]!]:[]);
+}
 export const limit=1024*1024;
 function requireValue(ok:unknown,msg:string):asserts ok {if(!ok)throw Error(msg)}
 const badFormat='ต้องเป็นไฟล์ rubii-style-pack v1 ที่มีข้อมูลครบ';
@@ -135,4 +139,77 @@ export function combine(name:string,pieces:Piece[],rounds=4){
     sample:samples.join('\n'),prompt:prompts.join('\n\n')};
   checkRubii(readPack(pack));
   return {pack,changes};
+}
+
+function escapePreviewHtml(s:string):string{
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/**
+ * Renders a RubiiStylePackV1 into a safe, self-contained HTML srcDoc for miniature/full preview.
+ * Zero scripts executed (use with iframe sandbox="").
+ */
+export function renderPackPreviewDoc(pack:Pack, backdrop:'dark'|'light'='dark'):string{
+  let text=(pack.sample||'').trim();
+  if(!text){
+    if(pack.tags.length){
+      text=pack.tags.slice(0,4).map(t=>`<${t.name}>ตัวอย่างข้อความ</${t.name}>`).join('\n');
+    }else{
+      text='“ตัวอย่างบทสนทนาในห้องแชท” *เสียงฝนตกเบาๆ นอกหน้าต่าง*';
+    }
+  }
+
+  // 1. Apply enabled regex rules (non-cleanup first, cleanup last)
+  const orderedRules=[...pack.regex_rules].sort((a,b)=>Number(/-cleanup$/.test(a.name))-Number(/-cleanup$/.test(b.name)));
+  for(const r of orderedRules){
+    if(!r.enabled)continue;
+    const m=r.expression.match(/^\/([\s\S]+)\/([gimsuy]*)$/);
+    if(!m)continue;
+    try{
+      const rx=new RegExp(m[1],m[2]);
+      text=text.replace(rx,r.replacement);
+    }catch{
+      // Skip invalid regex in preview
+    }
+  }
+
+  // 2. Apply tag decorators (up to 4 passes for nested tags like box > sum > item)
+  if(pack.tags.length){
+    for(let pass=0;pass<4;pass++){
+      let changed=false;
+      for(const t of pack.tags){
+        const escName=t.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+        const rx=new RegExp(`<${escName}>([\\s\\S]*?)</${escName}>`,'gi');
+        const next=text.replace(rx,(_,inner)=>t.html.replace('$1',inner));
+        if(next!==text){text=next;changed=true;}
+      }
+      if(!changed)break;
+    }
+  }
+
+  // 3. Auto-open <details> so collapsible boxes show content immediately in preview
+  let rendered=text.replace(/<details\s+class="/gi,'<details open class="');
+  if(!/<[a-z][\s\S]*>/i.test(rendered)){
+    rendered=`<div class="jv-pv-plain">${escapePreviewHtml(rendered)}</div>`;
+  }
+
+  const bg=backdrop==='light'?'#f7f3fa':'#11121d';
+  const fg=backdrop==='light'?'#3b1e54':'#ede7f6';
+
+  return `<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="referrer" content="no-referrer" />
+<style>
+${pack.css}
+</style>
+<style>
+  html,body{margin:0;padding:8px;background:${bg};color:${fg};box-sizing:border-box;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;font-size:12.5px;line-height:1.5;overflow-x:hidden;}
+  .jv-pv-plain{padding:8px 10px;border-radius:12px;background:rgba(139,92,246,0.12);}
+</style>
+</head>
+<body>${rendered}</body>
+</html>`;
 }
