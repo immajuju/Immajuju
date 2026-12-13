@@ -7266,3 +7266,10 @@ body[data-theme] .jd-page .ed-tabs button:not([aria-pressed=true]){color:#572e56
 .jd-page .jp-tools button:disabled{opacity:.45}
 .jd-page .jp-tools button[aria-pressed=true]{background:#633963;color:white}
 .jd-page .jp-tools small{font-size:11px}
+.ju76{border:1px solid #e5cbdf;background:#fff9fd;border-radius:16px;padding:10px;display:grid;grid-template-columns:88px minmax(0,1fr);gap:9px;align-items:center}
+.ju76 small{display:block}.ju76 .jd-pills{grid-column:1/-1}
+.ju76-cover{display:flex;justify-content:center;align-items:center;min-height:58px;border-radius:13px}
+.ju76-cover i{font:700 16px system-ui;background:#fff;border-radius:50%;width:27px;height:27px;text-align:center;box-shadow:0 2px 4px #45274830}
+.jp75 .jd-mode-line select{flex:1}
+.jp75 .jd-mode-line button{flex-shrink:0}
+.jp75 .jd-mode-line:first-child{z-index:6}

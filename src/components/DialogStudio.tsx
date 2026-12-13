@@ -42,8 +42,8 @@ function ChatFrame({doc,side}:{doc:string;side:Speaker}){
  return <iframe ref={ref} title="พรีวิวบทสนทนา" sandbox="allow-same-origin" referrerPolicy="no-referrer" srcDoc={doc} onLoad={follow}/>;
 }
 
-type Props={standalone?:boolean;go:Go;save:(p:RubiiStylePackV1)=>void;notify:(msg:string,kind:'ok'|'err')=>void};
-export function DialogStudio({go,save,notify,standalone}:Props){
+type Props={uid?:string|null;standalone?:boolean;go:Go;save:(p:RubiiStylePackV1)=>void;notify:(msg:string,kind:'ok'|'err')=>void};
+export function DialogStudio({uid,go,save,notify,standalone}:Props){
  const [history,send]=React.useReducer(step,{past:[],now:fresh(),future:[]} as History);
  const {scene,cast,name,custom}=history.now;
  const update=(scene:Project['scene'])=>send({scene});
@@ -132,12 +132,12 @@ export function DialogStudio({go,save,notify,standalone}:Props){
     <select className="jd-channel" aria-label="เลือกประเภทข้อความ" value={mode} onChange={e=>changeMode(e.target.value as Mode)}>
       {modes.map(m=><option key={m} value={m}>{channel[m].sign} {channel[m].title} · {speakers.filter(k=>scene[m][k].enabled).length}/2</option>)}
     </select>
-    {standalone?<small>V75 · immajuju</small>:<button className="btn-glass sm" onClick={()=>go('#/sticker-box')}>← เลือกตู้</button>}
+    {standalone?<small>V76 · immajuju</small>:<button className="btn-glass sm" onClick={()=>go('#/sticker-box')}>← เลือกตู้</button>}
   </div>
   <div className="jp-tools">
     <button className="btn-glass" disabled={!history.past.length} onClick={()=>{send('undo');toggle(false)}}>↶ ย้อน</button>
     <button className="btn-glass" disabled={!history.future.length} onClick={()=>{send('redo');toggle(false)}}>↷ ทำซ้ำ</button>
-    <DialogProjects p={history.now} v={current} locks={locks} lock={lock} apply={apply}
+    <DialogProjects uid={uid} p={history.now} v={current} locks={locks} lock={lock} apply={apply}
      copy={npc?undefined:g=>setPair({...pair,[other]:transfer(pair[other],v,[g])})}
      load={p=>{send(p);pick(0);selectMode('talk');choose('character');show(p.cast.on?5:6);setSyncs({});pin('');toggle(false);notify('เปิดโปรเจกต์แล้ว','ok')}}
      pin={()=>{pin(doc);toggle(false);notify('เก็บภาพก่อนแต่งแล้ว','ok')}}/>
