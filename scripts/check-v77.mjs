@@ -1,7 +1,7 @@
 import {build} from 'esbuild';
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
-const modules=['utils/social84','utils/phone83','utils/emotion82','utils/dialogText','utils/mind81','data/fonts','utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
+const modules=['utils/money85','utils/social84','utils/phone83','utils/emotion82','utils/dialogText','utils/mind81','data/fonts','utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
 const b=await build({stdin:{contents:modules.map(m=>"export * from './src/"+m+"'").join(';'),resolveDir:process.cwd()},platform:'node',format:'esm',bundle:true,write:false});
 const a=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
 const parts=a.INITIAL_VERIFIED_STICKERS;
@@ -166,3 +166,27 @@ for(const patch of [{handle:'<b>'},{photos:['http://a',...photos84]},{labels:['s
  assert.throws(()=>a.mind(set84,a.empty82,a.off83,{...a.full84,...patch}));
 if(process.argv.includes('--v84'))writeFileSync('../immajuju-v84-sample.json',JSON.stringify(sample84,null,2));
 console.log('PASS V84 120 social combinations, image privacy, validation, merged prefixes');
+const set85={...set83,title:'กระเป๋าของฉัน',prefix:'juba'};
+const w85={...a.off85,enabled:true,rows:a.demo85};
+assert.equal(a.ledger85(w85).balance,'449,970.00');
+assert.equal(a.ledger85({...w85,opening:'0.10',rows:[{...a.demo85[0],amount:'0.20'}]}).balance,'0.30');
+for(const opening of ['-1','1,00','4.555','1e4','','9999999999999'])assert.throws(()=>a.cents85(opening));
+assert.throws(()=>a.ledger85({...w85,opening:'0'}));
+for(const title of ['<b>','a|b','script',''])assert.throws(()=>a.ledger85({...w85,rows:[{...a.demo85[0],title}]}));
+for(let n=0;n<=3;n++)for(let mask=0;mask<(1<<n);mask++)for(let palette=0;palette<4;palette++)for(const fold of [false,true]){
+ const rows=a.demo85.slice(0,n).map((r,i)=>({...r,kind:mask&(1<<i)?'in':'out'}));
+ const {pack,html}=a.mind({...set85,palette,fold},a.empty82,a.off83,a.off84,{...w85,rows});
+ assert.equal(html.split('juba-cashline').length-1,3);
+ assert.equal(html.split('ยังไม่มีรายการ').length-1,3-n);
+ assert(!html.includes('[juba_')&&!html.includes('<juba_')&&!html.includes('$1'));
+ assert(pack.prompt.includes(pack.sample));a.checkRubii(pack);
+}
+const sample85=a.mind(set85,a.empty82,a.off83,a.off84,w85).pack;
+assert(sample85.sample.indexOf('05:10')<sample85.sample.indexOf('00:15'));
+const mix85=a.mind(a.start81,b82,a.full83,a.full84,w85);
+assert(!mix85.html.includes('[jumi_'));
+const combo85=a.combine('บัญชี',[sample85,sample85].map(pack=>({slot:'footer',pack})),4,opts79);
+assert(!apply82(combo85.pack,combo85.pack.sample).includes('[juba'));
+assert(combo85.pack.prompt.includes('juba2_txout'));
+if(process.argv.includes('--v85'))writeFileSync('../immajuju-v85-sample.json',JSON.stringify(sample85,null,2));
+console.log('PASS V85 120 layouts, cents, history, limits, merged prefixes');

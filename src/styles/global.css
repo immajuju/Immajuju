@@ -7337,3 +7337,10 @@ body[data-theme] .ju-master .jm-content .field{min-width:0;width:100%;box-sizing
 .social84-photo label{flex:1;min-width:0}
 .social84 .m81-list{justify-content:flex-start}
 .mind81 .focus84{width:100%;min-width:0;box-sizing:border-box;font-size:16px;padding:5px 12px;margin-top:4px;color:#633653;background:#fffafd;border-radius:14px}
+.money85,.money85 fieldset{min-width:0;overflow-wrap:anywhere}
+.money85 fieldset{margin:12px 0;padding:10px;border-radius:16px;border:1px solid #bf558b52}
+.money85 output{display:block;padding:14px;border-radius:16px;background:linear-gradient(120deg,#fff2fa,#efe6ff);color:#653658;font-weight:700;font-variant-numeric:tabular-nums}
+.money85 input[type=time]{appearance:none;min-height:44px}
+@media(max-width:800px) and (min-height:521px){
+ .mind81 .m81-edit :is(button,input,summary,select,textarea){scroll-margin-top:clamp(300px,55dvh,470px);scroll-margin-bottom:80px}
+}
