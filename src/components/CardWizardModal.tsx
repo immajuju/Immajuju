@@ -1,3 +1,5 @@
+import { createPortal } from 'react-dom';
+import { EditDesk, LiveFrame } from './EditDesk';
 import React, { useMemo, useRef, useState } from 'react';
 import { type CodeVariable } from '../data/seedData';
 import {
@@ -16,6 +18,9 @@ import {
 } from '../utils/rawInfoParser';
 
 export interface CardWizardModalProps {
+  previewDoc:string;
+  light:boolean;
+  onTheme:()=>void;
   codeTitle: string;
   prepSummary: CardPrepSummary;
   isBlueprint: boolean;
@@ -37,6 +42,7 @@ export interface CardWizardModalProps {
 }
 
 export const CardWizardModal: React.FC<CardWizardModalProps> = ({
+  previewDoc,light,onTheme,
   codeTitle,
   prepSummary,
   isBlueprint,
@@ -189,67 +195,25 @@ export const CardWizardModal: React.FC<CardWizardModalProps> = ({
     }
   };
 
-  return (
-    <div className="ju-modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
-      <div className="ju-modal-card paper lace" onClick={(e) => e.stopPropagation()}>
-        <div className="ju-modal-head">
-          <div>
-            <h3 className="cute" style={{ margin: 0, fontSize: '18px', color: '#3b1954' }}>
-              🪄 ผู้ช่วยกรอกข้อมูลทีละขั้น · {codeTitle}
-            </h3>
-            <p className="muted small" style={{ margin: '2px 0 0' }}>
-              ต้องใช้รูป {prepSummary.imageCount} ใบ · ข้อมูลตัวละคร {prepSummary.textCount} ช่อง (สร้างและแยกข้อมูลจบในเว็บได้เลย)
-            </p>
-          </div>
-          <button type="button" className="btn-glass sm" onClick={onClose} aria-label="ปิดหน้าต่าง">
-            ✕ ปิด
-          </button>
-        </div>
-
-        {/* Step Indicator Pills */}
-        <div className="ju-wizard-steps" role="tablist">
-          <button
-            type="button"
-            className={`ju-step-tab ${step === 1 ? 'active' : ''}`}
-            onClick={() => setStep(1)}
-          >
-            1. เสกข้อมูล / วางข้อมูลดิบ
-          </button>
-          <button
-            type="button"
-            className={`ju-step-tab ${step === 2 ? 'active' : ''}`}
-            onClick={() => setStep(2)}
-          >
-            2. ตรวจช่องข้อมูล ({textSlots.length})
-          </button>
-          <button
-            type="button"
-            className={`ju-step-tab ${step === 3 ? 'active' : ''}`}
-            onClick={() => setStep(3)}
-          >
-            3. รูปภาพ ({imageSlots.length}) & โทนสี
-          </button>
-        </div>
-
-        {statusBanner && (
-          <div
-            style={{
-              margin: '0 0 10px',
-              padding: '8px 12px',
-              borderRadius: '12px',
-              background: 'linear-gradient(135deg, rgba(244, 184, 212, 0.35), rgba(216, 180, 254, 0.35))',
-              border: '1px solid rgba(192, 132, 252, 0.45)',
-              fontSize: '12.5px',
-              fontWeight: 700,
-              color: '#4a2160',
-            }}
-          >
-            {statusBanner}
-          </div>
-        )}
-
+  const dialog=useRef<HTMLDialogElement>(null);
+  React.useEffect(()=>{
+    const el=dialog.current!;
+    el.showModal();
+    return ()=>el.close();
+  },[]);
+  return createPortal(
+    <dialog className="ed-wizard-modal" ref={dialog} onCancel={onClose} aria-label="ผู้ช่วยกรอกทีละขั้น">
+      <div className="ed-shortcuts">
+        <b>กรอกทีละขั้น · {codeTitle}</b>
+        <button type="button" className="btn-glass sm" onClick={onClose}>ปิด</button>
+      </div>
+      <EditDesk title="ผู้ช่วยกรอก" kind="wizard" tabs={['วางข้อมูล','ข้อความ','รูปและสี']}
+        active={step-1} onTab={i=>setStep((i+1) as 1|2|3)}
+        preview={<LiveFrame doc={previewDoc} title="พรีวิวผู้ช่วยกรอก"/>}
+        bar={<div className="ed-options"><span>ตัวอย่างสด</span><button type="button" onClick={onTheme}>{light?'☾ มืด':'☀ สว่าง'}</button></div>}>
         <div className="ju-modal-body">
-          {step === 1 && (
+          {statusBanner&&<small role="status">{statusBanner}</small>}
+          <small>รูป {prepSummary.imageCount} ใบ · ข้อความ {prepSummary.textCount} ช่อง</small>
             <div style={{ display: 'grid', gap: '12px' }}>
               {/* In-App Character Generator Box (Zero external AI required) */}
               <div
@@ -364,9 +328,9 @@ export const CardWizardModal: React.FC<CardWizardModalProps> = ({
                 </button>
               </div>
             </div>
-          )}
-
-          {step === 2 && (
+        </div>
+        <div className="ju-modal-body">
+          {statusBanner&&<small role="status">{statusBanner}</small>}
             <div style={{ display: 'grid', gap: '10px' }}>
               <div
                 style={{
@@ -446,9 +410,9 @@ export const CardWizardModal: React.FC<CardWizardModalProps> = ({
                 </button>
               </div>
             </div>
-          )}
-
-          {step === 3 && (
+        </div>
+        <div className="ju-modal-body">
+          {statusBanner&&<small role="status">{statusBanner}</small>}
             <div style={{ display: 'grid', gap: '14px' }}>
               {imageSlots.length > 0 && (
                 <div style={{ display: 'grid', gap: '8px' }}>
@@ -535,9 +499,8 @@ export const CardWizardModal: React.FC<CardWizardModalProps> = ({
                 </button>
               </div>
             </div>
-          )}
         </div>
-      </div>
-    </div>
+      </EditDesk>
+    </dialog>,document.body
   );
 };

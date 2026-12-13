@@ -1,3 +1,4 @@
+import {EditDesk,LiveFrame} from './EditDesk';
 import { MakeMine } from './MakeMine';
 import { compileMine, mineProblem, resolveMine, type MineDraft } from '../utils/makeMine';
 import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react';
@@ -1524,6 +1525,9 @@ export default function RubiiHubApp({
   const [blueprintFilterGroup, setBlueprintFilterGroup] = useState<string>('all');
   const [detailBlueprintGroup, setDetailBlueprintGroup] = useState<string>('all');
   const [pvBg, setPvBg] = useState<'dark' | 'light'>('dark');
+  const [detailTool,setDetailTool]=useState(0);
+  const [submitTool,setSubmitTool]=useState(0);
+  useEffect(()=>{setDetailTool(0);setWizardOpen(false)},[hash]);
   const [deviceFrame, setDeviceFrame] = useState<'mobile' | 'ipad' | 'full'>('full');
   const [simUser, setSimUser] = useState<string>('คุณ');
   const [simChar, setSimChar] = useState<string>('Kael Noctis');
@@ -1644,11 +1648,13 @@ export default function RubiiHubApp({
     setSubmitSample('');
     setSubmitVars([]);
     setBlueprintFilterGroup('all');
+    setSubmitTool(0);
     setSubmitFormResetKey((k) => k + 1);
   };
 
   const applyImportedDraft = (item: ImportedCodeDraft) => {
     setEditingCodeSlug(null);
+    setSubmitTool(2);
     setSubmitType(item.type);
     setSubmitTitle(item.title);
     setSubmitSlug(item.slug);
@@ -2059,6 +2065,7 @@ export default function RubiiHubApp({
 
   const startEditingCode = (code: CodeEntry) => {
     setEditingCodeSlug(code.slug);
+    setSubmitTool(2);
     setSubmitType(code.type);
     setSubmitTitle(code.title);
     setSubmitSlug(code.slug);
@@ -3310,6 +3317,14 @@ export default function RubiiHubApp({
     const commitMine = (draft?:MineDraft)=>{
       setMineDrafts(prev=>({...prev,[slug]:draft}));
       setMineOpen('');
+      if(draft){
+        setDetailTool(1);
+        requestAnimationFrame(()=>{
+          const desk=document.querySelector('.ed-detail');
+          desk?.scrollIntoView({block:'start',behavior:'instant'});
+          desk?.querySelector('.ed-sheet:not([hidden])')?.scrollTo(0,0);
+        });
+      }
       stablePreviewDocsRef.current={};
       stablePreviewSeedsRef.current={};
       setIsPreviewPaused(false);
@@ -3837,113 +3852,21 @@ export default function RubiiHubApp({
           </div>
         </section>
 
-        <div className="cv-grid">
-          <section className="glass" style={{ padding: '16px' }}>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '10px',
-                marginBottom: '10px',
-                flexWrap: 'wrap',
-              }}
-            >
-              <h2 className="cute" style={{ margin: 0, fontSize: '18px' }}>
-                👁 ห้องลองชุดแชทจำลอง (กดเล่นได้จริง)
-              </h2>
-              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                <div className="seg" role="group" aria-label="สลับขนาดหน้าจอพรีวิว">
-                  <button
-                    type="button"
-                    aria-pressed={deviceFrame === 'mobile'}
-                    onClick={() => setDeviceFrame('mobile')}
-                  >
-                    📱 มือถือ
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={deviceFrame === 'ipad'}
-                    onClick={() => setDeviceFrame('ipad')}
-                  >
-                    📟 ไอแพด
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={deviceFrame === 'full'}
-                    onClick={() => setDeviceFrame('full')}
-                  >
-                    🖥 เต็มจอ
-                  </button>
-                </div>
-                <div className="seg" role="group" aria-label="พื้นหลังพรีวิว">
-                  <button
-                    type="button"
-                    aria-pressed={pvBg === 'dark'}
-                    onClick={() => setPvBg('dark')}
-                  >
-                    ☾ มืด
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={pvBg === 'light'}
-                    onClick={() => setPvBg('light')}
-                  >
-                    ☀ สว่าง
-                  </button>
-                </div>
-              </div>
+        <EditDesk title="ห้องลองชุด" kind="detail" key={"desk-"+slug} tabs={['แก้ทีละจุด','สี ฟอนต์ และคัดลอก']}
+          active={detailTool} onTab={setDetailTool}
+          bar={<div className="ed-options">
+            <select aria-label="ขนาดพรีวิว" value={deviceFrame} onChange={e=>setDeviceFrame(e.target.value as typeof deviceFrame)}>
+              <option value="full">พอดีจอ</option><option value="mobile">มือถือ</option><option value="ipad">iPad</option>
+            </select>
+            <button type="button" onClick={()=>setPvBg(pvBg==='dark'?'light':'dark')}>{pvBg==='dark'?'☀ สว่าง':'☾ มืด'}</button>
+          </div>}
+          preview={<iframe className={'ed-device-'+deviceFrame} ref={detailIframeRef} srcDoc={stableSrcDoc}
+            sandbox="allow-scripts" title={`พรีวิว ${code.title}`}/>}>
+          <section className="glass ed-inspector" style={{padding:'12px'}}>
+            <div className="ed-shortcuts">
+              <button type="button" className="jelly sm" onClick={()=>setMineOpen(slug)}>✨ แต่งเป็นของฉัน</button>
+              <button type="button" className="btn-glass sm" onClick={()=>setWizardOpen(true)}>กรอกทีละขั้น</button>
             </div>
-
-            {/* Simulator {{user}} and {{char}} test bar */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
-                gap: '8px',
-                marginBottom: '10px',
-              }}
-            >
-              <label style={{ fontSize: '12px', color: 'var(--ink2)' }}>
-                ชื่อผู้เล่นจำลอง <code>{'{{user}}'}</code>
-                <input
-                  className="field sm"
-                  style={{ marginTop: '3px', minHeight: '34px', padding: '4px 10px' }}
-                  value={simUser}
-                  onChange={(e) => {
-                    const nextU = e.target.value;
-                    broadcastToPreviewIframes({
-                      type: 'immajuju-apply-text',
-                      seedText: simUser,
-                      oldText: simUser,
-                      newText: nextU,
-                    });
-                    setSimUser(nextU);
-                  }}
-                  placeholder="คุณ"
-                />
-              </label>
-              <label style={{ fontSize: '12px', color: 'var(--ink2)' }}>
-                ชื่อบอทจำลอง <code>{'{{char}}'}</code>
-                <input
-                  className="field sm"
-                  style={{ marginTop: '3px', minHeight: '34px', padding: '4px 10px' }}
-                  value={simChar}
-                  onChange={(e) => {
-                    const nextC = e.target.value;
-                    broadcastToPreviewIframes({
-                      type: 'immajuju-apply-text',
-                      seedText: simChar,
-                      oldText: simChar,
-                      newText: nextC,
-                    });
-                    setSimChar(nextC);
-                  }}
-                  placeholder="Kael Noctis"
-                />
-              </label>
-            </div>
-
             {/* Live Preview Playback & Point-by-Point Inspector Bar (ย้อนหลัง · หยุด · เล่นต่อ · เริ่มใหม่ + แก้ทีละจุดโดยแอนิเมชันไม่เริ่มใหม่) */}
             <div className="ju-live-transport-box">
               <div className="ju-live-transport-top">
@@ -4097,29 +4020,69 @@ export default function RubiiHubApp({
               )}
             </div>
 
-            <div className="device-stage">
-              <div className={`device-bezel ${deviceFrame}`}>
-                <div className="device-notch" aria-hidden="true">
-                  <span>Rubii AI · {deviceFrame === 'mobile' ? '390px' : deviceFrame === 'ipad' ? '768px iPad' : 'Full'}</span>
-                  <span className="device-pill" />
-                  <span>100% ✦</span>
-                </div>
-                <div className={`pv-frame ${code.type === 'card' ? 'is-card' : ''}`} style={{ borderRadius: 0, border: 0 }}>
-                  <iframe
-                    ref={detailIframeRef}
-                    srcDoc={stableSrcDoc}
-                    sandbox="allow-scripts"
-                    title={`พรีวิว ${code.title}`}
-                  />
-                </div>
-              </div>
+            {/* Simulator {{user}} and {{char}} test bar */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
+                gap: '8px',
+                marginBottom: '10px',
+              }}
+            >
+              <label style={{ fontSize: '12px', color: 'var(--ink2)' }}>
+                ชื่อผู้เล่นจำลอง <code>{'{{user}}'}</code>
+                <input
+                  className="field sm"
+                  style={{ marginTop: '3px', minHeight: '34px', padding: '4px 10px' }}
+                  value={simUser}
+                  onChange={(e) => {
+                    const nextU = e.target.value;
+                    broadcastToPreviewIframes({
+                      type: 'immajuju-apply-text',
+                      seedText: simUser,
+                      oldText: simUser,
+                      newText: nextU,
+                    });
+                    setSimUser(nextU);
+                  }}
+                  placeholder="คุณ"
+                />
+              </label>
+              <label style={{ fontSize: '12px', color: 'var(--ink2)' }}>
+                ชื่อบอทจำลอง <code>{'{{char}}'}</code>
+                <input
+                  className="field sm"
+                  style={{ marginTop: '3px', minHeight: '34px', padding: '4px 10px' }}
+                  value={simChar}
+                  onChange={(e) => {
+                    const nextC = e.target.value;
+                    broadcastToPreviewIframes({
+                      type: 'immajuju-apply-text',
+                      seedText: simChar,
+                      oldText: simChar,
+                      newText: nextC,
+                    });
+                    setSimChar(nextC);
+                  }}
+                  placeholder="Kael Noctis"
+                />
+              </label>
             </div>
-          </section>
 
+          </section>
           {(() => {
             const prepSummary = buildCardPrepSummary(isBlueprint, code.vars || [], smartScan);
 
+            const revealPoint=()=>{
+              setDetailTool(0);
+              requestAnimationFrame(()=>{
+                const row=document.querySelector('.ed-detail .ju-point-inspector-row');
+                const sheet=row?.closest('.ed-sheet');
+                if(sheet&&row)sheet.scrollTop+=row.getBoundingClientRect().top-sheet.getBoundingClientRect().top-8;
+              });
+            };
             inlineHandlerRef.current = (ev: MessageEvent) => {
+              if(ev.source!==detailIframeRef.current?.contentWindow)return;
               const d = ev.data;
               if (!d || typeof d !== 'object') return;
               if (d.type === 'immajuju-playback-state') {
@@ -4130,6 +4093,7 @@ export default function RubiiHubApp({
               } else if (d.type === 'immajuju-focus-point' && d.kind === 'text') {
                 setIsPreviewPaused(true);
                 setInlineEditMode(true);
+                revealPoint();
                 const seedVal = String(d.seedVal || '').trim();
                 const currentVal = String(d.currentVal || '').trim();
                 const foundIdx = allEditablePoints.findIndex(
@@ -4185,6 +4149,7 @@ export default function RubiiHubApp({
               } else if (d.type === 'immajuju-inline-pick-image' && d.oldUrl) {
                 setIsPreviewPaused(true);
                 setInlineEditMode(true);
+                revealPoint();
                 const seedUrl = String(d.seedUrl || d.oldUrl);
                 const oldUrl = String(d.oldUrl);
                 const foundImgIdx = allEditablePoints.findIndex(
@@ -4199,7 +4164,7 @@ export default function RubiiHubApp({
                   setActivePointIdx(foundImgIdx);
                 }
                 setInlineImageEdit({ oldUrl, draftUrl: '' });
-                addToast('🖼 เลือกรูปจุดนี้แล้ว — วางลิงก์รูปใหม่ในช่องแก้ทีละจุดด้านบนได้เลย', 'info');
+                addToast('🖼 เลือกรูปจุดนี้แล้ว — วางลิงก์รูปใหม่ในแท็บแก้ทีละจุดได้เลย', 'info');
               }
             };
 
@@ -4275,6 +4240,7 @@ export default function RubiiHubApp({
                       className={`btn-glass sm ${inlineEditMode ? 'ju-dock-active' : ''}`}
                       aria-pressed={inlineEditMode}
                       onClick={() => {
+                        setDetailTool(0);
                         if (!inlineEditMode) {
                           setInlineEditMode(true);
                           setIsPreviewPaused(true);
@@ -4453,6 +4419,8 @@ export default function RubiiHubApp({
 
                 {wizardOpen && (
                   <CardWizardModal
+                    previewDoc={buildPreviewSrcDoc(effectiveCode,vals,pvBg,simUser,simChar,false,false)}
+                    light={pvBg==='light'} onTheme={()=>setPvBg(pvBg==='dark'?'light':'dark')}
                     codeTitle={code.title}
                     prepSummary={prepSummary}
                     isBlueprint={isBlueprint}
@@ -4634,7 +4602,7 @@ export default function RubiiHubApp({
               </>
             );
           })()}
-        </div>
+        </EditDesk>
 
         {/* Ju Tested Guarantee Banner right above the Copy Boxes */}
         <section className="ju-tested-banner glass" aria-label="การันตีเทสในรูบี้แล้วโดยจู">
@@ -4929,7 +4897,7 @@ export default function RubiiHubApp({
       cover: { img: ASSETS.juStar, bg: 'linear-gradient(150deg,#3a1d4a,#7a4a92)' },
       vars: submitVars,
       html: submitType === 'card' ? submitHtmlJs : submitStatusHtml,
-      css: submitType === 'tag_regex' ? submitTagRegexCss : submitGlobalCss,
+      css: submitType === 'tag_regex' ? submitTagRegexCss : submitType==='card'?submitGlobalCss:'',
       prompt: submitType === 'tag_regex' ? submitTagRegexPrompt : submitPrompt,
       tags: submitTags,
       rules: submitRules,
@@ -4952,15 +4920,8 @@ export default function RubiiHubApp({
 
     return (
       <>
-        <div style={{ marginTop: '20px' }}>
-          <div className="ribbon">
-            <span>สร้างโค้ด / ลงผลงานใหม่</span>
-          </div>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap', marginTop: '6px' }}>
-          <p className="lead" style={{ margin: 0 }}>
-            สลับเลือกได้ทั้ง 3 ประเภท · ทุกช่องเริ่มว่างพร้อมเงาตัวอย่าง วางโค้ดทับได้ทันที
-          </p>
+        <div className="ed-submit-title">
+          <b>สร้างโค้ด / ลงผลงานใหม่</b>
           <button
             type="button"
             className="btn-glass sm"
@@ -4972,6 +4933,47 @@ export default function RubiiHubApp({
             🧹 ล้างช่องทั้งหมด
           </button>
         </div>
+
+        <EditDesk title="สร้างโค้ด" kind="submit" tabs={['ประเภท','ข้อมูล','โค้ด','ตัวแปร','เผยแพร่']}
+          active={submitTool} onTab={setSubmitTool}
+          bar={<div className="ed-options">
+            <span>ตัวอย่างสด</span>
+            <button type="button" onClick={()=>setPvBg(pvBg==='dark'?'light':'dark')}>{pvBg==='dark'?'☀ สว่าง':'☾ มืด'}</button>
+          </div>}
+          preview={(submitType==='card'?submitHtmlJs:submitType==='status_single'?submitStatusHtml:submitSample).trim()
+            ?<LiveFrame key={submitType} doc={buildPreviewSrcDoc(previewDraftEntry,previewVarsObj,pvBg,simUser,simChar,false,false)} title="ตัวอย่างโค้ดที่กำลังสร้าง"/>
+            :<div className="ed-empty"><b>{CODE_TYPES[submitType].icon} {CODE_TYPES[submitType].label}</b>
+              <button type="button" onClick={()=>setSubmitTool(2)}>{submitType==='tag_regex'?'ใส่ข้อความทดสอบเพื่อดูผล':'เปิดช่องวางโค้ด'}</button></div>}>
+        <div>
+        {/* Section 1: Pick 3 Code Types */}
+        <section style={{ marginTop: '18px' }}>
+          <h2 className="cute" style={{ fontSize: '19px', margin: '0 0 10px' }}>
+            1. เลือกประเภทโค้ดที่ต้องการสร้าง
+          </h2>
+          <div className="type-pick" role="group" aria-label="เลือกประเภทโค้ด 3 ประเภท">
+            {(Object.keys(CODE_TYPES) as CodeCategoryType[]).map((k) => {
+              const t = CODE_TYPES[k];
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  className="type-card glass"
+                  aria-pressed={submitType === k}
+                  onClick={() => setSubmitType(k)}
+                >
+                  <span style={{ fontSize: '26px' }}>{t.icon}</span>
+                  <b className="cute" style={{ fontSize: '16.5px' }}>
+                    {t.label}
+                  </b>
+                  <small>{t.sub}</small>
+                  <span className="tc-fit" style={{ fontSize: '12.5px' }}>
+                    {t.fit}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
         {/* Quick Auto-Import from HTML Helper File (Rubii_Header_Studio.html or any HTML) */}
         <section className="paper lace" style={{ marginTop: '14px' }}>
@@ -5136,36 +5138,7 @@ export default function RubiiHubApp({
           )}
         </section>
 
-        {/* Section 1: Pick 3 Code Types */}
-        <section style={{ marginTop: '18px' }}>
-          <h2 className="cute" style={{ fontSize: '19px', margin: '0 0 10px' }}>
-            1. เลือกประเภทโค้ดที่ต้องการสร้าง
-          </h2>
-          <div className="type-pick" role="group" aria-label="เลือกประเภทโค้ด 3 ประเภท">
-            {(Object.keys(CODE_TYPES) as CodeCategoryType[]).map((k) => {
-              const t = CODE_TYPES[k];
-              return (
-                <button
-                  key={k}
-                  type="button"
-                  className="type-card glass"
-                  aria-pressed={submitType === k}
-                  onClick={() => setSubmitType(k)}
-                >
-                  <span style={{ fontSize: '26px' }}>{t.icon}</span>
-                  <b className="cute" style={{ fontSize: '16.5px' }}>
-                    {t.label}
-                  </b>
-                  <small>{t.sub}</small>
-                  <span className="tc-fit" style={{ fontSize: '12.5px' }}>
-                    {t.fit}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
+        </div>
         {/* Section 2: Basic Code Metadata & Direct Share Slug */}
         <section className="paper lace" style={{ marginTop: '18px' }}>
           <h2 className="cute" style={{ fontSize: '18px', margin: '0 0 10px' }}>
@@ -5396,7 +5369,7 @@ export default function RubiiHubApp({
           )}
 
           {submitType === 'status_single' && (
-            <div className="split">
+            <div>
               <div className="paper">
                 <h3 className="cute" style={{ fontSize: '17px' }}>
                   🌱 โค้ดสถานะก้อนเดียวสำหรับมือใหม่ (ไม่ต้องตั้ง Regex)
@@ -5417,18 +5390,6 @@ export default function RubiiHubApp({
                   onChange={(e) => setSubmitPrompt(e.target.value)}
                   placeholder={'วางคำสั่งหลังบ้าน (Prompt) ที่นี่...\nตัวอย่าง:\nปิดท้ายทุกข้อความด้วยกล่องสถานะด้านล่าง เติม [ ] ให้ตรงเนื้อเรื่อง ห้ามใส่ ``` ครอบโค้ด'}
                 />
-              </div>
-              <div className="glass" style={{ padding: '16px' }}>
-                <h3 className="cute" style={{ marginTop: 0, fontSize: '17px' }}>
-                  พรีวิวสดสถานะก้อนเดียว
-                </h3>
-                <div className="pv-frame">
-                  <iframe
-                    srcDoc={buildPreviewSrcDoc(previewDraftEntry, previewVarsObj, 'dark')}
-                    sandbox="allow-scripts"
-                    title="พรีวิวสถานะก้อนเดียว"
-                  />
-                </div>
               </div>
             </div>
           )}
@@ -5913,7 +5874,7 @@ export default function RubiiHubApp({
               </div>
 
               {/* 4. คำสั่งหลังบ้านใช้คู่กับระบบแท็กตกแต่งและ Regex + พรีวิวสด */}
-              <div className="split" style={{ marginTop: 0 }}>
+              <div>
                 <div className="paper lace">
                   <div
                     style={{
@@ -5967,48 +5928,10 @@ export default function RubiiHubApp({
                   />
                 </div>
 
-                <div className="glass" style={{ padding: '16px' }}>
-                  <h3 className="cute" style={{ marginTop: 0, fontSize: '17px' }}>
-                    👁 พรีวิวสดผลลัพธ์ (ภาพนี้จะแสดงเป็นพรีวิวจริงบนการ์ดหน้ารวมทันที)
-                  </h3>
-                  <p className="muted small" style={{ marginTop: '-4px', marginBottom: '10px' }}>
-                    แสดงผลรวมจากแท็กตกแต่ง ({submitTags.length} แท็ก) + CSS ส่วนกลาง + Regex (
-                    {submitRules.length} กฎ)
-                  </p>
-                  <div className="pv-frame">
-                    <iframe
-                      srcDoc={buildPreviewSrcDoc(previewDraftEntry, previewVarsObj, 'dark')}
-                      sandbox="allow-scripts"
-                      title="พรีวิว Tag & Regex"
-                    />
-                  </div>
-                </div>
               </div>
             </div>
           )}
-        </section>
-
-        {/* Live Sandbox Preview for Character Card */}
-        {submitType === 'card' && (
-          <section className="glass" style={{ padding: '18px', marginTop: '16px' }}>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '10px',
-                flexWrap: 'wrap',
-                marginBottom: '12px',
-              }}
-            >
-              <div>
-                <h3 className="cute" style={{ margin: 0, fontSize: '18px' }}>
-                  👁 พรีวิวสดการ์ดแนะนำตัวละคร (รวมช่อง 1 HTML+JS คำโปรย + ช่อง 2 CSS ส่วนกลาง)
-                </h3>
-                <p className="muted small" style={{ margin: 0 }}>
-                  ลองกดเลื่อนรูปแกลเลอรี กดปุ่มเปิดแฟ้มความลับ และเช็กปุ่มลิงก์ติดต่อครีเอเตอร์ได้เลย
-                </p>
-              </div>
+          {submitType==='card'&&(
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 <button
                   type="button"
@@ -6035,18 +5958,9 @@ export default function RubiiHubApp({
                   ⧉ คัดลอกช่อง 2 (CSS ส่วนกลาง)
                 </button>
               </div>
-            </div>
-            <div className="pv-frame">
-              <iframe
-                srcDoc={buildPreviewSrcDoc(previewDraftEntry, previewVarsObj, pvBg)}
-                sandbox="allow-scripts"
-                title="พรีวิวการ์ดตัวละครสด"
-                style={{ height: '500px' }}
-              />
-            </div>
-          </section>
-        )}
-
+            
+          )}
+        </section>
         {/* Per-Card Blueprint Studio: Extract fields from pasted code, rename & categorize */}
         <section className="paper lace" style={{ marginTop: '18px' }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
@@ -6065,7 +5979,7 @@ export default function RubiiHubApp({
                 onClick={() => {
                   const extracted = extractBlueprintFromRawCode({
                     html: submitType === 'card' ? submitHtmlJs : submitStatusHtml,
-                    css: submitType === 'tag_regex' ? submitTagRegexCss : submitGlobalCss,
+                    css: submitType === 'tag_regex' ? submitTagRegexCss : submitType==='card'?submitGlobalCss:'',
                     prompt: submitType === 'tag_regex' ? submitTagRegexPrompt : submitPrompt,
                     tags: submitTags,
                     rules: submitRules,
@@ -6269,6 +6183,10 @@ export default function RubiiHubApp({
           </div>
         </section>
 
+        <div className="paper">
+          <h3>{submitTitle||'ยังไม่ได้ตั้งชื่อผลงาน'}</h3>
+          <p>{CODE_TYPES[submitType].label} · {submitVars.length} ตัวแปร</p>
+          <p className="small">ตรวจพรีวิวก่อนเผยแพร่ กลับไปแก้ได้ทุกหมวดด้านบน</p>
         <div
           className="glass"
           style={{
@@ -6287,6 +6205,8 @@ export default function RubiiHubApp({
             🚀 เผยแพร่โค้ด & สร้างลิงก์แชร์เฉพาะโค้ดนี้
           </button>
         </div>
+        </div>
+        </EditDesk>
       </>
     );
   };

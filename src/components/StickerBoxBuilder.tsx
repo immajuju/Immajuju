@@ -1,3 +1,4 @@
+import {EditDesk,StickerFrame} from './EditDesk';
 import { DNA, DesignShelf } from './DesignShelf';
 import { imageLink, type DesignKit } from '../utils/designKit';
 import { STICKER_LOOKS } from '../data/stickerLooks';
@@ -123,7 +124,9 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   const [addStickerOpen, setAddStickerOpen] = useState<boolean>(false);
   const [catalogPreviewId, setCatalogPreviewId] = useState<StickerPartId | null>(null);
   const [expandedStickerId, setExpandedStickerId] = useState<StickerPartId | null>(null);
-  const [appearanceOpen, setAppearanceOpen] = useState<boolean>(false);
+  const [tool,setTool]=useState(0);
+  const [styleTab,setStyleTab]=useState(0);
+  const appearanceOpen=tool===3 && styleTab===2;
   const [installMethod, setInstallMethod] = useState<InstallMethod>('none');
 
   const [boxTitle, setBoxTitle] = useState<string>('🎀 DIARY NOTE · บันทึกความรู้สึก');
@@ -496,13 +499,6 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     });
   };
 
-  const jumpToPreview = () => {
-    const el = document.getElementById('ju-sb-preview-anchor');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
   const generated = useMemo(() => {
     const bundle = generateVerifiedShellBundle({
       shell,
@@ -683,9 +679,13 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
         </button>
       </div>
 
-      <div className="ju-sb-grid">
-        {/* LEFT COLUMN: 1. SHELL -> SYMBOL/KAOMOJI DRAWER -> 2. STICKERS -> 3. APPEARANCE */}
-        <div className="ju-sb-controls">
+      <EditDesk title="ตู้สติ๊กเกอร์" kind="sticker" active={tool} onTab={setTool}
+        tabs={['ลุค','ทรง / ชื่อ','สติ๊กเกอร์','แต่งเพิ่ม','รับโค้ด']}
+        bar={<div className="ed-options" role="group" aria-label="พื้นหลังห้องจำลอง">
+          {(['dark','light','wallpaper'] as const).map((id,i)=><button type="button" key={id}
+            aria-pressed={room===id} onClick={()=>setRoom(id)}>{['มืด','สว่าง','วอลเปเปอร์'][i]}</button>)}
+        </div>}
+        preview={<StickerFrame focusId={tool===2?(addStickerOpen?catalogPreviewId:expandedStickerId):null} key={shellId} doc={generated.previewSrcDoc}/>}>
           <section className="ju-sb-soft-panel ju-studio">
             <div className="ju-tools">
               <h2 className="cute ju-sb-sec-title">แต่งลุคในแตะเดียว</h2>
@@ -713,7 +713,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
             </div>
             <div className="ju-tools">
               <label><input type="checkbox" checked={collapsible} onChange={e=>setCollapsible(e.target.checked)}/> พับ/กางกล่องได้</label>
-              <button type="button" className="btn-glass sm" onClick={jumpToPreview}>ดูตัวอย่าง ↓</button>
+
             </div>
             <details>
               <summary>✦ ดูดสีจากรูป · สูตรกลาง</summary>
@@ -739,6 +739,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
               </div>
             </details>
           </section>
+        <div className="ju-sb-controls">
           {/* 1. BOX SHELL (Compact selected card + เปลี่ยนทรง toggle) */}
           <section className="ju-sb-soft-panel">
             <div className="ju-sb-panel-head">
@@ -786,6 +787,27 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
             )}
           </section>
 
+          <section className="ju-sb-soft-panel ju-sb-form-grid">
+                <label className="ju-sb-field">
+                  <span>ชื่อหัวกล่องสถานะ</span>
+                  <input
+                    className="field sm"
+                    value={boxTitle}
+                    onChange={(e) => setBoxTitle(e.target.value)}
+                  />
+                </label>
+
+                <label className="ju-sb-field">
+                  <span>สติ๊กเกอร์ / รหัสประดับมุมขวา (ใส่อิโมจิ ชื่อ หรือสัญลักษณ์ได้หมด)</span>
+                  <input
+                    className="field sm"
+                    value={cornerEmoji}
+                    onChange={(e) => setCornerEmoji(e.target.value)}
+                    placeholder="เช่น ✿ · NO.0214 · 🎀 · @immajuju (ปล่อยว่างได้)"
+                  />
+                </label>
+
+          </section>
           {/* COLLAPSIBLE SYMBOL & KAOMOJI STUDIO (220+ items, 7 categories, progressive load & combo mode) */}
           <section className="ju-sb-soft-panel ju-sb-symbol-panel">
             <button
@@ -920,9 +942,10 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
             )}
           </section>
 
+        </div>
           {/* 2. ACTIVE STICKERS + ADD STICKER PICKER */}
           <section className="ju-sb-soft-panel">
-            <div className="ju-sb-panel-head">
+            <div className="ju-sb-panel-head ed-parts-head">
               <div>
                 <h2 className="cute ju-sb-sec-title" style={{ margin: 0 }}>
                   เลือกแล้ว {activeStickers.length} จาก {stickers.length}
@@ -930,13 +953,6 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                 <small className="muted">แตะชื่อสติ๊กเกอร์เพื่อแก้ข้อความหรือสลับลำดับ</small>
               </div>
               <div className="ju-sb-head-actions">
-                <button
-                  type="button"
-                  className="btn-glass sm ju-sb-mobile-only"
-                  onClick={jumpToPreview}
-                >
-                  👀 ดูตัวอย่าง
-                </button>
                 <button
                   type="button"
                   className={addStickerOpen ? 'btn-glass sm' : 'jelly sm'}
@@ -949,7 +965,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
             </div>
 
             {/* ACTIVE STICKERS COMPACT LIST */}
-            <div className="ju-sb-active-list">
+            <div className="ju-sb-active-list" hidden={addStickerOpen}>
               {activeStickers.map((st, idx) => {
                 const isExpanded = expandedStickerId === st.id;
                 const isRegexKind = st.kind === 'bar' || st.kind === 'special_regex';
@@ -961,7 +977,14 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                     <button
                       type="button"
                       className="ju-sb-active-trigger"
-                      onClick={() => setExpandedStickerId(isExpanded ? null : st.id)}
+                      onClick={e=>{
+                        const item=e.currentTarget;
+                        setExpandedStickerId(isExpanded ? null : st.id);
+                        if(!isExpanded)requestAnimationFrame(()=>{
+                          const sheet=item.closest('.ed-sheet');
+                          if(sheet)sheet.scrollTop+=item.getBoundingClientRect().top-sheet.getBoundingClientRect().top-(sheet.querySelector('.ed-parts-head')?.clientHeight||0)-12;
+                        });
+                      }}
                       aria-expanded={isExpanded}
                     >
                       <span className="ju-sb-active-main">
@@ -1132,48 +1155,14 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
             )}
           </section>
 
-          {/* 3. APPEARANCE ACCORDION (Colors, Fonts, Radius, Motion) */}
-          <section className="ju-sb-soft-panel">
-            <button
-              type="button"
-              className="ju-sb-accordion-head"
-              onClick={() => setAppearanceOpen((v) => !v)}
-              aria-expanded={appearanceOpen}
-            >
-              <div style={{ textAlign: 'left', minWidth: 0 }}>
-                <b className="cute" style={{ fontSize: '15.5px', display: 'block' }}>
-                  🎨 ปรับหน้าตา (สี · ฟอนต์ · มุม · แอนิเมชัน)
-                </b>
-                <span className="ju-sb-appearance-summary muted">
-                  <span className="ju-sb-dot" style={{ background: accentColor }} />
-                  <span className="ju-sb-dot" style={{ background: secondaryColor }} />
-                  🔤 {splitFontMode && headingFontObj.id !== bodyFontObj.id ? `${headingFontObj.family} + ${bodyFontObj.family}` : headingFontObj.family}{activeBgPattern ? ` · 🎨 ${activeBgPattern.name}` : ''} · มุม {borderRadius}px
-                </span>
-              </div>
-              <span className="btn-glass sm">{appearanceOpen ? 'ซ่อน ▴' : 'ปรับแต่ง ▾'}</span>
-            </button>
-
-            {appearanceOpen && (
-              <div className="ju-sb-form-grid" style={{ marginTop: '12px' }}>
-                <label className="ju-sb-field">
-                  <span>ชื่อหัวกล่องสถานะ</span>
-                  <input
-                    className="field sm"
-                    value={boxTitle}
-                    onChange={(e) => setBoxTitle(e.target.value)}
-                  />
-                </label>
-
-                <label className="ju-sb-field">
-                  <span>สติ๊กเกอร์ / รหัสประดับมุมขวา (ใส่อิโมจิ ชื่อ หรือสัญลักษณ์ได้หมด)</span>
-                  <input
-                    className="field sm"
-                    value={cornerEmoji}
-                    onChange={(e) => setCornerEmoji(e.target.value)}
-                    placeholder="เช่น ✿ · NO.0214 · 🎀 · @immajuju (ปล่อยว่างได้)"
-                  />
-                </label>
-
+        <section className="ju-sb-soft-panel ed-style">
+          <div className="ed-tabs ed-sub" role="group" aria-label="หมวดแต่งเพิ่ม">
+            {['พื้นหลัง','สี / กรอบ','ฟอนต์','ขยับ'].map((label,i)=><button type="button" key={label} aria-pressed={styleTab===i} onClick={e=>{
+              setStyleTab(i);
+              e.currentTarget.closest('.ed-sheet')?.scrollTo(0,0);
+            }}>{label}</button>)}
+          </div>
+          <div className="ju-sb-form-grid" hidden={styleTab!==0}>
                 {/* พื้นหลังกล่อง: ทรงเดิม / กล่องใส / แพทเทิร์น 50 ธีม / GIF-รูปภาพ */}
                 <div className="ju-sb-field">
                   <span>🧊 พื้นหลังกล่อง (ทรงเดิม · กล่องใส · แพทเทิร์น 50 ธีม · ภาพ/GIF)</span>
@@ -1358,6 +1347,8 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                   </label>
                 )}
 
+          </div>
+          <div className="ju-sb-form-grid" hidden={styleTab!==1}>
                 <div className="ju-sb-color-row">
                   <label className="ju-sb-color-pick">
                     <span>🎨 สีหลัก</span>
@@ -1489,6 +1480,8 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                   </div>
                 </div>
 
+          </div>
+          <div className="ju-sb-form-grid" hidden={styleTab!==3}>
                 <div className="ju-sb-field">
                   <span>แอนิเมชันดุ๊กดิ๊ก (ปลอดภัยบน Rubii)</span>
                   <div className="ju-font-pills">
@@ -1519,6 +1512,8 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                   </label>
                 )}
 
+          </div>
+          <div className="ju-sb-form-grid" hidden={styleTab!==2}>
                 <div className="ju-sb-field ju-sb-font-picker">
                   <div className="ju-sb-panel-head" style={{ gap: '6px' }}>
                     <span>🔤 คลังฟอนต์ ({FONTS.length} ฟอนต์ · เทสใน Rubii แล้ว)</span>
@@ -1656,6 +1651,10 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                   )}
                 </div>
 
+          </div>
+        </section>
+        <section className="ju-sb-soft-panel">
+          <small>{shell.icon} {shell.name} · {stylePrefix.toUpperCase()}</small>
                 <label className="ju-sb-check" style={{ paddingTop: '2px' }}>
                   <input
                     type="checkbox"
@@ -1664,37 +1663,6 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                   />
                   <span>🛡️ เพิ่มกฎ Regex กันแท็กหลุด ({stylePrefix}-cleanup)</span>
                 </label>
-              </div>
-            )}
-          </section>
-        </div>
-
-        {/* RIGHT / BOTTOM: LIVE PREVIEW + APPLY TO RUBII */}
-        <div className="ju-sb-preview-col" id="ju-sb-preview-anchor">
-          <section className="ju-sb-soft-panel ju-sb-sticky">
-            <div className="ju-sb-panel-head" style={{ marginBottom: '8px' }}>
-              <h2 className="cute ju-sb-sec-title" style={{ margin: 0 }}>
-                👀 ตัวอย่าง ({shell.icon} {shell.name})
-              </h2>
-              <span className="badge" style={{ fontSize: '11px' }}>
-                รหัส {stylePrefix.toUpperCase()}
-              </span>
-            </div>
-
-            <div className="ju-choices" role="group" aria-label="พื้นหลังห้องจำลอง">
-              {(['dark','light','wallpaper'] as const).map((id,i)=><button type="button" key={id}
-                aria-pressed={room===id} onClick={()=>setRoom(id)}>{['มืด','สว่าง','วอลเปเปอร์'][i]}</button>)}
-            </div>
-            <small className="muted">พื้นหลังห้องใช้ดูตัวอย่างเท่านั้น</small>
-            <div className="ju-sb-iframe-wrap">
-              <iframe
-                srcDoc={generated.previewSrcDoc}
-                sandbox=""
-                title="พรีวิวตู้สติ๊กเกอร์ Rubii"
-                className="ju-sb-preview-iframe"
-              />
-            </div>
-
             {/* APPLY TO RUBII — 2 CLEAN PATHS WITH BEGINNER-FRIENDLY EXPLANATION */}
             <div className="ju-sb-apply-box">
               <div className="ju-sb-apply-label">
@@ -1965,9 +1933,8 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                 </div>
               </div>
             )}
-          </section>
-        </div>
-      </div>
+        </section>
+      </EditDesk>
     </div>
   );
 };

@@ -815,7 +815,7 @@ ${rawSampleBlock}
   const testText = `${rawSampleBlock}\n\n“ยืนนิ่งทำไมตรงนั้นล่ะครับ... เข้ามาใกล้ๆ สิ เดี๋ยวเปียกฝนหมดนะ”`;
 
   // Live Preview rendering using exact same Tag Decorators + Regex expansion!
-  const renderStickerHtml = (s: StickerPartConfig): string => {
+  const renderStickerContent = (s: StickerPartConfig): string => {
     const sp = specialMap.get(s.id);
     if (sp) return sp.previewHtml;
     if (s.kind === 'bar' && barReplacement) {
@@ -830,6 +830,9 @@ ${rawSampleBlock}
     return dec.replacement.replace('$1', escapeHtml(s.sampleValue));
   };
 
+  // Used only inside previewSrcDoc, never in copied replacements.
+  const renderStickerHtml = (s: StickerPartConfig) =>
+    renderStickerContent(s).replace(/^([\s]*<[a-z]+)\b/i, (_, start) => start + ' data-ju-part="' + escapeHtml(s.id) + '"');
   let innerBoxHtml = '';
   if (shell.id === 'ios-glass') {
     const sumItems = summaryItems;
@@ -864,7 +867,7 @@ ${rawSampleBlock}
   }
 
   const singleBodyHtml = activeStickers
-    .map(renderStickerHtml)
+    .map(renderStickerContent)
     .join('')
     .replace('<details class="', '<details open class="');
 
