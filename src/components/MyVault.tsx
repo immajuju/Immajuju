@@ -1,0 +1,116 @@
+import React,{useMemo,useState} from 'react';
+import type {Vault} from '../lib/vault';
+import {slots,order,limit,combine,readPack,checkRubii,type Slot,type Outfit} from '../utils/vaultPack';
+import {downloadRubiiStylePackJson as download} from '../utils/rubiiStylePack';
+
+const blank=():Outfit=>({name:'',items:{},rounds:4});
+export function MyVault({vault,go}:{vault:Vault;go:(s:string)=>void}){
+  const {pieces,outfits,status,save,tick}=vault;
+  const [wardrobe,switchTab]=useState(false);
+  const [slot,setSlot]=useState<Slot>('status');
+  const [search,searchFor]=useState('');
+  const [draft,set]=useState(blank);
+  const [id,select]=useState('');
+  const [notice,say]=useState('');
+  const [loading,busy]=useState(false);
+  const list=Object.entries(pieces);
+  const count=order.filter(k=>draft.items[k]).length;
+  function load(key:string){select(key);set(outfits[key]||blank());say('')}
+  function run(action:()=>void){try{action()}catch(e){say(e instanceof Error?e.message:'กรุณาลองใหม่')}}
+  const result=useMemo(()=>{
+    try{
+      const selection=order.flatMap(k=>{
+        const key=draft.items[k];
+        if(!key)return [];
+        if(!pieces[key]||pieces[key].slot!==k)throw Error('เลือกใหม่ในช่อง '+slots[k]);
+        return [pieces[key]];
+      });
+      return combine(draft.name,selection,draft.rounds);
+    }catch(e){return {error:(e as Error).message}}
+  },[draft,pieces]);
+  async function upload(file:File){
+    busy(true);
+    try{
+      if(!/\.json$/i.test(file.name)||file.size>limit)throw Error('เลือก .json ขนาดไม่เกิน 1 MB');
+      const pack=readPack(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));
+      checkRubii(pack);
+      save({slot,pack});searchFor('');say('เก็บ '+pack.name+' ใน '+slots[slot]+' แล้ว');
+    }catch(e){say(e instanceof SyntaxError?'อ่าน JSON ไม่ได้ ลองตรวจไฟล์อีกครั้ง':(e as Error).message)}
+    finally{busy(false)}
+  }
+  return <section className="jv" aria-label="ตู้ของฉัน">
+    <header className="jv-head glass pearl">
+      <div><small>MY VAULT　✦　IMMAJUJU</small><h1 className="cute">ตู้ของฉัน</h1></div>
+      <button className="btn-glass sm" onClick={()=>go('#/sticker-box')}>🎀 แต่งกล่อง</button>
+      <div className="jv-sync"><span>{status}</span>{status.includes('ล็อกอิน')?<button onClick={()=>go('#/login')}>เข้าสู่ระบบ</button>:<button onClick={tick}>ซิงก์อีกครั้ง</button>}</div>
+    </header>
+    <div className="jv-tabs">
+      {['ชิ้นงาน · '+list.length,'ชุดประจำบอท · '+Object.keys(outfits).length].map((t,i)=>
+        <button key={i} aria-pressed={wardrobe===!!i} onClick={()=>{switchTab(!!i);say('')}}>{t}</button>)}
+    </div>
+    {notice&&<div className="jv-msg" role="status">{notice}<button aria-label="ปิดข้อความ" onClick={()=>say('')}>×</button></div>}
+    {!wardrobe?<section className="jv-shelf">
+      <div className="jv-panel glass">
+        <h2>นำชิ้นงานเข้าตู้</h2>
+        <label>เลือกช่องสำหรับไฟล์นี้
+          <select className="field" value={slot} onChange={e=>setSlot(e.target.value as Slot)}>{order.map(k=><option key={k} value={k}>{slots[k]}</option>)}</select>
+        </label>
+        <label className="jv-file jelly">{loading?'กำลังอ่าน…':'＋ เลือกไฟล์ .json'}
+          <input aria-label="นำเข้า JSON" type="file" accept=".json,application/json" disabled={loading} onChange={e=>{
+            const file=e.target.files?.[0];e.target.value='';if(file)void upload(file);
+          }}/>
+        </label>
+        <small>rubii-style-pack v1 · ไม่เกิน 1 MB ต่อไฟล์</small>
+      </div>
+      <div className="jv-panel glass">
+        <h2>ชิ้นงานของฉัน</h2>
+        {list.length>0&&<input className="field" type="search" aria-label="ค้นหาชิ้นงาน" placeholder="ค้นหาชื่อหรือผู้สร้าง" value={search} onChange={e=>searchFor(e.target.value)}/>}
+        {!list.length&&<p>เริ่มจากตู้สติ๊กเกอร์ เปิดแท็บ “รับโค้ด” แล้วกดเก็บเข้าตู้ หรือเลือกไฟล์ที่มีอยู่ได้เลย</p>}
+        {list.length>0&&!list.some(([,p])=>(p.pack.name+' '+p.pack.by).toLowerCase().includes(search.toLowerCase()))&&<p>ยังไม่เจอชื่อนี้</p>}
+        {list.filter(([,p])=>(p.pack.name+' '+p.pack.by).toLowerCase().includes(search.toLowerCase())).map(([key,p])=>
+          <article key={key} className="jv-item">
+            <small>{slots[p.slot]} · {p.pack.by} · {key.slice(-4)}</small><h3>{p.pack.name}</h3>
+            <details><summary>{p.pack.tags.length} แท็ก · {p.pack.regex_rules.length} Regex</summary><p>{p.pack.intro}</p><p>{p.pack.sample}</p></details>
+            <div className="jv-actions">
+              <button className="btn-glass sm" onClick={()=>run(()=>{const name=window.prompt('ชื่อชิ้นงาน',p.pack.name)?.trim();if(name){const pack={...p.pack,name};checkRubii(pack);save({...p,pack},key)}})}>เปลี่ยนชื่อ</button>
+              <button className="btn-glass sm" onClick={()=>run(()=>{download(combine(p.pack.name,[{...p,slot:'status'}]).pack,p.pack.name)})}>เก็บไฟล์</button>
+              <button className="btn-glass sm" onClick={()=>run(()=>{
+                if(Object.values(outfits).some(o=>o.items[p.slot]===key))throw Error('ชิ้นนี้อยู่ในชุดประจำบอท ถอดออกจากชุดก่อนลบ');
+                if(confirm('ลบ '+p.pack.name+' จากตู้ของฉัน?')){save(null,key);say('ลบชิ้นงานแล้ว')}
+              })}>ลบ</button>
+            </div>
+          </article>)}
+        {list.length>0&&<button className="jelly" onClick={()=>{switchTab(true);say('');window.scrollTo(0,0)}}>เลือกชิ้นให้บอท →</button>}
+      </div>
+    </section>:<section className="jv-panel glass">
+      <div className="jv-actions"><h2>ชุดประจำบอท</h2><button className="btn-glass sm" onClick={()=>load('')}>＋ ชุดใหม่</button></div>
+      {!!Object.keys(outfits).length&&<label>เปิดชุดที่บันทึก
+        <select className="field" value={id} onChange={e=>load(e.target.value)}><option value="">ชุดใหม่</option>
+          {Object.entries(outfits).map(([k,o])=><option value={k} key={k}>{o.name}</option>)}</select></label>}
+      <label>ชื่อชุด<input className="field" maxLength={80} value={draft.name} placeholder="เช่น ชา · เช้าวันฝนตก" onChange={e=>{set({...draft,name:e.target.value});say('')}}/></label>
+      <small>เลือกเท่าที่ใช้ · ใส่แล้ว {count} จาก 4 ช่อง</small>
+      <div className="jv-slots">{order.map(k=>{
+        const options=list.filter(([,p])=>p.slot===k);
+        return <div className="jv-pocket" key={k}>
+          <label>{slots[k]}<select className="field" value={draft.items[k]||''} onChange={e=>{
+            const items={...draft.items};if(e.target.value)items[k]=e.target.value;else delete items[k];set({...draft,items});say('');
+          }}><option value="">เว้นช่องนี้</option>
+          {options.map(([key,p])=><option key={key} value={key}>{p.pack.name} · {key.slice(-4)}</option>)}</select></label>
+          {!options.length&&<button onClick={()=>{setSlot(k);switchTab(false);say('เลือกไฟล์สำหรับ '+slots[k])}}>＋ นำเข้าชิ้นงาน</button>}
+          {k==='summary'&&draft.items.summary&&<label>สรุปทุก<select className="field" value={draft.rounds} onChange={e=>{set({...draft,rounds:+e.target.value});say('')}}>{[4,5,6,7,8].map(x=><option value={x} key={x}>{x} รอบ</option>)}</select></label>}
+        </div>})}</div>
+      {'error' in result?<small>{result.error}</small>:<>
+        <small>{result.changes.length?'ปรับ Prefix ให้แล้ว · '+result.changes.join(' / '):'ตรวจแล้ว ไม่มี Prefix ซ้ำ'}</small>
+        <details><summary>ดู Prompt รวม · {result.pack.tags.length} แท็ก · {result.pack.regex_rules.length} Regex</summary><p>{result.pack.prompt||'ไม่มี Prompt'}</p></details>
+      </>}
+      <div className="jv-actions">
+        <button className="btn-glass" disabled={!count||!draft.name.trim()} onClick={()=>run(()=>{
+          if(Object.entries(outfits).some(([k,o])=>k!==id&&o.name===draft.name.trim()))throw Error('มีชื่อนี้แล้ว ลองตั้งชื่ออื่น');
+          select(save({...draft,name:draft.name.trim()},id||undefined));say('บันทึกชุด '+draft.name+' แล้ว');
+        })}>💾 บันทึกชุด</button>
+        <button className="jelly" disabled={!('pack' in result)} onClick={()=>run(()=>{if('pack' in result)download(result.pack,draft.name)})}>ส่งออก .json</button>
+        {id&&<button onClick={()=>run(()=>{if(confirm('ลบชุดนี้โดยเก็บชิ้นงานไว้?')){save(null,id);load('')}})}>ลบชุด</button>}
+      </div>
+    </section>}
+  </section>
+}

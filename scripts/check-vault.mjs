@@ -1,0 +1,51 @@
+// Run from project root with node scripts/check-vault.mjs
+import assert from 'node:assert/strict';
+import { build } from 'vite';
+const files = ['utils/vaultPack','utils/rubiiStylePack','utils/stickerShellGenerator','utils/fontPairings','data/stickerBoxShells','data/stickerPartsCatalog','data/bgPatternThemes','data/fonts','data/stickerLooks'];
+const result = await build({configFile:false,logLevel:'silent',build:{write:false,minify:false,lib:{entry:'entry',formats:['es']}},plugins:[{
+  name:'sticker-check', resolveId(id){if(id==='entry'||id.endsWith('/entry'))return '\0entry'},
+  load(id){if(id==='\0entry')return files.map(f=>'export * from '+JSON.stringify(process.cwd()+'/src/'+f+'.ts')).join(';')}
+}]});
+const api = await import('data:text/javascript;base64,'+Buffer.from(result[0].output[0].code).toString('base64'));
+const {VERIFIED_BOX_SHELLS:shells, INITIAL_VERIFIED_STICKERS:parts}=api;
+const {combine,readPack,checkRubii,order}=api;
+const fixture={format:'rubii-style-pack',version:1,name:'จู',intro:'',by:'Ju',sample:'<xx_test>1</xx_test>',prompt:'<xx_test>',tags:[{id:'abc',name:'xx_test',target:'both',html:'<span class="xx-test">$1</span>'}],regex_rules:[{id:'xy',name:'xx-test',expression:'/\\[xx_bar:([0-9]+)\\]/g',replacement:'<span class="xx-test">$1</span>',scope:'source',target:'user',enabled:true}],css:'.xx-test{background:url(https://example.com/xx-test.png);color:red}'};
+const all=p=>order.map(slot=>({slot,pack:p}));
+const joined=combine('ชุดจู',all(fixture),7).pack;
+assert(joined.prompt.includes('ทุก 7 รอบ'));
+assert(joined.prompt.includes('xx4_test')&&joined.css.includes('.xx3-test')&&joined.regex_rules[1].expression.includes('xx2_bar'));
+assert(joined.css.split('/xx-test.png').length===5);
+assert(joined.tags.every(t=>t.target==='both'&&t.html.includes('$1')));
+assert.equal(joined.regex_rules[2].target,'user');
+assert.equal(new Set(joined.tags.map(t=>t.id)).size,4);
+assert.deepEqual(readPack(JSON.parse(JSON.stringify(joined))),joined);
+assert.throws(()=>readPack({...fixture,version:2}));
+assert.throws(()=>readPack({...fixture,regex_rules:[{}]}));
+for(const css of ['display:grid','position: absolute','dashed','border:dotted','var(--a)','calc(0)','clip-path','drop-shadow','data:image/svg+xml','<strong>','<script>','<em>','<b>','<summary><div>','@keyframes a{from{width:10%}to{width:10px}}','@keyframes a{0%{}}'])assert.throws(()=>combine('จู',all({...fixture,css})));
+for(const shell of shells){
+ const result=api.generateVerifiedShellBundle({prefix:'zz',shell,boxTitle:'ทดสอบ',cornerEmoji:'✦',activeStickers:parts,
+ surface:{id:'dark-glass',bg:'#151526',cardBg:'#182536',ink:'#ffffff',muted:'#ccccdd'},
+ accentColor:'#993355',secondaryColor:'#447788',borderKind:'dotted',borderRadius:16,motionKind:'pulse',motionSpeed:2,
+ fontPair:api.getFontPairPreset('sweet-coquette'),headingFontId:'mali',enableFooterGuardRegex:true,collapsible:true});
+ const pack=api.buildRubiiStylePackV1({name:'ทดสอบ',intro:'',sample:result.testText,prompt:result.systemPrompt,css:result.globalCss,tags:result.tagDecorators.map(t=>({name:t.tagName,html:t.replacement})),regexRules:result.regexRules});
+ const before=JSON.stringify(pack);
+ const combined=combine('ทดสอบ',all(pack)).pack;
+ assert.equal(before,JSON.stringify(pack));
+ assert.equal(combined.tags.length,pack.tags.length*4);
+ assert.equal(combined.regex_rules.length,pack.regex_rules.length*4);
+ assert(combined.css.includes('.zz4-box br')&&combined.css.includes('@keyframes zz4-pulse')&&combined.prompt.includes('zz4_box')&&combined.sample.includes('zz4_box'));
+ assert(combined.css.lastIndexOf('@import')<combined.css.indexOf('.zz-init'));
+ assert(!/script|display\s*:\s*grid|position\s*:\s*absolute|dashed|dotted|var\(|calc\(|clip-path|drop-shadow|data:image\/svg\+xml|<\/?(?:b|strong|em)\b/i.test(JSON.stringify(combined)));
+}
+console.log('PASS Vault · 4 slots, 5 shells, 35 parts, import, prefix collisions, CSS, rejected inputs');
+const imported={...fixture,css:".xx-test{color:red}@font-face{font-family:'Ju';src:url('https://example.com/a.woff')}@import url('https://example.com/css?wght=400;700');"};
+const merged=combine('Ju',all(imported)).pack;
+assert(merged.css.startsWith('@import'));
+assert(merged.css.indexOf('@font-face')<merged.css.indexOf('.xx-init'));
+assert.equal(merged.css.match(/@import/gi).length,1);
+assert.equal(merged.css.match(/@font-face/gi).length,1);
+assert.equal(merged.css.match(/-init\{/g).length,4);
+assert.throws(()=>combine('Ju',[{slot:'dialog',pack:{...fixture,css:'.xx-box{animation:xx-pulse 2s;box-shadow:none !important;}'}}]));
+assert.throws(()=>combine('Ju',all({...fixture,css:'display:gr/**/id'})));
+assert.throws(()=>combine('Ju',all({...fixture,regex_rules:[{...fixture.regex_rules[0],expression:'/hello/g'}]})));
+console.log('PASS Vault · font ordering, CSS guards and unsafe exports');

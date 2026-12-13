@@ -1,3 +1,6 @@
+import { MyVault } from './MyVault';
+import { useVault } from '../lib/vault';
+import { checkRubii, readPack } from '../utils/vaultPack';
 import {EditDesk,LiveFrame} from './EditDesk';
 import { MakeMine } from './MakeMine';
 import { compileMine, mineProblem, resolveMine, type MineDraft } from '../utils/makeMine';
@@ -1410,6 +1413,7 @@ export default function RubiiHubApp({
   const [theme, setTheme] = useState<'night' | 'day'>('night');
   const [calm, setCalm] = useState<boolean>(false);
   const [authUserId] = useState<string | null>(initialUser?.id ?? null);
+  const vault=useVault(authUserId);
   const [codeIdBySlug, setCodeIdBySlug] = useState<Record<string, string>>({});
   const [role, setRole] = useState<'admin' | 'user' | 'guest'>(() => {
     if (!initialUser) return 'guest';
@@ -2002,6 +2006,7 @@ export default function RubiiHubApp({
   const activeNavKey = useMemo(() => {
     const p0 = routeParts[0];
     if (!p0 || p0 === 'code') return 'lib';
+    if (p0 === 'vault') return 'vault';
     if (p0 === 'sticker-box') return 'sticker-box';
     if (p0 === 'submit') return 'submit';
     if (p0 === 'guide') return 'guide';
@@ -8282,7 +8287,14 @@ export default function RubiiHubApp({
     if (p0 === 'code' && p1) return renderCodeDetailView(p1);
     if (p0 === 'submit') return renderSubmitView();
     if (p0 === 'doctor') return renderCodeDoctorView();
-    if (p0 === 'sticker-box') return <StickerBoxBuilder onBackHome={() => navigateTo('#/')} onNotify={addToast} />;
+    if (p0 === 'vault') return <MyVault vault={vault} go={navigateTo}/>;
+    if (p0 === 'sticker-box') return <StickerBoxBuilder onVault={pack=>{
+      try{
+        checkRubii(readPack(pack));
+        vault.save({slot:'status',pack});
+        addToast('เก็บเข้าตู้ในเครื่องแล้ว · เปิดตู้ของฉันเพื่อเลือกชุด','ok');
+      }catch(e){addToast((e as Error).message,'err')}
+    }} openVault={()=>navigateTo('#/vault')} onBackHome={() => navigateTo('#/')} onNotify={addToast} />;
     if (p0 === 'requests') return renderRequestsView();
     if (p0 === 'u') return renderCreatorProfileView(p1 || currentUser?.id || 'mochi');
     if (p0 === 'ju') return renderDeveloperJuHubView();
@@ -8387,6 +8399,7 @@ export default function RubiiHubApp({
             >
               🎀 ตู้สติ๊กเกอร์
             </a>
+          <a href="#/vault" onClick={e=>navigateTo('#/vault',e)} aria-current={activeNavKey==='vault'?'page':undefined}>👜 ตู้ของฉัน</a>
             <a
               href="#/requests"
               onClick={(e) => navigateTo('#/requests', e)}
@@ -8728,8 +8741,8 @@ export default function RubiiHubApp({
         <span className="basket-count">{basketSlugs.size}</span>
       </button>
 
-      {/* Mobile Bottom Dock (5 Buttons — Featured Center ตู้สติ๊กเกอร์) */}
-      <nav className="dock" aria-label="แถบเมนูด้านล่างบนมือถือ 5 ปุ่ม">
+      {/* Mobile Bottom Dock */}
+      <nav className="dock" aria-label="แถบเมนูด้านล่างบนมือถือ">
         <a
           href="#/"
           onClick={(e) => navigateTo('#/', e)}
@@ -8755,6 +8768,7 @@ export default function RubiiHubApp({
           <span className="ic">🎀</span>
           ตู้สติ๊กเกอร์
         </a>
+          <a href="#/vault" onClick={e=>navigateTo('#/vault',e)} aria-current={activeNavKey==='vault'?'page':undefined}><span className="ic">👜</span>ตู้ของฉัน</a>
         <a
           href="#/requests"
           onClick={(e) => navigateTo('#/requests', e)}

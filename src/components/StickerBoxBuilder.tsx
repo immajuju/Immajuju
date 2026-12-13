@@ -105,12 +105,14 @@ const MOTION_OPTIONS: Array<{ id: MotionKind; label: string }> = [
 ];
 
 export interface StickerBoxBuilderProps {
+  onVault:(pack:ReturnType<typeof buildRubiiStylePackV1>)=>void;
+  openVault:()=>void;
   onBackHome: () => void;
   onNotify: (msg: string, tone?: 'ok' | 'info' | 'err') => void;
 }
 
 export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
-  onBackHome,
+  onBackHome,onVault,openVault,
   onNotify,
 }) => {
   const [shellId, setShellId] = useState<VerifiedBoxShellId>('diary');
@@ -1654,6 +1656,10 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
           </div>
         </section>
         <section className="ju-sb-soft-panel">
+          <div className="jv-actions">
+            <button type="button" className="jelly sm" onClick={()=>onVault(generated.rubiiPack)}>💾 เก็บเข้าตู้ของฉัน</button>
+            <button type="button" className="btn-glass sm" onClick={openVault}>เปิดตู้ →</button>
+          </div>
           <small>{shell.icon} {shell.name} · {stylePrefix.toUpperCase()}</small>
                 <label className="ju-sb-check" style={{ paddingTop: '2px' }}>
                   <input
