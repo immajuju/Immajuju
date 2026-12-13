@@ -1,3 +1,7 @@
+import {CreatorEditor} from './CreatorEditor';
+import {contactUrl} from '../lib/creatorMedia';
+import {vaultPost} from '../utils/vaultPost';
+import type {SharePiece} from './VaultShare';
 import { MyVault } from './MyVault';
 import { useVault } from '../lib/vault';
 import { checkRubii, readPack } from '../utils/vaultPack';
@@ -37,7 +41,6 @@ import {
   buildCombinedCodeBundle,
   buildDirectCodeShareLink,
   type CharacterImageItem,
-  type ContactLinkItem,
   diagnoseAndFixRubiiCode,
   formatPartCommentedGlobalCss,
   formatSingleBoxRegex,
@@ -99,7 +102,6 @@ import {
   togglePinDb,
   toggleReactionDb,
   toggleRequestVoteDb,
-  updateProfileDb,
   updateRequestStatusDb,
 } from '../lib/hub-db';
 
@@ -1266,6 +1268,7 @@ export function buildPreviewSrcDoc(
 
     // 1) Apply Regex rules first
     for (const r of code.rules || []) {
+      if(r.enabled===false)continue;
       const exprStr = r.expression || formatSingleBoxRegex(r.find, r.flags || 'g');
       const parsed = parseSingleBoxRegex(exprStr);
       if (!parsed.valid || !parsed.find) continue;
@@ -1295,7 +1298,7 @@ export function buildPreviewSrcDoc(
   }
 
   let leadingStyle='';
-  if(/\.jm[a-z0-9]+-init\{/.test(bodyContent)){
+  if(code.type==='tag_regex'||/\.jm[a-z0-9]+-init\{/.test(bodyContent)){
     bodyContent=bodyContent.replace(/^<style>[\s\S]*?<\/style>/i,m=>{leadingStyle=m;return ''});
   }
   const headFreeze = leadingStyle+buildInlineEditHeadSnippet(inlineEdit, includeLiveBridge);
@@ -1436,7 +1439,7 @@ export default function RubiiHubApp({
             : `@${(initialProfile?.display_name || 'creator').toLowerCase().replace(/[^a-z0-9ก-๙_]+/g, '')}`),
         role: isAdm ? 'admin' : 'user',
         badge: initialProfile?.badge || (isAdm ? juDef.badge : '🦋 ครีเอเตอร์'),
-        avatar: initialProfile?.avatar_url || (isAdm ? juDef.avatar || '' : ''),
+        avatar: initialProfile?.avatar_url ?? (isAdm ? juDef.avatar || '' : ''),
         emoji: initialProfile?.emoji || '🦋',
         bio: initialProfile?.bio || (isAdm ? juDef.bio : ''),
         accent: initialProfile?.accent || 'pearl',
@@ -1578,13 +1581,6 @@ export default function RubiiHubApp({
 
   // Profile editor state
   const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
-  const [profName, setProfName] = useState<string>('');
-  const [profBio, setProfBio] = useState<string>('');
-  const [profAccent, setProfAccent] = useState<string>('pearl');
-  const [profEmoji, setProfEmoji] = useState<string>('🦋');
-  const [profRules, setProfRules] = useState<string[]>([]);
-  const [profContacts, setProfContacts] = useState<ContactLinkItem[]>([]);
-
   // Submit / Create Code state
   const initialCardGenerated = useMemo(() => {
     const p = parseMasterProfileText(DEFAULT_MASTER_PROFILE_RAW);
@@ -2773,6 +2769,7 @@ export default function RubiiHubApp({
       }
 
       for (const [idx, r] of (code.rules || []).entries()) {
+        if(r.enabled===false)continue;
         const targetLabel = MESSAGE_TARGET_LABELS[r.target || 'char'];
         const scopeLabel = REGEX_SEARCH_SCOPE_LABELS[r.searchIn || 'raw_html'];
         const singleExpr = r.expression || formatSingleBoxRegex(r.find, r.flags || 'g');
@@ -2960,47 +2957,18 @@ export default function RubiiHubApp({
     navigateTo(`#/code/${cleanSlug}`);
   };
 
-  // Start editing creator profile
-  const openProfileEditor = (u: CreatorUser) => {
-    setEditingProfileId(u.id);
-    setProfName(u.name);
-    setProfBio(u.bio);
-    setProfAccent(u.accent);
-    setProfEmoji(u.emoji || '🦋');
-    setProfRules([...u.rules]);
-    setProfContacts([...(u.contacts || [])]);
-  };
-
-  const saveProfileEdits = () => {
-    if (!editingProfileId) return;
-    if (!profName.trim()) {
-      addToast('กรุณาใส่ชื่อเล่นครีเอเตอร์', 'err');
-      return;
-    }
-    setUsers((prev) => ({
-      ...prev,
-      [editingProfileId]: {
-        ...prev[editingProfileId],
-        name: profName.trim(),
-        bio: profBio.trim(),
-        accent: profAccent,
-        emoji: profEmoji,
-        rules: profRules.map((r) => r.trim()).filter(Boolean),
-        contacts: profContacts.filter((c) => c.label.trim() || c.url.trim()),
-      },
-    }));
-    if (authUserId && editingProfileId === authUserId) {
-      void updateProfileDb(authUserId, {
-        display_name: profName.trim(),
-        bio: profBio.trim(),
-        accent: profAccent,
-        emoji: profEmoji,
-        rules: profRules.map((r) => r.trim()).filter(Boolean),
-        contacts: profContacts.filter((c) => c.label.trim() || c.url.trim()),
-      });
-    }
-    setEditingProfileId(null);
-    addToast('✨ บันทึกชื่อเล่น การตกแต่งโปรไฟล์ และกติกาการใช้งานของคุณเรียบร้อย!', 'ok');
+  const shareVaultPiece:SharePiece=async(piece,title,desc)=>{
+    if(!authUserId || currentUser?.id!==authUserId)throw Error('กรุณาเข้าสู่ระบบก่อนโพสต์');
+    const entry=vaultPost(piece,title,desc,authUserId,'vault-'+crypto.randomUUID());
+    entry.cover.img=ASSETS.juStar;
+    const result=await publishCodeDb(entry,authUserId);
+    if(result.error||!result.id)throw Error(result.error||'โพสต์ไม่สำเร็จ กรุณาลองอีกครั้ง');
+    const codeId=result.id;
+    setCodeIdBySlug(prev=>({...prev,[entry.slug]:codeId}));
+    setCodes(prev=>[entry,...prev.filter(c=>c.slug!==entry.slug)]);
+    setJumpHighlightSlug(entry.slug);
+    addToast('เผยแพร่ในคลังโค้ดแล้ว ♡','ok');
+    navigateTo('#/code/'+entry.slug);
   };
 
   /* ========= VIEW RENDERERS ========= */
@@ -6531,7 +6499,8 @@ export default function RubiiHubApp({
   // Allows logged-in creators to post codes, decorate profile, edit nickname, and set their own Terms of Use
   const renderCreatorProfileView = (uid: string) => {
     const u = users[uid] || users.mochi;
-    const isEditingThis = editingProfileId === u.id;
+    const owner=!!authUserId&&u.id===authUserId&&!isHydrating;
+    const isEditingThis = owner&&editingProfileId === u.id;
     const userCodes = codes.filter((c) => c.author === u.id);
     const [a1, a2] = ACCENT_THEMES[u.accent] || ACCENT_THEMES.pearl;
     const totalLikes = userCodes.reduce((sum, c) => sum + c.likes, 0);
@@ -6586,6 +6555,7 @@ export default function RubiiHubApp({
             className="prof-cover"
             style={{ '--a1': a1, '--a2': a2 } as React.CSSProperties}
           >
+            {u.banner?<img className="jc-banner" src={u.banner} alt={'แบนเนอร์ของ '+u.name}/>:<>
             <span className="spark" style={{ left: '10%', top: '20%', fontSize: '18px' }}>
               ✦
             </span>
@@ -6606,6 +6576,7 @@ export default function RubiiHubApp({
                 width: 'clamp(76px, 13vw, 120px)',
               }}
             />
+            </>}
           </div>
 
           <div className="prof-main">
@@ -6622,10 +6593,10 @@ export default function RubiiHubApp({
             {/* Creator Contact Links */}
             {u.contacts && u.contacts.length > 0 && (
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '10px' }}>
-                {u.contacts.map((ct) => (
+                {u.contacts.filter(ct=>ct&&typeof ct.url==='string'&&contactUrl(ct.url)).map((ct) => (
                   <a
                     key={ct.id}
-                    href={ct.url}
+                    href={contactUrl(ct.url)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn-glass sm"
@@ -6640,13 +6611,8 @@ export default function RubiiHubApp({
               className="cta-row"
               style={{ justifyContent: 'flex-start', marginTop: '14px' }}
             >
-              <button
-                type="button"
-                className="jelly sm"
-                onClick={() => openProfileEditor(u)}
-              >
-                ✎ แก้ไขชื่อเล่น / ตกแต่งโปรไฟล์ & กติกาของตัวเอง
-              </button>
+              {owner&&!isEditingThis&&<button type="button" className="jelly sm" onClick={()=>setEditingProfileId(u.id)}>✎ ตกแต่งโปรไฟล์</button>}
+              {owner&&<a className="btn-glass sm" href="#/me">บัญชีของฉัน</a>}
               <a className="btn-glass sm" href="#/submit">
                 ✦ ลงโพสต์โค้ดใหม่
               </a>
@@ -6672,152 +6638,12 @@ export default function RubiiHubApp({
           </div>
         </section>
 
-        {/* Inline Creator Profile & Rules Editor */}
-        {isEditingThis && (
-          <section className="paper lace" style={{ marginTop: '18px' }}>
-            <h2 className="cute" style={{ fontSize: '19px', marginBottom: '6px' }}>
-              ✎ แก้ไขชื่อเล่น ตกแต่งโปรไฟล์ & ตั้งกติกาการใช้งานของ {u.name}
-            </h2>
-            <div className="split" style={{ marginTop: 0 }}>
-              <div>
-                <label className="lbl" htmlFor="editNicknameInput">
-                  ชื่อเล่นครีเอเตอร์ *
-                </label>
-                <input
-                  id="editNicknameInput"
-                  className="field sm"
-                  value={profName}
-                  onChange={(e) => setProfName(e.target.value)}
-                  placeholder="ตั้งชื่อเล่นของคุณ..."
-                />
-              </div>
-              <div>
-                <span className="lbl">สีธีมเฮดเดอร์โปรไฟล์</span>
-                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                  {Object.entries(ACCENT_THEMES).map(([k, [c1, c2]]) => (
-                    <button
-                      key={k}
-                      type="button"
-                      aria-pressed={profAccent === k}
-                      onClick={() => setProfAccent(k)}
-                      style={{
-                        width: '42px',
-                        height: '42px',
-                        borderRadius: '50%',
-                        border: profAccent === k ? '3px solid #4a2160' : '2px solid #fff',
-                        background: `linear-gradient(135deg, ${c1}, ${c2})`,
-                      }}
-                      title={`ธีม ${k}`}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {!u.avatar && (
-              <>
-                <span className="lbl">ไอคอนประจำตัวครีเอเตอร์</span>
-                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                  {['🦋', '🐚', '🕷️', '🌙', '🎀', '🐑', '🍓', '🕯️'].map((emo) => (
-                    <button
-                      key={emo}
-                      type="button"
-                      className="chip"
-                      aria-pressed={profEmoji === emo}
-                      onClick={() => setProfEmoji(emo)}
-                    >
-                      {emo}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-
-            <label className="lbl" htmlFor="editBioInput">
-              คำแนะนำตัว (Bio)
-            </label>
-            <textarea
-              id="editBioInput"
-              className="field sm"
-              rows={2}
-              value={profBio}
-              onChange={(e) => setProfBio(e.target.value)}
-            />
-
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                marginTop: '14px',
-                marginBottom: '6px',
-              }}
-            >
-              <span className="lbl" style={{ margin: 0 }}>
-                📜 กติกาการใช้งานโค้ดของตัวเอง (เพิ่ม/แก้ไขได้อิสระ)
-              </span>
-
-            </div>
-            <div style={{ display: 'grid', gap: '8px' }}>
-              {profRules.map((rule, idx) => (
-                <div
-                  key={idx}
-                  style={{ display: 'grid', gridTemplateColumns: '28px 1fr auto', gap: '8px', alignItems: 'center' }}
-                >
-                  <b>{idx + 1}.</b>
-                  <input
-                    className="field sm"
-                    value={rule}
-                    onChange={(e) => {
-                      const next = [...profRules];
-                      next[idx] = e.target.value;
-                      setProfRules(next);
-                    }}
-                    aria-label={`กติกาข้อที่ ${idx + 1}`}
-                  />
-                  <button
-                    type="button"
-                    className="icon-btn sm"
-                    onClick={() => setProfRules((prev) => prev.filter((_, i) => i !== idx))}
-                    aria-label={`ลบกติกาข้อที่ ${idx + 1}`}
-                  >
-                    ✕
-                  </button>
-                </div>
-              ))}
-            </div>
-            <div style={{ marginTop: '10px' }}>
-              <button
-                type="button"
-                className="btn-glass sm"
-                style={{ width: '100%', justifyContent: 'center' }}
-                onClick={() => setProfRules((prev) => [...prev, ''])}
-              >
-                ＋ เพิ่มข้อกติกา
-              </button>
-            </div>
-
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'flex-end',
-                gap: '10px',
-                marginTop: '16px',
-              }}
-            >
-              <button
-                type="button"
-                className="btn-glass sm"
-                onClick={() => setEditingProfileId(null)}
-              >
-                ยกเลิก
-              </button>
-              <button type="button" className="jelly sm" onClick={saveProfileEdits}>
-                ✓ บันทึกชื่อเล่น & กติกาโปรไฟล์
-              </button>
-            </div>
-          </section>
-        )}
+        {isEditingThis&&<CreatorEditor key={u.id} user={u} cancel={()=>setEditingProfileId(null)} done={next=>{
+          setUsers(prev=>({...prev,[next.id]:next,...(next.role==='admin'?{ju:{...next,id:'ju'}}:{})}));
+          setEditingProfileId(null);
+          addToast('บันทึกโปรไฟล์แล้ว ♡','ok');
+          window.scrollTo(0,0);
+        }}/>}
 
         {/* Creator's Custom Terms of Use Card */}
         <section className="paper lace" style={{ marginTop: '18px' }}>
@@ -6833,13 +6659,7 @@ export default function RubiiHubApp({
             <h2 className="cute" style={{ fontSize: '19px', margin: 0 }}>
               📜 กติกาการใช้งานโค้ดของ {u.name}
             </h2>
-            <button
-              type="button"
-              className="btn-glass sm"
-              onClick={() => openProfileEditor(u)}
-            >
-              ✎ แก้ไขกติกา
-            </button>
+            {owner&&!isEditingThis&&<button type="button" className="jelly sm" onClick={()=>setEditingProfileId(u.id)}>✎ แก้ไขกติกา</button>}
           </div>
           {u.rules.length > 0 ? (
             <ol style={{ margin: '10px 0 0', paddingLeft: '22px', lineHeight: 1.8 }}>
@@ -8287,7 +8107,7 @@ export default function RubiiHubApp({
     if (p0 === 'code' && p1) return renderCodeDetailView(p1);
     if (p0 === 'submit') return renderSubmitView();
     if (p0 === 'doctor') return renderCodeDoctorView();
-    if (p0 === 'vault') return <MyVault vault={vault} go={navigateTo}/>;
+    if (p0 === 'vault') return <MyVault share={authUserId?shareVaultPiece:undefined} vault={vault} go={navigateTo}/>;
     if (p0 === 'sticker-box') return <StickerBoxBuilder onVault={pack=>{
       try{
         checkRubii(readPack(pack));
@@ -8462,8 +8282,8 @@ export default function RubiiHubApp({
               {unreadNotifCount > 0 && <span className="dot">{unreadNotifCount}</span>}
             </button>
 
-            {currentUser && <a className="ju-mobile-profile tap" href="#/me" aria-label="โปรไฟล์"
-              aria-current={activeNavKey==='me'?'page':undefined} onClick={e=>navigateTo('#/me',e)}>
+            {currentUser && <a className="ju-mobile-profile tap" href={"#/u/"+currentUser.id} aria-label="โปรไฟล์"
+              aria-current={activeNavKey==='me'?'page':undefined} onClick={e=>navigateTo('#/u/'+currentUser.id,e)}>
               {renderAvatar(currentUser,32)}
             </a>}
             {currentUser ? (

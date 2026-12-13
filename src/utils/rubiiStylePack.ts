@@ -154,7 +154,7 @@ export function buildRubiiStylePackFromCodeEntry(
     find: r.find,
     flags: r.flags || 'g',
     replacement: r.replace,
-    enabled: true,
+    enabled: r.enabled !== false,
     scope: r.searchIn || 'source',
     target: r.target || r.applyTo || 'character',
   }));

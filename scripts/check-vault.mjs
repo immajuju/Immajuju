@@ -1,7 +1,7 @@
 // Run from project root with node scripts/check-vault.mjs
 import assert from 'node:assert/strict';
 import { build } from 'vite';
-const files = ['utils/vaultPack','utils/rubiiStylePack','utils/stickerShellGenerator','utils/fontPairings','data/stickerBoxShells','data/stickerPartsCatalog','data/bgPatternThemes','data/fonts','data/stickerLooks'];
+const files = ['utils/vaultPost','utils/vaultPack','utils/rubiiStylePack','utils/stickerShellGenerator','utils/fontPairings','data/stickerBoxShells','data/stickerPartsCatalog','data/bgPatternThemes','data/fonts','data/stickerLooks'];
 const result = await build({configFile:false,logLevel:'silent',build:{write:false,minify:false,lib:{entry:'entry',formats:['es']}},plugins:[{
   name:'sticker-check', resolveId(id){if(id==='entry'||id.endsWith('/entry'))return '\0entry'},
   load(id){if(id==='\0entry')return files.map(f=>'export * from '+JSON.stringify(process.cwd()+'/src/'+f+'.ts')).join(';')}
@@ -58,3 +58,18 @@ for(const slot of order){
   checkRubii(readPack(JSON.parse(JSON.stringify(many))));
 }
 console.log('PASS 6 pieces per category');
+
+const sharePiece={slot:'dialog',pack:{...fixture,regex_rules:[{...fixture.regex_rules[0],scope:'display',enabled:false}]}};
+assert.throws(()=>api.vaultPost(sharePiece,'Title','Desc','','vault-1'));
+assert.throws(()=>api.vaultPost(sharePiece,'Title','<script>','creator','vault-1'));
+const post=api.vaultPost(sharePiece,'Title','Desc','creator','vault-1');
+assert.equal(post.author,'creator');
+const again=api.buildRubiiStylePackFromCodeEntry(post);
+checkRubii(readPack(again));
+assert.equal(again.tags[0].target,'both');
+assert.equal(again.regex_rules[0].target,'user');
+assert.equal(again.regex_rules[0].scope,'display');
+assert.equal(again.regex_rules[0].enabled,false);
+assert.equal(again.sample,fixture.sample);
+assert.equal(again.prompt,fixture.prompt);
+console.log('PASS Vault sharing and Rubii round trip');

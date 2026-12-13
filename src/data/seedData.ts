@@ -225,6 +225,7 @@ export const ACCENT_THEMES: Record<string, [string, string]> = {
 };
 
 export interface CreatorUser {
+  banner?: string;
   id: string;
   name: string;
   handle: string;
@@ -323,6 +324,7 @@ export interface TagItem {
 }
 
 export interface RegexRuleItem {
+  enabled?: boolean;
   name: string;
   target?: RubiiMessageTarget;
   applyTo?: RubiiMessageTarget;

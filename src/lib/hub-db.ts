@@ -68,6 +68,14 @@ export async function signOutAccount() {
   window.location.href = '/';
 }
 
+async function readCreators(db:NonNullable<ReturnType<typeof supabaseBrowser>>){
+  const columns='id,display_name,avatar_url,badge,role,handle,bio,accent,emoji,rules,contacts';
+  const result=await db.from('profiles').select(columns+',banner_url');
+  if(result.error?.code==='42703'||result.error?.code==='PGRST204')
+    return db.from('profiles').select(columns);
+  return result;
+}
+
 export async function fetchHubSnapshot(authUserId: string | null): Promise<HydratedHubData | null> {
   const sb = supabaseBrowser();
   if (!sb) return null;
@@ -75,9 +83,7 @@ export async function fetchHubSnapshot(authUserId: string | null): Promise<Hydra
   try {
     const [profilesRes, codesRes, reactionsRes, commentsRes, reqsRes, votesRes, notifsRes] =
       await Promise.all([
-        sb
-          .from('profiles')
-          .select('id,display_name,avatar_url,badge,role,handle,bio,accent,emoji,rules,contacts'),
+        readCreators(sb),
         sb
           .from('codes')
           .select('*')
@@ -104,7 +110,7 @@ export async function fetchHubSnapshot(authUserId: string | null): Promise<Hydra
 
     const juDef = INITIAL_USERS.ju;
     const users: Record<string, CreatorUser> = {};
-    for (const p of profilesRes.data ?? []) {
+    for (const p of (profilesRes.data ?? []) as any[]) {
       const isAdm = p.role === 'admin';
       users[p.id] = {
         id: p.id,
@@ -116,25 +122,28 @@ export async function fetchHubSnapshot(authUserId: string | null): Promise<Hydra
             : `@${(p.display_name || 'creator').toLowerCase().replace(/[^a-z0-9ก-๙_]+/g, '')}`),
         role: isAdm ? 'admin' : 'user',
         badge: p.badge || (isAdm ? juDef.badge : '🦋 ครีเอเตอร์'),
-        avatar: p.avatar_url || (isAdm ? juDef.avatar || '' : ''),
+        banner: p.banner_url || '',
+        avatar: p.avatar_url ?? (isAdm ? juDef.avatar || '' : ''),
         emoji: p.emoji || '🦋',
-        bio: p.bio || (isAdm ? juDef.bio : ''),
+        bio: p.bio ?? (isAdm ? juDef.bio : ''),
         accent: p.accent || 'pearl',
         rules:
-          Array.isArray(p.rules) && p.rules.length > 0
+          Array.isArray(p.rules)
             ? p.rules
             : isAdm
             ? juDef.rules
             : [],
         contacts:
-          Array.isArray(p.contacts) && p.contacts.length > 0
-            ? p.contacts
+          Array.isArray(p.contacts)
+            ? p.contacts.filter((c:unknown)=>c&&typeof c==='object'&&'label' in c&&typeof c.label==='string'&&'url' in c&&typeof c.url==='string')
             : isAdm
             ? juDef.contacts
             : [],
       };
     }
 
+    const admins=Object.values(users).filter(u=>u.role==='admin');
+    if(admins.length===1)users.ju={...admins[0],id:'ju'};
     const likeCounts: Record<string, number> = {};
     const saveCounts: Record<string, number> = {};
     const fireCounts: Record<string, number> = {};
@@ -331,6 +340,9 @@ export async function publishCodeDb(
   const sb = supabaseBrowser();
   if (!sb) return { id: null, error: 'ยังไม่ได้เชื่อมต่อ Supabase' };
 
+  const session=await sb.auth.getUser();
+  if(!authorId||session.error||session.data.user?.is_anonymous||session.data.user?.id!==authorId)
+    return {id:null,error:'เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง'};
   const safeSlug = sanitizeDbSlug(entry.slug);
   const payload = {
     slug: safeSlug,
@@ -383,22 +395,6 @@ export async function togglePinDb(codeId: string | undefined, pinned: boolean) {
   const sb = supabaseBrowser();
   if (!sb || !codeId) return;
   await sb.from('codes').update({ is_pinned: pinned }).eq('id', codeId);
-}
-
-export async function updateProfileDb(
-  userId: string,
-  patch: {
-    display_name: string;
-    bio: string;
-    accent: string;
-    emoji: string;
-    rules: string[];
-    contacts: Array<{ id: string; label: string; url: string }>;
-  }
-) {
-  const sb = supabaseBrowser();
-  if (!sb) return;
-  await sb.from('profiles').update(patch).eq('id', userId);
 }
 
 export async function markNotifReadDb(notifId: number) {

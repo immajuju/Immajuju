@@ -1,3 +1,4 @@
+import {VaultShare,type SharePiece} from './VaultShare';
 import {VaultPreview} from './VaultPreview';
 import React,{useMemo,useState} from 'react';
 import type {Vault} from '../lib/vault';
@@ -5,7 +6,7 @@ import {slots,order,limit,combine,readPack,checkRubii,type Slot,type Outfit} fro
 import {downloadRubiiStylePackJson as download} from '../utils/rubiiStylePack';
 
 const blank=():Outfit=>({name:'',items:[],rounds:4});
-export function MyVault({vault,go}:{vault:Vault;go:(s:string)=>void}){
+export function MyVault({vault,go,share}:{vault:Vault;share?:SharePiece;go:(s:string)=>void}){
   const {pieces,outfits,status,save,tick}=vault;
   const [wardrobe,switchTab]=useState(false);
   const [slot,setSlot]=useState<Slot>('status');
@@ -77,6 +78,7 @@ export function MyVault({vault,go}:{vault:Vault;go:(s:string)=>void}){
         {list.filter(([,p])=>(p.pack.name+' '+p.pack.by).toLowerCase().includes(search.toLowerCase())).map(([key,p])=>
           <article key={key} className="jv-item">
             <small>{slots[p.slot]} · {p.pack.by} · {key.slice(-4)}</small><h3>{p.pack.name}</h3>
+            <VaultPreview pack={p.pack}/>
             <details><summary>{p.pack.tags.length} แท็ก · {p.pack.regex_rules.length} Regex</summary><p>{p.pack.intro}</p><p>{p.pack.sample}</p></details>
             <div className="jv-actions">
               <button className="btn-glass sm" aria-pressed={draft.items.includes(key)} onClick={()=>toggle(key)}>{draft.items.includes(key)?'✓ เลือกแล้ว':'+ เลือกเข้าชุด'}</button>
@@ -87,6 +89,7 @@ export function MyVault({vault,go}:{vault:Vault;go:(s:string)=>void}){
                 if(confirm('ลบ '+p.pack.name+' จากตู้ของฉัน?')){save(null,key);if(draft.items.includes(key))toggle(key);say('ลบชิ้นงานแล้ว')}
               })}>ลบ</button>
             </div>
+            <VaultShare piece={p} share={share} login={()=>go('#/login')}/>
           </article>)}
         {list.length>0&&<button className="jelly" onClick={openPicker}>เลือกชิ้นให้บอท →</button>}
       </div>
