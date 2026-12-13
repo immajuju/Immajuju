@@ -1,3 +1,4 @@
+import {HubUpdate,StarField,newsTitle,rememberUpdate,unseen} from './HubUpdate';
 import {Conservatory,sections,PearlIcon,Mascot,type Reaction} from './Conservatory';
 import {CreatorEditor} from './CreatorEditor';
 import {contactUrl} from '../lib/creatorMedia';
@@ -104,6 +105,9 @@ import {
   toggleRequestVoteDb,
   updateRequestStatusDb,
 } from '../lib/hub-db';
+
+const creatorTitle='หวัดดีคับ จูจูเองน้า (immajuju) · มาเมคเฟรนกันได้คับ! 🫶🏻🧚🏻‍♀️';
+const creatorBio='จูเป็นครีเอเตอร์แชทบอทโรลเพลย์อายุ 26 ปีคับ ตั้งใจพัฒนาเว็บนี้ให้เป็นพื้นที่ DIY ครบวงจรสำหรับสายสร้างบอท ทั้งคลังโค้ดที่เทสในรูบี้มาให้แล้ว ตู้สติ๊กเกอร์แต่งการ์ดแบบพรีวิวสด ปรับสี-เปลี่ยนฟอนต์เองได้ ไปจนถึงเครื่องมือช่วยจัดชุดบอท .json และศึกษาระบบ Tag & Regex แบบง่ายๆ ใครไม่มีพื้นฐานหรืองงติดขัดตรงไหนทักมาถามจูได้ตามช่องทางด้านล่างเลยคับ มาเมคเฟรนกับจูได้น้า ฝากเด็กๆ บ้านจู (#immajuju) ด้วยคับ 🫶🏻🧚🏻‍♀️';
 
 export interface RubiiHubProps {
   initialUser?: { id: string; email?: string | null } | null;
@@ -1468,6 +1472,8 @@ export default function RubiiHubApp({
   const [requests, setRequests] = useState<RequestBoardItem[]>([]);
   const [notifs, setNotifs] = useState<NotificationItem[]>([]);
   const [isHydrating, setIsHydrating] = useState<boolean>(true);
+  const [newsOpen,setNewsOpen]=useState(unseen);
+  const closeNews=()=>{rememberUpdate();setNewsOpen(false)};
   const [notifOpen, setNotifOpen] = useState<boolean>(false);
   const [acctOpen, setAcctOpen] = useState<boolean>(false);
 
@@ -1857,12 +1863,13 @@ export default function RubiiHubApp({
 
   useEffect(()=>{
     try{
+      if(newsOpen)return;
       const k='pc-welcome-'+(authUserId||'guest');
       if(sessionStorage.getItem(k))return;
       sessionStorage.setItem(k,'1');
       addToast(authUserId?'ยินดีต้อนรับกลับค่ะ ♡':'ยินดีต้อนรับสู่คลังของจู ♡','ok','welcome');
     }catch{}
-  },[authUserId]);
+  },[authUserId,newsOpen]);
   // Sync theme and calm mode to document.body
   useEffect(() => {
     document.body.dataset.theme = theme;
@@ -2976,10 +2983,10 @@ export default function RubiiHubApp({
             <span>💌 จดหมายจากจู · วิธีวางโค้ด 3 นาที & ช่องทางติดต่อ</span>
             <span className="ju-welcome-fold-hint">แตะอ่าน ▾</span>
           </summary>
-          <section className="welcome-letter lace ju-welcome-inside" aria-label="จดหมายต้อนรับจากจูเล เจ้าของห้องสมุด">
+          <section className="welcome-letter lace ju-welcome-inside" aria-label="จดหมายต้อนรับจากจู เจ้าของห้องสมุด">
             <div>
               <p className="cinzel-kicker" style={{ margin: '0 0 4px' }}>
-                A NOTE FROM JULE (จูเล · #IMMAJUJU)
+                A NOTE FROM JUJU (จู · #IMMAJUJU)
               </p>
               <h2 className="cute" style={{ margin: '0 0 8px', fontSize: 'clamp(18px, 3vw, 24px)', color: '#40343F' }}>
                 หวัดดีคับเหล่าครี หรือผู้เล่นที่อยากผันตัวเป็นครี! 🫶🏻🧚🏻‍♀️
@@ -6820,7 +6827,7 @@ export default function RubiiHubApp({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span className="badge admin">2. หน้าหลักของผู้พัฒนา (จูเล · immajuju)</span>
+            <span className="badge admin">2. หน้าหลักของผู้พัฒนา (จู · immajuju)</span>
             <span className="small muted">
               ห้องทำงานของจู รวมประกาศอัปเดต แท็กบ้าน #immajuju ช่องทางเมคเฟรน และกติกากลางของเว็บคับ
             </span>
@@ -6869,10 +6876,10 @@ export default function RubiiHubApp({
                 margin: 0,
               }}
             >
-              THE FAIRY&apos;S LIBRARY · JULE (16 Y/O ROLEPLAY BOT CREATOR)
+              THE FAIRY&apos;S LIBRARY · JUJU (26 Y/O ROLEPLAY BOT CREATOR)
             </p>
             <h1 className="cute" style={{ fontSize: 'clamp(26px, 5vw, 36px)', margin: '4px 0' }}>
-              หวัดดีคับ จูเลเอง (จู · immajuju) 🫶🏻🧚🏻‍♀️
+              {creatorTitle}
             </h1>
             <p
               style={{
@@ -6882,7 +6889,7 @@ export default function RubiiHubApp({
                 color: 'var(--ink2)',
               }}
             >
-              จูเป็นครีเอเตอร์แชทบอทโรลเพลย์อายุ 16 ปีคับ! จูทำเว็บนี้มาให้เป็นตัวช่วยในการออกแบบและศึกษาระบบ <b>Tag & Regex</b> การ์ดตัวละคร และกล่องสถานะสำหรับเหล่าครี หรือผู้เล่นที่อยากผันตัวเป็นครี ใครไม่มีพื้นฐานหรืองง ติดขัดตรงไหนถามได้คับ มาเมคเฟรนกับจูได้น้า ฝากเด็กๆ บ้านจูด้วยคับ 🫶🏻🧚🏻‍♀️
+              {creatorBio}
             </p>
             <p
               style={{
@@ -6941,7 +6948,7 @@ export default function RubiiHubApp({
         <div className="split">
           <section className="paper lace">
             <h2 className="cute" style={{ fontSize: '19px' }}>
-              🕯️ บันทึกจากจูเล (จูทำอะไรไว้ให้ในเว็บนี้บ้าง)
+              🕯️ บันทึกจากจู (จูทำอะไรไว้ให้ในเว็บนี้บ้าง)
             </h2>
             <ul style={{ margin: '10px 0 0', paddingLeft: '20px', lineHeight: 1.8 }}>
               <li>
@@ -7024,7 +7031,7 @@ export default function RubiiHubApp({
         </div>
       </div>
       <p className="lead" style={{ marginTop: '6px' }}>
-        คู่มือสำหรับมือใหม่โดยจูเล · วิธีนำโค้ดที่จูเทสในรูบี้แล้วไปก๊อปวางใน Rubii AI ทีละขั้นแบบไม่งง
+        คู่มือสำหรับมือใหม่โดยจู · วิธีนำโค้ดที่จูเทสในรูบี้แล้วไปก๊อปวางใน Rubii AI ทีละขั้นแบบไม่งง
       </p>
 
       {/* Mascot Helper Banner with ASSET 02 */}
@@ -7039,7 +7046,7 @@ export default function RubiiHubApp({
           style={{ width: '96px', height: '96px', objectFit: 'contain' }}
         />
         <div>
-          <span className="cinzel-kicker">LIBRARY ASSISTANT · JULE & LITTLE BLACK GOAT</span>
+          <span className="cinzel-kicker">LIBRARY ASSISTANT · JUJU & LITTLE BLACK GOAT</span>
           <h2 className="cute" style={{ margin: '2px 0 6px', fontSize: '21px', color: '#40343F' }}>
             ไม่มีพื้นฐานก็ทำตามได้ใน 3 นาทีคับ! 🫶🏻🧚🏻‍♀️
           </h2>
@@ -7128,7 +7135,7 @@ export default function RubiiHubApp({
         </div>
       </div>
       <p className="lead" style={{ marginTop: '6px' }}>
-        ช่องทางติดต่อจูเล (จู · immajuju) · แท็กบ้าน #immajuju · และกติกาการใช้งานโค้ดทั้งหมด 5 หมวด
+        ช่องทางติดต่อจู (immajuju) · แท็กบ้าน #immajuju · และกติกาการใช้งานโค้ดทั้งหมด 5 หมวด
       </p>
 
       {/* Dollmaker Hero Card with Full-Body ASSET 03 */}
@@ -7136,10 +7143,10 @@ export default function RubiiHubApp({
         <div>
           <span className="cinzel-kicker">{CONTACT_INFO.termsEyebrow}</span>
           <h1 className="cute" style={{ margin: '4px 0 8px', fontSize: 'clamp(24px, 4vw, 32px)', color: '#40343F' }}>
-            หวัดดีคับ จูเลเองน้า (immajuju) · มาเมคเฟรนกันได้คับ! 🫶🏻🧚🏻‍♀️
+            {creatorTitle}
           </h1>
           <p style={{ margin: '0 0 10px', color: '#594B5B', lineHeight: 1.75, fontSize: '15px' }}>
-            จูเป็นครีเอเตอร์แชทบอทโรลเพลย์อายุ 16 ปีคับ ตั้งใจทำเว็บนี้มาแจกโค้ดที่จูเทสในรูบี้มาให้แล้ว และเป็นตัวช่วยในการออกแบบและศึกษาระบบ Tag & Regex ใครไม่มีพื้นฐานหรืองง ติดขัดตรงไหนทักถามจูได้ตามช่องทางด้านล่างเลยคับ มาเมคเฟรนกับจูได้น้า ฝากเด็กๆ บ้านจู (<code>#immajuju</code>) ด้วยคับ 🫶🏻🧚🏻‍♀️
+            {creatorBio}
           </p>
           <p
             style={{
@@ -8062,11 +8069,8 @@ export default function RubiiHubApp({
 
   return (
     <>
-      <div className="pc-sky" aria-hidden="true">
-        {[0,1,2].map(i=><div className="pc-flight" key={i}>
-          <img src="/pearl/wing.webp" alt=""/><i>✦</i><i>✧</i><i>✦</i>
-        </div>)}
-      </div>
+      <StarField/>
+      {newsOpen&&<HubUpdate close={closeNews}/>}
       {/* Sticky Top Header */}
       <div className="wrap">
         <header className="topbar">
@@ -8286,6 +8290,9 @@ export default function RubiiHubApp({
               อ่านทั้งหมดแล้ว
             </button>
           </div>
+          <button className="pc-news-link" onClick={()=>{setNotifOpen(false);setNewsOpen(true)}}>
+            <span>{newsTitle}</span><small>อ่านประกาศย้อนหลัง ›</small>
+          </button>
           {notifs.map((n) => {
             const fromU = users[n.from] || users.mochi;
             const targetCode = codes.find((c) => c.slug === n.code);

@@ -1,3 +1,4 @@
+import {HslControls} from './HslControls';
 import {PearlIcon} from './Conservatory';
 import {EditDesk,StickerFrame} from './EditDesk';
 import { DNA, DesignShelf } from './DesignShelf';
@@ -706,7 +707,16 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
           {(['dark','light','wallpaper'] as const).map((id,i)=><button type="button" key={id}
             aria-pressed={room===id} onClick={()=>setRoom(id)}>{['มืด','สว่าง','วอลเปเปอร์'][i]}</button>)}
         </div>}
-        preview={<StickerFrame focusId={tool===2?(movedId ?? (addStickerOpen?catalogPreviewId:expandedStickerId)):null} key={shellId} doc={generated.previewSrcDoc}/>}>
+        preview={<StickerFrame onPick={id=>{
+          const part=activeStickers.find(s=>s.id===id);
+          if(!part)return;
+          setTool(2);setMovedId(null);setAddStickerOpen(false);setExpandedStickerId(part.id);
+          requestAnimationFrame(()=>{
+            const input=document.querySelector<HTMLInputElement>('.ed-sticker .is-expanded .ju-sb-mini-field-full input');
+            input?.focus({preventScroll:true});
+            input?.scrollIntoView({block:'nearest'});
+          });
+        }} focusId={tool===2?(movedId ?? (addStickerOpen?catalogPreviewId:expandedStickerId)):null} key={shellId} doc={generated.previewSrcDoc}/>}>
           <section className="ju-sb-soft-panel ju-studio">
             <div className="ju-tools">
               <h2 className="cute ju-sb-sec-title">แต่งลุคในแตะเดียว</h2>
@@ -1378,6 +1388,8 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                   </label>
                 </div>
 
+                <HslControls name="สีหลัก" color={accentColor} change={setAccentColor}/>
+                <HslControls name="สีรอง" color={secondaryColor} change={setSecondaryColor}/>
                 {/* เส้นกรอบ & สีฟุ้งเรืองแสง (ใช้ได้ทุกทรงกล่อง) */}
                 <div className="ju-sb-field">
                   <span>🖼️ เส้นกรอบกล่อง (Border)</span>

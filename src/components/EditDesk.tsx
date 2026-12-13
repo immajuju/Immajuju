@@ -19,6 +19,13 @@ export function EditDesk({preview,bar,tabs,children,active,onTab,kind='',title}:
   const current=active??index;
   const area=useRef<HTMLDivElement>(null);
   useTypingViewport(area);
+  useEffect(()=>{
+    const el=area.current;
+    if(kind!=='sticker'||!el)return;
+    const reveal=()=>setMode('split');
+    el.addEventListener('edit-part',reveal);
+    return ()=>el.removeEventListener('edit-part',reveal);
+  },[kind]);
   const panels=React.Children.toArray(children);
   const align=()=>{
     const el=area.current;
@@ -56,7 +63,9 @@ export function EditDesk({preview,bar,tabs,children,active,onTab,kind='',title}:
 
 // Scripts stay disabled in the locally generated sticker frame. Preserve its
 // reading position and open drawers when editing text, colors or spacing.
-export function StickerFrame({doc,focusId}:{doc:string;focusId:string|null}){
+export function StickerFrame({doc,focusId,onPick}:{doc:string;focusId:string|null;onPick:(key:string)=>void}){
+  const pick=useRef(onPick);
+  pick.current=onPick;
   const frame=useRef<HTMLIFrameElement>(null);
   const follow=()=>{
     const d=frame.current?.contentDocument;
@@ -76,6 +85,15 @@ export function StickerFrame({doc,focusId}:{doc:string;focusId:string|null}){
     referrerPolicy="no-referrer" srcDoc={doc} onLoad={e=>{
       const d=e.currentTarget.contentDocument;
       if(!d?.body)return;
+      for(const node of d.querySelectorAll<HTMLElement>('[data-ju-part]')){
+        node.style.cursor='pointer';
+        node.title='แตะเพื่อแก้ข้อความ';
+        node.addEventListener('click',event=>{
+          event.preventDefault();
+          frame.current?.dispatchEvent(new CustomEvent('edit-part',{bubbles:true}));
+          pick.current(node.dataset.juPart!);
+        });
+      }
       const saved=state.current;
       const nodes=Array.from(d.querySelectorAll('details'));
       nodes.forEach((el,i)=>{
