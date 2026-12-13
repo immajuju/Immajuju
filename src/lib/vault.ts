@@ -18,9 +18,18 @@ function decode(input:unknown):Entries{
       if('pack' in v){
         if(!order.includes(v.slot))throw Error('ไม่พบประเภทชิ้นงาน');
         v.pack=readPack(v.pack);
-      }else if(typeof v.name!=='string'||!v.items||!Number.isInteger(v.rounds)||
-        Object.entries(v.items).some(([s,x])=>!order.some(k=>k===s)||typeof x!=='string')||
-        (v.pieceIds!==undefined&&(!Array.isArray(v.pieceIds)||v.pieceIds.some(x=>typeof x!=='string'))))throw Error('อ่านชุดไม่ได้');
+      }else{
+        if(typeof v.name!=='string'||!v.items||typeof v.items!=='object'||!Number.isInteger(v.rounds))throw Error('อ่านชุดไม่ได้');
+        // v62 stored a single key per category.
+        const items:unknown=v.items;
+        if(!Array.isArray(items)){
+          const old=items as Partial<Record<string,string>>;
+          if(Object.keys(old).some(k=>!order.some(s=>s===k)))throw Error('อ่านชุดไม่ได้');
+          v.items=order.flatMap(k=>old[k]===undefined?[]:[old[k]!]);
+        }
+        if(v.items.some(x=>typeof x!=='string'||!/^[\w-]{21}$/.test(x)))throw Error('อ่านชุดไม่ได้');
+        v.items=[...new Set(v.items)];
+      }
     }
     result[id]=row;
   }

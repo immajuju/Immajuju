@@ -49,3 +49,12 @@ assert.throws(()=>combine('Ju',[{slot:'dialog',pack:{...fixture,css:'.xx-box{ani
 assert.throws(()=>combine('Ju',all({...fixture,css:'display:gr/**/id'})));
 assert.throws(()=>combine('Ju',all({...fixture,regex_rules:[{...fixture.regex_rules[0],expression:'/hello/g'}]})));
 console.log('PASS Vault · font ordering, CSS guards and unsafe exports');
+for(const slot of order){
+  const many=combine('หลายชิ้น',Array.from({length:6},()=>({slot,pack:fixture})),6).pack;
+  assert.equal(many.tags.length,6);
+  assert.equal(many.regex_rules.length,6);
+  assert(many.sample.includes('xx6_test'));
+  assert.equal(many.prompt.split('ให้สรุปเนื้อเรื่องทุก 6 รอบเท่านั้น').length,slot==='summary'?2:1);
+  checkRubii(readPack(JSON.parse(JSON.stringify(many))));
+}
+console.log('PASS 6 pieces per category');

@@ -141,12 +141,14 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   // Split stickers for 2-part shells (iOS Glass collapsible / Ticket top+stub)
   const isTopSticker = (s: StickerPartConfig) =>
     s.kind === 'inline' || s.id === 'location' || s.id === 'weather' || s.id === 'phoneBar';
-  const topStickers = activeStickers.filter(isTopSticker);
+  // Split only at a boundary, never promote later items ahead of the chosen order.
+  const boundary = activeStickers.findIndex(s => !isTopSticker(s) || (fold && s.id === 'phoneBar'));
+  const topStickers = activeStickers.slice(0, boundary < 0 ? activeStickers.length : boundary);
   // iOS summary is restricted to phrasing content. Keep block items in the panel.
   const summaryItems = fold ? topStickers.filter(s => s.id !== 'phoneBar') : topStickers;
   if (fold && summaryItems.length === activeStickers.length) summaryItems.pop();
   const panelItems = activeStickers.filter(s => !summaryItems.includes(s));
-  const bottomStickers = activeStickers.filter((s) => !isTopSticker(s));
+  const bottomStickers = activeStickers.slice(topStickers.length);
 
   // Rubii-safe keyframes using from/to + px (no % keyframes!)
   // Note: When pulse is active, omit !important on base box-shadow so @keyframes can animate it cleanly.
@@ -771,9 +773,8 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
       ...(panItems.length > 0 ? [`<${p}_panel>`, ...panItems.map(sampleLineOf), `</${p}_panel>`] : []),
     ];
   } else if (shell.id === 'ticket') {
-    const splitAt = activeStickers.length > 2 ? 2 : 1;
-    const tItems = activeStickers.slice(0, splitAt);
-    const sItems = activeStickers.slice(splitAt);
+    const tItems = topStickers.length > 0 ? topStickers : activeStickers.slice(0, 1);
+    const sItems = topStickers.length > 0 ? bottomStickers : activeStickers.slice(1);
     sampleLines = [
       `<${p}_top>`,
       ...tItems.map(sampleLineOf),
@@ -847,9 +848,8 @@ ${rawSampleBlock}
         : '';
     innerBoxHtml = `${sumHtml}${panHtml}`;
   } else if (shell.id === 'ticket') {
-    const splitAt = activeStickers.length > 2 ? 2 : 1;
-    const topItems = activeStickers.slice(0, splitAt);
-    const stubItems = activeStickers.slice(splitAt);
+    const topItems = topStickers.length > 0 ? topStickers : activeStickers.slice(0, 1);
+    const stubItems = topStickers.length > 0 ? bottomStickers : activeStickers.slice(1);
     const topDec = tagDecorators.find((d) => d.id === 'top');
     const stubDec = tagDecorators.find((d) => d.id === 'stub');
     const topHtml = topDec ? topDec.replacement.replace('$1', topItems.map(renderStickerHtml).join('')) : '';

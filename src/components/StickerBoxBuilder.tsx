@@ -126,6 +126,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   const [addStickerOpen, setAddStickerOpen] = useState<boolean>(false);
   const [catalogPreviewId, setCatalogPreviewId] = useState<StickerPartId | null>(null);
   const [expandedStickerId, setExpandedStickerId] = useState<StickerPartId | null>(null);
+  const [movedId,setMovedId]=useState<StickerPartId|null>(null);
   const [tool,setTool]=useState(0);
   const [styleTab,setStyleTab]=useState(0);
   const appearanceOpen=tool===3 && styleTab===2;
@@ -290,7 +291,8 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   }, [stickers, activeStickers.length]);
 
   const catalogStickers = useMemo(() => {
-    return stickers.filter((s) => stickerCategory === 'all' || s.category === stickerCategory);
+    const ordered = new Map(stickers.map(s=>[s.id,s]));
+    return INITIAL_VERIFIED_STICKERS.flatMap(s=>ordered.get(s.id) ?? []).filter((s) => stickerCategory === 'all' || s.category === stickerCategory);
   }, [stickers, stickerCategory]);
 
   const filteredSymbols = useMemo(() => {
@@ -447,6 +449,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   };
 
   const toggleSticker = (id: StickerPartId) => {
+    setMovedId(null);
     setStickers((prev) => {
       const enabledCount = prev.filter((s) => s.enabled).length;
       return prev.map((s) => {
@@ -467,6 +470,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   };
 
   const resetDefaultStickers = () => {
+    setMovedId(null);
     setStickers(INITIAL_VERIFIED_STICKERS);
     setStickerCategory('all');
     setExpandedStickerId(null);
@@ -480,6 +484,20 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   ) => {
     setStickers((prev) => prev.map((s) => (s.id === id ? { ...s, [field]: val } : s)));
   };
+
+  const sortButtons=(st:StickerPartConfig,idx:number)=>(
+    <div className="ju-sort" role="group" aria-label={'ลำดับ '+st.label}>
+      {([-1,1] as const).map(dir=><button type="button" key={dir}
+        aria-label={(dir<0?'เลื่อนขึ้น ':'เลื่อนลง ')+st.label}
+        disabled={dir<0?idx===0:idx===activeStickers.length-1}
+        onClick={e=>{
+          const row=e.currentTarget.closest('.ju-sb-active-row');
+          setMovedId(st.id);
+          moveSticker(st.id,dir);
+          if(row)requestAnimationFrame(()=>row.scrollIntoView({block:'nearest'}));
+        }}>{dir<0?'↑':'↓'}</button>)}
+    </div>
+  );
 
   const moveSticker = (id: StickerPartId, dir: -1 | 1) => {
     setStickers((prev) => {
@@ -687,7 +705,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
           {(['dark','light','wallpaper'] as const).map((id,i)=><button type="button" key={id}
             aria-pressed={room===id} onClick={()=>setRoom(id)}>{['มืด','สว่าง','วอลเปเปอร์'][i]}</button>)}
         </div>}
-        preview={<StickerFrame focusId={tool===2?(addStickerOpen?catalogPreviewId:expandedStickerId):null} key={shellId} doc={generated.previewSrcDoc}/>}>
+        preview={<StickerFrame focusId={tool===2?(movedId ?? (addStickerOpen?catalogPreviewId:expandedStickerId)):null} key={shellId} doc={generated.previewSrcDoc}/>}>
           <section className="ju-sb-soft-panel ju-studio">
             <div className="ju-tools">
               <h2 className="cute ju-sb-sec-title">แต่งลุคในแตะเดียว</h2>
@@ -952,7 +970,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                 <h2 className="cute ju-sb-sec-title" style={{ margin: 0 }}>
                   เลือกแล้ว {activeStickers.length} จาก {stickers.length}
                 </h2>
-                <small className="muted">แตะชื่อสติ๊กเกอร์เพื่อแก้ข้อความหรือสลับลำดับ</small>
+                <small className="muted">แตะชื่อเพื่อแก้ข้อความ · กด ↑ ↓ เพื่อจัดลำดับ</small>
               </div>
               <div className="ju-sb-head-actions">
                 <button
@@ -976,58 +994,31 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                     key={st.id}
                     className={`ju-sb-active-row ${isExpanded ? 'is-expanded' : ''}`}
                   >
-                    <div className="ju-sb-active-head">
-                      <button
-                        type="button"
-                        className="ju-sb-active-trigger"
-                        onClick={e=>{
-                          const item=e.currentTarget;
-                          setExpandedStickerId(isExpanded ? null : st.id);
-                          if(!isExpanded)requestAnimationFrame(()=>{
-                            const sheet=item.closest('.ed-sheet');
-                            if(sheet)sheet.scrollTop+=item.getBoundingClientRect().top-sheet.getBoundingClientRect().top-(sheet.querySelector('.ed-parts-head')?.clientHeight||0)-12;
-                          });
-                        }}
-                        aria-expanded={isExpanded}
-                      >
-                        <span className="ju-sb-active-main">
-                          <span className="ju-sb-sticker-em">{st.emoji}</span>
-                          <b className="ju-sb-active-label">{st.label}</b>
-                          {isRegexKind && <span className="ju-sb-kind-pill">Regex</span>}
-                        </span>
-                      </button>
-                      <div className="ju-sb-quick-sort">
-                        <button
-                          type="button"
-                          className="ju-sb-sort-btn"
-                          disabled={idx === 0}
-                          onClick={() => moveSticker(st.id, -1)}
-                          aria-label={`เลื่อน ${st.label} ขึ้น`}
-                          title="เลื่อนขึ้น"
-                        >
-                          ↑
-                        </button>
-                        <button
-                          type="button"
-                          className="ju-sb-sort-btn"
-                          disabled={idx === activeStickers.length - 1}
-                          onClick={() => moveSticker(st.id, 1)}
-                          aria-label={`เลื่อน ${st.label} ลง`}
-                          title="เลื่อนลง"
-                        >
-                          ↓
-                        </button>
-                        <button
-                          type="button"
-                          className="ju-sb-sort-toggle"
-                          onClick={() => setExpandedStickerId(isExpanded ? null : st.id)}
-                          aria-expanded={isExpanded}
-                        >
-                          {isExpanded ? 'ซ่อน ▴' : 'แก้ ▾'}
-                        </button>
-                      </div>
-                    </div>
+                    <div className="ju-sort-line">
+                    <button
+                      type="button"
+                      className="ju-sb-active-trigger"
+                      onClick={e=>{
+                        setMovedId(null);
+                        const item=e.currentTarget;
+                        setExpandedStickerId(isExpanded ? null : st.id);
+                        if(!isExpanded)requestAnimationFrame(()=>{
+                          const sheet=item.closest('.ed-sheet');
+                          if(sheet)sheet.scrollTop+=item.getBoundingClientRect().top-sheet.getBoundingClientRect().top-(sheet.querySelector('.ed-parts-head')?.clientHeight||0)-12;
+                        });
+                      }}
+                      aria-expanded={isExpanded}
+                    >
+                      <span className="ju-sb-active-main">
+                        <span className="ju-sb-sticker-em">{st.emoji}</span>
+                        <b className="ju-sb-active-label">{st.label}</b>
+                        {isRegexKind && <span className="ju-sb-kind-pill">Regex</span>}
+                      </span>
+                      <span className="ju-sb-active-chevron">{isExpanded ? '▴' : 'แก้ ▾'}</span>
+                    </button>
 
+                    {sortButtons(st,idx)}
+                    </div>
                     {isExpanded && (
                       <div className="ju-sb-active-drawer">
                         <div className="ju-sb-drawer-meta">
@@ -1070,24 +1061,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                         </div>
 
                         <div className="ju-sb-drawer-actions">
-                          <div style={{ display: 'flex', gap: '6px' }}>
-                            <button
-                              type="button"
-                              className="btn-glass sm"
-                              disabled={idx === 0}
-                              onClick={() => moveSticker(st.id, -1)}
-                            >
-                              ↑ ขึ้น
-                            </button>
-                            <button
-                              type="button"
-                              className="btn-glass sm"
-                              disabled={idx === activeStickers.length - 1}
-                              onClick={() => moveSticker(st.id, 1)}
-                            >
-                              ↓ ลง
-                            </button>
-                          </div>
+
                           <button
                             type="button"
                             className="btn-glass sm"
@@ -1149,14 +1123,14 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                               onChange={() => toggleSticker(st.id)}
                             />
                             <span className="ju-sb-sticker-em">{st.emoji}</span>
-                            <span className="ju-sb-catalog-name">{st.label}</span>
+                            <span className="ju-sb-catalog-name">{st.enabled && (activeStickers.indexOf(st)+1)+'. '}{st.label}</span>
                           </label>
                           <div className="ju-sb-catalog-badges">
-                            {isRegexKind && <span className="ju-sb-kind-pill">Regex</span>}
+                            {st.enabled ? sortButtons(st,activeStickers.indexOf(st)) : isRegexKind && <span className="ju-sb-kind-pill">Regex</span>}
                             <button
                               type="button"
                               className={`ju-sb-eye-btn ${isPreviewing ? 'is-open' : ''}`}
-                              onClick={() => setCatalogPreviewId(isPreviewing ? null : st.id)}
+                              onClick={() => {setMovedId(null);setCatalogPreviewId(isPreviewing ? null : st.id)}}
                               title="ดูหน้าตาตัวอย่างของสติ๊กเกอร์นี้"
                             >
                               {isPreviewing ? 'ซ่อน ▴' : '👀 ดูหน้าตา'}

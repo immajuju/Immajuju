@@ -6740,8 +6740,8 @@ dialog[data-typing][open]{top:var(--typing-offset);bottom:auto;margin-block:0;he
 }
 
 /* My Vault */
-.dock:has(a[href="#/vault"]){grid-template-columns:repeat(6,minmax(0,1fr));gap:1px}
-@media(max-width:390px){.dock:has(a[href="#/vault"]) a{font-size:9.5px;padding-inline:0}}
+.dock:has(a[href="#/vault"]){grid-template-columns:repeat(5,minmax(0,1fr));gap:1px}
+@media(max-width:390px){.dock:has(a[href="#/vault"]) a{font-size:11px;padding-inline:0}}
 .jv{width:min(100%,850px);margin:14px auto 100px;display:grid;grid-template-columns:minmax(0,1fr);gap:13px;overflow-wrap:anywhere}
 .jv-head,.jv-panel{padding:clamp(15px,3vw,25px);border-radius:26px}
 .jv-head,.jv-actions,.jv-sync,.jv-msg{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -6784,419 +6784,55 @@ body:has(.jv) .basket-fab{position:static;display:flex;width:fit-content;margin:
 .jv .jv-pocket{padding:9px 12px}
 .jv .jv-slots+.jv-actions{margin-top:6px}
 
-/* ==========================================================================
-   V63: My Vault Live Previews, Batch .json Export & Free Multi-Pick Wardrobe
-   ========================================================================== */
-.jv-pv-wrap {
-  width: 100%;
-  border-radius: 14px;
-  overflow: hidden;
-  border: 1px solid rgba(186, 146, 214, 0.34);
-  background: #11121d;
+/* Vault picker and touch controls */
+.jv-preview{border-radius:14px;background:#262237;color:#fff2fa;min-height:165px;overflow:auto;max-height:240px}
+.jv-preview iframe{display:block;border:0;width:100%;height:200px}
+.jv .jv-pocket{align-content:start}
+.jv .jv-pocket[data-selected=true]{border-color:#ac4876;box-shadow:inset 0 0 0 1px #ac4876}
+.jv .jv-pocket button{text-align:center;text-decoration:none;min-height:42px}
+.jv-chips{display:flex;gap:6px;flex-wrap:wrap}
+.jv-chips:empty{display:none}
+.jv-chips button,.jv .btn-glass[aria-pressed=true]{background:#844778;color:white;border-radius:16px;padding:7px 12px;max-width:100%;overflow-wrap:anywhere}
+.jv .jv-actions>.field{flex:1 1 170px;min-width:0}
+.ju-mobile-profile{display:none}
+.ju-sort-line,.ju-sort{display:flex;align-items:center}
+.ju-sort-line .ju-sb-active-trigger{min-width:0;flex:1}
+.ju-sort{gap:4px;padding-right:5px}
+.ju-sort button{width:36px;height:36px;font-size:18px;border-radius:12px;color:inherit;background:#b379cc21;border:1px solid #ac79bb40}
+.ju-sort button:disabled{opacity:.3}
+.ju-sort button:active{background:#d79ddf66}
+@media(max-width:759px){
+ .top-actions .acct,.top-actions .top-login-btn span{display:none}
+ .top-actions .ju-mobile-profile,.top-actions .top-login-btn{display:flex!important;align-items:center;justify-content:center;width:36px;height:36px;min-height:36px;padding:0;border-radius:50%}
+ .dock:has(a[href="#/vault"]) a{padding-inline:0;white-space:nowrap;min-width:0;font-size:clamp(10.5px,3vw,12px)}
 }
-
-.jv-pv-frame {
-  width: 100%;
-  border: 0;
-  display: block;
+@media(max-width:480px){
+ .ju-sb-page:has(.ed-sticker){gap:6px;padding-top:0}
+ .ju-sb-page .ju-sb-title{font-size:18px!important}
+ .ju-sb-page .ju-sb-subtitle,.ed-sticker .ed-parts-head small,.ed-sticker .ju-sort-line .ju-sb-kind-pill{display:none}
+ .ed-sticker{margin:0;gap:8px}
+ .ed-sticker .ed-tabs button{font-size:12px;padding-inline:2px;min-height:38px}
+ .ed-sticker .ed-sheet :is(section,div,label,input,textarea,select){min-width:0;max-width:100%}
+ .ed-sticker .ju-sb-panel-head{gap:6px;flex-wrap:wrap}
+ .ed-sticker .ju-sb-sec-title{font-size:15px!important}
+ .ed-sticker .ju-sb-active-main,.ed-sticker .ju-sb-catalog-check{gap:5px;flex-wrap:nowrap}
+ .ed-sticker .ju-sb-active-trigger{padding:6px 8px;min-height:48px}
+ .ed-sticker .ju-sb-active-label,.ed-sticker .ju-sb-catalog-name{font-size:13px;white-space:normal;line-height:1.45}
+ .ed-sticker .ju-sb-catalog-row-bar{padding:6px;gap:4px}
+ .ed-sticker .ju-sb-catalog-badges{gap:2px;flex-shrink:0}
+ .ed-sticker .ju-sb-eye-btn{padding:5px;min-height:34px}
+ .ed-sticker .ju-sb-add-drawer{padding:5px}
+ .ed-sticker .ju-looks span{height:29px}
+ .ed-sticker .ju-sb-soft-panel{padding:6px}
+ .ed-sticker .ju-sb-head-actions button{padding:6px 9px;font-size:12px}
+ .jv .jv-tabs button{font-size:13px;padding-inline:3px}
 }
-
-.jv-filter-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+@media(max-width:759px){
+ .wrap:has(>.topbar){position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:40}
+ .dock a.dock-sticker-featured[aria-current='page']{color:#fff!important;background:linear-gradient(130deg,#b53777,#7947ae);transform:none}
 }
-
-.jv-batch-bar {
-  display: grid;
-  gap: 8px;
-  padding: 12px 14px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, rgba(255, 240, 250, 0.96), rgba(238, 231, 255, 0.94));
-  border: 1.5px solid rgba(217, 70, 239, 0.42);
-  box-shadow: 0 8px 20px -10px rgba(168, 85, 247, 0.32);
-}
-
-[data-theme='dark'] .jv-batch-bar {
-  background: linear-gradient(135deg, rgba(64, 30, 92, 0.88), rgba(38, 24, 66, 0.9));
-  border-color: rgba(232, 121, 249, 0.48);
-}
-
-.jv-item.is-selected {
-  padding: 12px;
-  border-radius: 18px;
-  border: 1.5px solid rgba(217, 70, 239, 0.48);
-  background: rgba(255, 245, 253, 0.65);
-}
-
-[data-theme='dark'] .jv-item.is-selected {
-  background: rgba(54, 34, 86, 0.48);
-}
-
-.jv-item-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.jv-item-check {
-  display: flex !important;
-  align-items: flex-start;
-  gap: 10px;
-  cursor: pointer;
-  flex: 1 1 180px;
-  min-width: 0;
-}
-
-.jv-item-check input[type='checkbox'] {
-  width: 20px;
-  height: 20px;
-  margin-top: 3px;
-  accent-color: #c026d3;
-  flex-shrink: 0;
-}
-
-.jv-pill-stat {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: rgba(168, 85, 247, 0.12);
-  color: #6b21a8;
-  white-space: nowrap;
-}
-
-[data-theme='dark'] .jv-pill-stat {
-  background: rgba(192, 132, 252, 0.18);
-  color: #e9d5ff;
-}
-
-.jv-selected-list {
-  display: grid;
-  gap: 6px;
-}
-
-.jv-selected-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(186, 146, 214, 0.3);
-}
-
-[data-theme='dark'] .jv-selected-row {
-  background: rgba(34, 24, 54, 0.72);
-  border-color: rgba(196, 156, 232, 0.24);
-}
-
-.jv-selected-info {
-  font-size: 12.5px;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.jv-selected-btns {
-  display: flex;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.jv-selected-btns button {
-  min-height: 30px !important;
-  padding: 2px 8px !important;
-  font-size: 12px !important;
-}
-
-.jv-combined-box {
-  display: grid;
-  gap: 8px;
-  padding: 12px;
-  border-radius: 18px;
-  border: 1px solid rgba(186, 146, 214, 0.32);
-  background: rgba(255, 255, 255, 0.54);
-}
-
-[data-theme='dark'] .jv-combined-box {
-  background: rgba(24, 18, 40, 0.56);
-}
-
-.jv-picker-section {
-  display: grid;
-  gap: 10px;
-  margin-top: 8px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(177, 122, 183, 0.28);
-}
-
-.jv-pick-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-}
-
-@media (min-width: 640px) {
-  .jv-pick-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.jv-pick-card {
-  display: grid;
-  gap: 8px;
-  padding: 11px;
-  border-radius: 18px;
-  border: 1.5px solid rgba(186, 146, 214, 0.3);
-  background: rgba(255, 255, 255, 0.82);
-  min-width: 0;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
-}
-
-.jv-pick-card.is-picked {
-  border-color: #d946ef;
-  box-shadow: 0 0 0 2px rgba(217, 70, 239, 0.2);
-  background: rgba(255, 245, 253, 0.94);
-}
-
-[data-theme='dark'] .jv-pick-card {
-  background: rgba(34, 24, 54, 0.72);
-  border-color: rgba(196, 156, 232, 0.24);
-}
-
-[data-theme='dark'] .jv-pick-card.is-picked {
-  background: rgba(58, 32, 92, 0.88);
-  border-color: #e879f9;
-}
-
-.jv-pick-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.jv-pick-title {
-  display: block;
-  font-size: 13.5px;
-  line-height: 1.3;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.jv-pick-foot {
-  font-size: 11px;
-  opacity: 0.78;
-}
-
-/* ==========================================================================
-   V64: Quick Sticker Reorder Controls, Mobile Top-Right Profile, 5-Tab Dock &
-        Phone-Friendly Sticker Box Spacing (360px–430px)
-   ========================================================================== */
-.ju-sb-active-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-width: 0;
-}
-
-.ju-sb-active-head .ju-sb-active-trigger {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding-right: 4px;
-}
-
-.ju-sb-quick-sort {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-  padding-right: 8px;
-}
-
-.ju-sb-sort-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  border: 1px solid rgba(186, 146, 214, 0.36);
-  background: rgba(255, 255, 255, 0.84);
-  color: #5b2d7a;
-  font-size: 13px;
-  font-weight: 800;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.ju-sb-sort-btn:disabled {
-  opacity: 0.34;
-  cursor: default;
-}
-
-.ju-sb-sort-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 28px;
-  padding: 0 9px;
-  border-radius: 9px;
-  border: 1px solid rgba(186, 146, 214, 0.34);
-  background: rgba(168, 85, 247, 0.1);
-  color: #6b21a8;
-  font-size: 11.5px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-[data-theme='dark'] .ju-sb-sort-btn {
-  background: rgba(42, 28, 66, 0.82);
-  border-color: rgba(196, 156, 232, 0.28);
-  color: #f3e8ff;
-}
-
-[data-theme='dark'] .ju-sb-sort-toggle {
-  background: rgba(192, 132, 252, 0.18);
-  border-color: rgba(196, 156, 232, 0.3);
-  color: #e9d5ff;
-}
-
-/* Mobile Top-Right Profile/Login + Clean 5-Item Bottom Dock */
-@media (max-width: 759px) {
-  .top-actions .top-login-btn {
-    display: inline-flex !important;
-    align-items: center;
-    gap: 5px;
-    padding: 5px 10px !important;
-    min-height: 34px !important;
-    font-size: 11.5px !important;
-    border-radius: 999px !important;
-    white-space: nowrap;
-  }
-
-  .top-actions .acct {
-    padding: 3px 8px 3px 4px !important;
-    min-height: 34px !important;
-  }
-
-  .top-actions .acct .acct-name {
-    display: none !important;
-  }
-
-  .dock {
-    display: grid !important;
-    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-    gap: 2px !important;
-    padding: 5px 6px calc(5px + env(safe-area-inset-bottom)) !important;
-  }
-
-  .dock a {
-    font-size: 10.5px !important;
-    padding: 5px 2px !important;
-    gap: 2px !important;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .dock a .ic {
-    font-size: 16px !important;
-  }
-}
-
-/* Mobile Phone Breathing Room & Anti-Overflow for Sticker Box (<= 640px) */
-@media (max-width: 640px) {
-  .ju-sb-page {
-    gap: 10px !important;
-    padding: 6px 0 24px !important;
-    max-width: 100%;
-    overflow-x: hidden;
-  }
-
-  .ju-sb-hero {
-    padding: 10px 12px !important;
-    border-radius: 18px !important;
-    gap: 8px !important;
-  }
-
-  .ju-sb-title {
-    font-size: 18px !important;
-    line-height: 1.25 !important;
-  }
-
-  .ju-sb-subtitle {
-    font-size: 11.5px !important;
-  }
-
-  .ed-desk {
-    height: auto !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 10px !important;
-    margin: 8px 0 !important;
-  }
-
-  .ed-view,
-  .ed-tools {
-    border-radius: 18px !important;
-    max-width: 100%;
-  }
-
-  .ed-bar,
-  .ed-tabs {
-    padding: 6px 8px !important;
-    gap: 5px !important;
-  }
-
-  .ed-tabs button {
-    font-size: 12px !important;
-    padding: 7px 6px !important;
-    min-height: 36px !important;
-  }
-
-  .ed-sheet {
-    padding: 10px !important;
-    max-height: none !important;
-  }
-
-  .ju-sb-soft-panel {
-    padding: 10px 11px !important;
-    border-radius: 16px !important;
-  }
-
-  .ju-sb-sec-title {
-    font-size: 14.5px !important;
-  }
-
-  .ju-sb-active-label {
-    font-size: 12.5px !important;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .ju-sb-page .ju-font-pill {
-    font-size: 11px !important;
-    padding: 4px 8px !important;
-    min-height: 30px !important;
-  }
-
-  .ju-sb-page .jelly.sm,
-  .ju-sb-page .btn-glass.sm {
-    font-size: 11.5px !important;
-    padding: 5px 10px !important;
-    min-height: 32px !important;
-  }
-
-  .ju-sb-preview-iframe {
-    height: 300px !important;
-  }
+@media(max-width:480px) and (orientation:portrait){
+ .ed-sticker{--ed-height:calc(100dvh - 204px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ .ed-sticker .ed-bar button{padding-inline:7px}
+ .ed-sticker .ed-options,.ed-sticker .ed-sizes{gap:4px}
 }

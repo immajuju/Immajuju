@@ -33,11 +33,18 @@ function check(opts){
  if(!opts.borderKind)assert(css.split('repeating-linear-gradient').length>=5);
  if(!opts.singleStickerOnly)assert.equal(html.includes('<details open class="xx-det"'),opts.collapsible??opts.shell.hasCollapsible);
  for(const r of out.regexRules) new RegExp(r.expression.slice(1,-2),'g');
+ if(opts.activeStickers?.length>1){
+   const ids=opts.activeStickers.map(s=>s.id);
+   assert.deepEqual([...html.matchAll(/data-ju-part="([^"]+)"/g)].map(m=>m[1]),ids);
+   assert(out.testText.indexOf('[xx_dual:')<out.testText.indexOf('<xx_'+opts.activeStickers[1].shortKey+'>'));
+   assert(out.systemPrompt.includes(out.testText.split('\n\n')[0]));
+ }
  count++;
 }
 for(const shell of shells){
  for(const [i,pat] of patterns.entries())for(const collapsible of [true,false])for(const density of ['normal','compact','airy'])
  check({shell,bgPatternId:pat.id,collapsible,density,motionKind:['none','float','pulse','jelly','flicker'][i%5]});
+ for(const collapsible of [true,false])check({shell,collapsible,activeStickers:['dualGauge','date','phoneBar','time'].map(id=>parts.find(s=>s.id===id))});
  for(const part of parts)check({shell,activeStickers:[part],collapsible:true});
  for(const borderKind of ['solid','double','glow','dotted'])for(const transparentBox of [true,false])check({shell,borderKind,transparentBox,bgImageUrl:transparentBox?'':'https://example.com/a.gif'});
 }

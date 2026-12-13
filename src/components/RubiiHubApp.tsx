@@ -8462,6 +8462,10 @@ export default function RubiiHubApp({
               {unreadNotifCount > 0 && <span className="dot">{unreadNotifCount}</span>}
             </button>
 
+            {currentUser && <a className="ju-mobile-profile tap" href="#/me" aria-label="โปรไฟล์"
+              aria-current={activeNavKey==='me'?'page':undefined} onClick={e=>navigateTo('#/me',e)}>
+              {renderAvatar(currentUser,32)}
+            </a>}
             {currentUser ? (
               <button
                 type="button"
@@ -8478,7 +8482,7 @@ export default function RubiiHubApp({
               </button>
             ) : (
               <a
-                className="top-login-btn tap"
+                className="top-login-btn top-login-desktop-only tap" aria-label="เข้าสู่ระบบ"
                 href="#/login"
                 onClick={(e) => navigateTo('#/login', e)}
               >
