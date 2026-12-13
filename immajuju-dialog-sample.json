@@ -1,0 +1,31 @@
+{
+  "format": "rubii-style-pack",
+  "version": 1,
+  "name": "Starlight · Char + User",
+  "intro": "ไฮไลต์บทพูดอัตโนมัติ",
+  "by": "immajuju",
+  "sample": "{{char}} · เขาเงยหน้าขึ้น “ยังไม่นอนอีกเหรอ”\n{{user}} · ฉันวางแก้วลง 「ก็รอเธออยู่ไง」",
+  "prompt": "",
+  "tags": [],
+  "css": "@import url('https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&display=swap');\n.jud-init{display:none !important;}\n.jud-box br{display:none !important;}\n.jud-box p{margin:0 !important;padding:0 !important;display:inline !important;}\n.jud-ghost{font-size:1px !important;color:transparent !important;}\n.jud-box{display:inline !important;overflow-wrap:anywhere !important;}\n.jud-c{font-family:'Anuphan', sans-serif !important;font-size:16px !important;font-weight:600 !important;font-style:normal !important;color:#ffc8de !important;-webkit-text-fill-color:#ffc8de !important;background-color:rgba(225,100,152,0.33) !important;border-radius:4px !important;padding:0 2px !important;}\n.jud-u{font-family:'Anuphan', sans-serif !important;font-size:16px !important;font-weight:600 !important;font-style:normal !important;color:#c7e9ff !important;-webkit-text-fill-color:#c7e9ff !important;background-color:rgba(83,139,223,0.33) !important;border-radius:4px !important;padding:0 2px !important;}",
+  "regex_rules": [
+    {
+      "id": "XzSgyaxAI-xW5lSfhd3uV",
+      "name": "jud-char",
+      "expression": "/(“(?!\\s*”)[^“”<>\\r\\n]+”|「(?!\\s*」)[^「」<>\\r\\n]+」)(?![^<>]*>)/g",
+      "replacement": "<span class=\"jud-box jud-c\">$1</span>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "Ou16lIOTdSFP_M_6BH21Z",
+      "name": "jud-user",
+      "expression": "/(“(?!\\s*”)[^“”<>\\r\\n]+”|「(?!\\s*」)[^「」<>\\r\\n]+」)(?![^<>]*>)/g",
+      "replacement": "<span class=\"jud-box jud-u\">$1</span>",
+      "enabled": true,
+      "scope": "display",
+      "target": "user"
+    }
+  ]
+}

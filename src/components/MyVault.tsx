@@ -49,7 +49,7 @@ export function MyVault({vault,go,share,react}:{react:(msg:string,pose:'save'|'d
   return <section className="jv" aria-label="ตู้ของฉัน">
     <header className="jv-head glass pearl">
       <div><small>MY VAULT　✦　IMMAJUJU</small><h1 className="cute"><PearlIcon name="vault"/> ตู้ของฉัน</h1></div>
-      <button className="btn-glass sm" onClick={()=>go('#/sticker-box')}>🎀 แต่งกล่อง</button>
+      <button className="btn-glass sm" onClick={()=>go('#/sticker-box')}>🎀 เลือกตู้</button>
       <div className="jv-sync"><span>{status}</span>{status.includes('ล็อกอิน')?<button onClick={()=>go('#/login')}>เข้าสู่ระบบ</button>:<button onClick={tick}>ซิงก์อีกครั้ง</button>}</div>
     </header>
     <div className="jv-tabs">
@@ -74,7 +74,7 @@ export function MyVault({vault,go,share,react}:{react:(msg:string,pose:'save'|'d
         <div className="jv-actions"><h2>ชิ้นงานของฉัน</h2>
           <button className="jelly sm" onClick={openPicker}>เลือกโค้ดส่งออก .json ({count})</button></div>
         {list.length>0&&<input className="field" type="search" aria-label="ค้นหาชิ้นงาน" placeholder="ค้นหาชื่อหรือผู้สร้าง" value={search} onChange={e=>searchFor(e.target.value)}/>}
-        {!list.length&&<p>เริ่มจากตู้สติ๊กเกอร์ เปิดแท็บ “รับโค้ด” แล้วกดเก็บเข้าตู้ หรือเลือกไฟล์ที่มีอยู่ได้เลย</p>}
+        {!list.length&&<p>เลือกกล่องสถานะหรือบทพูด แล้วเปิดแท็บ “รับโค้ด” แล้วกดเก็บเข้าตู้ หรือเลือกไฟล์ที่มีอยู่ได้เลย</p>}
         {list.length>0&&!list.some(([,p])=>(p.pack.name+' '+p.pack.by).toLowerCase().includes(search.toLowerCase()))&&<p>ยังไม่เจอชื่อนี้</p>}
         {list.filter(([,p])=>(p.pack.name+' '+p.pack.by).toLowerCase().includes(search.toLowerCase())).map(([key,p])=>
           <article key={key} className="jv-item">

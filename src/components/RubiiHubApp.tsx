@@ -1,3 +1,5 @@
+import {DialogStudio,StudioMenu} from './DialogStudio';
+import {displayText} from '../utils/dialogText';
 import {HubUpdate,StarField,newsTitle,rememberUpdate,unseen} from './HubUpdate';
 import {Conservatory,sections,PearlIcon,Mascot,type Reaction} from './Conservatory';
 import {CreatorEditor} from './CreatorEditor';
@@ -1267,9 +1269,9 @@ export function buildPreviewSrcDoc(
     }
     bodyContent = h.replace(/\{\{user\}\}/g, simUser).replace(/\{\{char\}\}/g, simChar);
   } else {
-    let t = fillVars(code.sample || '', vals)
-      .replace(/\{\{char\}\}/g, simChar)
-      .replace(/\{\{user\}\}/g, simUser);
+    const marked=/^(?:\{\{char\}\}|\{\{user\}\}) · /m.test(code.sample||'');
+    let t=fillVars(code.sample||'',vals);
+    if(!marked)t=t.replace(/\{\{char\}\}/g,simChar).replace(/\{\{user\}\}/g,simUser);
 
     // 1) Apply Regex rules first
     for (const r of code.rules || []) {
@@ -1279,12 +1281,14 @@ export function buildPreviewSrcDoc(
       if (!parsed.valid || !parsed.find) continue;
       try {
         const re = new RegExp(parsed.find, parsed.flags || 'g');
-        t = t.replace(re, fillVars(r.replace ?? '', vals));
+        const replacement=fillVars(r.replace??'',vals);
+        t=marked&&r.searchIn==='display_text'?displayText(t,re,replacement,r.target||'char'):t.replace(re,replacement);
       } catch {
         // ignore invalid regex during typing
       }
     }
 
+    if(marked)t=t.replace(/\{\{char\}\}/g,simChar).replace(/\{\{user\}\}/g,simUser);
     // 2) Apply any Decorative Tags (<tagName>...</tagName>) that still remain in the sample text
     for (const tg of code.tags || []) {
       const cleanName = (tg.name || '').trim().replace(/^<|>$/g, '');
@@ -8011,13 +8015,21 @@ export default function RubiiHubApp({
     if (p0 === 'submit') return renderSubmitView();
     if (p0 === 'doctor') return renderCodeDoctorView();
     if (p0 === 'vault') return <MyVault react={(text,pose)=>addToast(text,'ok',pose)} share={authUserId?shareVaultPiece:undefined} vault={vault} go={navigateTo}/>;
+    if (p0 === 'sticker-box' && p1==='dialog') return <DialogStudio go={navigateTo} notify={addToast} save={pack=>{
+      try{
+        checkRubii(readPack(pack));
+        vault.save({slot:'dialog',pack});
+        addToast('เก็บบทพูดเข้าตู้แล้ว ♡','ok','save');
+      }catch(e){addToast((e as Error).message,'err')}
+    }}/>;
+    if (p0 === 'sticker-box' && p1!=='header') return <StudioMenu go={navigateTo}/>;
     if (p0 === 'sticker-box') return <StickerBoxBuilder onVault={pack=>{
       try{
         checkRubii(readPack(pack));
         vault.save({slot:'status',pack});
         addToast('เก็บสติ๊กเกอร์เข้าตู้แล้ว ♡','ok','sticker-save');
       }catch(e){addToast((e as Error).message,'err')}
-    }} openVault={()=>navigateTo('#/vault')} onBackHome={() => navigateTo('#/')} onNotify={(msg,tone)=>addToast(msg,tone,tone==='ok'&&/คัดลอก|ดาวน์โหลด/.test(msg)?'save':undefined)} />;
+    }} openVault={()=>navigateTo('#/vault')} onBackHome={() => navigateTo('#/sticker-box')} onNotify={(msg,tone)=>addToast(msg,tone,tone==='ok'&&/คัดลอก|ดาวน์โหลด/.test(msg)?'save':undefined)} />;
     if (p0 === 'requests') return renderRequestsView();
     if (p0 === 'u') return renderCreatorProfileView(p1 || currentUser?.id || 'mochi');
     if (p0 === 'ju') return renderDeveloperJuHubView();

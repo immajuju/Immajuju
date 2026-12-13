@@ -691,13 +691,13 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       {/* COMPACT HEADER — start editing immediately from the top */}
       <div className="ju-sb-hero glass pearl">
         <div className="ju-sb-hero-copy">
-          <h1 className="cute ju-sb-title"><PearlIcon name="stickers"/> ตู้สติ๊กเกอร์</h1>
+          <h1 className="cute ju-sb-title"><PearlIcon name="stickers"/> กล่องสถานะ</h1>
           <p className="muted ju-sb-subtitle">
             {VERIFIED_BOX_SHELLS.length} ทรง · {stickers.length} สติ๊กเกอร์
           </p>
         </div>
         <button type="button" className="btn-glass sm" onClick={onBackHome}>
-          ← คลังโค้ด
+          ← เลือกตู้
         </button>
       </div>
 

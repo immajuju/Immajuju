@@ -1,3 +1,4 @@
+import {displayText} from './dialogText';
 import type { RubiiStylePackV1 } from './rubiiStylePack';
 
 // Keep user-provided regex work off the UI thread. The caller enforces a timeout.
@@ -21,8 +22,9 @@ self.onmessage=({data:p}:MessageEvent<RubiiStylePackV1>)=>{
       if(!r.enabled||r.scope!=='display')continue;
       const i=r.expression.lastIndexOf('/');
       const re=new RegExp(r.expression.slice(1,i),r.expression.slice(i+1));
-      html=bound(html.split(/(<[^>]*>)/g).map((s,i)=>i%2?s:s.replace(re,r.replacement)).join(''));
+      html=bound(displayText(html,re,r.replacement,r.target));
     }
-    self.postMessage(html);
+    html=html.replaceAll('{{char}} · ','Char · ').replaceAll('{{user}} · ','User · ');
+    self.postMessage(html.replace(/\n(?=(?:Char|User) · )/g,'<br>'));
   }catch{self.postMessage(null)}
 };
