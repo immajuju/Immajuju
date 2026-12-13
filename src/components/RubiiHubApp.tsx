@@ -8478,7 +8478,7 @@ export default function RubiiHubApp({
               </button>
             ) : (
               <a
-                className="top-login-btn top-login-desktop-only tap"
+                className="top-login-btn tap"
                 href="#/login"
                 onClick={(e) => navigateTo('#/login', e)}
               >
@@ -8776,14 +8776,6 @@ export default function RubiiHubApp({
         >
           <span className="ic">🗳️</span>
           รีเควส
-        </a>
-        <a
-          href={currentUser ? '#/me' : '#/login'}
-          onClick={(e) => navigateTo(currentUser ? '#/me' : '#/login', e)}
-          aria-current={activeNavKey === 'me' || activeNavKey === 'ju' ? 'page' : undefined}
-        >
-          <span className="ic">{currentUser ? '🧚' : '🔑'}</span>
-          {currentUser ? 'โปรไฟล์' : 'เข้าสู่ระบบ'}
         </a>
       </nav>
 

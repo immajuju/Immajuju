@@ -6994,3 +6994,209 @@ body:has(.jv) .basket-fab{position:static;display:flex;width:fit-content;margin:
   font-size: 11px;
   opacity: 0.78;
 }
+
+/* ==========================================================================
+   V64: Quick Sticker Reorder Controls, Mobile Top-Right Profile, 5-Tab Dock &
+        Phone-Friendly Sticker Box Spacing (360px–430px)
+   ========================================================================== */
+.ju-sb-active-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ju-sb-active-head .ju-sb-active-trigger {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-right: 4px;
+}
+
+.ju-sb-quick-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding-right: 8px;
+}
+
+.ju-sb-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  border: 1px solid rgba(186, 146, 214, 0.36);
+  background: rgba(255, 255, 255, 0.84);
+  color: #5b2d7a;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ju-sb-sort-btn:disabled {
+  opacity: 0.34;
+  cursor: default;
+}
+
+.ju-sb-sort-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 9px;
+  border: 1px solid rgba(186, 146, 214, 0.34);
+  background: rgba(168, 85, 247, 0.1);
+  color: #6b21a8;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+[data-theme='dark'] .ju-sb-sort-btn {
+  background: rgba(42, 28, 66, 0.82);
+  border-color: rgba(196, 156, 232, 0.28);
+  color: #f3e8ff;
+}
+
+[data-theme='dark'] .ju-sb-sort-toggle {
+  background: rgba(192, 132, 252, 0.18);
+  border-color: rgba(196, 156, 232, 0.3);
+  color: #e9d5ff;
+}
+
+/* Mobile Top-Right Profile/Login + Clean 5-Item Bottom Dock */
+@media (max-width: 759px) {
+  .top-actions .top-login-btn {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px !important;
+    min-height: 34px !important;
+    font-size: 11.5px !important;
+    border-radius: 999px !important;
+    white-space: nowrap;
+  }
+
+  .top-actions .acct {
+    padding: 3px 8px 3px 4px !important;
+    min-height: 34px !important;
+  }
+
+  .top-actions .acct .acct-name {
+    display: none !important;
+  }
+
+  .dock {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 2px !important;
+    padding: 5px 6px calc(5px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .dock a {
+    font-size: 10.5px !important;
+    padding: 5px 2px !important;
+    gap: 2px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dock a .ic {
+    font-size: 16px !important;
+  }
+}
+
+/* Mobile Phone Breathing Room & Anti-Overflow for Sticker Box (<= 640px) */
+@media (max-width: 640px) {
+  .ju-sb-page {
+    gap: 10px !important;
+    padding: 6px 0 24px !important;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .ju-sb-hero {
+    padding: 10px 12px !important;
+    border-radius: 18px !important;
+    gap: 8px !important;
+  }
+
+  .ju-sb-title {
+    font-size: 18px !important;
+    line-height: 1.25 !important;
+  }
+
+  .ju-sb-subtitle {
+    font-size: 11.5px !important;
+  }
+
+  .ed-desk {
+    height: auto !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+    margin: 8px 0 !important;
+  }
+
+  .ed-view,
+  .ed-tools {
+    border-radius: 18px !important;
+    max-width: 100%;
+  }
+
+  .ed-bar,
+  .ed-tabs {
+    padding: 6px 8px !important;
+    gap: 5px !important;
+  }
+
+  .ed-tabs button {
+    font-size: 12px !important;
+    padding: 7px 6px !important;
+    min-height: 36px !important;
+  }
+
+  .ed-sheet {
+    padding: 10px !important;
+    max-height: none !important;
+  }
+
+  .ju-sb-soft-panel {
+    padding: 10px 11px !important;
+    border-radius: 16px !important;
+  }
+
+  .ju-sb-sec-title {
+    font-size: 14.5px !important;
+  }
+
+  .ju-sb-active-label {
+    font-size: 12.5px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ju-sb-page .ju-font-pill {
+    font-size: 11px !important;
+    padding: 4px 8px !important;
+    min-height: 30px !important;
+  }
+
+  .ju-sb-page .jelly.sm,
+  .ju-sb-page .btn-glass.sm {
+    font-size: 11.5px !important;
+    padding: 5px 10px !important;
+    min-height: 32px !important;
+  }
+
+  .ju-sb-preview-iframe {
+    height: 300px !important;
+  }
+}

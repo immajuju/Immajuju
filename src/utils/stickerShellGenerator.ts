@@ -771,8 +771,9 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
       ...(panItems.length > 0 ? [`<${p}_panel>`, ...panItems.map(sampleLineOf), `</${p}_panel>`] : []),
     ];
   } else if (shell.id === 'ticket') {
-    const tItems = topStickers.length > 0 ? topStickers : activeStickers.slice(0, 1);
-    const sItems = topStickers.length > 0 ? bottomStickers : activeStickers.slice(1);
+    const splitAt = activeStickers.length > 2 ? 2 : 1;
+    const tItems = activeStickers.slice(0, splitAt);
+    const sItems = activeStickers.slice(splitAt);
     sampleLines = [
       `<${p}_top>`,
       ...tItems.map(sampleLineOf),
@@ -846,8 +847,9 @@ ${rawSampleBlock}
         : '';
     innerBoxHtml = `${sumHtml}${panHtml}`;
   } else if (shell.id === 'ticket') {
-    const topItems = topStickers.length > 0 ? topStickers : activeStickers.slice(0, 1);
-    const stubItems = topStickers.length > 0 ? bottomStickers : activeStickers.slice(1);
+    const splitAt = activeStickers.length > 2 ? 2 : 1;
+    const topItems = activeStickers.slice(0, splitAt);
+    const stubItems = activeStickers.slice(splitAt);
     const topDec = tagDecorators.find((d) => d.id === 'top');
     const stubDec = tagDecorators.find((d) => d.id === 'stub');
     const topHtml = topDec ? topDec.replacement.replace('$1', topItems.map(renderStickerHtml).join('')) : '';

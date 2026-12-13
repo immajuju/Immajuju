@@ -976,26 +976,57 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                     key={st.id}
                     className={`ju-sb-active-row ${isExpanded ? 'is-expanded' : ''}`}
                   >
-                    <button
-                      type="button"
-                      className="ju-sb-active-trigger"
-                      onClick={e=>{
-                        const item=e.currentTarget;
-                        setExpandedStickerId(isExpanded ? null : st.id);
-                        if(!isExpanded)requestAnimationFrame(()=>{
-                          const sheet=item.closest('.ed-sheet');
-                          if(sheet)sheet.scrollTop+=item.getBoundingClientRect().top-sheet.getBoundingClientRect().top-(sheet.querySelector('.ed-parts-head')?.clientHeight||0)-12;
-                        });
-                      }}
-                      aria-expanded={isExpanded}
-                    >
-                      <span className="ju-sb-active-main">
-                        <span className="ju-sb-sticker-em">{st.emoji}</span>
-                        <b className="ju-sb-active-label">{st.label}</b>
-                        {isRegexKind && <span className="ju-sb-kind-pill">Regex</span>}
-                      </span>
-                      <span className="ju-sb-active-chevron">{isExpanded ? '▴' : 'แก้ ▾'}</span>
-                    </button>
+                    <div className="ju-sb-active-head">
+                      <button
+                        type="button"
+                        className="ju-sb-active-trigger"
+                        onClick={e=>{
+                          const item=e.currentTarget;
+                          setExpandedStickerId(isExpanded ? null : st.id);
+                          if(!isExpanded)requestAnimationFrame(()=>{
+                            const sheet=item.closest('.ed-sheet');
+                            if(sheet)sheet.scrollTop+=item.getBoundingClientRect().top-sheet.getBoundingClientRect().top-(sheet.querySelector('.ed-parts-head')?.clientHeight||0)-12;
+                          });
+                        }}
+                        aria-expanded={isExpanded}
+                      >
+                        <span className="ju-sb-active-main">
+                          <span className="ju-sb-sticker-em">{st.emoji}</span>
+                          <b className="ju-sb-active-label">{st.label}</b>
+                          {isRegexKind && <span className="ju-sb-kind-pill">Regex</span>}
+                        </span>
+                      </button>
+                      <div className="ju-sb-quick-sort">
+                        <button
+                          type="button"
+                          className="ju-sb-sort-btn"
+                          disabled={idx === 0}
+                          onClick={() => moveSticker(st.id, -1)}
+                          aria-label={`เลื่อน ${st.label} ขึ้น`}
+                          title="เลื่อนขึ้น"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          className="ju-sb-sort-btn"
+                          disabled={idx === activeStickers.length - 1}
+                          onClick={() => moveSticker(st.id, 1)}
+                          aria-label={`เลื่อน ${st.label} ลง`}
+                          title="เลื่อนลง"
+                        >
+                          ↓
+                        </button>
+                        <button
+                          type="button"
+                          className="ju-sb-sort-toggle"
+                          onClick={() => setExpandedStickerId(isExpanded ? null : st.id)}
+                          aria-expanded={isExpanded}
+                        >
+                          {isExpanded ? 'ซ่อน ▴' : 'แก้ ▾'}
+                        </button>
+                      </div>
+                    </div>
 
                     {isExpanded && (
                       <div className="ju-sb-active-drawer">
