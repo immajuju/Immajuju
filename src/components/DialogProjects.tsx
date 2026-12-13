@@ -13,7 +13,7 @@ export function DialogProjects({uid,p,load,v,apply,copy,locks,lock,pin}:Props){
  const {rows,save:store,status,retry,draft}=useProjects(p,uid);
  const [visible,display]=useState(false);
  const [folder,group]=useState(''),[filter,view]=useState('*'),[trash,bin]=useState(false);
- const sorted=Object.entries(rows).sort((a,b)=>b[1].at-a[1].at);
+ const sorted=Object.entries(rows).filter(([,x])=>!x.kind.endsWith("กล่อง")).sort((a,b)=>b[1].at-a[1].at);
  const recover=sorted.find(([k,x])=>x.kind==='ร่าง'&&!x.trash&&k!==draft);
  function save(style:boolean){
   const n=label.trim()||p.name.trim(),f=folder.trim(),kind=style?'ลุค':'งาน';

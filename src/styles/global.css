@@ -7273,3 +7273,11 @@ body[data-theme] .jd-page .ed-tabs button:not([aria-pressed=true]){color:#572e56
 .jp75 .jd-mode-line select{flex:1}
 .jp75 .jd-mode-line button{flex-shrink:0}
 .jp75 .jd-mode-line:first-child{z-index:6}
+.ju77,.part77 .jd-pills{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center;margin:5px auto}
+.ju77>button,.part77 button,.drag77{border:1px solid #ddc5df;border-radius:14px;background:#fff7fd;color:#653965;font:inherit;font-size:12px;padding:6px 9px;cursor:pointer}
+.ju77>button:disabled{opacity:.5}.ju77>button[aria-pressed=true],.drag77.holding{background:#713b68;color:#fff}
+.ju77>small{font-size:11px}.drag77{touch-action:none;user-select:none;cursor:grab;font-size:20px;min-height:40px}
+.part77{display:grid;gap:6px;grid-template-columns:minmax(0,1fr);font-size:13px;padding:6px}
+.part77 .field{width:100%;min-width:0;font-size:16px}.part77 input[type=color]{width:32px;vertical-align:middle}
+.ju77 details>summary{cursor:pointer;padding:9px;background:#f4e7fa;border-radius:12px;margin:5px 0}
+.ju-sb-active-row.drop77{outline:2px solid #d166a2;outline-offset:-2px;background:#ffe6f566}

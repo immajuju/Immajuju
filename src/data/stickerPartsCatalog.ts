@@ -48,6 +48,7 @@ export type StickerPartId =
   | 'promise';
 
 export interface StickerPartConfig {
+  origin?:StickerPartId; hidden?:boolean; ink?:string; face?:string; section?:string;
   id: StickerPartId;
   shortKey: string;
   category: StickerPartCategory;

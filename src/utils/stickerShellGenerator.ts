@@ -118,7 +118,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   const fold = input.collapsible ?? shell.hasCollapsible;
   const boxTitle = safeText(title);
   const cornerEmoji = safeText(corner);
-  const activeStickers = selected.map(s => ({...s, label:safeText(s.label), emoji:safeText(s.emoji), sampleValue:safeText(s.sampleValue)}));
+  const activeStickers = selected.filter(s=>!s.hidden).map(s => ({...s, label:safeText(s.label), emoji:safeText(s.emoji), sampleValue:safeText(s.sampleValue)}));
   const boxTagName = `${p}_box`;
   const tagNameOf = (s: StickerPartConfig) => `${p}_${s.shortKey}`;
   const barSticker = activeStickers.find((s) => s.kind === 'bar');
@@ -140,12 +140,12 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
 
   // Split stickers for 2-part shells (iOS Glass collapsible / Ticket top+stub)
   const isTopSticker = (s: StickerPartConfig) =>
-    s.kind === 'inline' || s.id === 'location' || s.id === 'weather' || s.id === 'phoneBar';
+    s.kind === 'inline' || (s.origin||s.id) === 'location' || (s.origin||s.id) === 'weather' || (s.origin||s.id) === 'phoneBar';
   // Split only at a boundary, never promote later items ahead of the chosen order.
-  const boundary = activeStickers.findIndex(s => !isTopSticker(s) || (fold && s.id === 'phoneBar'));
+  const boundary = activeStickers.findIndex(s => !!s.section?.trim() || !isTopSticker(s) || (fold && (s.origin||s.id) === 'phoneBar'));
   const topStickers = activeStickers.slice(0, boundary < 0 ? activeStickers.length : boundary);
   // iOS summary is restricted to phrasing content. Keep block items in the panel.
-  const summaryItems = fold ? topStickers.filter(s => s.id !== 'phoneBar') : topStickers;
+  const summaryItems = fold ? topStickers.filter(s => (s.origin||s.id) !== 'phoneBar') : topStickers;
   if (fold && summaryItems.length === activeStickers.length) summaryItems.pop();
   const panelItems = activeStickers.filter(s => !summaryItems.includes(s));
   const bottomStickers = activeStickers.slice(topStickers.length);
@@ -234,7 +234,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
       : 'display:inline-block !important;';
 
   const customFontCss = headingFontId
-    ? generateFontCss(headingFontId, bodyFontId || headingFontId)
+    ? generateFontCss(headingFontId, bodyFontId || headingFontId,activeStickers.map(s=>s.face||"").filter(Boolean))
     : null;
   const fontImport = customFontCss
     ? (customFontCss.headCss ? `${customFontCss.headCss}\n` : '')
@@ -254,8 +254,18 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   const specialMap = new Map<string, SpecialPartResult>();
   const specialCssLines: string[] = [];
   for (const s of specialStickers) {
-    const built = buildSpecialStickerPart(s, p, accentColor, secondaryColor, headFontRule, isLightBox);
+    const built = buildSpecialStickerPart({...s,id:s.origin||s.id}, p, accentColor, secondaryColor, headFontRule, isLightBox);
     if (built) {
+      if(built.tagDecorator)built.tagDecorator.id=s.id;
+      if(built.regexRule){
+       built.regexRule.id=s.id;
+       if(s.origin){
+        const token=p+'_'+s.shortKey+':';
+        built.regexRule.name=p+'-'+s.shortKey;
+        built.regexRule.expression=built.regexRule.expression.replace(p+'_'+s.shortKey.replace(/c\d+$/,'')+':',token);
+        built.sampleLine=built.sampleLine.replace(/^\[[^:]+:/,'['+token);
+       }
+      }
       specialMap.set(s.id, built);
       specialCssLines.push(...built.cssLines);
     }
@@ -363,7 +373,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     for (const s of baseTagStickers) {
       const tName = tagNameOf(s);
       if (s.kind === 'inline') {
-        const cls = s.id === 'time' ? `${p}-chip ${p}-chip-hi` : `${p}-chip`;
+        const cls = (s.origin||s.id) === 'time' ? `${p}-chip ${p}-chip-hi` : `${p}-chip`;
         tagDecorators.push({
           id: s.id,
           tagName: tName,
@@ -377,7 +387,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
           title: `${s.emoji} ${s.label}`,
           replacement: `<div class="${p}-mind"><div class="${p}-lbl">${escapeHtml(s.emoji)} ${escapeHtml(s.label)}</div><div class="${p}-mind-txt">“$1”</div></div>`,
         });
-      } else if (s.id === 'location') {
+      } else if ((s.origin||s.id) === 'location') {
         tagDecorators.push({
           id: s.id,
           tagName: tName,
@@ -456,7 +466,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
 
     for (const s of baseTagStickers) {
       const tName = tagNameOf(s);
-      if (s.id === 'date') {
+      if ((s.origin||s.id) === 'date') {
         tagDecorators.push({
           id: s.id,
           tagName: tName,
@@ -470,7 +480,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
           title: `${s.emoji} ${s.label}`,
           replacement: `<span class="${p}-meta-t">$1</span>`,
         });
-      } else if (s.id === 'location') {
+      } else if ((s.origin||s.id) === 'location') {
         tagDecorators.push({
           id: s.id,
           tagName: tName,
@@ -537,7 +547,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
 
     for (const s of baseTagStickers) {
       const tName = tagNameOf(s);
-      if (s.id === 'date') {
+      if ((s.origin||s.id) === 'date') {
         tagDecorators.push({
           id: s.id,
           tagName: tName,
@@ -688,13 +698,13 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
 
   // Append special Tag Decorators & Regex Rules
   const regexRules: GeneratedRegexRule[] = [];
-  if (barSticker && barReplacement) {
+  for (const item of activeStickers.filter(s=>s.kind==='bar')) {
     regexRules.push({
-      id: 'gauge-bar',
-      name: `${p}-bar`,
-      purpose: `แปลงโค้ดสั้น [${p}_bar:ชื่อ|ค่า] เป็นหลอดเกจเปอร์เซ็นต์ (ไม่กระทบแท็กอื่น)`,
-      expression: `/\\[${p}_bar:([^\\[\\]<>&|\\r\\n]+)\\|(\\d{1,3})\\]/g`,
-      replacement: barReplacement,
+      id: item.origin?item.id:'gauge-bar',
+      name: `${p}-${item.shortKey}`,
+      purpose: `แปลงโค้ดสั้น [${p}_${item.shortKey}:ชื่อ|ค่า] เป็นหลอดเกจเปอร์เซ็นต์ (ไม่กระทบแท็กอื่น)`,
+      expression: `/\\[${p}_${item.shortKey}:([^\\[\\]<>&|\\r\\n]+)\\|(\\d{1,3})\\]/g`,
+      replacement: barReplacement.replace(escapeHtml(barSticker!.emoji)+' $1',()=>escapeHtml(item.emoji)+' $1'),
     });
   }
 
@@ -747,6 +757,40 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     })
   );
   // Alias the local face and URL without changing the linked font file.
+  const sectionTags=new Map<string,GeneratedTagDecorator>();
+  for(const [i,s] of activeStickers.entries()){
+    const section=s.section?.trim();
+    if(section&&!sectionTags.has(section)){
+      const key='group'+(sectionTags.size+1);
+      const d={id:key,tagName:p+'_'+key,title:section,replacement:'<details class="'+p+'-group"><summary>'+escapeHtml(safeText(section))+'</summary><div class="'+p+'-fields">$1</div></details>'};
+      sectionTags.set(section,d);tagDecorators.push(d);
+    }
+    if(!s.face&&!s.ink)continue;
+    const cls=p+'-part'+i;
+    const attach=(html:string)=>html.replace('class="','class="'+cls+' ');
+    const dec=tagDecorators.find(d=>d.id===s.id);
+    if(dec)dec.replacement=attach(dec.replacement);
+    const rule=regexRules.find(r=>r.id===(s.kind==='bar'&&!s.origin?'gauge-bar':s.id));
+    if(rule)rule.replacement=attach(rule.replacement);
+    const sp=specialMap.get(s.id);
+    if(sp)sp.previewHtml=attach(sp.previewHtml);
+    const color=s.ink?'color:'+s.ink+' !important;-webkit-text-fill-color:'+s.ink+' !important;':'';
+    const font=s.face?'font-family:'+generateFontCss(s.face).headingFontFamily+';':'';
+    const sel='.'+cls+'.'+cls+'.'+cls;
+    specialCssLines.push(sel+','+sel+' *{'+color+font+'}');
+  }
+  if(sectionTags.size)specialCssLines.push('.'+p+'-group{flex:1 0 100%;width:100%;margin:4px 0;padding:6px;box-sizing:border-box;border:1px solid '+accentColor+'77;border-radius:12px}.'+p+'-group summary{cursor:pointer;font-weight:700}.'+p+'-fields{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0}');
+  function grouped(items:StickerPartConfig[],render:(s:StickerPartConfig)=>string,html=false){
+    const out:string[]=[];
+    for(let i=0;i<items.length;){
+      const section=items[i].section?.trim(),d=section&&sectionTags.get(section);
+      if(!d){out.push(render(items[i++]));continue}
+      const group:string[]=[];
+      while(i<items.length&&items[i].section?.trim()===section)group.push(render(items[i++]));
+      out.push(html?d.replacement.replace('$1',()=>group.join('')):'<'+d.tagName+'>\n'+group.join('\n')+'\n</'+d.tagName+'>');
+    }
+    return out;
+  }
   const globalCss = [resize(baseCss), ...new Set(specialCssLines.map(resize)), motionKeyframes.trim()]
     .filter(Boolean)
     .join('\n')
@@ -758,7 +802,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   const sampleLineOf = (s: StickerPartConfig): string => {
     const sp = specialMap.get(s.id);
     if (sp) return sp.sampleLine;
-    if (s.kind === 'bar') return `[${p}_bar:${s.label}|${s.sampleValue}]`;
+    if (s.kind === 'bar') return `[${p}_${s.shortKey}:${s.label}|${s.sampleValue}]`;
     return `<${tagNameOf(s)}>${s.sampleValue}</${tagNameOf(s)}>`;
   };
 
@@ -768,21 +812,21 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     const panItems = panelItems;
     sampleLines = [
       `<${p}_sum>`,
-      ...(sumItems.length ? sumItems.map(sampleLineOf) : ['✦']),
+      ...(sumItems.length ? grouped(sumItems,sampleLineOf) : ['✦']),
       `</${p}_sum>`,
-      ...(panItems.length > 0 ? [`<${p}_panel>`, ...panItems.map(sampleLineOf), `</${p}_panel>`] : []),
+      ...(panItems.length > 0 ? [`<${p}_panel>`, ...grouped(panItems,sampleLineOf), `</${p}_panel>`] : []),
     ];
   } else if (shell.id === 'ticket') {
-    const tItems = topStickers.length > 0 ? topStickers : activeStickers.slice(0, 1);
-    const sItems = topStickers.length > 0 ? bottomStickers : activeStickers.slice(1);
+    const tItems = activeStickers[0]?.section?.trim()?[]:topStickers.length > 0 ? topStickers : activeStickers.slice(0, 1);
+    const sItems = activeStickers[0]?.section?.trim()?activeStickers:topStickers.length > 0 ? bottomStickers : activeStickers.slice(1);
     sampleLines = [
       `<${p}_top>`,
-      ...tItems.map(sampleLineOf),
+      ...(tItems.length?grouped(tItems,sampleLineOf):['✦']),
       `</${p}_top>`,
-      ...(sItems.length > 0 ? [`<${p}_stub>`, ...sItems.map(sampleLineOf), `</${p}_stub>`] : []),
+      ...(sItems.length > 0 ? [`<${p}_stub>`, ...grouped(sItems,sampleLineOf), `</${p}_stub>`] : []),
     ];
   } else {
-    sampleLines = activeStickers.map(sampleLineOf);
+    sampleLines = grouped(activeStickers,sampleLineOf);
   }
 
   const allDecoratorsCopyText = `1. แท็กตกแต่ง (${tagDecorators.length} แท็ก — โครงสร้างหลัก · ทรง ${shell.name})\n(ใช้กับ: ข้อความตัวละคร ทุกแท็ก)\n\n${tagDecorators
@@ -790,13 +834,15 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     .join('\n\n')}`;
 
   const promptRuleLines = activeStickers.map((s) => {
-    if (s.kind === 'bar') return `- [${p}_bar:${s.label}|ตัวเลข] : ${s.promptRule}`;
+    const rule=(s.origin||s.label!==s.defaultLabel?'หัวข้อ '+s.label+' · ':'')+s.promptRule;
+    if (s.kind === 'bar') return `- [${p}_${s.shortKey}:${s.label}|ตัวเลข] : ${rule}`;
     if (s.kind === 'special_regex') {
-      return `- [${p}_${s.shortKey}:${s.regexHint || 'ค่า'}] : ${s.promptRule}`;
+      return `- [${p}_${s.shortKey}:${s.regexHint || 'ค่า'}] : ${rule}`;
     }
-    return `- <${tagNameOf(s)}>...</${tagNameOf(s)}> : ${s.promptRule}`;
+    return `- <${tagNameOf(s)}>...</${tagNameOf(s)}> : ${rule}`;
   });
 
+  for(const d of sectionTags.values())promptRuleLines.push('- คงหมวด <'+d.tagName+'> ของ '+d.title+' ตามตัวอย่าง');
   const rawSampleBlock = `<${boxTagName}>\n${sampleLines.join('\n')}\n</${boxTagName}>`;
 
   const systemPrompt = `${shell.name.toUpperCase()} · ${p.toUpperCase()}
@@ -822,7 +868,7 @@ ${rawSampleBlock}
     if (sp) return sp.previewHtml;
     if (s.kind === 'bar' && barReplacement) {
       const pct = Math.min(100, Math.max(0, Number(s.sampleValue) || 75));
-      return barReplacement
+      return regexRules.find(r=>r.name===p+"-"+s.shortKey)!.replacement
         .replace('$1', escapeHtml(s.label))
         .split('$2')
         .join(String(pct));
@@ -841,25 +887,25 @@ ${rawSampleBlock}
     const panItems = panelItems;
     const sumDec = tagDecorators.find((d) => d.id === 'sum');
     const panDec = tagDecorators.find((d) => d.id === 'panel');
-    const sumHtml = sumDec ? sumDec.replacement.replace('$1', sumItems.map(renderStickerHtml).join('') || '✦') : '';
+    const sumHtml = sumDec ? sumDec.replacement.replace('$1', grouped(sumItems,renderStickerHtml,true).join('') || '✦') : '';
     const panHtml =
       panDec && panItems.length > 0
-        ? panDec.replacement.replace('$1', panItems.map(renderStickerHtml).join(''))
+        ? panDec.replacement.replace('$1', grouped(panItems,renderStickerHtml,true).join(''))
         : '';
     innerBoxHtml = `${sumHtml}${panHtml}`;
   } else if (shell.id === 'ticket') {
-    const topItems = topStickers.length > 0 ? topStickers : activeStickers.slice(0, 1);
-    const stubItems = topStickers.length > 0 ? bottomStickers : activeStickers.slice(1);
+    const topItems = activeStickers[0]?.section?.trim()?[]:topStickers.length > 0 ? topStickers : activeStickers.slice(0, 1);
+    const stubItems = activeStickers[0]?.section?.trim()?activeStickers:topStickers.length > 0 ? bottomStickers : activeStickers.slice(1);
     const topDec = tagDecorators.find((d) => d.id === 'top');
     const stubDec = tagDecorators.find((d) => d.id === 'stub');
-    const topHtml = topDec ? topDec.replacement.replace('$1', topItems.map(renderStickerHtml).join('')) : '';
+    const topHtml = topDec ? topDec.replacement.replace('$1', grouped(topItems,renderStickerHtml,true).join('')||'✦') : '';
     const stubHtml =
       stubDec && stubItems.length > 0
-        ? stubDec.replacement.replace('$1', stubItems.map(renderStickerHtml).join(''))
+        ? stubDec.replacement.replace('$1', grouped(stubItems,renderStickerHtml,true).join(''))
         : '';
     innerBoxHtml = `${topHtml}${stubHtml}`;
   } else {
-    innerBoxHtml = activeStickers.map(renderStickerHtml).join('');
+    innerBoxHtml = grouped(activeStickers,renderStickerHtml,true).join('');
   }
 
   const boxDec = tagDecorators[0];

@@ -4,7 +4,7 @@ import {syncProjects} from '../lib/projectSync';
 import {entry,readShelf,type Shelf,type Entry} from '../utils/projectShelf';
 import {makeRubiiPackId as id} from '../utils/rubiiStylePack';
 import {encode,type Project} from '../utils/dialogProject';
-export function useProjects(p:Project,uid?:string|null){
+export function useProjects(p:Project|string,uid?:string|null,title?:string){
  const key='immajuju.v76.'+(uid||'guest');
  const [rows,list]=useState<Shelf>({}),[status,say]=useState('กำลังเปิดงาน'),[version,bump]=useState(0);
  const [failed,warn]=useState(false);
@@ -25,10 +25,10 @@ export function useProjects(p:Project,uid?:string|null){
   return ()=>{window.removeEventListener('online',refresh);window.removeEventListener('focus',refresh);window.removeEventListener('storage',storage)}
  },[key]);
  useEffect(()=>{
-  if(first.current===p&&!draft.current)return;
+  if(p===''||(first.current===p&&!draft.current))return;
   try{
    if(!draft.current||read()[draft.current]?.trash)draft.current=id();
-   save(entry('ร่าง',p.name,'',encode(p)),draft.current);warn(false);
+   save(typeof p==='string'?entry('ร่างกล่อง',title||'กล่องสถานะ','',p):entry('ร่าง',p.name,'',encode(p)),draft.current);warn(false);
   }catch{warn(true)}
  },[p]);
  useEffect(()=>{

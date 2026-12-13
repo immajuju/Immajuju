@@ -1,3 +1,5 @@
+import {BoxDesk} from './BoxDesk';
+import {generateFontCss} from '../data/fonts';
 import {HslControls} from './HslControls';
 import {PearlIcon} from './Conservatory';
 import {EditDesk,StickerFrame} from './EditDesk';
@@ -107,6 +109,7 @@ const MOTION_OPTIONS: Array<{ id: MotionKind; label: string }> = [
 ];
 
 export interface StickerBoxBuilderProps {
+  uid?:string|null;
   onVault:(pack:ReturnType<typeof buildRubiiStylePackV1>)=>void;
   openVault:()=>void;
   onBackHome: () => void;
@@ -114,7 +117,7 @@ export interface StickerBoxBuilderProps {
 }
 
 export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
-  onBackHome,onVault,openVault,
+  uid,onBackHome,onVault,openVault,
   onNotify,
 }) => {
   const [shellId, setShellId] = useState<VerifiedBoxShellId>('diary');
@@ -185,10 +188,14 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     } catch { onNotify('อ่านสูตรในเครื่องไม่ได้ ลองใช้รหัสสูตรแทนนะ','err'); }
   },[]);
   const recipe = {shellId, boxTitle, cornerEmoji, stickers, surfaceId, accentColor, secondaryColor, borderKind, borderWidth, borderColor, glowSize, glowColor, transparentBox, bgPatternId, bgImageUrl, bgOverlayOpacity, borderRadius, motionKind, motionSpeed, fontPairId, headingFontId, bodyFontId, splitFontMode, enableFooterGuardRegex, packNameCustom, packIntroCustom, packAuthor, density, collapsible, room};
+  const dragTarget=React.useRef<string|null>(null);
+  const [before,pin]=useState(''),[compare,toggle]=useState(false);
+  let snapshot='';
+  try{const code=encodeRecipe(recipe);decodeRecipe(code,recipe);snapshot=code}catch{}
   function restore(code:string) {
     try {
       const r = decodeRecipe(code.trim(),recipe);
-      setShellId(r.shellId);
+      toggle(false);setShellId(r.shellId);
       setBoxTitle(r.boxTitle);
       setCornerEmoji(r.cornerEmoji);
       setStickers(r.stickers);
@@ -219,7 +226,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       setCollapsible(r.collapsible);
       setRoom(r.room);
       setExpandedStickerId(null);
-      setCatalogPreviewId(null);
+      setCatalogPreviewId(null);setMovedId(null);
       setRecipeCode('');
       onNotify('เปิดสูตรแล้ว แต่งต่อได้เลย','ok');
     } catch { onNotify('รหัสสูตรไม่ถูกต้อง ลองคัดลอกใหม่ให้ครบนะ','err'); }
@@ -450,7 +457,22 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     onNotify(`${meta.icon} เปลี่ยนเป็นทรง "${meta.name}" แล้ว!`, 'ok');
   };
 
+  function patchItem(st:StickerPartConfig,change:Partial<StickerPartConfig>){
+   if(change.hidden&&!st.hidden&&activeStickers.filter(x=>!x.hidden).length<=1)return onNotify('เหลือชิ้นที่แสดงไว้อย่างน้อย 1 ชิ้น','err');
+   setStickers(prev=>prev.map(s=>s.id===st.id?{...s,...change}:s));
+  }
+  function cloneItem(st:StickerPartConfig){
+   const origin=st.origin||st.id,base=INITIAL_VERIFIED_STICKERS.find(x=>x.id===origin)!;
+   let n=1;while(stickers.some(x=>x.id===origin+'_copy'+n))n++;
+   const id=(origin+'_copy'+n) as StickerPartId;
+   const copy={...st,origin,id,shortKey:base.shortKey+'c'+n,hidden:false,label:st.label+' '+(n+1)};
+   const i=stickers.indexOf(st)+1;
+   setStickers([...stickers.slice(0,i),copy,...stickers.slice(i)]);setExpandedStickerId(id);setMovedId(id)
+  }
   const toggleSticker = (id: StickerPartId) => {
+    const item=stickers.find(x=>x.id===id);
+    if(item?.enabled&&!item.hidden&&activeStickers.filter(x=>!x.hidden).length<=1)return onNotify('ต้องเหลืออย่างน้อย 1 ชิ้นที่แสดง','err');
+    if(item?.origin&&item.enabled){setStickers(stickers.filter(x=>x.id!==id));setExpandedStickerId(null);return}
     setMovedId(null);
     setStickers((prev) => {
       const enabledCount = prev.filter((s) => s.enabled).length;
@@ -521,6 +543,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     });
   };
 
+  const fontCount=generateFontCss(headingFontId,splitFontMode?bodyFontId:headingFontId,activeStickers.filter(s=>!s.hidden&&s.face).map(s=>s.face!)).ruleCount;
   const generated = useMemo(() => {
     const bundle = generateVerifiedShellBundle({
       shell,
@@ -632,7 +655,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       density, collapsible, room,
       boxTitle,
       cornerEmoji,
-      activeStickers: [target],
+      activeStickers: [{...target,hidden:false}],
       surface,
       accentColor,
       secondaryColor,
@@ -701,6 +724,11 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
         </button>
       </div>
 
+      <BoxDesk uid={uid} code={snapshot} restore={restore} title={packNameCustom||boxTitle} pack={generated.rubiiPack}
+       blocked={fontCount>8} colors={[accentColor,secondaryColor]} fonts={[headingFontId,splitFontMode?bodyFontId:headingFontId]}
+       theme={(a,b,f)=>{setAccentColor(a);setSecondaryColor(b);setBorderColor(a);setHeadingFontId(f);setBodyFontId(f);setSplitFontMode(false)}}
+       pin={()=>{pin(generated.previewSrcDoc);toggle(false);onNotify('จำภาพแล้ว · กดดูก่อนแต่งเพื่อเปรียบเทียบ','ok')}} compare={compare} hasBefore={!!before} toggle={()=>toggle(!compare)}/>
+      {fontCount>8&&<p role="alert">ใช้ {fontCount}/8 กฎฟอนต์ กรุณาลดฟอนต์ก่อนส่งออก</p>}
       <EditDesk title="ตู้สติ๊กเกอร์" kind="sticker" active={tool} onTab={setTool}
         tabs={['ลุค','ทรง / ชื่อ','สติ๊กเกอร์','แต่งเพิ่ม','รับโค้ด']}
         bar={<div className="ed-options" role="group" aria-label="พื้นหลังห้องจำลอง">
@@ -708,6 +736,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
             aria-pressed={room===id} onClick={()=>setRoom(id)}>{['มืด','สว่าง','วอลเปเปอร์'][i]}</button>)}
         </div>}
         preview={<StickerFrame onPick={id=>{
+          if(compare){toggle(false);return}
           const part=activeStickers.find(s=>s.id===id);
           if(!part)return;
           setTool(2);setMovedId(null);setAddStickerOpen(false);setExpandedStickerId(part.id);
@@ -716,7 +745,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
             input?.focus({preventScroll:true});
             input?.scrollIntoView({block:'nearest'});
           });
-        }} focusId={tool===2?(movedId ?? (addStickerOpen?catalogPreviewId:expandedStickerId)):null} key={shellId} doc={generated.previewSrcDoc}/>}>
+        }} focusId={tool===2?(movedId ?? (addStickerOpen?catalogPreviewId:expandedStickerId)):null} key={shellId} doc={compare?before:generated.previewSrcDoc}/>}>
           <section className="ju-sb-soft-panel ju-studio">
             <div className="ju-tools">
               <h2 className="cute ju-sb-sec-title">แต่งลุคในแตะเดียว</h2>
@@ -1002,10 +1031,29 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                 const isRegexKind = st.kind === 'bar' || st.kind === 'special_regex';
                 return (
                   <div
-                    key={st.id}
+                    key={st.id} data-part77={st.id}
                     className={`ju-sb-active-row ${isExpanded ? 'is-expanded' : ''}`}
                   >
                     <div className="ju-sort-line">
+                    <button type="button" aria-label={'ลาก '+st.label} className="drag77"
+                     onPointerDown={e=>{dragTarget.current=null;e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.classList.add('holding')}}
+                     onLostPointerCapture={e=>{e.currentTarget.classList.remove('holding');document.querySelector('.drop77')?.classList.remove('drop77')}}
+                     onPointerUp={()=>{
+                      const target=dragTarget.current;
+                      if(!target||target===st.id)return;
+                      const next=stickers.slice(),i=next.findIndex(x=>x.id===st.id),j=next.findIndex(x=>x.id===target);
+                      if(i>=0&&j>=0){next.splice(i,1);next.splice(j,0,st);setStickers(next);setMovedId(st.id)}
+                     }}
+                     onPointerMove={e=>{
+                      if(!e.currentTarget.hasPointerCapture(e.pointerId))return;
+                      const sheet=e.currentTarget.closest('.ed-sheet');if(!sheet)return;
+                      const r=sheet.getBoundingClientRect();
+                      if(e.clientY>r.bottom-35)sheet.scrollTop+=14;else if(e.clientY<r.top+65)sheet.scrollTop-=14;
+                      const row=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('[data-part77]');
+                      document.querySelector('.drop77')?.classList.remove('drop77');
+                      dragTarget.current=row?.dataset.part77||null;
+                      if(row&&row.dataset.part77!==st.id)row.classList.add('drop77');
+                     }}>⠿</button>
                     <button
                       type="button"
                       className="ju-sb-active-trigger"
@@ -1022,7 +1070,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                     >
                       <span className="ju-sb-active-main">
                         <span className="ju-sb-sticker-em">{st.emoji}</span>
-                        <b className="ju-sb-active-label">{st.label}</b>
+                        <b className="ju-sb-active-label">{st.hidden?'ซ่อน · ':''}{st.section?st.section+' / ':''}{st.label}</b>
                         {isRegexKind && <span className="ju-sb-kind-pill">Regex</span>}
                       </span>
                       <span className="ju-sb-active-chevron">{isExpanded ? '▴' : 'แก้ ▾'}</span>
@@ -1041,7 +1089,16 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                           <span className="ju-sb-batch-pill">{st.verifiedBatch === 'SP5' ? 'ใหม่ · SP5' : '✅ ' + st.verifiedBatch}</span>
                         </div>
 
-                        <div className="ju-sb-sticker-edit-stack">
+                        <div className="part77">
+ <div className="jd-pills"><button onClick={()=>cloneItem(st)}>＋ สำเนา</button><button onClick={()=>patchItem(st,{hidden:!st.hidden})}>{st.hidden?'แสดงชิ้นนี้':'ซ่อนชิ้นนี้'}</button>
+ <label>สี <input type="color" value={st.ink||accentColor} onChange={e=>patchItem(st,{ink:e.target.value})}/></label>
+ <button onClick={()=>patchItem(st,{ink:'',face:''})}>คืนสีและฟอนต์</button></div>
+ <select aria-label="ฟอนต์เฉพาะชิ้น" className="field" value={st.face||''} onChange={e=>patchItem(st,{face:e.target.value})}><option value="">ตามฟอนต์กล่อง · {fontCount}/8 กฎ</option>{FONTS.map(f=><option key={f.id} value={f.id}>{f.label}</option>)}</select>
+ <label>หมวดพับได้<input className="field" maxLength={40} list="groups77" placeholder="เช่น ความรู้สึก" value={st.section||''} onChange={e=>patchItem(st,{section:e.target.value})}/></label>
+ <datalist id="groups77">{Array.from(new Set(activeStickers.map(x=>x.section).filter(Boolean))).map(x=><option key={x} value={x}/>)}</datalist>
+ <small>ลาก ⠿ เพื่อเรียงชิ้นที่มีชื่อหมวดเดียวกันไว้ติดกัน ให้พับรวมในกลุ่มเดียว</small>
+ </div>
+ <div className="ju-sb-sticker-edit-stack">
                           <label className="ju-sb-mini-field">
                             <span>อิโมจิ / สัญลักษณ์</span>
                             <input
@@ -1675,7 +1732,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
         </section>
         <section className="ju-sb-soft-panel">
           <div className="jv-actions">
-            <button type="button" className="jelly sm" onClick={()=>onVault(generated.rubiiPack)}>💾 เก็บเข้าตู้ของฉัน</button>
+            <button type="button" className="jelly sm" disabled={fontCount>8} onClick={()=>onVault(generated.rubiiPack)}>💾 เก็บเข้าตู้ของฉัน</button>
             <button type="button" className="btn-glass sm" onClick={openVault}>เปิดตู้ →</button>
           </div>
           <small>{shell.icon} {shell.name} · {stylePrefix.toUpperCase()}</small>
@@ -1688,7 +1745,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                   <span>🛡️ เพิ่มกฎ Regex กันแท็กหลุด ({stylePrefix}-cleanup)</span>
                 </label>
             {/* APPLY TO RUBII — 2 CLEAN PATHS WITH BEGINNER-FRIENDLY EXPLANATION */}
-            <div className="ju-sb-apply-box">
+            <div hidden={fontCount>8} className="ju-sb-apply-box" style={fontCount>8?{display:"none"}:undefined}>
               <div className="ju-sb-apply-label">
                 <b>นำไปใช้ใน Rubii (เลือกวิธีที่ถนัด)</b>
                 <small className="muted">

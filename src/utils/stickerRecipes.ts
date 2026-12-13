@@ -21,8 +21,8 @@ function check(ok: unknown): asserts ok {
 // Store only editable fields. Never accept markup, CSS or prompt rules from a recipe.
 export function encodeRecipe<T extends Config>(state:T) {
   const stickers = state.stickers.map(s => {
-    const base = catalog.find(x=>x.id===s.id)!;
-    return [s.id, s.enabled?1:0, ...(['emoji','label','sampleValue'] as const).map(k=>s[k]===base[k]?null:s[k])];
+    const base = catalog.find(x=>x.id===(s.origin||s.id))!;
+    return [s.id, s.enabled?1:0, ...(['emoji','label','sampleValue'] as const).map(k=>s[k]===base[k]?null:s[k]),...(s.origin||s.hidden||s.ink||s.face||s.section?[s.hidden||false,s.ink||"",s.face||"",s.section||""]:[])];
   });
   const bytes = new TextEncoder().encode(JSON.stringify({...state,stickers}));
   check(bytes.length <= 60000);
@@ -35,7 +35,7 @@ export function decodeRecipe<T extends Config>(code:string, template:T):T {
   const raw = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(binary,c=>c.charCodeAt(0))));
   const result:Record<string,unknown> = {};
   for (const [key,example] of Object.entries(template)) {
-    if (key==='stickers') continue;
+    if (key==='stickers') {result.stickers=null;continue}
     const v=raw[key];
     check(typeof v===typeof example);
     if (choices[key]) check(choices[key].includes(v));
@@ -46,17 +46,22 @@ export function decodeRecipe<T extends Config>(code:string, template:T):T {
     if (key==='bgImageUrl' && v.trim()) check(/^https?:\/\/[^\s"'()<>\\{}]+$/i.test(v.trim()));
     result[key]=v;
   }
-  check(Array.isArray(raw.stickers) && raw.stickers.length===catalog.length);
+  check(Array.isArray(raw.stickers) && raw.stickers.length>=catalog.length);
   const seen=new Set<string>();
   const stickers:StickerPartConfig[]=raw.stickers.map((row:unknown[])=>{
-    check(Array.isArray(row) && row.length===5);
+    check(Array.isArray(row) && [5,9].includes(row.length));
     const [id,enabled,emoji,label,sampleValue]=row;
-    const base=catalog.find(s=>s.id===id);
+    check(typeof id==='string');
+    const [source,no,...rest]=id.split('_copy');
+    check(!rest.length&&(no===undefined||/^[1-9][0-9]{0,5}$/.test(no)));
+    const base=catalog.find(s=>s.id===source);
+    const [hidden,ink,face,section]=row.slice(5);
+    if(row.length===9)check(typeof hidden==='boolean'&&typeof ink==='string'&&(!ink||/^#[a-f0-9]{6}$/i.test(ink))&&typeof face==='string'&&(!face||getFontById(face))&&typeof section==='string'&&section.length<=40);
     check(typeof id==="string" && base && !seen.has(id) && (enabled===0 || enabled===1));
     seen.add(id);
     check([emoji,label,sampleValue].every(v=>v===null || typeof v==='string'));
-    return {...base,enabled:!!enabled,emoji:emoji??base.emoji,label:label??base.label,sampleValue:sampleValue??base.sampleValue};
+    return {...base,...(no?{origin:base.id,id:id as StickerPartConfig['id'],shortKey:base.shortKey+'c'+no}:{}),...(row.length===9?{hidden,ink,face,section}:{}),enabled:!!enabled,emoji:emoji??base.emoji,label:label??base.label,sampleValue:sampleValue??base.sampleValue};
   });
-  check(stickers.some(s=>s.enabled));
+  check(catalog.every(x=>seen.has(x.id))&&stickers.some(s=>s.enabled&&!s.hidden));
   return {...result,stickers} as T;
 }

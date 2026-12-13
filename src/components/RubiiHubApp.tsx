@@ -8023,7 +8023,7 @@ export default function RubiiHubApp({
       }catch(e){addToast((e as Error).message,'err')}
     }}/>;
     if (p0 === 'sticker-box' && p1!=='header') return <StudioMenu go={navigateTo}/>;
-    if (p0 === 'sticker-box') return <StickerBoxBuilder onVault={pack=>{
+    if (p0 === 'sticker-box') return <StickerBoxBuilder key={authUserId||"guest"} uid={authUserId} onVault={pack=>{
       try{
         checkRubii(readPack(pack));
         vault.save({slot:'status',pack});
