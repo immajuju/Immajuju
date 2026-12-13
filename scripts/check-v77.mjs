@@ -1,7 +1,7 @@
 import {build} from 'esbuild';
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
-const modules=['utils/emotion82','utils/dialogText','utils/mind81','data/fonts','utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
+const modules=['utils/phone83','utils/emotion82','utils/dialogText','utils/mind81','data/fonts','utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
 const b=await build({stdin:{contents:modules.map(m=>"export * from './src/"+m+"'").join(';'),resolveDir:process.cwd()},platform:'node',format:'esm',bundle:true,write:false});
 const a=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
 const parts=a.INITIAL_VERIFIED_STICKERS;
@@ -124,3 +124,23 @@ if(process.argv.includes('--v82'))writeFileSync('../immajuju-v82-sample.json',JS
 console.log('PASS V82 101 scores, mood images, limits, combined prefixes');
 const conflict82=a.combine('warn',[{slot:'footer',pack:g82}],4,{...opts79,rules:[{...a.presets[0],start:'1'}]});
 assert(conflict82.report.warnings.some(x=>x.includes('กฎสถานะต่างกัน')));
+const set83={...a.start81,title:'มือถือส่วนตัว',person:'ชา',prefix:'juph',keys:[]};
+for(let mask=1;mask<16;mask++)for(const live of [false,true])for(const fold of [false,true]){
+ const ids=a.apps83.filter((_,i)=>mask&(1<<i)).map(x=>x.id);
+ const {pack,html}=a.mind({...set83,fold},a.empty82,{ids,live});
+ assert.equal(pack.regex_rules.length,ids.length);
+ assert.equal(html.split('<details>').length-1,ids.length+Number(fold));
+ assert(!html.includes('[juph_')&&!html.includes('$1'));
+ assert(pack.prompt.includes(pack.sample));
+ for(const app of a.apps83)assert.equal(pack.prompt.includes('juph_ph'+app.id),ids.includes(app.id));
+ a.checkRubii(pack);
+}
+const sample83=a.mind(set83,a.empty82,a.full83).pack;
+const mix83=a.mind(a.start81,b82,a.full83);
+assert(!mix83.html.includes('[jumi_'));
+const combo83=a.combine('มือถือ',[sample83,sample83].map(pack=>({slot:'footer',pack})),4,opts79);
+assert(!apply82(combo83.pack,combo83.pack.sample).includes('[juph'));
+assert(combo83.pack.prompt.includes('juph2_phsearch'));
+assert(combo83.pack.prompt.includes('6 ช่อง (5 ขีด |)'));
+if(process.argv.includes('--v83'))writeFileSync('../immajuju-v83-sample.json',JSON.stringify(sample83,null,2));
+console.log('PASS V83 60 phone combinations, multi footer, prompt and prefix');

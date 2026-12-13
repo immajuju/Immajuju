@@ -1,3 +1,5 @@
+import {PhonePanel} from './Phone83';
+import {full83,off83} from '../utils/phone83';
 import {Emotion82} from './Emotion82';
 import {empty82} from '../utils/emotion82';
 import React,{useMemo,useState} from 'react';
@@ -7,23 +9,26 @@ import type {Vault} from '../lib/vault';
 import {settings} from '../utils/masterPrompt';
 import {downloadRubiiStylePackJson} from '../utils/rubiiStylePack';
 
-export function Mind81({vault,go}:{vault:Vault;go:(s:string)=>void}){
- const [s,set]=useState(start81),[message,tell]=useState(''),[id,select]=useState(''),[dark,night]=useState(false);
+export function Mind81({vault,go,mobile=false}:{mobile?:boolean;vault:Vault;go:(s:string)=>void}){
+ const [s,set]=useState<Mind>(mobile?{...start81,title:'มือถือส่วนตัว',prefix:'juph',keys:[]}:start81),[message,tell]=useState(''),[id,select]=useState(''),[dark,night]=useState(false);
+ const [phone,changePhone]=useState(mobile?full83:off83);
  const [board,update]=useState(empty82);
  const patch=(v:Partial<Mind>)=>{set({...s,...v});tell('')};
- const result=useMemo(()=>{try{return {...mind(s,board),error:''}}catch(e){return {pack:undefined,html:'',error:(e as Error).message}}},[s,board]);
+ const result=useMemo(()=>{try{return {...mind(s,board,phone),error:''}}catch(e){return {pack:undefined,html:'',error:(e as Error).message}}},[s,board,phone]);
  const {pack,html}=result;
  const images=settings(vault.outfits[id]?.master).assets?.filter(a=>a.on)||[];
  const doc=pack?'<style>'+pack.css+'</style><style>body{margin:10px;background:'+(dark?'#292437':'#f6eaf1')+'}</style>'+(s.fold?html.replace('<details>','<details open>'):html):'';
  const input=(key:'title'|'person'|'tone'|'photo'|'prefix',label:string,maxLength=45)=><label>{label}<input className="field" maxLength={maxLength} value={s[key]} onChange={e=>patch({[key]:e.target.value})}/></label>;
  return <section className="mind81">
  <header><button className="btn-glass" onClick={()=>go('#/sticker-box')}>‹ ตู้สติ๊กเกอร์</button><button className="btn-glass" onClick={()=>go('#/vault')}>ตู้ของฉัน ›</button></header>
- <aside className="glass"><header><b>♡ Mind Room · ท้ายฉาก</b><button className="btn-glass" onClick={()=>night(!dark)}>{dark?'☀ สว่าง':'☾ มืด'}</button></header>
+ <aside className="glass"><header><b>{mobile?'📱 Phone Room':'♡ Mind Room'} · ท้ายฉาก</b><button className="btn-glass" onClick={()=>night(!dark)}>{dark?'☀ สว่าง':'☾ มืด'}</button></header>
  {pack?<iframe title="พรีวิวท้ายฉาก" sandbox="" referrerPolicy="no-referrer" srcDoc={doc}/>:<p role="alert">{result.error}</p>}
  <header><button className="btn-glass" disabled={!pack} onClick={()=>{if(pack)try{vault.save({slot:'footer',pack});tell('เก็บเข้าตู้แล้ว ♡')}catch(e){tell((e as Error).message)}}}>💾 เก็บเข้าตู้</button>
  <button className="jelly" disabled={!pack} onClick={()=>pack&&downloadRubiiStylePackJson(pack,pack.name)}>ส่งออก .json</button></header>
  <small role="status">{message}</small></aside>
  <div className="glass m81-edit">
+ <PhonePanel initial={mobile} phone={phone} change={v=>{changePhone(v);tell('')}}/>
+ {phone.ids.some(x=>x==='unsent'&&s.keys.includes('draft')||x==='journal'&&s.keys.includes('diary'))&&<small>มีหัวข้อคล้ายกันในห้องลับและมือถือ หากต้องการให้สั้นลง ลองปิดไดอารี่หรือข้อความร่างฝั่งใดฝั่งหนึ่ง</small>}
  <Emotion82 b={board} change={v=>{update(v);tell('')}} images={images}/>
  <h2>แอบดูอะไรหลังจบฉากดี?</h2>
  <small>เลือกหัวข้อที่อยากอ่าน พรีวิวกางไว้ให้แต่ง แตะชื่อกล่องเพื่อพับ</small>

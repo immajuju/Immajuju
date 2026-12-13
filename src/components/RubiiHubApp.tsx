@@ -8016,6 +8016,7 @@ export default function RubiiHubApp({
     if (p0 === 'submit') return renderSubmitView();
     if (p0 === 'doctor') return renderCodeDoctorView();
     if (p0 === 'vault') return <MyVault react={(text,pose)=>addToast(text,'ok',pose)} share={authUserId?shareVaultPiece:undefined} vault={vault} go={navigateTo}/>;
+    if(p0==='sticker-box' && p1==='phone')return <Mind81 mobile key={'phone-'+(authUserId||'guest')} vault={vault} go={navigateTo}/>;
     if(p0==='sticker-box' && p1==='footer')return <Mind81 key={authUserId||'guest'} vault={vault} go={navigateTo}/>;
     if (p0 === 'sticker-box' && p1==='dialog') return <DialogStudio key={authUserId||"guest"} uid={authUserId} go={navigateTo} notify={addToast} save={pack=>{
       try{
