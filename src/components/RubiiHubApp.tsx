@@ -1,3 +1,4 @@
+import {Conservatory,sections,PearlIcon,Mascot,type Reaction} from './Conservatory';
 import {CreatorEditor} from './CreatorEditor';
 import {contactUrl} from '../lib/creatorMedia';
 import {vaultPost} from '../utils/vaultPost';
@@ -124,6 +125,7 @@ export interface RubiiHubProps {
 }
 
 interface ToastMsg {
+  pose?:Reaction;
   id: number;
   text: string;
   kind: 'ok' | 'err' | 'info';
@@ -1413,7 +1415,7 @@ export default function RubiiHubApp({
   initialProfile = null,
   initialHash = '#/',
 }: RubiiHubProps) {
-  const [theme, setTheme] = useState<'night' | 'day'>('night');
+  const [theme, setTheme] = useState<'night' | 'day'>(()=>{try{return localStorage.getItem('pc-theme')==='night'?'night':'day'}catch{return 'day'}});
   const [calm, setCalm] = useState<boolean>(false);
   const [authUserId] = useState<string | null>(initialUser?.id ?? null);
   const vault=useVault(authUserId);
@@ -1557,8 +1559,6 @@ export default function RubiiHubApp({
 
   // Toasts & Celebrations (ASSET 05 Kiss FX & ASSET 04 Upload Star FX)
   const [toasts, setToasts] = useState<ToastMsg[]>([]);
-  const [showKissFx, setShowKissFx] = useState<boolean>(false);
-  const [showUploadFx, setShowUploadFx] = useState<boolean>(false);
   const [copiedBoxKey, setCopiedBoxKey] = useState<string | null>(null);
   const [expandedCodeBoxes, setExpandedCodeBoxes] = useState<Record<string, boolean>>({});
   const [editingCodeSlug, setEditingCodeSlug] = useState<string | null>(null);
@@ -1575,6 +1575,8 @@ export default function RubiiHubApp({
   const [commentInput, setCommentInput] = useState<string>('');
 
   // Request form state
+  const [posting,setPosting]=useState(false);
+  const [sending,setSending]=useState(false);
   const [newReqTitle, setNewReqTitle] = useState<string>('');
   const [newReqDetail, setNewReqDetail] = useState<string>('');
   const [newReqType, setNewReqType] = useState<CodeCategoryType>('card');
@@ -1796,7 +1798,7 @@ export default function RubiiHubApp({
     if (errCount > 0) {
       addToast(`ลงสำเร็จ ${okCount} โค้ด (ไม่สำเร็จ ${errCount} โค้ด)`, 'err');
     } else {
-      addToast(`🚀 เผยแพร่ครบทั้ง ${okCount} โค้ดลงห้องสมุดเรียบร้อยแล้ว ♡`, 'ok');
+      addToast(`🚀 เผยแพร่ครบทั้ง ${okCount} โค้ดลงห้องสมุดเรียบร้อยแล้ว ♡`, 'ok','upload');
       setImportedResult(null);
       window.location.hash = '#/';
     }
@@ -1846,17 +1848,26 @@ export default function RubiiHubApp({
 
   const isAdmin = role === 'admin';
 
-  const addToast = (text: string, kind: 'ok' | 'err' | 'info' = 'info') => {
+  const addToast = (text: string, kind: 'ok' | 'err' | 'info' = 'info',pose?:Reaction) => {
     const id = Date.now() + Math.random();
-    setToasts((prev) => [...prev, { id, text, kind }]);
+    setToasts(prev=>[...prev.filter(t=>!pose||!t.pose).slice(-1),{id,text,kind,pose}]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 2800);
   };
 
+  useEffect(()=>{
+    try{
+      const k='pc-welcome-'+(authUserId||'guest');
+      if(sessionStorage.getItem(k))return;
+      sessionStorage.setItem(k,'1');
+      addToast(authUserId?'ยินดีต้อนรับกลับค่ะ ♡':'ยินดีต้อนรับสู่คลังของจู ♡','ok','welcome');
+    }catch{}
+  },[authUserId]);
   // Sync theme and calm mode to document.body
   useEffect(() => {
     document.body.dataset.theme = theme;
+    try{localStorage.setItem('pc-theme',theme)}catch{}
   }, [theme]);
 
   useEffect(() => {
@@ -2013,21 +2024,6 @@ export default function RubiiHubApp({
     return '';
   }, [routeParts]);
 
-  // Starfield sky items
-  const stars = useMemo(
-    () =>
-      Array.from({ length: 30 }, (_, i) => ({
-        id: i,
-        left: `${(i * 37) % 100}%`,
-        top: `${(i * 53) % 100}%`,
-        size: `${7 + (i % 10)}px`,
-        d: `${3 + (i % 4)}s`,
-        dl: `${(i % 5) * 0.7}s`,
-        char: i % 3 === 0 ? '✦' : '·',
-      })),
-    []
-  );
-
   const getCodeVars = (code: CodeEntry): Record<string, string> => {
     const out: Record<string, string> = {};
     const custom = customVars[code.slug] || {};
@@ -2044,7 +2040,7 @@ export default function RubiiHubApp({
   ) => {
     try {
       await navigator.clipboard.writeText(text);
-      addToast(label, 'ok');
+      addToast(label,'ok','save');
     } catch {
       const ta = document.createElement('textarea');
       ta.value = text;
@@ -2052,9 +2048,10 @@ export default function RubiiHubApp({
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
-      document.execCommand('copy');
+      const copied=document.execCommand('copy');
       ta.remove();
-      addToast(label, 'ok');
+      if(!copied)return addToast('คัดลอกไม่ได้ กรุณาเลือกข้อความด้วยตัวเอง','err');
+      addToast(label,'ok','save');
     }
     if (boxKey) {
       setCopiedBoxKey(boxKey);
@@ -2092,20 +2089,19 @@ export default function RubiiHubApp({
     navigateTo('#/submit');
   };
 
-  const handleDeleteCode = (slug: string) => {
+  const handleDeleteCode = async (slug: string) => {
     const targetCode = codes.find((c) => c.slug === slug);
     if (!currentUser || !targetCode || currentUser.id !== targetCode.author) {
       addToast('ลบได้เฉพาะโค้ดที่บัญชีของคุณเป็นผู้โพสต์เท่านั้น', 'err');
       return;
     }
     if (authUserId && codeIdBySlug[slug]) {
-      void deleteCodeDb(codeIdBySlug[slug]).then((res) => {
-        if (res.error) addToast('⚠️ ลบจากฐานข้อมูลไม่สำเร็จ: ' + res.error, 'err');
-      });
+      const res=await deleteCodeDb(codeIdBySlug[slug]).catch(()=>({error:'ตรวจการเชื่อมต่อ'}));
+      if(res.error)return addToast('ลบไม่สำเร็จ '+res.error,'err');
     }
     setCodes((prev) => prev.filter((c) => c.slug !== slug));
     setConfirmDeleteSlug(null);
-    addToast('🗑 ลบโค้ดออกจากห้องสมุดเรียบร้อยแล้ว', 'info');
+    addToast('🗑 ลบโค้ดออกจากห้องสมุดเรียบร้อยแล้ว', 'info','delete');
     navigateTo('#/');
   };
 
@@ -2158,7 +2154,7 @@ export default function RubiiHubApp({
           'err'
         );
       } else {
-        addToast(`🧹 ลบโค้ดที่เลือกเรียบร้อยแล้ว ${deletedSet.size} ชิ้น!`, 'ok');
+        addToast(`🧹 ลบโค้ดที่เลือกเรียบร้อยแล้ว ${deletedSet.size} ชิ้น!`, 'ok','delete');
       }
     } finally {
       setBulkDeleting(false);
@@ -2394,11 +2390,7 @@ export default function RubiiHubApp({
         prev.map((c) => (c.slug === slug ? { ...c, likes: c.likes + (has ? -1 : 1) } : c))
       );
       if (!has) {
-        if (!calm) {
-          setShowKissFx(true);
-          setTimeout(() => setShowKissFx(false), 1650);
-        }
-        addToast('♡ ถูกใจแล้ว — น้องแพะส่งจุ๊บให้!', 'ok');
+        addToast('♡ ถูกใจแล้ว — น้องแพะส่งจุ๊บให้!', 'ok','like');
       }
     } else if (kind === 'save') {
       const has = savedSlugs.has(slug);
@@ -2411,7 +2403,7 @@ export default function RubiiHubApp({
       );
       addToast(
         !has ? 'น้องแพะเก็บโค้ดนี้เข้าชั้นหนังสือให้แล้ว' : 'นำออกจากชั้นหนังสือที่เซฟไว้แล้ว',
-        'ok'
+        'ok',!has?'save':undefined
       );
     } else {
       const has = firedSlugs.has(slug);
@@ -2478,7 +2470,7 @@ export default function RubiiHubApp({
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    addToast(`⤓ ดาวน์โหลดไฟล์ ${filename} เรียบร้อยแล้ว!`, 'ok');
+    addToast(`⤓ ดาวน์โหลดไฟล์ ${filename} เรียบร้อยแล้ว!`, 'ok','save');
   };
 
   const newCodeSlugs = useMemo(() => {
@@ -2830,7 +2822,8 @@ export default function RubiiHubApp({
   };
 
   // Publish new code from /submit
-  const handlePublishNewCode = () => {
+  const handlePublishNewCode = async () => {
+    if(posting)return;
     if (!currentUser) {
       addToast('เข้าสู่ระบบก่อนลงโค้ดนะ', 'err');
       return;
@@ -2932,28 +2925,22 @@ export default function RubiiHubApp({
       },
     };
 
+    if(!authUserId)return addToast('เข้าสู่ระบบก่อนลงโค้ดนะ','err');
+    setPosting(true);
+    try{
+      const res=await publishCodeDb(newEntry,authUserId,isEditingExisting?codeIdBySlug[cleanSlug]:undefined);
+      if(res.error||!res.id)return addToast(res.error||'โพสต์ไม่สำเร็จ','err');
+      setCodeIdBySlug(prev=>({...prev,[cleanSlug]:res.id!}));
+    }catch{return addToast('เชื่อมต่อไม่สำเร็จ ลองอีกครั้ง','err')}
+    finally{setPosting(false)}
     if (isEditingExisting) {
       setCodes((prev) => prev.map((c) => (c.slug === cleanSlug ? newEntry : c)));
     } else {
       setCodes((prev) => [newEntry, ...prev]);
     }
-    if (authUserId) {
-      const existingId = isEditingExisting ? codeIdBySlug[cleanSlug] : undefined;
-      void publishCodeDb(newEntry, authUserId, existingId).then((res) => {
-        if (res.error) {
-          addToast('⚠️ บันทึกลงฐานข้อมูลไม่สำเร็จ: ' + res.error, 'err');
-        } else if (res.id) {
-          setCodeIdBySlug((prev) => ({ ...prev, [cleanSlug]: res.id! }));
-        }
-      });
-    }
     resetSubmitForm();
     setJumpHighlightSlug(cleanSlug);
-    if (!calm) {
-      setShowUploadFx(true);
-      setTimeout(() => setShowUploadFx(false), 2800);
-    }
-    addToast('เย้! โค้ดใหม่ถูกเก็บเข้าห้องสมุดแล้ว ♡', 'ok');
+    addToast('เย้! โค้ดใหม่ถูกเก็บเข้าห้องสมุดแล้ว ♡', 'ok','upload');
     navigateTo(`#/code/${cleanSlug}`);
   };
 
@@ -2967,7 +2954,7 @@ export default function RubiiHubApp({
     setCodeIdBySlug(prev=>({...prev,[entry.slug]:codeId}));
     setCodes(prev=>[entry,...prev.filter(c=>c.slug!==entry.slug)]);
     setJumpHighlightSlug(entry.slug);
-    addToast('เผยแพร่ในคลังโค้ดแล้ว ♡','ok');
+    addToast('เผยแพร่ในคลังโค้ดแล้ว ♡','ok','upload');
     navigateTo('#/code/'+entry.slug);
   };
 
@@ -2992,77 +2979,7 @@ export default function RubiiHubApp({
 
     return (
       <>
-        {/* SECTION A — HERO BANNER (ASSET 01 Looping Video, full aspect ratio, no covering text/buttons) */}
-        <section className="hero" aria-label="แบนเนอร์ห้องสมุดตุ๊กตาใต้แสงจันทร์">
-          <div className="hero-frame pearl">
-            <div className="hero-lace-trim top" aria-hidden="true" />
-            <div className="hero-sheen" aria-hidden="true" />
-            <video
-              className="hero-video"
-              src={ASSETS.bannerVideo}
-              poster={ASSETS.bannerPoster}
-              autoPlay
-              loop
-              muted
-              playsInline
-              style={{ pointerEvents: 'none' }}
-            />
-            <div className="hero-lace-trim bottom" aria-hidden="true" />
-          </div>
-          {/* Decorative WebP Stickers around the Hero Frame (outside video canvas) */}
-          <img
-            className="sticker-deco float"
-            src={ASSETS.crescentMoon}
-            alt=""
-            aria-hidden="true"
-            loading="eager"
-            fetchPriority="high"
-            decoding="sync"
-            style={{ left: '-10px', top: '-18px', width: 'clamp(54px, 8vw, 84px)' }}
-          />
-          <img
-            className="sticker-deco floatB"
-            src={ASSETS.lantern}
-            alt=""
-            aria-hidden="true"
-            loading="eager"
-            fetchPriority="high"
-            decoding="sync"
-            style={{ right: '-6px', top: '-16px', width: 'clamp(48px, 7.5vw, 76px)' }}
-          />
-          <img
-            className="sticker-deco floatB"
-            src={ASSETS.butterfly}
-            alt=""
-            aria-hidden="true"
-            loading="eager"
-            fetchPriority="high"
-            decoding="sync"
-            style={{ left: '4%', bottom: '-22px', width: 'clamp(46px, 7vw, 70px)' }}
-          />
-          <img
-            className="sticker-deco float"
-            src={ASSETS.hydrangea}
-            alt=""
-            aria-hidden="true"
-            loading="eager"
-            fetchPriority="high"
-            decoding="sync"
-            style={{ right: '3%', bottom: '-24px', width: 'clamp(56px, 8.5vw, 86px)' }}
-          />
-        </section>
-
-        {/* Sticker #11 — Blank Center Ribbon Header */}
-        <div className="hero-ribbon">
-          <div className="ribbon">
-            <span>Moonlit Doll Atelier</span>
-          </div>
-        </div>
-        <p className="tagline">Soft wings. Sharp teeth. ♱</p>
-        <p className="lead ju-lead-compact">
-          คลังโค้ด Rubii AI โดยจู (immajuju) · ✅ เทสใน Rubii แล้วทุกชิ้น · ก๊อปวางได้ทันที
-        </p>
-
+        <Conservatory calm={calm} go={navigateTo}/>
         {/* Compact Collapsible Welcome Note & Quick Guide (keeps first screen focused on real code cards) */}
         <details className="ju-welcome-fold glass">
           <summary className="ju-welcome-fold-sum">
@@ -3126,7 +3043,7 @@ export default function RubiiHubApp({
           </section>
         </details>
 
-        {/* SECTION D — CODE CATALOG */}
+        <h2 className="pc-title"><PearlIcon name="library"/> คลังโค้ด</h2>
         <section id="catalog-toolbar" className="toolbar glass" aria-label="ค้นหาและกรองโค้ด">
           <label className="search">
             <span className="ic" aria-hidden="true">
@@ -4894,7 +4811,7 @@ export default function RubiiHubApp({
     return (
       <>
         <div className="ed-submit-title">
-          <b>สร้างโค้ด / ลงผลงานใหม่</b>
+          <b><PearlIcon name="studio"/> สร้างโค้ด / ลงผลงานใหม่</b>
           <button
             type="button"
             className="btn-glass sm"
@@ -6174,7 +6091,7 @@ export default function RubiiHubApp({
           <a className="btn-glass" href="#/">
             ยกเลิก
           </a>
-          <button type="button" className="jelly" onClick={handlePublishNewCode}>
+          <button type="button" className="jelly" disabled={posting} onClick={handlePublishNewCode}>
             🚀 เผยแพร่โค้ด & สร้างลิงก์แชร์เฉพาะโค้ดนี้
           </button>
         </div>
@@ -6239,7 +6156,7 @@ export default function RubiiHubApp({
       <>
         <div style={{ marginTop: '20px' }}>
           <div className="ribbon">
-            <span>กระดานรีเควส</span>
+            <span><PearlIcon name="requests"/> กระดานรีเควส</span>
           </div>
         </div>
         <p className="lead" style={{ marginTop: '6px' }}>
@@ -6295,7 +6212,7 @@ export default function RubiiHubApp({
             <button
               type="button"
               className="jelly sm"
-              onClick={() => {
+              disabled={sending} onClick={async () => {
                 if (!newReqTitle.trim()) {
                   addToast('กรุณาใส่หัวข้อรีเควสก่อนส่งนะ', 'err');
                   return;
@@ -6312,22 +6229,18 @@ export default function RubiiHubApp({
                   link: '',
                   created: Date.now(),
                 };
-                setRequests((prev) => [item, ...prev]);
-                setVotedReqs((prev) => new Set(prev).add(id));
-                if (authUserId) {
-                  void createRequestDb({
-                    title: newReqTitle.trim(),
-                    detail: newReqDetail.trim(),
-                    type: newReqType,
-                    authorId: authUserId,
-                  }).then((realId) => {
-                    if (!realId) return;
-                    setRequests((prev) => prev.map((x) => (x.id === id ? { ...x, id: realId } : x)));
-                  });
+                if(authUserId){
+                  setSending(true);
+                  const realId=await createRequestDb({title:item.title,detail:newReqDetail.trim(),type:item.type,authorId:authUserId}).catch(()=>null);
+                  setSending(false);
+                  if(!realId)return addToast('ส่งรีเควสไม่สำเร็จ ลองอีกครั้งนะ','err');
+                  item.id=realId;
                 }
+                setRequests(prev=>[item,...prev]);
+                setVotedReqs(prev=>new Set(prev).add(item.id));
                 setNewReqTitle('');
                 setNewReqDetail('');
-                addToast('🗳️ ส่งรีเควสขึ้นกระดานเรียบร้อยแล้ว!', 'ok');
+                addToast('ส่งรีเควสแล้ว ♡', 'ok','request');
               }}
             >
               🗳️ ส่งรีเควส
@@ -8107,14 +8020,14 @@ export default function RubiiHubApp({
     if (p0 === 'code' && p1) return renderCodeDetailView(p1);
     if (p0 === 'submit') return renderSubmitView();
     if (p0 === 'doctor') return renderCodeDoctorView();
-    if (p0 === 'vault') return <MyVault share={authUserId?shareVaultPiece:undefined} vault={vault} go={navigateTo}/>;
+    if (p0 === 'vault') return <MyVault react={(text,pose)=>addToast(text,'ok',pose)} share={authUserId?shareVaultPiece:undefined} vault={vault} go={navigateTo}/>;
     if (p0 === 'sticker-box') return <StickerBoxBuilder onVault={pack=>{
       try{
         checkRubii(readPack(pack));
         vault.save({slot:'status',pack});
-        addToast('เก็บเข้าตู้ในเครื่องแล้ว · เปิดตู้ของฉันเพื่อเลือกชุด','ok');
+        addToast('เก็บสติ๊กเกอร์เข้าตู้แล้ว ♡','ok','sticker-save');
       }catch(e){addToast((e as Error).message,'err')}
-    }} openVault={()=>navigateTo('#/vault')} onBackHome={() => navigateTo('#/')} onNotify={addToast} />;
+    }} openVault={()=>navigateTo('#/vault')} onBackHome={() => navigateTo('#/')} onNotify={(msg,tone)=>addToast(msg,tone,tone==='ok'&&/คัดลอก|ดาวน์โหลด/.test(msg)?'save':undefined)} />;
     if (p0 === 'requests') return renderRequestsView();
     if (p0 === 'u') return renderCreatorProfileView(p1 || currentUser?.id || 'mochi');
     if (p0 === 'ju') return renderDeveloperJuHubView();
@@ -8166,26 +8079,6 @@ export default function RubiiHubApp({
 
   return (
     <>
-      {/* Twinkling Starfield Background */}
-      <div className="sky" aria-hidden="true">
-        {stars.map((s) => (
-          <i
-            key={s.id}
-            style={
-              {
-                left: s.left,
-                top: s.top,
-                fontSize: s.size,
-                '--d': s.d,
-                '--dl': s.dl,
-              } as React.CSSProperties
-            }
-          >
-            {s.char}
-          </i>
-        ))}
-      </div>
-
       {/* Sticky Top Header */}
       <div className="wrap">
         <header className="topbar">
@@ -8195,38 +8088,14 @@ export default function RubiiHubApp({
             onClick={(e) => navigateTo('#/', e)}
             aria-label="immajuju หน้าแรก"
           >
-            <img src={ASSETS.goat} alt="" loading="eager" />
+            <img src="/pearl/welcome.webp" alt="" loading="eager" />
             <span>
               <b>immajuju</b>
               <small>Rubii Code Hub</small>
             </span>
           </a>
 
-          <nav className="topnav" aria-label="เมนูหลัก">
-            <a
-              href="#/"
-              onClick={(e) => navigateTo('#/', e)}
-              aria-current={activeNavKey === 'lib' ? 'page' : undefined}
-            >
-              คลังโค้ด
-            </a>
-            <a
-              href="#/sticker-box"
-              className="nav-sticker-featured"
-              onClick={(e) => navigateTo('#/sticker-box', e)}
-              aria-current={activeNavKey === 'sticker-box' ? 'page' : undefined}
-              title="ตู้สติ๊กเกอร์ DIY โค้ดสถานะสายแท็ก (จุดขายของจู)"
-            >
-              🎀 ตู้สติ๊กเกอร์
-            </a>
-          <a href="#/vault" onClick={e=>navigateTo('#/vault',e)} aria-current={activeNavKey==='vault'?'page':undefined}>👜 ตู้ของฉัน</a>
-            <a
-              href="#/requests"
-              onClick={(e) => navigateTo('#/requests', e)}
-              aria-current={activeNavKey === 'req' ? 'page' : undefined}
-            >
-              รีเควส
-            </a>
+          <nav className="topnav" aria-label="เมนูหลัก">{sections.map(([name,label,url,key])=><a key={key} href={url} onClick={e=>navigateTo(url,e)} aria-current={activeNavKey===key?'page':undefined}><PearlIcon name={name}/>{label}</a>)}
             <a
               href="#/ju"
               onClick={(e) => navigateTo('#/ju', e)}
@@ -8249,7 +8118,7 @@ export default function RubiiHubApp({
               </button>
             )}
             <a
-              className="jelly sm top-cta"
+              className="jelly sm top-cta pc-submit"
               href="#/submit"
               onClick={(e) => navigateTo('#/submit', e)}
             >
@@ -8261,7 +8130,7 @@ export default function RubiiHubApp({
               onClick={() => {
                 const next = theme === 'night' ? 'day' : 'night';
                 setTheme(next);
-                addToast(next === 'day' ? '☀ โหมดเพิร์ลไวท์ (Pearly White Glass)' : '✧ โหมดโอปอลแฟรี่ (Opaline Fairy Glass)', 'info');
+                addToast(next === 'day' ? 'เรือนกระจกยามเช้า' : 'เรือนกระจกใต้แสงดาว', 'info');
               }}
               aria-label="สลับโหมดสีเพิร์ลไวท์/โอปอลแฟรี่"
               title="สลับโหมดสีเพิร์ลไวท์/โอปอลแฟรี่"
@@ -8461,7 +8330,7 @@ export default function RubiiHubApp({
       )}
 
       {/* Main Content Container */}
-      <main className="wrap enter" tabIndex={-1}>
+      <main key={hash} className="wrap enter pc-page" tabIndex={-1}>
         {renderMainRoute()}
       </main>
 
@@ -8496,7 +8365,7 @@ export default function RubiiHubApp({
             }}
           >
             <img
-              src={ASSETS.lily}
+              src="/pearl/wing.webp"
               alt=""
               aria-hidden="true"
               loading="eager"
@@ -8504,15 +8373,15 @@ export default function RubiiHubApp({
               style={{ width: '46px', height: '46px', objectFit: 'contain' }}
             />
             <img
-              src={ASSETS.goat}
-              alt="มาสคอตน้องแพะดำประจำห้องสมุด"
+              src="/pearl/welcome.webp"
+              alt="จูและน้องแพะ"
               className="float"
               loading="eager"
               decoding="sync"
               style={{ width: '74px', height: '74px', objectFit: 'contain' }}
             />
             <img
-              src={ASSETS.hydrangea}
+              src="/pearl/wing.webp" 
               alt=""
               aria-hidden="true"
               loading="eager"
@@ -8556,7 +8425,7 @@ export default function RubiiHubApp({
       {/* Floating Magic Combo Basket Pill */}
       <button
         type="button"
-        className="basket-fab"
+        className="basket-fab" data-empty={!basketSlugs.size}
         onClick={() => setBasketOpen(true)}
         aria-label="เปิดตะกร้าเวทมนตร์รวมโค้ดหลายชิ้น"
       >
@@ -8566,41 +8435,7 @@ export default function RubiiHubApp({
       </button>
 
       {/* Mobile Bottom Dock */}
-      <nav className="dock" aria-label="แถบเมนูด้านล่างบนมือถือ">
-        <a
-          href="#/"
-          onClick={(e) => navigateTo('#/', e)}
-          aria-current={activeNavKey === 'lib' ? 'page' : undefined}
-        >
-          <span className="ic">📚</span>
-          คลังโค้ด
-        </a>
-        <a
-          href="#/submit"
-          onClick={(e) => navigateTo('#/submit', e)}
-          aria-current={activeNavKey === 'submit' ? 'page' : undefined}
-        >
-          <span className="ic">✦</span>
-          สร้างโค้ด
-        </a>
-        <a
-          href="#/sticker-box"
-          className="dock-sticker-featured"
-          onClick={(e) => navigateTo('#/sticker-box', e)}
-          aria-current={activeNavKey === 'sticker-box' ? 'page' : undefined}
-        >
-          <span className="ic">🎀</span>
-          ตู้สติ๊กเกอร์
-        </a>
-          <a href="#/vault" onClick={e=>navigateTo('#/vault',e)} aria-current={activeNavKey==='vault'?'page':undefined}><span className="ic">👜</span>ตู้ของฉัน</a>
-        <a
-          href="#/requests"
-          onClick={(e) => navigateTo('#/requests', e)}
-          aria-current={activeNavKey === 'req' ? 'page' : undefined}
-        >
-          <span className="ic">🗳️</span>
-          รีเควส
-        </a>
+      <nav className="dock" aria-label="แถบเมนูด้านล่างบนมือถือ">{sections.map(([name,label,url,key])=><a key={key} href={url} onClick={e=>navigateTo(url,e)} aria-current={activeNavKey===key?'page':undefined}><PearlIcon name={name}/>{label}</a>)}
       </nav>
 
       {/* Magic Combo Basket Modal (Multi-Code CSS & Prompt Merger) */}
@@ -9019,69 +8854,9 @@ export default function RubiiHubApp({
         </div>
       )}
 
-      {/* ASSET 05 — Goat Kiss FX on Like */}
-      {showKissFx && (
-        <div className="fx-kiss" aria-hidden="true">
-          <img src={ASSETS.goatKiss} alt="" />
-          {Array.from({ length: 10 }, (_, i) => (
-            <span
-              key={i}
-              className="heart"
-              style={
-                {
-                  '--x': `${(i - 4.5) * 32}px`,
-                  fontSize: `${18 + (i % 3) * 7}px`,
-                  color: i % 2 === 0 ? '#E9B8C3' : '#C8B5D1',
-                  animationDelay: `${i * 55}ms`,
-                } as React.CSSProperties
-              }
-            >
-              {i % 2 === 0 ? '♥' : '♡'}
-            </span>
-          ))}
-        </div>
-      )}
-
-      {/* ASSET 04 — Upload Success Celebration FX (Chibi Ju Holding Star) */}
-      {showUploadFx && (
-        <div
-          className="fx-upload"
-          role="status"
-          aria-live="polite"
-          onClick={() => setShowUploadFx(false)}
-        >
-          <div className="fx-upload-card">
-            {Array.from({ length: 10 }, (_, i) => (
-              <span
-                key={i}
-                className="fx-star"
-                style={{
-                  left: `${10 + ((i * 19) % 80)}%`,
-                  top: `${8 + ((i * 23) % 75)}%`,
-                  animationDelay: `${i * 90}ms`,
-                  color: i % 2 === 0 ? '#D88AA8' : '#9B7DB8',
-                }}
-              >
-                {i % 2 === 0 ? '✦' : '★'}
-              </span>
-            ))}
-            <img src={ASSETS.juStar} alt="จิบิจูถือดาวฉลองลงโค้ดสำเร็จ" />
-            <span className="cinzel-kicker" style={{ color: '#9A637C', fontWeight: 700 }}>
-              SPELLBOOK UPDATED · NEW CODE ADDED
-            </span>
-            <h3 className="cute" style={{ margin: '4px 0 6px', fontSize: '21px', color: '#3A1F3E' }}>
-              เย้! โค้ดใหม่ถูกเก็บเข้าห้องสมุดแล้ว ♡
-            </h3>
-            <p style={{ margin: 0, fontSize: '14px', color: '#6B526E', fontWeight: 500 }}>
-              เติมเวทมนตร์ให้ห้องสมุดอีกหนึ่งชิ้น!
-            </p>
-          </div>
-        </div>
-      )}
-
       {/* Toast Container */}
       <div className="toasts" role="status" aria-live="polite">
-        {toasts.map((t) => (
+        {toasts.map((t) => t.pose?<Mascot key={t.id} text={t.text} pose={t.pose} close={()=>setToasts(prev=>prev.filter(x=>x.id!==t.id))}/>:(
           <div key={t.id} className={`toast ${t.kind}`}>
             <span className="ti">{t.kind === 'ok' ? '✓' : t.kind === 'err' ? '!' : '✦'}</span>
             <span>{t.text}</span>

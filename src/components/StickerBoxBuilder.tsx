@@ -1,3 +1,4 @@
+import {PearlIcon} from './Conservatory';
 import {EditDesk,StickerFrame} from './EditDesk';
 import { DNA, DesignShelf } from './DesignShelf';
 import { imageLink, type DesignKit } from '../utils/designKit';
@@ -689,7 +690,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       {/* COMPACT HEADER — start editing immediately from the top */}
       <div className="ju-sb-hero glass pearl">
         <div className="ju-sb-hero-copy">
-          <h1 className="cute ju-sb-title">🎀 ตู้สติ๊กเกอร์</h1>
+          <h1 className="cute ju-sb-title"><PearlIcon name="stickers"/> ตู้สติ๊กเกอร์</h1>
           <p className="muted ju-sb-subtitle">
             {VERIFIED_BOX_SHELLS.length} ทรง · {stickers.length} สติ๊กเกอร์
           </p>

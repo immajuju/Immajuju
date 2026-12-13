@@ -1,3 +1,4 @@
+import {PearlIcon} from './Conservatory';
 import {VaultShare,type SharePiece} from './VaultShare';
 import {VaultPreview} from './VaultPreview';
 import React,{useMemo,useState} from 'react';
@@ -6,7 +7,7 @@ import {slots,order,limit,combine,readPack,checkRubii,type Slot,type Outfit} fro
 import {downloadRubiiStylePackJson as download} from '../utils/rubiiStylePack';
 
 const blank=():Outfit=>({name:'',items:[],rounds:4});
-export function MyVault({vault,go,share}:{vault:Vault;share?:SharePiece;go:(s:string)=>void}){
+export function MyVault({vault,go,share,react}:{react:(msg:string,pose:'save'|'delete')=>void;vault:Vault;share?:SharePiece;go:(s:string)=>void}){
   const {pieces,outfits,status,save,tick}=vault;
   const [wardrobe,switchTab]=useState(false);
   const [slot,setSlot]=useState<Slot>('status');
@@ -41,13 +42,13 @@ export function MyVault({vault,go,share}:{vault:Vault;share?:SharePiece;go:(s:st
       if(!/\.json$/i.test(file.name)||file.size>limit)throw Error('เลือก .json ขนาดไม่เกิน 1 MB');
       const pack=readPack(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));
       checkRubii(pack);
-      save({slot,pack});searchFor('');say('เก็บ '+pack.name+' ใน '+slots[slot]+' แล้ว');
+      save({slot,pack});react('เก็บเข้าตู้แล้ว ♡','save');searchFor('');say('เก็บ '+pack.name+' ใน '+slots[slot]+' แล้ว');
     }catch(e){say(e instanceof SyntaxError?'อ่าน JSON ไม่ได้ ลองตรวจไฟล์อีกครั้ง':(e as Error).message)}
     finally{busy(false)}
   }
   return <section className="jv" aria-label="ตู้ของฉัน">
     <header className="jv-head glass pearl">
-      <div><small>MY VAULT　✦　IMMAJUJU</small><h1 className="cute">ตู้ของฉัน</h1></div>
+      <div><small>MY VAULT　✦　IMMAJUJU</small><h1 className="cute"><PearlIcon name="vault"/> ตู้ของฉัน</h1></div>
       <button className="btn-glass sm" onClick={()=>go('#/sticker-box')}>🎀 แต่งกล่อง</button>
       <div className="jv-sync"><span>{status}</span>{status.includes('ล็อกอิน')?<button onClick={()=>go('#/login')}>เข้าสู่ระบบ</button>:<button onClick={tick}>ซิงก์อีกครั้ง</button>}</div>
     </header>
@@ -83,10 +84,10 @@ export function MyVault({vault,go,share}:{vault:Vault;share?:SharePiece;go:(s:st
             <div className="jv-actions">
               <button className="btn-glass sm" aria-pressed={draft.items.includes(key)} onClick={()=>toggle(key)}>{draft.items.includes(key)?'✓ เลือกแล้ว':'+ เลือกเข้าชุด'}</button>
               <button className="btn-glass sm" onClick={()=>run(()=>{const name=window.prompt('ชื่อชิ้นงาน',p.pack.name)?.trim();if(name){const pack={...p.pack,name};checkRubii(pack);save({...p,pack},key)}})}>เปลี่ยนชื่อ</button>
-              <button className="btn-glass sm" onClick={()=>run(()=>{download(combine(p.pack.name,[{...p,slot:'status'}]).pack,p.pack.name)})}>เก็บไฟล์</button>
+              <button className="btn-glass sm" onClick={()=>run(()=>{download(combine(p.pack.name,[{...p,slot:'status'}]).pack,p.pack.name);react('เก็บไฟล์แล้ว','save')})}>เก็บไฟล์</button>
               <button className="btn-glass sm" onClick={()=>run(()=>{
                 if(Object.values(outfits).some(o=>o.items.includes(key)))throw Error('ชิ้นนี้อยู่ในชุดประจำบอท ถอดออกจากชุดก่อนลบ');
-                if(confirm('ลบ '+p.pack.name+' จากตู้ของฉัน?')){save(null,key);if(draft.items.includes(key))toggle(key);say('ลบชิ้นงานแล้ว')}
+                if(confirm('ลบ '+p.pack.name+' จากตู้ของฉัน?')){save(null,key);if(draft.items.includes(key))toggle(key);react('ลบชิ้นงานแล้ว','delete')}
               })}>ลบ</button>
             </div>
             <VaultShare piece={p} share={share} login={()=>go('#/login')}/>
@@ -111,10 +112,10 @@ export function MyVault({vault,go,share}:{vault:Vault;share?:SharePiece;go:(s:st
       <div className="jv-actions">
         <button className="btn-glass" disabled={!count||!draft.name.trim()} onClick={()=>run(()=>{
           if(Object.entries(outfits).some(([k,o])=>k!==id&&o.name===draft.name.trim()))throw Error('มีชื่อนี้แล้ว ลองตั้งชื่ออื่น');
-          select(save({...draft,name:draft.name.trim()},id||undefined));say('บันทึกชุด '+draft.name+' แล้ว');
+          select(save({...draft,name:draft.name.trim()},id||undefined));react('บันทึกชุดแล้ว ♡','save');
         })}>💾 บันทึกชุด</button>
-        <button className="jelly" disabled={!('pack' in result)} onClick={()=>run(()=>{if('pack' in result)download(result.pack,draft.name)})}>ส่งออก .json</button>
-        {id&&<button onClick={()=>run(()=>{if(confirm('ลบชุดนี้โดยเก็บชิ้นงานไว้?')){save(null,id);load('')}})}>ลบชุด</button>}
+        <button className="jelly" disabled={!('pack' in result)} onClick={()=>run(()=>{if('pack' in result){download(result.pack,draft.name);react('เก็บไฟล์ชุดแล้ว','save')}})}>ส่งออก .json</button>
+        {id&&<button onClick={()=>run(()=>{if(confirm('ลบชุดนี้โดยเก็บชิ้นงานไว้?')){save(null,id);load('');react('ลบชุดแล้ว','delete')}})}>ลบชุด</button>}
       </div>
       <div className="jv-actions">
         <input className="field" type="search" aria-label="ค้นหาโค้ด" placeholder="ค้นหาชื่อหรือผู้สร้าง" value={search} onChange={e=>searchFor(e.target.value)}/>
@@ -133,7 +134,7 @@ export function MyVault({vault,go,share}:{vault:Vault;share?:SharePiece;go:(s:st
         </article>
       })}</div>
       {!!count&&<div className="jv-actions"><button className="btn-glass" onClick={()=>window.scrollTo(0,0)}>กลับไปดูชุด ({count}) ↑</button>
-        <button className="jelly" disabled={!('pack' in result)} onClick={()=>run(()=>{if('pack' in result)download(result.pack,draft.name)})}>ส่งออก .json</button></div>}
+        <button className="jelly" disabled={!('pack' in result)} onClick={()=>run(()=>{if('pack' in result){download(result.pack,draft.name);react('เก็บไฟล์ชุดแล้ว','save')}})}>ส่งออก .json</button></div>}
     </section>}
   </section>
 }

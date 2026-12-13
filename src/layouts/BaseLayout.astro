@@ -8,9 +8,9 @@ interface Props {
 }
 
 const {
-  title = 'immajuju · Rubii Code Hub — Moonlit Doll Atelier',
-  description = 'ห้องสมุดเวทมนตร์ใต้แสงจันทร์ของจู คลังโค้ดตกแต่ง Rubii AI พร้อมพรีวิว ตัวช่วยปรับแต่ง และคู่มือติดตั้งทีละขั้น',
-  ogImage = '/og-cover.png',
+  title = 'immajuju · Rubii Code Hub — Pearly Cloud Conservatory',
+  description = 'เรือนกระจกของจู คลังโค้ดตกแต่ง Rubii AI พร้อมพรีวิว ตัวช่วยปรับแต่ง และคู่มือติดตั้งทีละขั้น',
+  ogImage = '/pearl/poster.webp',
 } = Astro.props;
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).toString();
@@ -33,28 +33,14 @@ const fullOgImage = ogImage.startsWith('http')
     <meta property="og:site_name" content="immajuju · Rubii Code Hub" />
     <meta property="og:image" content={fullOgImage} />
     <meta property="og:image:secure_url" content={fullOgImage} />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content={ogImage.endsWith('.webp')?'image/webp':'image/png'} />
+    <meta property="og:image:width" content={ogImage.endsWith('.webp')?'1800':'1200'} />
+    <meta property="og:image:height" content={ogImage.endsWith('.webp')?'772':'630'} />
     <meta property="og:image:alt" content="immajuju · Rubii Code Hub — ห้องสมุดโค้ดตกแต่ง Rubii AI ของจู" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={fullOgImage} />
-    <link rel="preconnect" href="\[suspicious link removed\]" crossorigin />
-    <link rel="preload" as="image" href="https://ik.imagekit.io/q3xhbnnn4/0C40C862-3450-4349-BBC8-7CC465096F25.png?tr=f-webp,q-85" type="image/webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="https://ik.imagekit.io/q3xhbnnn4/EA56CC97-E591-4D50-9F45-BB2060630AB1.png?tr=f-webp,q-85" type="image/webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="https://ik.imagekit.io/q3xhbnnn4/5B09E4A1-AAC3-41CE-AEBC-5B4BE1D95ED2.png?tr=f-webp,q-85" type="image/webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="https://ik.imagekit.io/q3xhbnnn4/841F73EA-59EA-4D2C-9DD9-7E2DB6810D15.png?tr=f-webp,q-85" type="image/webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="https://ik.imagekit.io/q3xhbnnn4/AFCFA83B-0367-46B0-9859-909ADB102645.png?tr=f-webp,q-85" type="image/webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="https://ik.imagekit.io/q3xhbnnn4/41D9A215-6194-49B9-AB7D-AA47B8069524.png?tr=f-webp,q-85" type="image/webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="https://ik.imagekit.io/q3xhbnnn4/1DCCAF47-DC7E-4E95-88A4-8DDE33967EE5.png?tr=f-webp,q-85" type="image/webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="https://ik.imagekit.io/q3xhbnnn4/0355B28D-914F-4E95-804D-9FBC7A8B0465.png?tr=f-webp,q-85" type="image/webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="https://ik.imagekit.io/q3xhbnnn4/05662651-C1BB-4A37-ABCC-1F46DEFFB09E.png?tr=f-webp,q-85" type="image/webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="https://ik.imagekit.io/q3xhbnnn4/A52927E8-A827-4958-9434-D34275878D9F.png?tr=f-webp,q-85" type="image/webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="https://ik.imagekit.io/q3xhbnnn4/95A71B50-786B-4286-8CC2-47FC90681238.png?tr=f-webp,q-85" type="image/webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="https://ik.imagekit.io/q3xhbnnn4/DAEDF678-E4C0-4D79-B141-23508A323640.png?tr=f-webp,q-85" type="image/webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="https://ik.imagekit.io/q3xhbnnn4/41D9513B-5011-4E5A-9964-84FD0FE79925.png?tr=f-webp,q-85" type="image/webp" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -62,7 +48,7 @@ const fullOgImage = ogImage.startsWith('http')
       rel="stylesheet"
     />
   </head>
-  <body data-theme="night">
+  <body data-theme="day">
     <slot />
   </body>
 </html>
