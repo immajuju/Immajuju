@@ -1,7 +1,7 @@
 import {build} from 'esbuild';
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
-const modules=['utils/phone83','utils/emotion82','utils/dialogText','utils/mind81','data/fonts','utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
+const modules=['utils/social84','utils/phone83','utils/emotion82','utils/dialogText','utils/mind81','data/fonts','utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
 const b=await build({stdin:{contents:modules.map(m=>"export * from './src/"+m+"'").join(';'),resolveDir:process.cwd()},platform:'node',format:'esm',bundle:true,write:false});
 const a=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
 const parts=a.INITIAL_VERIFIED_STICKERS;
@@ -144,3 +144,25 @@ assert(combo83.pack.prompt.includes('juph2_phsearch'));
 assert(combo83.pack.prompt.includes('6 ช่อง (5 ขีด |)'));
 if(process.argv.includes('--v83'))writeFileSync('../immajuju-v83-sample.json',JSON.stringify(sample83,null,2));
 console.log('PASS V83 60 phone combinations, multi footer, prompt and prefix');
+const set84={...set83,title:'บันทึกบนฟีด',prefix:'juso'};
+const photos84=a.frames84.map((_,k)=>'https://example.org/juso-'+k+'.jpg');
+for(let mask=1;mask<16;mask++)for(const live of [false,true])for(const fold of [true,false])for(const photos of [photos84,a.off84.photos]){
+ const enabled=a.sections84.map((_,i)=>!!(mask&(1<<i)));
+ const {pack,html}=a.mind({...set84,fold},a.empty82,a.off83,{enabled,live,photos,handle:'kacha.p',labels:a.defaults84});
+ assert.equal(pack.regex_rules.length,enabled.filter(Boolean).length);
+ assert.equal(html.split('<details>').length-1,pack.regex_rules.length+Number(fold));
+ assert(!html.includes('[juso_')&&!html.includes('$1'));
+ assert(pack.prompt.includes(pack.sample));
+ photos84.forEach((url,k)=>assert.equal(JSON.stringify(pack).includes(url),photos===photos84&&enabled[k<2?k:3]));
+ a.checkRubii(pack);
+}
+const sample84=a.mind(set84,a.empty82,a.off83,{...a.full84,handle:'kacha.p'}).pack;
+const mix84=a.mind(a.start81,b82,a.full83,a.full84);
+assert(!mix84.html.includes('[jumi_'));
+const combo84=a.combine('โซเชียล',[sample84,sample84].map(pack=>({slot:'footer',pack})),4,opts79);
+assert(!apply82(combo84.pack,combo84.pack.sample).includes('[juso'));
+assert(combo84.pack.prompt.includes('juso2_igpost'));
+for(const patch of [{handle:'<b>'},{photos:['http://a',...photos84]},{labels:['script',...a.defaults84]}])
+ assert.throws(()=>a.mind(set84,a.empty82,a.off83,{...a.full84,...patch}));
+if(process.argv.includes('--v84'))writeFileSync('../immajuju-v84-sample.json',JSON.stringify(sample84,null,2));
+console.log('PASS V84 120 social combinations, image privacy, validation, merged prefixes');
