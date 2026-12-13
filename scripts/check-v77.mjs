@@ -1,7 +1,7 @@
 import {build} from 'esbuild';
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
-const modules=['utils/money85','utils/social84','utils/phone83','utils/emotion82','utils/dialogText','utils/mind81','data/fonts','utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
+const modules=['utils/chat86','utils/money85','utils/social84','utils/phone83','utils/emotion82','utils/dialogText','utils/mind81','data/fonts','utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
 const b=await build({stdin:{contents:modules.map(m=>"export * from './src/"+m+"'").join(';'),resolveDir:process.cwd()},platform:'node',format:'esm',bundle:true,write:false});
 const a=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
 const parts=a.INITIAL_VERIFIED_STICKERS;
@@ -190,3 +190,28 @@ assert(!apply82(combo85.pack,combo85.pack.sample).includes('[juba'));
 assert(combo85.pack.prompt.includes('juba2_txout'));
 if(process.argv.includes('--v85'))writeFileSync('../immajuju-v85-sample.json',JSON.stringify(sample85,null,2));
 console.log('PASS V85 120 layouts, cents, history, limits, merged prefixes');
+const set86={...set83,title:'กล่องข้อความ',prefix:'jusc',person:'ชา'};
+const build86=(chat,fold=true)=>a.mind({...set86,fold},a.empty82,a.off83,a.off84,a.off85,chat);
+for(let mask=1;mask<=7;mask++)for(let n=1;n<=5;n++)for(let status=0;status<=2;status++)for(const fold of [true,false]){
+ const enabled=a.chats86.map((_,i)=>!!(mask&(1<<i)));
+ const friends=Array.from({length:n},(_,i)=>a.speaker86('คน'+i,'นิ่ง'));
+ const {pack,html}=build86({...a.full86,enabled,status,friends,tease:n%2===0},fold);
+ assert.equal(pack.tags.length,1+enabled.filter(Boolean).length);
+ assert.equal(pack.regex_rules.length,(enabled[0]?n+1:0)+(enabled[1]?5:0)+(enabled[2]?3:0));
+ assert(!html.includes('[jusc_')&&!html.includes('<jusc_')&&!html.includes('$1'));
+ assert.equal(html.includes('คน0'),enabled[0]);
+ assert.equal(JSON.stringify(pack).includes('สไมล์'),enabled[2]);
+ assert.equal(JSON.stringify(pack).includes('เพื่อนจำเป็น'),enabled[1]);
+ if(enabled[2])assert(html.includes(a.statuses86[status||1]));
+ assert(pack.prompt.includes(pack.sample));a.checkRubii(pack);
+}
+const sample86=build86(a.full86).pack;
+assert.throws(()=>build86({...a.full86,group:'<b>'}));
+assert.throws(()=>build86({...a.full86,friends:[a.full86.dm,a.full86.dm]}));
+const mix86=a.mind(a.start81,b82,a.full83,a.full84,w85,a.full86);
+assert(!mix86.html.includes('[jumi_'));
+const combo86=a.combine('ห้องแชท',[{slot:'dialog',pack:dialog},...[sample86,sample86].map(pack=>({slot:'footer',pack}))],4,opts79);
+assert(!apply82(combo86.pack,combo86.pack.sample).includes('[jusc'));
+assert(combo86.pack.prompt.includes('jusc2_pal1'));
+if(process.argv.includes('--v86'))writeFileSync('../immajuju-v86-sample.json',JSON.stringify(sample86,null,2));
+console.log('PASS V86 210 layouts, hidden channels, dialogue and prefix merge');

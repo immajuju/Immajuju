@@ -1,3 +1,5 @@
+import {SecretPanel} from './Chat86';
+import {full86,off86,chats86} from '../utils/chat86';
 import {MoneyPanel} from './Money85';
 import {off85} from '../utils/money85';
 import {SocialPanel} from './Social84';
@@ -13,38 +15,41 @@ import type {Vault} from '../lib/vault';
 import {settings} from '../utils/masterPrompt';
 import {downloadRubiiStylePackJson} from '../utils/rubiiStylePack';
 
-export function Mind81({vault,go,mobile=false,feed=false,money=false}:{money?:boolean;feed?:boolean;mobile?:boolean;vault:Vault;go:(s:string)=>void}){
- const [s,set]=useState<Mind>(money?{...start81,title:'กระเป๋าของฉัน',prefix:'juba',keys:[]}:feed?{...start81,title:'บันทึกบนฟีด',prefix:'juso',keys:[]}:mobile?{...start81,title:'มือถือส่วนตัว',prefix:'juph',keys:[]}:start81),[message,tell]=useState(''),[id,select]=useState(''),[dark,night]=useState(false);
+export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=false}:{secret?:boolean;money?:boolean;feed?:boolean;mobile?:boolean;vault:Vault;go:(s:string)=>void}){
+ const [s,set]=useState<Mind>(secret?{...start81,title:'กล่องข้อความ',prefix:'jusc',keys:[]}:money?{...start81,title:'กระเป๋าของฉัน',prefix:'juba',keys:[]}:feed?{...start81,title:'บันทึกบนฟีด',prefix:'juso',keys:[]}:mobile?{...start81,title:'มือถือส่วนตัว',prefix:'juph',keys:[]}:start81),[message,tell]=useState(''),[id,select]=useState(''),[dark,night]=useState(false);
  const [wallet,setWallet]=useState({...off85,enabled:money});
- const [focus,focusOn]=useState(money?4:-1);
+ const [chat,setChat]=useState(secret?full86:off86);
+ const [focus,focusOn]=useState(secret?5:money?4:-1);
  const [social,setSocial]=useState(feed?full84:off84);
  const [phone,changePhone]=useState(mobile?full83:off83);
  const [board,update]=useState(empty82);
  const patch=(v:Partial<Mind>)=>{set({...s,...v});tell('')};
- const result=useMemo(()=>{try{return {...mind(s,board,phone,social,wallet),error:''}}catch(e){return {pack:undefined,html:'',error:(e as Error).message}}},[s,board,phone,social,wallet]);
+ const result=useMemo(()=>{try{return {...mind(s,board,phone,social,wallet,chat),error:''}}catch(e){return {pack:undefined,html:'',error:(e as Error).message}}},[s,board,phone,social,wallet,chat]);
  const {pack,html}=result;
  const images=settings(vault.outfits[id]?.master).assets?.filter(a=>a.on)||[];
- const active=(focus===4?wallet.enabled:social.enabled[focus])?focus:-1;
+ const active=(focus>=5?chat.enabled[focus-5]:focus===4?wallet.enabled:social.enabled[focus])?focus:-1;
  const preview=useMemo(()=>{
   if(!pack||active<0)return s.fold?html.replace('<details>','<details open>'):html;
+  if(active>=5)return mind({...s,keys:[],fold:false},empty82,off83,off84,off85,{...chat,enabled:chat.enabled.map((_,i)=>i===active-5)}).html.replace('<details>','<details open>');
   if(active===4)return mind({...s,keys:[],fold:false},empty82,off83,off84,wallet).html.replace('<details>','<details open>');
   const isolated={...social,enabled:social.enabled.map((_,i)=>i===active)};
   return mind({...s,keys:[],fold:false},empty82,off83,isolated).html.replace('<details>','<details open>');
- },[pack,active,s,social,html,wallet]);
+ },[pack,active,s,social,html,wallet,chat]);
  const doc=pack?'<style>'+pack.css+'</style><style>body{margin:10px;background:'+(dark?'#292437':'#f6eaf1')+'}</style>'+preview:'';
  const input=(key:'title'|'person'|'tone'|'photo'|'prefix',label:string,maxLength=45)=><label>{label}<input className="field" maxLength={maxLength} value={s[key]} onChange={e=>patch({[key]:e.target.value})}/></label>;
  return <section className="mind81">
  <header><button className="btn-glass" onClick={()=>go('#/sticker-box')}>‹ ตู้สติ๊กเกอร์</button><button className="btn-glass" onClick={()=>go('#/vault')}>ตู้ของฉัน ›</button></header>
- <aside className="glass"><header><b>{money?'◈ Money Room':feed?'♡ Social Room':mobile?'📱 Phone Room':'♡ Mind Room'} · ท้ายฉาก</b><button className="btn-glass" onClick={()=>night(!dark)}>{dark?'☀ สว่าง':'☾ มืด'}</button></header>
- {(wallet.enabled||social.enabled.some(Boolean))&&<select className="field focus84" aria-label="เลือกส่วนพรีวิว" value={active} onChange={e=>focusOn(+e.target.value)}>
- <option value={-1}>พรีวิวทั้งหมด</option>{wallet.enabled&&<option value={4}>ดูเฉพาะบัญชี</option>}{sections84.map((x,i)=>social.enabled[i]&&<option key={i} value={i}>ดูเฉพาะ {x}</option>)}</select>}
+ <aside className="glass"><header><b>{secret?'✉ Secret Chat':money?'◈ Money Room':feed?'♡ Social Room':mobile?'📱 Phone Room':'♡ Mind Room'} · ท้ายฉาก</b><button className="btn-glass" onClick={()=>night(!dark)}>{dark?'☀ สว่าง':'☾ มืด'}</button></header>
+ {(chat.enabled.some(Boolean)||wallet.enabled||social.enabled.some(Boolean))&&<select className="field focus84" aria-label="เลือกส่วนพรีวิว" value={active} onChange={e=>focusOn(+e.target.value)}>
+ <option value={-1}>พรีวิวทั้งหมด</option>{chats86.map((name,j)=>chat.enabled[j]&&<option key={j} value={j+5}>ดูเฉพาะ {name}</option>)}{wallet.enabled&&<option value={4}>ดูเฉพาะบัญชี</option>}{sections84.map((x,i)=>social.enabled[i]&&<option key={i} value={i}>ดูเฉพาะ {x}</option>)}</select>}
  {pack?<iframe title="พรีวิวท้ายฉาก" sandbox="" referrerPolicy="no-referrer" srcDoc={doc}/>:<p role="alert">{result.error}</p>}
  <header><button className="btn-glass" disabled={!pack} onClick={()=>{if(pack)try{vault.save({slot:'footer',pack});tell('เก็บเข้าตู้แล้ว ♡')}catch(e){tell((e as Error).message)}}}>💾 เก็บเข้าตู้</button>
  <button className="jelly" disabled={!pack} onClick={()=>pack&&downloadRubiiStylePackJson(pack,pack.name)}>ส่งออก .json</button></header>
  <small role="status">{message}</small></aside>
  <div className="glass m81-edit">
+ <SecretPanel initial={secret} value={chat} change={(v,index)=>{if(index!==undefined)focusOn(index<0?-1:index+5);setChat(v);tell('')}}/>
  <MoneyPanel initial={money} value={wallet} change={v=>{if(!v.enabled&&focus===4)focusOn(-1);else if(v.enabled&&!wallet.enabled)focusOn(4);setWallet(v);tell('')}}/>
- <SocialPanel initial={feed} images={images} value={social} change={v=>{if(focus!==4&&!v.enabled[focus])focusOn(-1);setSocial(v);tell('')}}/>
+ <SocialPanel initial={feed} images={images} value={social} change={v=>{if(focus<4&&!v.enabled[focus])focusOn(-1);setSocial(v);tell('')}}/>
  <PhonePanel initial={mobile} phone={phone} change={v=>{changePhone(v);tell('')}}/>
  {phone.ids.some(x=>x==='unsent'&&s.keys.includes('draft')||x==='journal'&&s.keys.includes('diary'))&&<small>มีหัวข้อคล้ายกันในห้องลับและมือถือ หากต้องการให้สั้นลง ลองปิดไดอารี่หรือข้อความร่างฝั่งใดฝั่งหนึ่ง</small>}
  <Emotion82 b={board} change={v=>{update(v);tell('')}} images={images}/>
