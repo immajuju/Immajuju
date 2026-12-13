@@ -1,3 +1,4 @@
+import {moodRule,feelings,type Emotions} from './dialogEmotion';
 import {inkRules,trimStyle} from './dialogInk';
 import {generateFontCss,getFontById} from '../data/fonts';
 import {buildRubiiStylePackV1,type RubiiStylePackV1} from './rubiiStylePack';
@@ -10,6 +11,7 @@ export type Frame=keyof typeof frames;
 export const looks=['หมึก','เรืองแสง','ไฮไลต์','ขีดเส้น','พื้นไล่เฉด'];
 export const marks=['ทั้งสองแบบ','“ … ”','「 … 」'];
 export type Voice={
+  emotions?:Emotions;
   photoOn:boolean;photo:string;photoSize:number;photoRight:boolean;shape:number;
   before:string;after:string;subtitle:string;nameInk:string;nameEnd:string;fadeName:boolean;nameSize:number;
   variant:number;extra:string[];motion:number;speed:number;cue:string;
@@ -162,7 +164,16 @@ export function newScene():Scene{
    hush:duo({frame:'bar',size:14,ink:'#ffe2cc',tint:'#cb9589',start:'₊˚ '}),
    phone:duo({frame:'soft',ink:'#c2fff3',tint:'#479e94',start:'💌 ',showName:true})};
 }
+export function feelingLine(scene:Scene,mode:Mode,k:Speaker,index:number){
+ const sign=mode==='talk'&&!scene.hush[k].enabled&&scene.talk[k].mark===2?'「」':channel[mode].sign;
+ return sign[0]+feelings[index].sample+sign[1];
+}
 export function exampleLine(scene:Scene,mode:Mode,k:Speaker){
+ const settings=scene[mode][k].emotions;
+ if(settings?.enabled){
+   const enabled=settings.items.flatMap((f,i)=>f.on?[i]:[]);
+   if(enabled.length)return feelingLine(scene,mode,k,enabled[(modes.indexOf(mode)+(k==='user'?4:0))%enabled.length]);
+ }
  if(mode!=='talk')return channel[mode][k];
  return scene.hush[k].enabled?channel.talk[k]:adaptMarks(samples[k],scene.talk[k].mark);
 }
@@ -195,9 +206,10 @@ export function makeScene(scene:Scene,name:string){
     const decorated=v.frame==='inline'
       ? inlineRules(v,cls,target,family)
       : frameRules(v,cls,target,family);
-    css.push(decorated.css,inkRules(v,cls));
-    return {name:(target==='user'?'jud-user':'jud-char')+suffix,expression,
-      replacement:decorated.html,
+    const mood=moodRule(expression,decorated.html,cls,v.emotions);
+    css.push(decorated.css,inkRules(v,cls),mood.css);
+    return {name:(target==='user'?'jud-user':'jud-char')+suffix,expression:mood.expression,
+      replacement:mood.html,
       scope:'display',target,enabled:true};
   });
   const pack=buildRubiiStylePackV1({

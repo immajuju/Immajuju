@@ -1,10 +1,11 @@
 import React,{useMemo,useState,useRef,useEffect} from 'react';
 import {Profile,DuetShelf} from './DialogProfile';
+import {DialogMood} from './DialogMood';
 import {EditDesk} from './EditDesk';
 import {FontLibrary,Library,Palette} from './DialogChoices';
 import {FONTS} from '../data/fonts';
 import {downloadRubiiStylePackJson,type RubiiStylePackV1} from '../utils/rubiiStylePack';
-import {frames,type Frame,type Pair,chatDoc,initialPair,linkedStyle,looks,makeScene,modes,newScene,channel,sceneLines,type Mode,marks,speakers,type Speaker,type Voice} from '../utils/dialogStudio';
+import {frames,type Frame,type Pair,chatDoc,feelingLine,initialPair,linkedStyle,looks,makeScene,modes,newScene,channel,sceneLines,type Mode,marks,speakers,type Speaker,type Voice} from '../utils/dialogStudio';
 
 type Go=(path:string)=>void;
 const title={character:'Char · บอท',user:'User · ผู้เล่น'};
@@ -51,7 +52,12 @@ export function DialogStudio({go,save,notify,standalone}:Props){
  const [full,overview]=useState(false);
  const [tab,show]=useState(0);
  const lines=useMemo(()=>custom??sceneLines(scene),[custom,scene]);
- const preview=useMemo(()=>tab>=4||full?lines:sceneLines(scene,mode),[tab,full,lines,scene,mode]);
+ const [feeling,pickFeeling]=useState(0);
+ const [repeat,replay]=useState(0);
+ const preview=useMemo(()=>tab===4?{
+   character:feelingLine(scene,mode,'character',feeling),
+   user:feelingLine(scene,mode,'user',feeling)
+ }:tab>=5||full?lines:sceneLines(scene,mode),[tab,full,lines,scene,mode,feeling]);
  function enableAll(){
    const next={...scene};
    for(const m of modes){
@@ -61,7 +67,7 @@ export function DialogStudio({go,save,notify,standalone}:Props){
  }
  function changeMode(m:Mode){
    selectMode(m);overview(false);duet(false);
-   if(tab>=4)show(0);
+   if(tab>=5)show(0);
    document.querySelectorAll('.jd-page .ed-sheet').forEach(el=>el.scrollTop=0);
  }
  const count=modes.reduce((n,m)=>n+speakers.filter(k=>scene[m][k].enabled).length,0);
@@ -79,7 +85,7 @@ export function DialogStudio({go,save,notify,standalone}:Props){
  }
  const {pack,quota,error}=useMemo(()=>makeScene(scene,name),[scene,name]);
  const doc=useMemo(()=>{
-   const filtered=tab>=4||full?pack:{...pack,regex_rules:pack.regex_rules.filter(r=>mode==='talk'?!/-(mind|hush|phone)$/.test(r.name):r.name.endsWith('-'+mode))};
+   const filtered=tab>=5||(full&&tab!==4)?pack:{...pack,regex_rules:pack.regex_rules.filter(r=>mode==='talk'?!/-(mind|hush|phone)$/.test(r.name):r.name.endsWith('-'+mode))};
    return chatDoc(filtered,preview,room);
  },[pack,preview,room,tab,mode,full]);
  const controls=<div className="jd-switch">
@@ -99,12 +105,12 @@ export function DialogStudio({go,save,notify,standalone}:Props){
     <select className="jd-channel" aria-label="เลือกประเภทข้อความ" value={mode} onChange={e=>changeMode(e.target.value as Mode)}>
       {modes.map(m=><option key={m} value={m}>{channel[m].sign} {channel[m].title} · {speakers.filter(k=>scene[m][k].enabled).length}/2</option>)}
     </select>
-    {standalone?<small>V72 · immajuju</small>:<button className="btn-glass sm" onClick={()=>go('#/sticker-box')}>← เลือกตู้</button>}
+    {standalone?<small>V73 · immajuju</small>:<button className="btn-glass sm" onClick={()=>go('#/sticker-box')}>← เลือกตู้</button>}
   </div>
-  <EditDesk title="แต่งบทพูด" kind="sticker" active={tab} onTab={show} tabs={['แบบ','ตกแต่ง','สี','ฟอนต์','ลองพิมพ์','รับโค้ด']}
+  <EditDesk title="แต่งบทพูด" kind="sticker" active={tab} onTab={show} tabs={['แบบ','แต่ง','สี','ฟอนต์','อารมณ์','ลอง','รับโค้ด']}
    bar={<div className="ed-options">{['กลางคืน','กลางวัน','วอลเปเปอร์'].map((x,i)=>
     <button key={x} aria-pressed={room===i} onClick={()=>setRoom(i)}>{x}</button>)}</div>}
-   preview={<ChatFrame side={side} doc={doc}/>}>
+   preview={<ChatFrame key={repeat} side={side} doc={doc}/>}>
    <section className="jd-form jd-frame-form">{controls}
      <div className="jd-mode-line">{common}
        <button aria-pressed={full} onClick={()=>overview(!full)}>{full?'ดูเฉพาะแบบ':'ดูรวม'}</button>
@@ -151,6 +157,11 @@ export function DialogStudio({go,save,notify,standalone}:Props){
      <FontLibrary active={tab===3} v={v} edit={edit}/>
      {error&&<p role="alert">{error}</p>}
    </section>
+   <section className="jd-form">{controls}
+     {!v.enabled?common:<DialogMood v={v} index={feeling} select={pickFeeling} replay={()=>replay(n=>n+1)}
+      edit={emotions=>setPair({...pair,[side]:{...v,emotions}})}
+      both={emotions=>{setPair({character:{...pair.character,emotions},user:{...pair.user,emotions}});notify('คัดลอกอารมณ์ให้ทั้งคู่แล้ว','ok')}}/>}
+   </section>
    <section className="jd-form">
      {speakers.map(k=><label key={k}>{title[k]}{!modes.some(m=>scene[m][k].enabled)?' · ปิดอยู่':''}
        <textarea className="field" rows={3} onFocus={()=>choose(k)} value={lines[k]} maxLength={2000} onChange={e=>typeLines({...lines,[k]:e.target.value})}/></label>)}
@@ -163,6 +174,7 @@ export function DialogStudio({go,save,notify,standalone}:Props){
      <label>ชื่อชิ้นงาน<input className="field" value={name} maxLength={80} onChange={e=>rename(e.target.value)}/></label>
      <small>Display Regex · {count} กฎ · ฟอนต์ {quota}/8 กฎ</small>
      {modes.map(m=>speakers.some(k=>scene[m][k].enabled)&&<button key={m} className="jd-recap" onClick={()=>changeMode(m)}>{channel[m].title} · {speakers.filter(k=>scene[m][k].enabled).map(k=>(k==='user'?'User':'Char')+' '+(m==='talk'?marks[scene.hush[k].enabled?1:scene[m][k].mark]:channel[m].sign)).join(' / ')} ›</button>)}
+     {modes.some(m=>speakers.some(k=>scene[m][k].enabled&&scene[m][k].emotions?.enabled))&&<small>เปิดอารมณ์ · {modes.flatMap(m=>speakers.filter(k=>scene[m][k].enabled&&scene[m][k].emotions?.enabled).map(k=>channel[m].title+' '+(k==='user'?'User':'Char'))).join(' / ')}</small>}
      <small>เลือกประเภทจากเมนูด้านบนเพื่อเพิ่มกฎ แล้วเปิดใช้ฝั่งที่ต้องการ</small>
      {error&&<p role="alert">{error}</p>}
      {!standalone&&<button className="jelly" disabled={!!error} onClick={()=>save(pack)}>💾 เก็บเข้าตู้ของฉัน</button>}

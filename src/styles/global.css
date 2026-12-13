@@ -7241,3 +7241,14 @@ body[data-theme] .jd-page .ed-tabs button:not([aria-pressed=true]){color:#572e56
 .jd-page .jd-mode-line{display:flex;align-items:center;justify-content:space-between;gap:5px}
 .jd-page .jd-mode-line button{font-size:13px;flex-shrink:0}
 .jd-page .jd-recap{text-align:left;font-size:14px}
+
+/* V73 · อารมณ์ */
+.jd-page .jd-feelings{display:flex;flex-direction:column;gap:10px;min-width:0}
+.jd-page .jd-feel-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.jd-page .jd-feel-tabs button{border:1px solid #e7cfe3;border-radius:14px;padding:4px;background:#fff9fe;color:#653758;font:inherit;font-size:13px;cursor:pointer}
+.jd-page .jd-feel-tabs b{display:block;border-radius:10px;background:linear-gradient(135deg,#633961,#362941);font:700 20px/30px system-ui;margin-bottom:3px}
+.jd-page .jd-feel-tabs button[aria-pressed=true]{background:#f5d9ef;box-shadow:inset 0 0 0 1px #ab4e8e}
+.jd-page .jd-feelings input[type=color]{padding:1px;width:46px;height:38px;background:white;border:1px solid #d6afd0;border-radius:10px}
+.jd-page .jd-feelings select{font-size:16px;width:100%}
+.jd-page .ed-tabs button{min-width:0;padding-inline:1px;white-space:nowrap}
+@media(max-width:420px){body[data-theme] .jd-page .ed-tabs button{font-size:11px;flex:1 1 auto}}

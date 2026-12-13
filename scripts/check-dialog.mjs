@@ -1,7 +1,7 @@
 // Run from project root with node scripts/check-dialog.mjs
 import assert from 'node:assert/strict';
 import { build } from 'vite';
-const files = ['data/dialogDuets','data/dialogPresets','utils/dialogInk','utils/dialogStudio','utils/dialogText','utils/vaultPost','utils/vaultPack','utils/rubiiStylePack','utils/stickerShellGenerator','utils/fontPairings','data/stickerBoxShells','data/stickerPartsCatalog','data/bgPatternThemes','data/fonts','data/stickerLooks'];
+const files = ['utils/dialogEmotion','data/dialogDuets','data/dialogPresets','utils/dialogInk','utils/dialogStudio','utils/dialogText','utils/vaultPost','utils/vaultPack','utils/rubiiStylePack','utils/stickerShellGenerator','utils/fontPairings','data/stickerBoxShells','data/stickerPartsCatalog','data/bgPatternThemes','data/fonts','data/stickerLooks'];
 const result = await build({configFile:false,logLevel:'silent',build:{write:false,minify:false,lib:{entry:'entry',formats:['es']}},plugins:[{
   name:'sticker-check', resolveId(id){if(id==='entry'||id.endsWith('/entry'))return '\0entry'},
   load(id){if(id==='\0entry')return files.map(f=>'export * from '+JSON.stringify(process.cwd()+'/src/'+f+'.ts')).join(';')}
@@ -202,3 +202,63 @@ all.hush.character.enabled=false;
 assert.equal(api.makeScene(all,'คืน').pack.regex_rules[0].expression,api.quotePattern(2));
 if(process.argv.includes('--v72'))writeFileSync('../immajuju-v72-sample.json',JSON.stringify(demo72.pack,null,2));
 console.log('PASS V72 • 255 channel combinations, preview, quotation conflicts, restore, fonts and merge');
+const demoScene=api.newScene();
+const moodConfig={enabled:true,items:api.defaultFeelings()};
+for(const side of api.speakers){
+ const voice=demoScene.talk[side];
+ voice.speaker=side==='character'?'ชา':'จู';
+ voice.emotions=moodConfig;
+ voice.frame='soft';
+}
+const moodSample=api.makeScene(demoScene,'เสียงของเรา · 5 อารมณ์');
+assert.equal(moodSample.error,'');
+assert.equal(moodSample.pack.regex_rules.length,2);
+for(const r of moodSample.pack.regex_rules){
+ for(const [left,right] of ['“”','「」']){
+  for(const f of api.feelings)for(const mark of f.marks){
+   const phrase=left+'รอนะ'+mark+' '+right;
+   const result=phrase.replace(re(r),r.replacement);
+   assert(result.includes('mood'+mark+'"'),result);
+   assert(result.includes(phrase));
+   assert(!result.includes('$'));
+  }
+  for(const s of ['ไม่มีอารมณ์','หือ? เขาไปแล้ว','กด! แต่ไม่ได้ส่ง']){
+   const result=(left+s+right).replace(re(r),r.replacement);
+   assert(result.includes('mood"'));
+  }
+ }
+ for(const bad of ['“”','「 」','“ผิดคู่」','“ข้าม\nบรรทัด!”','<img title="“ห้าม!”">','"ตรง!"'])assert(!re(r).test(bad));
+ const mixed='“ไป!” เขาหันมา 「หือ?」 “ช้าก่อน!!!” “คิดถึง♡” “เอ่อ...” “ปกติ”';
+ assert.equal((mixed.replace(re(r),r.replacement).match(/jud-box/g)||[]).length,6);
+}
+const legacy=api.newScene();
+legacy.talk.character.emotions={enabled:false,items:api.defaultFeelings()};
+const off=api.makeScene(legacy,'ปิด').pack;
+assert.equal(off.regex_rules[0].expression,api.quotePattern(0));
+assert(!off.css.includes('jud-feel'));
+assert.throws(()=>combine('ชน',[off,moodSample.pack].map(pack=>({slot:'dialog',pack}))),/เครื่องหมาย/);
+for(const m of api.modes)for(const k of api.speakers){
+ Object.assign(all[m][k],{enabled:true,mark:0,emotions:moodConfig});
+}
+for(let motion=0;motion<=8;motion++)for(const frame of Object.keys(api.frames)){
+ for(const m of api.modes)for(const k of api.speakers)Object.assign(all[m][k],{frame,extra:['#ffdfcc'],motion:1,emotions:{enabled:true,items:api.defaultFeelings().map(f=>({...f,motion,loop:k==='user'}))}});
+ const {pack,error}=api.makeScene(all,'ครบ');
+ assert.equal(error,'');
+ assert.equal(pack.regex_rules.length,8);
+ assert.equal((pack.css.match(/@keyframes/g)||[]).length,motion?48:8);
+ checkRubii(readPack(pack));
+ const live=chatDoc(pack,api.sceneLines(all),0);
+ assert.equal((live.match(/class="jud-box/g)||[]).length,8);
+ for(const r of pack.regex_rules){
+  const m=api.modes.find(x=>r.name.endsWith('-'+x))||'talk';
+  for(const [i,f] of api.feelings.entries()){
+   const line=api.feelingLine(all,m,r.target,i);
+   assert(line.replace(re(r),r.replacement).includes('mood'+f.marks[0]+'"'));
+  }
+ }
+ checkRubii(readPack(combine('ทดสอบ',[{slot:'status',pack:sticker},{slot:'dialog',pack}]).pack));
+}
+moodSample.pack.sample='{{char}} · “รอก่อน!” เขาชะงัก “คือว่า...” 「คิดถึงกันไหม?」\n{{user}} · “ห้ามไป!!!” ฉันดึงแขนเขาไว้ “อยู่ต่ออีกนิดนะ♡”';
+checkRubii(readPack(moodSample.pack));
+if(process.argv.includes('--v73'))writeFileSync('../immajuju-v73-sample.json',JSON.stringify(moodSample.pack,null,2));
+console.log('PASS V73 • endings, disabled mode, mixed messages, 45 motion/frame combinations × 8 channels, vault');

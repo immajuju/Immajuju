@@ -1,0 +1,21 @@
+import {build} from 'esbuild';
+import {readFileSync,writeFileSync} from 'node:fs';
+const code=await build({stdin:{contents:`
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import {DialogStudio} from './src/components/DialogStudio';
+let timer;
+const notify=(msg)=>{let tip=document.getElementById('tip');tip.textContent=msg;tip.hidden=false;clearTimeout(timer);timer=setTimeout(()=>tip.hidden=true,2500)};
+createRoot(document.getElementById('app')).render(<DialogStudio standalone notify={notify}/>);
+`,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,minify:true,define:{'process.env.NODE_ENV':'"production"'}})
+const css=readFileSync('src/styles/global.css','utf8').replace(/url\([^)]*\)/g,'none')
+writeFileSync('../immajuju-v73-demo.html',`<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ตู้บทพูด · immajuju V73</title><style>${css}
+body[data-theme]{background:linear-gradient(145deg,#fff3f6,#eae6fd);margin:0;min-height:100dvh;padding:0}
+#app{max-width:1250px;margin:auto;padding:6px 10px}
+#app .ju-sb-hero{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0;border-radius:17px}
+#app .ju-sb-title{font:600 19px system-ui;margin:0}
+#app .ed-desk{margin:3px 0;height:calc(100dvh - 86px)}
+#app .ed-mini{grid-template-columns:minmax(0,1fr)}
+#tip{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);background:#502f54;color:white;padding:10px 16px;border-radius:18px;z-index:99}
+@media(max-width:420px){#app{padding:5px}#app .ju-sb-title{font-size:15px}#app .ju-sb-hero small{font-size:11px}}
+</style><body data-theme="light"><main id="app"></main><aside id="tip" role="status" hidden></aside><script>${code.outputFiles[0].text.replaceAll('</script','<\\/script')}</script></body></html>`)
