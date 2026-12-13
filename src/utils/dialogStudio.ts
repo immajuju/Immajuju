@@ -10,17 +10,20 @@ export type Frame=keyof typeof frames;
 export const looks=['หมึก','เรืองแสง','ไฮไลต์','ขีดเส้น','พื้นไล่เฉด'];
 export const marks=['ทั้งสองแบบ','“ … ”','「 … 」'];
 export type Voice={
+  photoOn:boolean;photo:string;photoSize:number;photoRight:boolean;shape:number;
+  before:string;after:string;subtitle:string;nameInk:string;nameEnd:string;fadeName:boolean;nameSize:number;
   variant:number;extra:string[];motion:number;speed:number;cue:string;
   frame:Frame;speaker:string;showName:boolean;opacity:number;
   enabled:boolean;look:number;font:string;size:number;weight:number;italic:boolean;
   ink:string;tint:string;strength:number;start:string;end:string;mark:number;
 };
 export type Pair=Record<Speaker,Voice>;
-const base={variant:0,extra:[] as string[],motion:0,speed:4,cue:'▾',frame:'inline' as Frame,showName:true,opacity:32,enabled:true,look:2,font:'anuphan',size:16,weight:600,italic:false,
+const base={photoOn:false,photo:'',photoSize:34,photoRight:false,shape:0,before:'',after:'',subtitle:'',nameInk:'',nameEnd:'#ffe8ad',fadeName:false,nameSize:13,
+  variant:0,extra:[] as string[],motion:0,speed:4,cue:'▾',frame:'inline' as Frame,showName:true,opacity:32,enabled:true,look:2,font:'anuphan',size:16,weight:600,italic:false,
   strength:33,start:'',end:'',mark:0};
 export const initialPair:Pair={
   character:{...base,speaker:'Char',ink:'#ffc8de',tint:'#e16498'},
-  user:{...base,speaker:'User',ink:'#c7e9ff',tint:'#538bdf'}
+  user:{...base,photoRight:true,speaker:'User',ink:'#c7e9ff',tint:'#538bdf'}
 };
 export const samples:Record<Speaker,string>={
   character:'เขาเงยหน้าขึ้น “ยังไม่นอนอีกเหรอ”',
@@ -63,10 +66,38 @@ function paint(v:Voice,family:string){
 function words(v:Voice){
   return escape(v.start)+(v.extra.length?'<span class="jud-ink">$1</span>':'$1')+escape(v.end);
 }
+export function portraitUrl(v:Voice){
+  if(!v.photoOn)return '';
+  try{
+    const u=new URL(v.photo.trim());
+    if(u.protocol==='https:'&&!u.username&&!u.password&&!/\.svgz?$/i.test(u.pathname)&&!(/script/i.test(u.href)))return u.href;
+  }catch{}
+  return '';
+}
+function identity(v:Voice,target:Speaker,cls:string){
+  const src=portraitUrl(v);
+  const name=v.showName?escape(v.before+(v.speaker.trim()||(target==='user'?'User':'Char'))+v.after):'';
+  if(!name&&!src)return {html:'',css:''};
+  const inline=v.frame==='inline';
+  const photo=src?'<img class="jud-photo" src="'+escape(src)+'" alt="" referrerpolicy="no-referrer">':'';
+  const sub=name&&v.subtitle.trim()?'<span class="jud-sub">'+escape(v.subtitle.trim())+'</span>':'';
+  const caption=name?'<span class="jud-id"><span class="jud-title">'+name+'</span>'+sub+'</span>':'';
+  const html='<span class="jud-speaker">'+(v.photoRight?caption+photo:photo+caption)+'</span>'+(inline?' · ':'');
+  const selector='.'+cls+' .jud-speaker';
+  const size=v.photoSize+'px';
+  const tone=v.nameInk||v.ink;
+  const rule=(part:string,body:string)=>selector+part+'{'+body.split(';').filter(Boolean).map(s=>s+' !important;').join('')+'}';
+  const css=rule('','display:'+(inline?'inline-flex':'flex')+';align-items:center;vertical-align:middle;max-width:100%;gap:7px;min-width:0')+
+    (photo?rule(' .jud-photo','width:'+size+';height:'+size+';flex-shrink:0;object-fit:cover;box-sizing:border-box;border-radius:'+(v.shape===0?'50%':'10px')+';border:'+(v.shape===2?'3px double ':'1px solid ')+v.tint):'')+
+    (name?rule(' .jud-id','min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere;line-height:1.45')+
+      rule(' .jud-title','font-size:'+v.nameSize+'px;color:'+tone+';-webkit-text-fill-color:'+tone):'')+
+    (sub?rule(' .jud-sub','font-size:11px;font-weight:400;letter-spacing:0;color:'+v.ink+';-webkit-text-fill-color:'+v.ink):'')+
+    (name&&v.fadeName?'@supports (-webkit-background-clip:text){'+rule(' .jud-title','background-image:linear-gradient(100deg,'+tone+','+v.nameEnd+');-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent')+'}':'');
+  return {html,css};
+}
 function inlineRules(v:Voice,cls:string,target:Speaker,family:string){
-  const name=v.showName?escape(v.speaker.trim()||(target==='user'?'User':'Char')):'';
-  const label=name?'<span class="jud-speaker">'+name+' · </span>':'';
-  return {css:'.'+cls+'{'+paint(v,family)+'}'+(name?'.'+cls+' .jud-speaker{font-size:13px !important;font-weight:700 !important;color:'+v.ink+' !important;-webkit-text-fill-color:'+v.ink+' !important;}':''),
+  const {html:label,css:identityCss}=identity(v,target,cls);
+  return {css:'.'+cls+'{'+paint(v,family)+'}'+(label?'.'+cls+' .jud-speaker{font-size:13px !important;font-weight:700 !important;color:'+v.ink+' !important;-webkit-text-fill-color:'+v.ink+' !important;}':'')+identityCss,
     html:'<span class="jud-box '+cls+'">'+label+words(v)+'</span>'};
 }
 function frameRules(v:Voice,cls:string,target:Speaker,family:string){
@@ -80,8 +111,7 @@ function frameRules(v:Voice,cls:string,target:Speaker,family:string){
   const wash=tint+Math.round(v.opacity*1.8).toString(16).padStart(2,'0');
   const root='.'+cls;
   const rule=(suffix:string,body:string)=>root+suffix+'{'+body.split(';').filter(Boolean).map(s=>s+' !important;').join('')+'}';
-  const name=v.showName?escape(v.speaker.trim()||(right?'User':'Char')):'';
-  const label=name?'<span class="jud-speaker">'+name+'</span>':'';
+  const {html:label,css:identityCss}=identity(v,target,cls);
   const text='<span class="jud-line">'+words(v)+'</span>';
   const row=rule('.jud-box','display:flex;flex-direction:column;align-items:'+edge+';max-width:100%;min-width:0;margin:6px 0;box-sizing:border-box;text-align:left');
   const card='display:flex;flex-direction:column;min-width:0;max-width:'+(frame==='soft'?'94%':'100%')+';box-sizing:border-box;overflow-wrap:anywhere;line-height:1.6;';
@@ -105,7 +135,7 @@ function frameRules(v:Voice,cls:string,target:Speaker,family:string){
   }
   const css=[
     row,rule(' .jud-card',card+shell+trimStyle(v.variant,tint,right)),
-    name?rule(' .jud-speaker',badge+labelStyle):'',
+    label?rule(' .jud-speaker',badge+labelStyle):'',identityCss,
     root+' .jud-line{display:block !important;min-width:0 !important;max-width:100% !important;overflow-wrap:anywhere !important;white-space:normal !important;'+paint(v,family)+'}',
     frame==='double'?rule(' .jud-inner',card+'border:1px solid '+tint+'99;border-radius:10px;padding:5px 10px;text-align:center'):'',
     frame==='vn'?rule(' .jud-scene','display:flex;align-items:flex-end;justify-content:space-between;padding:8px 14px')+rule(' .jud-cue','font-size:14px;margin-left:8px;color:'+ink+';-webkit-text-fill-color:'+ink):''
@@ -113,45 +143,85 @@ function frameRules(v:Voice,cls:string,target:Speaker,family:string){
   return {css,html:'<span class="jud-box '+cls+'"><span class="jud-card">'+inner+'</span></span>'};
 }
 
+export const modes=['talk','mind','hush','phone'] as const;
+export type Mode=typeof modes[number];
+export type Scene=Record<Mode,Pair>;
+export const channel={
+ talk:{title:'บทพูด',sign:'“”',character:'เขาเงยหน้าขึ้น “ยังไม่นอนอีกเหรอ”',user:'ฉันวางแก้วลง “ก็รอเธออยู่ไง”'},
+ mind:{title:'ในใจ',sign:'『』',character:'『อยากให้อยู่ต่ออีกหน่อยจัง』',user:'『ทำไมใจเต้นแรงแบบนี้นะ』'},
+ hush:{title:'กระซิบ',sign:'「」',character:'「ขยับมาใกล้ ๆ สิ」',user:'「เบา ๆ เดี๋ยวคนอื่นได้ยิน」'},
+ phone:{title:'มือถือ',sign:'【】',character:'【ถึงบ้านแล้วทักมานะ】',user:'【ถึงแล้วนะ ฝันดี ♡】'}
+};
+export function newScene():Scene{
+ function duo(style:Partial<Voice>):Pair{
+  const create=(k:Speaker)=>({...initialPair[k],enabled:false,look:0,showName:false,...style});
+  return {character:create('character'),user:create('user')};
+ }
+ const talk=duo({frame:'soft',enabled:true,showName:true});
+ return {talk,mind:duo({italic:true,ink:'#e5cbff',tint:'#a17dde',start:'☁ ',look:1}),
+   hush:duo({frame:'bar',size:14,ink:'#ffe2cc',tint:'#cb9589',start:'₊˚ '}),
+   phone:duo({frame:'soft',ink:'#c2fff3',tint:'#479e94',start:'💌 ',showName:true})};
+}
+export function exampleLine(scene:Scene,mode:Mode,k:Speaker){
+ if(mode!=='talk')return channel[mode][k];
+ return scene.hush[k].enabled?channel.talk[k]:adaptMarks(samples[k],scene.talk[k].mark);
+}
+export function sceneLines(scene:Scene,mode?:Mode){
+ const line=(k:Speaker)=>mode?exampleLine(scene,mode,k):modes.filter(m=>scene[m][k].enabled).map(m=>exampleLine(scene,m,k)).join(' ');
+ return {character:line('character'),user:line('user')};
+}
+function specialPattern(m:Mode){
+ const [a,b]=channel[m].sign;
+ return '/('+a+'(?!\\s*'+b+')[^『』「」【】“”<>\\r\\n]+'+b+')(?![^<>]*>)/g';
+}
 export function makeDialog(pair:Pair,name:string){
-  const active=speakers.filter(k=>pair[k].enabled);
-  if(!active.length)throw Error('เลือกผู้พูดอย่างน้อยหนึ่งฝั่ง');
-  const fonts=generateFontCss(pair[active[0]].font,active[1]?pair[active[1]].font:undefined);
+ return makeScene({...newScene(),talk:pair},name);
+}
+export function makeScene(scene:Scene,name:string){
+ const active=modes.flatMap(m=>speakers.filter(k=>scene[m][k].enabled).map(target=>({m,target,v:scene[m][target]})));
+ if(!active.length)throw Error('เลือกผู้พูดอย่างน้อยหนึ่งฝั่ง');
+ const ids=active.map(a=>a.v.font);
+ const fonts=generateFontCss(ids[0],ids[1],ids.slice(2));
   const css=[fonts.headCss,'.jud-init{display:none !important;}',
     '.jud-box br{display:none !important;}',
     '.jud-box p{margin:0 !important;padding:0 !important;display:inline !important;}',
     '.jud-ghost{font-size:1px !important;color:transparent !important;}',
     '.jud-box{display:inline !important;overflow-wrap:anywhere !important;}'];
-  const regexRules=active.map((target,i)=>{
-    const v=pair[target],cls=target==='user'?'jud-u':'jud-c';
-    const family=i===0?fonts.headingFontFamily:fonts.bodyFontFamily;
+  const regexRules=active.map(({m,target,v},i)=>{
+    const suffix=m==='talk'?'':'-'+m;
+    const cls=(target==='user'?'jud-u':'jud-c')+suffix;
+    const family=i===0?fonts.headingFontFamily:i===1?fonts.bodyFontFamily:generateFontCss(v.font).headingFontFamily;
+    const expression=m==='talk'?quotePattern(scene.hush[target].enabled?1:v.mark):specialPattern(m);
     const decorated=v.frame==='inline'
       ? inlineRules(v,cls,target,family)
       : frameRules(v,cls,target,family);
     css.push(decorated.css,inkRules(v,cls));
-    return {name:target==='user'?'jud-user':'jud-char',expression:quotePattern(v.mark),
+    return {name:(target==='user'?'jud-user':'jud-char')+suffix,expression,
       replacement:decorated.html,
       scope:'display',target,enabled:true};
   });
   const pack=buildRubiiStylePackV1({
-    name:name.trim()||'บทพูด · Char & User',intro:active.map(k=>frames[pair[k].frame]).join(' · ')+' · บทพูดอัตโนมัติ',by:'immajuju',tags:[],prompt:'',
-    sample:active.map(k=>(k==='user'?'{{user}}':'{{char}}')+' · '+adaptMarks(samples[k],pair[k].mark)).join('\n'),
+    name:name.trim()||'บทพูด · Char & User',intro:active.map(({m,v})=>m==='talk'?frames[v.frame]:channel[m].title).join(' · ')+' · บทพูดอัตโนมัติ',by:'immajuju',tags:[],prompt:'',
+    sample:speakers.filter(k=>active.some(a=>a.target===k)).map(k=>(k==='user'?'{{user}}':'{{char}}')+' · '+sceneLines(scene)[k]).join('\n'),
     css:css.filter(Boolean).join('\n').replace(/NopScript(?=\.ttf)/gi,'Nop%53cript').replace(/TFNopScript/gi,'TFNopFace'),regexRules});
   let error=fonts.isRubiiSafe?'':'เกิน 8 กฎฟอนต์ ลองเลือกฟอนต์เดียวกันทั้งคู่';
   try{checkRubii(pack)}catch(e){error=(e as Error).message}
+  const bad=active.find(({v})=>v.photoOn&&!portraitUrl(v));
+  if(bad)error='ตรวจลิงก์ภาพ HTTPS ฝั่ง '+(bad.target==='user'?'User':'Char')+' · '+channel[bad.m].title+' หรือปิดรูปก่อนส่งออก';
   return {pack,error,quota:fonts.ruleCount};
 }
 export function chatDoc(pack:RubiiStylePackV1,lines:Record<Speaker,string>,room:number){
   const colors=['#251f31','#fff7f9','radial-gradient(ellipse at top left,#824c78,transparent 70%),linear-gradient(130deg,#312941,#2f5870)'];
-  const rows=[...speakers,...speakers].map((k,i)=>{
-    const rule=pack.regex_rules.find(r=>r.target===k);
+  const rows=(pack.regex_rules.some(r=>/-(mind|hush|phone)$/.test(r.name))?[...speakers]:[...speakers,...speakers]).map((k,i)=>{
+    const rules=pack.regex_rules.filter(r=>r.target===k);
+    const rule=rules[0];
     const mark=rule?.expression.includes('“')?1:2;
     const text=i<2?lines[k]:adaptMarks(k==='character'?'เขาเงียบไปครู่หนึ่ง ก่อนจะยิ้มออกมา “งั้นคืนนี้อยู่คุยกันก่อนนะ”':'“อื้ม” ฉันพยักหน้า 「อีกห้านาทีนะ」',mark);
-    const re=rule&&new RegExp(rule.expression.slice(1,-2),'g');
+
     // Keep the same text boundaries as Display while escaping typed markup.
     const inner=text.split(/(<[^>]*>)/g).map((part,n)=>{
-      if(!rule||!re||n%2)return escape(part);
-      return escape(part).replace(re,rule.replacement);
+      if(!rule||n%2)return escape(part);
+      return rules.reduce((html,r)=>html.split(/(<[^>]*>)/g).map((chunk,j)=>j%2?chunk:chunk.replace(new RegExp(r.expression.slice(1,-2),'g'),r.replacement)).join(''),escape(part));
     }).join('');
     return '<div data-turn="'+k+'" style="text-align:'+(k==='user'?'right':'left')+'">'+inner.replaceAll('\n','<br>')+'</div>';
   });

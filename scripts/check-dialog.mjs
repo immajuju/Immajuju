@@ -1,7 +1,7 @@
 // Run from project root with node scripts/check-dialog.mjs
 import assert from 'node:assert/strict';
 import { build } from 'vite';
-const files = ['data/dialogPresets','utils/dialogInk','utils/dialogStudio','utils/dialogText','utils/vaultPost','utils/vaultPack','utils/rubiiStylePack','utils/stickerShellGenerator','utils/fontPairings','data/stickerBoxShells','data/stickerPartsCatalog','data/bgPatternThemes','data/fonts','data/stickerLooks'];
+const files = ['data/dialogDuets','data/dialogPresets','utils/dialogInk','utils/dialogStudio','utils/dialogText','utils/vaultPost','utils/vaultPack','utils/rubiiStylePack','utils/stickerShellGenerator','utils/fontPairings','data/stickerBoxShells','data/stickerPartsCatalog','data/bgPatternThemes','data/fonts','data/stickerLooks'];
 const result = await build({configFile:false,logLevel:'silent',build:{write:false,minify:false,lib:{entry:'entry',formats:['es']}},plugins:[{
   name:'sticker-check', resolveId(id){if(id==='entry'||id.endsWith('/entry'))return '\0entry'},
   load(id){if(id==='\0entry')return files.map(f=>'export * from '+JSON.stringify(process.cwd()+'/src/'+f+'.ts')).join(';')}
@@ -135,3 +135,70 @@ assert.equal(example.error,'');
 checkRubii(readPack(combine('ทดสอบ',[{slot:'status',pack:sticker},{slot:'dialog',pack:example.pack}]).pack));
 if(process.argv.includes('--sample'))writeFileSync('../immajuju-v70-sample.json',JSON.stringify(example.pack,null,2));
 console.log('PASS V70 • 100 presets with/without names, decorations, 1–4 colors, 10 animations, export and merge');
+assert.equal(api.duets.length,20);
+for(let i=0;i<20;i++){
+ const pair=api.dressPair(initialPair,i);
+ Object.assign(pair.character,{speaker:'ชา',photoOn:true,photo:'https://example.org/a.gif?a=1&b=$1',shape:i%3,subtitle:'วิศวะ <ปี 4> $1'});
+ Object.assign(pair.user,{speaker:'จู',photoOn:true,photo:'https://example.org/b.png',showName:i%2===0});
+ const swap=api.swapLooks(pair);
+ assert.equal(swap.user.photo,pair.user.photo);
+ assert.equal(swap.character.speaker,'ชา');
+ assert.deepEqual(api.swapLooks(swap),pair);
+ for(const item of [pair,swap]){
+  const {pack,error}=makeDialog(item,'ทดสอบคู่');
+  assert.equal(error,'');
+  assert.deepEqual(pack.regex_rules.map(x=>x.expression),defaults.regex_rules.map(x=>x.expression));
+  assert(pack.regex_rules[0].replacement.includes('a.gif?a=1&amp;b=&#36;1'));
+  assert(pack.regex_rules[0].replacement.includes('&lt;ปี 4&gt; &#36;1'));
+  assert.equal(pack.regex_rules[1].replacement.includes('jud-title'),item.user.showName);
+  checkRubii(readPack(combine('คู่',[{slot:'status',pack:sticker},{slot:'dialog',pack}]).pack));
+ }
+}
+for(const photo of ['','http://example.org/1','data:image/svg+xml','https://name:pass@test.org/x','https://example.org/x.svg','javascript:alert(1)']){
+ const r=makeDialog({...initialPair,character:{...initialPair.character,photoOn:true,photo}},'unsafe');
+ assert(r.error);assert(!r.pack.regex_rules[0].replacement.includes('<img'));
+}
+const duo=api.dressPair(initialPair,1);
+Object.assign(duo.character,{speaker:'ชา',subtitle:'วิศวะ • ปี 4'});
+Object.assign(duo.user,{speaker:'จู',subtitle:'เพื่อนสนิท'});
+const test71=makeDialog(duo,'Midnight & Moon · ชาและจู');
+assert.equal(test71.error,'');
+if(process.argv.includes('--v71'))writeFileSync('../immajuju-v71-sample.json',JSON.stringify(test71.pack,null,2));
+console.log('PASS V71 • 20 pairs, swaps, portrait URLs, escaping, status merge');
+const turn='“พูด” 『คิด』 「เบา」 【ทัก】';
+for(let mask=1;mask<256;mask++){
+ const scene=api.newScene();
+ api.modes.forEach((m,i)=>api.speakers.forEach((k,j)=>scene[m][k].enabled=!!(mask&(1<<(2*i+j)))));
+ const {pack,error}=api.makeScene(scene,'V72');
+ assert.equal(error,'');
+ checkRubii(readPack(pack));
+ assert.equal(pack.regex_rules.length,mask.toString(2).split('1').length-1);
+ const doc=chatDoc(pack,api.sceneLines(scene),1);
+ assert(doc.includes('<style>'+pack.css+'</style><style>body'));
+ for(const k of api.speakers){
+  const rules=pack.regex_rules.filter(r=>r.target===k);
+  for(const [i,part] of turn.split(' ').entries()){
+   const mustMatch=scene[api.modes[i]][k].enabled||(i===2&&scene.talk[k].enabled);
+   assert.equal(rules.filter(r=>re(r).test(part)).length,Number(mustMatch));
+  }
+  for(const r of rules)for(const bad of ['『  』','【】','「」','【ข้าม\nแถว】','<img alt="『คิด』 【ทัก】 「เบา」">','"Hello"','【ผิด』'])assert(!re(r).test(bad));
+ }
+ const result=pack.regex_rules.reduce((s,r)=>displayText(s,re(r),r.replacement,r.target),pack.sample);
+ assert.equal((result.match(/class="jud-box/g)||[]).length,pack.regex_rules.length);
+ checkRubii(readPack(combine('ครบ',[{slot:'status',pack:sticker},{slot:'dialog',pack}]).pack));
+}
+const all=api.newScene();
+for(const m of api.modes)for(const k of api.speakers){
+ const v=all[m][k];v.enabled=true;v.speaker=k==='character'?'ชา':'จู';
+ v.font=({talk:'anuphan',mind:'mali',hush:'pridi',phone:'mitr'})[m];
+}
+const demo72=api.makeScene(all,'เสียงในคืนฝนพรำ · ชาและจู');
+assert.equal(demo72.error,'');
+assert.equal(demo72.quota,1);
+assert.throws(()=>combine('ซ้ำ',[defaults,demo72.pack].map(pack=>({slot:'dialog',pack}))),/เครื่องหมาย/);
+all.talk.character.mark=2;
+assert.equal(api.makeScene(all,'เดิม').pack.regex_rules[0].expression,api.quotePattern(1));
+all.hush.character.enabled=false;
+assert.equal(api.makeScene(all,'คืน').pack.regex_rules[0].expression,api.quotePattern(2));
+if(process.argv.includes('--v72'))writeFileSync('../immajuju-v72-sample.json',JSON.stringify(demo72.pack,null,2));
+console.log('PASS V72 • 255 channel combinations, preview, quotation conflicts, restore, fonts and merge');

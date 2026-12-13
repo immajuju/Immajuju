@@ -48,6 +48,11 @@ const sources=/@import\s+(?:url\(\s*(?:"[^"]*"|'[^']*'|[^)]*)\s*\)|"[^"]*"|'[^']
 const url=/url\(\s*(?:"[^"]*"|'[^']*'|[^)]*)\s*\)|https?:\/\/[^\s"'<>]+/gi;
 const roots=(css:string)=>Array.from(css.matchAll(/\.([a-z][\w-]*?)-(?:init|box|ghost)(?=[\s.,:{>])/gi),m=>m[1]);
 const guards=(p:string,hasGhost:boolean)=>'.'+p+'-init{display:none !important;}.'+p+'-box br{display:none !important;}.'+p+'-box p{margin:0 !important;padding:0 !important;display:inline !important;}'+(hasGhost?'':'.'+p+'-ghost{font-size:1px !important;color:transparent !important;}');
+// V68–72 dialog packs may have different expressions that claim the same quotes.
+function overlappingQuotes(a:string,b:string){
+  const signs=(s:string)=>['“','「','『','【'].filter(c=>s.includes('('+c+'(?!')||s.includes('|'+c+'(?!'));
+  return signs(a).some(c=>signs(b).includes(c));
+}
 export function combine(name:string,pieces:Piece[],rounds=4){
   requireValue(name.trim(),'ตั้งชื่อชุดประจำบอทก่อน');
   requireValue(pieces.length,'เลือกชิ้นงานอย่างน้อย 1 ชิ้น');
@@ -117,6 +122,7 @@ export function combine(name:string,pieces:Piece[],rounds=4){
     for(const r of p.regex_rules){
       const expression=rewrite(r.expression);
       requireValue(!r.enabled||!rules.some(x=>x.enabled&&x.expression===expression&&x.scope===r.scope&&(x.target===r.target||x.target==='both'||r.target==='both')),'Regex ซ้ำใน '+slots[slot]);
+      requireValue(!r.enabled||!rules.some(x=>x.enabled&&x.scope===r.scope&&(x.target===r.target||x.target==='both'||r.target==='both')&&overlappingQuotes(x.expression,expression)),'เครื่องหมายบทพูดซ้ำในฝั่ง '+r.target+' ลองปิดกฎเดิมหรือรวมประเภทในตู้บทพูด');
       rules.push({...r,id:makeRubiiPackId(),name:rewrite(r.name),expression,replacement:rewrite(r.replacement)});
     }
     if(p.prompt.trim()){

@@ -7215,3 +7215,29 @@ body[data-theme] .jd-page .ed-tabs button:not([aria-pressed=true]){color:#572e56
 }
 @media(max-width:370px){body[data-theme] .jd-page .ed-tabs button{font-size:11px}.jd-page .dv-title{gap:3px}.jd-page .jd-switch button{font-size:11px}}
 .jd-page .jd-form :is(.dv-filter,.dv-flow) button[aria-pressed=true]{background:linear-gradient(115deg,#a34471,#7650a0);border-color:transparent;color:white}
+
+/* V71 · ธีมคู่และป้ายชื่อ */
+.jd-page .duet-shelf{display:flex;flex-direction:column;gap:10px;min-width:0}
+.jd-page .duet-shelf details{padding:10px;border:1px solid #e5cce1;border-radius:16px;background:#fff9ff}
+.jd-page .duet-shelf summary{cursor:pointer;color:#783b74;padding:4px 0}
+.jd-page .duet-shelf details[open] summary{margin-bottom:8px}
+.jd-page .duet-shelf input[type=color]{width:100%;height:42px;border:1px solid #ecd4eb;background:white;border-radius:10px}
+.jd-page .duet-shelf input.field{min-width:0;width:100%;font-size:16px}
+.jd-page .duet-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(134px,100%),1fr));gap:8px}
+.jd-page .duet-list button{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:6px;border-radius:16px;border:1px solid #e3cde4;background:linear-gradient(150deg,#fff,#fff6fd);color:#643963;font:inherit;cursor:pointer;min-width:0}
+.jd-page .duet-list button[aria-pressed=true]{border-color:#a14186;box-shadow:inset 0 0 0 1px #a14186;background:#f9e3f2}
+.jd-page .duet-list span{display:flex;gap:3px}
+.jd-page .duet-list i{flex:1;border:1px solid;border-radius:11px 11px 11px 3px;text-align:center;font:500 13px/40px system-ui}
+.jd-page .duet-list i+i{border-radius:11px 11px 3px 11px}
+.jd-page .duet-list b{font:600 13px/1.4 system-ui;margin:6px 2px 0}
+.jd-page .duet-list small{font-size:12px;margin:0 2px;color:#82547a}
+.jd-page .duo-mode button,.jd-page .duet-shelf button{min-height:40px}
+
+/* V72 · ตัวเลือกประเภทข้อความ */
+.jd-page .jd-channel,.jd-page .jd-recap,.jd-page .jd-mode-line button{
+ border:1px solid #d6afd0;border-radius:16px;padding:6px 12px;min-height:40px;color:#663260;background:linear-gradient(120deg,#fff9fa,#f6e6ff);font:inherit;cursor:pointer
+}
+.jd-page .jd-channel{font-size:16px;font-weight:600;min-width:0;max-width:63%;text-overflow:ellipsis}
+.jd-page .jd-mode-line{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.jd-page .jd-mode-line button{font-size:13px;flex-shrink:0}
+.jd-page .jd-recap{text-align:left;font-size:14px}

@@ -281,7 +281,8 @@ export interface GenerateFontCssResult {
  */
 export function generateFontCss(
   primaryFont: FontOption | string,
-  bodyFont?: FontOption | string
+  bodyFont?: FontOption | string,
+  extraFonts: string[] = []
 ): GenerateFontCssResult {
   const heading =
     typeof primaryFont === 'string' ? getFontById(primaryFont) : primaryFont;
@@ -292,7 +293,7 @@ export function generateFontCss(
         : bodyFont
       : heading;
 
-  const selected = [heading, body].filter(
+  const selected = [heading, body, ...extraFonts.map(id=>getFontById(id))].filter(
     (f, idx, arr): f is FontOption =>
       Boolean(f) && arr.findIndex((x) => x?.id === f?.id) === idx
   );
