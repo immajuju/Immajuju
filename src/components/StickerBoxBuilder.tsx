@@ -1,3 +1,5 @@
+import { DNA, DesignShelf } from './DesignShelf';
+import { imageLink, type DesignKit } from '../utils/designKit';
 import { STICKER_LOOKS } from '../data/stickerLooks';
 import { encodeRecipe, decodeRecipe } from '../utils/stickerRecipes';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -246,6 +248,26 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     if (boxTitle === shell.defaultTitle) setBoxTitle(next.defaultTitle);
     if (cornerEmoji === shell.defaultCorner) setCornerEmoji(next.defaultCorner);
     applyLook(looks[Math.floor(Math.random()*looks.length)]);
+  }
+
+  const sharedKit:DesignKit={
+    palette:[accentColor,secondaryColor,borderColor],heading:headingFontId,body:splitFontMode?bodyFontId:headingFontId,
+    artwork:bgImageUrl,seconds:motionSpeed,motion:motionKind,glow:glowSize,radius:borderRadius,opacity:100
+  };
+  function useSharedKit(k:Partial<DesignKit>){
+    const [a,b,c]=k.palette||[];
+    if(a){setAccentColor(a);setGlowColor(a);setBorderColor(c||a)}
+    if(b)setSecondaryColor(b);
+    if(k.heading||k.body){
+      setHeadingFontId(k.heading||k.body);setBodyFontId(k.body||k.heading);
+      setSplitFontMode(!!(k.body&&k.heading&&k.heading!==k.body));
+    }
+    if(k.motion&&k.motion!=='original')setMotionKind(k.motion);
+    if(k.seconds)setMotionSpeed(k.seconds);
+    if(k.radius!=null)setBorderRadius(k.radius);
+    if(k.glow!=null)setGlowSize(k.glow);
+    if(k.artwork){setBgImageUrl(k.artwork);setTransparentBox(false);setBgPatternId('')}
+    onNotify('ใช้ธีมกับตู้สติ๊กเกอร์แล้ว','ok');
   }
 
   const activeStickers = useMemo(() => stickers.filter((s) => s.enabled), [stickers]);
@@ -693,6 +715,12 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
               <label><input type="checkbox" checked={collapsible} onChange={e=>setCollapsible(e.target.checked)}/> พับ/กางกล่องได้</label>
               <button type="button" className="btn-glass sm" onClick={jumpToPreview}>ดูตัวอย่าง ↓</button>
             </div>
+            <details>
+              <summary>✦ ดูดสีจากรูป · สูตรกลาง</summary>
+              <DNA apply={useSharedKit}/>
+              <h3>สูตรกลางของฉัน</h3>
+              <DesignShelf invalid={!!bgImageUrl&&!imageLink(bgImageUrl)} current={{source:'sticker-box',kit:sharedKit}} load={r=>useSharedKit(r.kit)}/>
+            </details>
             <details>
               <summary>♡ สูตรของฉัน ({saved.length}) · บันทึกและส่งเพื่อน</summary>
               <div className="ju-recipes">

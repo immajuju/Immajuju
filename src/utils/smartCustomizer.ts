@@ -153,7 +153,8 @@ function isHumanBracketPlaceholder(inner: string): boolean {
 
 export function scanCodeForSmartCustomize(
   code: CodeEntry,
-  vals: Record<string, string> = {}
+  vals: Record<string, string> = {},
+  extended = false
 ): SmartScanResult {
   const html = fillVarsSimple(code.html, vals);
   const css = fillVarsSimple(code.css, vals);
@@ -164,10 +165,10 @@ export function scanCodeForSmartCustomize(
 
   // 1) Detect Hex AND rgb()/rgba() Colors (so glassmorphism rgba themes customize cleanly too!)
   const colorCounts = new Map<string, number>();
-  const hexRe = /#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])/g;
+  const hexRe = /#(?:[a-f\d]{8}|[a-f\d]{6}|[a-f\d]{4}|[a-f\d]{3})(?![\w-])/gi;
   let m: RegExpExecArray | null;
   while ((m = hexRe.exec(allCode)) !== null) {
-    const norm = normalizeHex6(m[0]);
+    const norm = normalizeHex6(m[0].slice(0,m[0].length>=7?7:4));
     if (!norm) continue;
     colorCounts.set(norm, (colorCounts.get(norm) || 0) + 1);
   }
@@ -186,11 +187,11 @@ export function scanCodeForSmartCustomize(
 
   let colorEntries = Array.from(colorCounts.entries()).sort((a, b) => b[1] - a[1]);
   const nonBW = colorEntries.filter(([h]) => h !== '#000000' && h !== '#ffffff');
-  if (nonBW.length >= 2) {
+  if (!extended && nonBW.length >= 2) {
     colorEntries = nonBW;
   }
 
-  const colors: SmartColorToken[] = colorEntries.slice(0, 8).map(([hex, count], idx) => {
+  const colors: SmartColorToken[] = colorEntries.slice(0, extended ? undefined : 8).map(([hex, count], idx) => {
     const { role, label } = classifyHexRole(hex);
     return {
       hex,
@@ -217,7 +218,7 @@ export function scanCodeForSmartCustomize(
     }
   }
   const images: SmartImageToken[] = Array.from(imgSet)
-    .slice(0, 12)
+    .slice(0, extended ? undefined : 12)
     .map((url, idx) => ({
       url,
       label: `รูปภาพที่ ${idx + 1}`,
@@ -355,9 +356,10 @@ function replaceAllColorsSinglePass(str: string, colorMap: Record<string, string
     const normKey = normalizeHex6(k);
     if (normKey) lookup.set(normKey, v);
   }
-  let out = str.replace(/#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])/g, (match) => {
-    const norm = normalizeHex6(match);
-    if (norm && lookup.has(norm)) return lookup.get(norm)!;
+  let out = str.replace(/#(?:[a-f\d]{8}|[a-f\d]{6}|[a-f\d]{4}|[a-f\d]{3})(?![\w-])/gi, (match) => {
+    const n=match.length>=7?7:4;
+    const norm = normalizeHex6(match.slice(0,n));
+    if (norm && lookup.has(norm)) return lookup.get(norm)!+match.slice(n).repeat(n===4?2:1);
     return match;
   });
   out = out.replace(
@@ -381,12 +383,11 @@ function replaceStringsLongestFirst(str: string, map: Record<string, string>, is
     .filter(([k, v]) => k && v.trim() && v.trim() !== k)
     .sort((a, b) => b[0].length - a[0].length);
   if (!str || entries.length === 0) return str;
-  let out = str;
-  for (const [orig, nextVal] of entries) {
-    const replacement = isImage ? toFastWebp(nextVal.trim()) : nextVal;
-    out = out.split(orig).join(replacement);
-  }
-  return out;
+  // Apply swaps in a single pass so two slots can trade URLs.
+  const targets = new Map(entries.map(([orig,value])=>[orig,
+    isImage && !/\.gif(?:[?#]|$)/i.test(value) ? toFastWebp(value.trim()) : value]));
+  const pattern = new RegExp(entries.map(([orig])=>escapeRegExp(orig)).join('|'),'g');
+  return str.replace(pattern,match=>targets.get(match)!);
 }
 
 // Text-Node-Only safe replacer: mutates ONLY visible text between HTML tags (>...<) and whitelisted <script> config strings.
@@ -401,13 +402,8 @@ function replaceTextNodesSafely(
     .sort((a, b) => b[0].length - a[0].length);
   if (!htmlStr || entries.length === 0) return htmlStr;
 
-  const replaceInChunk = (chunk: string) => {
-    let out = chunk;
-    for (const [orig, nextVal] of entries) {
-      out = out.split(orig).join(nextVal);
-    }
-    return out;
-  };
+  const pattern = new RegExp(entries.map(([orig])=>escapeRegExp(orig)).join('|'),'g');
+  const replaceInChunk = (chunk:string) => chunk.replace(pattern,match=>textMap[match]);
 
   // Tokenize into <script>...</script>, <style>...</style>, HTML tags <...>, and text nodes
   const tokenRe = /(<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>|<[^>]+>)/gi;
@@ -610,9 +606,9 @@ export function extractBlueprintFromRawCode(input: {
   // Fallback to general hex colors if no CSS variables found
   if (seenColors.size === 0) {
     const hexCounts = new Map<string, string>();
-    const hexRe = /#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])/g;
+    const hexRe = /#(?:[a-f\d]{8}|[a-f\d]{6}|[a-f\d]{4}|[a-f\d]{3})(?![\w-])/gi;
     while ((m = hexRe.exec(allCode)) !== null) {
-      const norm = normalizeHex6(m[0]);
+      const norm = normalizeHex6(m[0].slice(0,m[0].length>=7?7:4));
       if (!norm || norm === '#000000' || norm === '#ffffff') continue;
       if (!hexCounts.has(norm)) hexCounts.set(norm, m[0]);
       if (hexCounts.size >= 6) break;

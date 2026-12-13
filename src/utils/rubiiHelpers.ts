@@ -806,7 +806,12 @@ export function buildCombinedCodeBundle(items: BundleSourceItem[]): {
     }
   });
 
-  const combinedCss = cssParts.join('\n\n');
+  // Hoist shared font sources from every piece before the first selector.
+  const imports = new Set<string>(), faces = new Set<string>();
+  const rest = cssParts.join('\n\n')
+    .replace(/@import\s+(?:url\([^)]*\)|"[^"]*"|'[^']*')[^;]*;/gi,m=>{imports.add(m);return ''})
+    .replace(/@font-face\s*\{[^}]*\}/gi,m=>{faces.add(m);return ''});
+  const combinedCss = [...imports,...faces,rest].join('\n');
   const combinedHtml = htmlParts.join('\n\n');
   const combinedPrompt = promptParts.join('\n\n');
   const fullTextReport = [

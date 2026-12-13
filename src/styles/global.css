@@ -6554,3 +6554,69 @@ main {
     margin:12px auto calc(var(--dock-h) + 32px + env(safe-area-inset-bottom));
   }
 }
+
+/* Make It Mine · app controls only, never in Rubii output */
+.mi-launch{margin:14px 0;padding:16px 18px;display:flex;align-items:center;flex-wrap:wrap;gap:10px;background:linear-gradient(110deg,#fff8fc,#eee6ff)}
+.mi-launch>div{flex:1 1 230px;font-size:13px;color:#673e69}
+.mi-launch small,.mi-dialog header small{letter-spacing:.18em;font-size:10px;font-weight:800;color:#924b7d}
+.mi-dialog{width:min(1060px,96vw);height:min(880px,96dvh);padding:0;border:1px solid #fff;border-radius:24px;max-width:100vw;max-height:100dvh;overflow:hidden;color:#43274c;background:radial-gradient(ellipse at 8% 0,#ffe6f3,transparent 48%),linear-gradient(140deg,#fffaff,#f1ebff);box-shadow:0 24px 100px #200d3566;margin:auto}
+.mi-dialog[open]{display:flex;flex-direction:column}
+.mi-dialog::backdrop{background:#25113199;backdrop-filter:blur(7px)}
+.mi-dialog *,.mi-stack *{box-sizing:border-box;min-width:0}
+.mi-dialog :is(h2,h3){margin:0;font-size:17px;line-height:1.45}
+.mi-dialog header,.mi-dialog footer{padding:12px 18px}
+.mi-dialog header{border-bottom:1px solid #cc9ec53a}
+.mi-dialog footer{border-top:1px solid #cc9ec53a;background:#fff9}
+.mi-dialog [role=alert]{padding:6px 16px;color:#8b2245;background:#ffe1ea;overflow-wrap:anywhere}
+.mi-line,.mi-actions,.mi-look,.mi-widths,.mi-tabs,.mi-swatches{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.mi-line>input,.mi-line>.mi-look{flex:1;overflow-wrap:anywhere}
+.mi-work{display:grid;flex:1;min-height:0;grid-template-columns:minmax(0,1.18fr) minmax(360px,1fr);gap:14px;padding:14px}
+.mi-stage,.mi-editor{min-height:0;display:flex;flex-direction:column;border-radius:20px;overflow:hidden}
+.mi-stage{background:linear-gradient(145deg,#352241,#23192f);color:#fff;padding:10px;gap:8px}
+.mi-screen{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:13px;background:#120a1c}
+.mi-screen iframe{position:absolute;top:0;transform-origin:top left;max-width:none!important;border:none;display:block}
+.mi-editor{background:#ffffffba;border:1px solid white}
+.mi-dialog [hidden]{display:none!important}
+.mi-scroll{padding:14px;overflow:auto;overscroll-behavior:contain;scroll-padding:12px}
+.mi-dialog button,.mi-stack button,.mi-upload{border:1px solid #b784b13b;color:#613764;border-radius:13px;padding:8px 12px;background:#fff9;min-height:42px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.mi-dialog button:disabled,.mi-stack button:disabled{opacity:.45;cursor:default}
+.mi-dialog .mi-primary,.mi-dialog button[aria-pressed=true]{background:linear-gradient(120deg,#9a4174,#704aa5);border-color:transparent;color:white;box-shadow:0 3px 10px #613b7125}
+.mi-tabs{border-bottom:1px solid #cfacd552;padding:6px;gap:2px}
+.mi-tabs button,.mi-widths button,.mi-actions button{font-size:12px;min-height:39px;padding:5px 3px;flex:1 1 auto;white-space:nowrap;border-radius:10px}
+.mi-tabs button{border:none;background:transparent}
+.mi-stage button{color:white;background:#ffffff14;border:1px solid #ffffff19}
+.mi-stage button[aria-pressed=true]{background:#ffdaed;color:#54254e}
+.mi-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;font-size:14px;color:#4c2a5e}
+.mi-stack small,.mi-scroll output{display:block;color:#725578;font-size:12px;line-height:1.6}
+.mi-stack output:empty{display:none}
+.mi-stack :is(input:not([type=color],[type=range],[type=file]),select,textarea){display:block;width:100%;max-width:100%;border-radius:11px;border:1px solid #c69ecfa6;background:#fff;color:#402247;font:inherit;font-size:16px;padding:9px;margin-top:4px}
+.mi-stack .mi-line input{width:0}
+.mi-upload{display:block;position:relative;overflow:hidden;text-align:center;padding:20px 10px;background:linear-gradient(115deg,#fce1ef,#ece3ff);font-size:15px;margin-top:8px}
+.mi-upload:focus-within{outline:2px solid #8446aa}
+.mi-upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.mi-swatches{flex-wrap:wrap;justify-content:flex-start;font-size:10px}
+.mi-swatches span{display:grid;justify-items:center;gap:2px}
+.mi-swatches i{display:block;width:27px;height:27px;border-radius:50%;box-shadow:0 0 0 1px #49304418,inset 0 0 0 2px #fff9}
+.mi-look{text-align:left}
+.mi-look .mi-swatches{flex-shrink:0;gap:1px}
+.mi-colors{display:grid;grid-template-columns:repeat(auto-fit,minmax(91px,1fr));gap:6px}
+.mi-colors label{display:flex;align-items:center;gap:4px;font:12px monospace}
+.mi-colors input{padding:0;border:none;background:none;width:36px;height:43px;cursor:pointer}
+.mi-slider output{float:right}
+.mi-slider input{width:100%;height:26px;accent-color:#a04a88}
+.mi-work.mi-expanded{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr}
+@media(max-width:800px){
+ .mi-dialog{width:100%;height:100dvh;border:0;border-radius:0;padding-top:env(safe-area-inset-top)}
+ .mi-dialog header,.mi-dialog footer{padding:6px 12px}
+ .mi-dialog footer{padding-bottom:max(6px,env(safe-area-inset-bottom))}
+ .mi-work{padding:6px;gap:6px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,46fr) minmax(0,54fr)}
+ .mi-stage{padding:5px 7px;gap:4px;border-radius:15px}
+ .mi-widths,.mi-actions{gap:3px}
+ .mi-widths button,.mi-actions button{min-height:34px}
+ .mi-tabs{padding:4px}
+ .mi-scroll{padding:10px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .mi-work{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr)}
+ .mi-dialog header small{display:none}
+}

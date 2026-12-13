@@ -1,3 +1,5 @@
+import { MakeMine } from './MakeMine';
+import { compileMine, mineProblem, resolveMine, type MineDraft } from '../utils/makeMine';
 import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import {
   ACCENT_THEMES,
@@ -1288,7 +1290,11 @@ export function buildPreviewSrcDoc(
     bodyContent = `<style>${cleanCss}</style><div class="chat">${t.replace(/\n/g, '<br>')}</div>`;
   }
 
-  const headFreeze = buildInlineEditHeadSnippet(inlineEdit, includeLiveBridge);
+  let leadingStyle='';
+  if(/\.jm[a-z0-9]+-init\{/.test(bodyContent)){
+    bodyContent=bodyContent.replace(/^<style>[\s\S]*?<\/style>/i,m=>{leadingStyle=m;return ''});
+  }
+  const headFreeze = leadingStyle+buildInlineEditHeadSnippet(inlineEdit, includeLiveBridge);
   const bodyInline = buildInlineEditSnippet(inlineEdit, includeLiveBridge);
 
   if (code.type === 'card') {
@@ -1478,7 +1484,10 @@ export default function RubiiHubApp({
   // Customizer & Device Simulator state
   const [customVars, setCustomVars] = useState<Record<string, Record<string, string>>>({});
   const [smartOverrides, setSmartOverrides] = useState<Record<string, SmartOverrides>>({});
+  const [mineOpen,setMineOpen]=useState('');
+  const [mineDrafts,setMineDrafts]=useState<Record<string,MineDraft>>({});
   const [wizardOpen, setWizardOpen] = useState<boolean>(false);
+  useEffect(()=>{setMineOpen('')},[hash]);
   const [inlineEditMode, setInlineEditMode] = useState<boolean>(false);
   const [frozenInlineDoc, setFrozenInlineDoc] = useState<string | null>(null);
   const [inlineImageEdit, setInlineImageEdit] = useState<{ oldUrl: string; draftUrl: string } | null>(null);
@@ -3293,14 +3302,27 @@ export default function RubiiHubApp({
       smartOverrides[code.slug] ?? loadSavedSmartOverrides(code.slug);
     const smartScan = scanCodeForSmartCustomize(code, vals);
     const blueprintCode = isBlueprint ? applyBlueprintOverrides(code, vals) : code;
-    const effectiveCode = applyFontPairingToCode(applySmartOverrides(blueprintCode, currentOverrides), fontPairId);
+    const mineBase = applyFontPairingToCode(applySmartOverrides(blueprintCode, currentOverrides), fontPairId);
+    const mineSource = resolveMine(mineBase,vals);
+    const applied = mineDrafts[slug];
+    const customized = applied && compileMine(mineSource,applied);
+    const effectiveCode = customized && !mineProblem(customized) ? customized : mineBase;
+    const commitMine = (draft?:MineDraft)=>{
+      setMineDrafts(prev=>({...prev,[slug]:draft}));
+      setMineOpen('');
+      stablePreviewDocsRef.current={};
+      stablePreviewSeedsRef.current={};
+      setIsPreviewPaused(false);
+      setPreviewRestartNonce(n=>n+1);
+      addToast(draft?'ใช้กับพรีวิวและช่องคัดลอกแล้ว':'คืนค่าก่อนแต่งแล้ว','ok');
+    };
     const blueprintEditCount = isBlueprint
       ? (code.vars || []).filter((v) => {
           const cur = (customVars[code.slug] || {})[v.key];
           return typeof cur === 'string' && cur.trim() !== '' && cur !== v.value;
         }).length
       : 0;
-    const activeEditCount = blueprintEditCount + countActiveOverrides(currentOverrides) + (fontPairId !== 'original' ? 1 : 0);
+    const activeEditCount = (applied?1:0) + blueprintEditCount + countActiveOverrides(currentOverrides) + (fontPairId !== 'original' ? 1 : 0);
     const steps = getInstallSteps(effectiveCode, vals);
     const totalCodeChars = steps.reduce(
       (sum, s) => sum + s.boxes.reduce((bSum, b) => bSum + b.content.length, 0),
@@ -3589,6 +3611,15 @@ export default function RubiiHubApp({
           </div>
         </div>
 
+        <section className="mi-launch glass">
+          <div><small>✦ MAKE IT MINE</small>
+          <div>{customized && mineProblem(customized)?'มีคำสั่งที่ไม่รองรับ จึงแสดงโค้ดก่อนแต่ง':applied?'ใช้ลุคของฉันอยู่ · บันทึกในสูตรกลางเพื่อเก็บไว้':'ดูดสีจากรูป · เปลี่ยนฟอนต์ · ลอง 8 ขนาดจอ'}</div></div>
+          <button className="jelly" onClick={()=>setMineOpen(slug)}>✨ แต่งเป็นของฉัน</button>
+          {applied&&<button className="btn-glass sm" onClick={()=>commitMine()}>คืนค่าก่อนแต่ง</button>}
+        </section>
+        {mineOpen===slug&&<MakeMine key={slug} code={mineSource} initial={applied}
+          preview={(next,mode)=>buildPreviewSrcDoc(next,{},mode,simUser,simChar,false,false)}
+          onClose={()=>setMineOpen('')} onApply={commitMine}/>}
         {/* Direct Share Link Banner */}
         <div
           className={`paper ${isHighlighted ? 'jump-highlight' : ''}`}
@@ -4310,6 +4341,7 @@ export default function RubiiHubApp({
                             hue: 0,
                             sat: 0,
                           });
+                          if(applied)commitMine();
                           clearSmartOverridesLocal(code.slug);
                           setSmartOverrides((prev) => ({
                             ...prev,
@@ -4608,7 +4640,7 @@ export default function RubiiHubApp({
         <section className="ju-tested-banner glass" aria-label="การันตีเทสในรูบี้แล้วโดยจู">
           <div className="ju-tested-copy">
             <b className="cute" style={{ fontSize: '16px', display: 'block', color: 'var(--ink)', lineHeight: 1.45 }}>
-              ✅ โค้ดนี้จูเทสในรูบี้ (Rubii AI) มาให้แล้วคับ ก๊อปวางตามเลขช่องด้านล่างได้เลย!
+              {applied?'✨ โค้ดที่แต่งเอง · ลองในห้องทดสอบ Rubii ก่อนใช้งานจริง':'✅ โค้ดนี้จูเทสในรูบี้ (Rubii AI) มาให้แล้วคับ ก๊อปวางตามเลขช่องด้านล่างได้เลย!'}
             </b>
             <span className="muted small" style={{ display: 'block', marginTop: '4px', lineHeight: 1.6 }}>
               แยกช่องให้ตรงกับเมนูของรูบี้เป๊ะๆ แล้วคับ ถ้าเอาไปใส่แล้วมีปัญหาหรืองงตรงไหน ติดต่อตามช่องทางที่จูให้ไว้ได้เลยน้า 🫶🏻🧚🏻‍♀️
@@ -8359,8 +8391,15 @@ export default function RubiiHubApp({
 
   const combinedBasketBundle = useMemo(() => {
     return buildCombinedCodeBundle(
-      basketCodesList.map((c) => {
-        const vals = getCodeVars(c);
+      basketCodesList.map((original) => {
+        const vals = getCodeVars(original);
+        const draft=mineDrafts[original.slug];
+        let c=original;
+        if(draft){
+          const input=applySmartOverrides(applyBlueprintOverrides(original,vals),smartOverrides[original.slug]??loadSavedSmartOverrides(original.slug));
+          const output=compileMine(resolveMine(applyFontPairingToCode(input,fontPairId),vals),draft);
+          if(!mineProblem(output))c=output;
+        }
         return {
           slug: c.slug,
           title: c.title,
@@ -8371,7 +8410,7 @@ export default function RubiiHubApp({
         };
       })
     );
-  }, [basketCodesList, customVars]);
+  }, [basketCodesList, customVars,mineDrafts,smartOverrides,fontPairId]);
 
   return (
     <>
