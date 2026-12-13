@@ -220,7 +220,9 @@ export function DialogStudio({uid,go,save,notify,standalone}:Props){
      {!standalone&&<button className="jelly" disabled={!!error} onClick={()=>save(pack)}>💾 เก็บเข้าตู้ของฉัน</button>}
      <div className="jd-two"><button className="btn-glass sm" disabled={!!error} onClick={()=>{downloadRubiiStylePackJson(pack,pack.name);notify('สร้างไฟล์บทพูดแล้ว','ok')}}>ดาวน์โหลด .json</button>
      {!standalone&&<button className="btn-glass sm" onClick={()=>go('#/vault')}>เปิดตู้ของฉัน →</button>}</div>
-     {cast.on?<><small>นำเข้า JSON แล้วตรวจว่าพรอมต์ NPC อยู่ในคำสั่งบอท หากยังไม่มี ให้คัดลอกด้านล่าง ปิดกฎบทพูดเก่าที่ซ้ำกัน</small><button className="btn-glass sm" disabled={!!error} onClick={()=>copy(pack.prompt)}>คัดลอกพรอมต์ NPC</button><textarea className="field" readOnly rows={5} value={pack.prompt}/></>:<small>นำเข้าไฟล์ในสไตล์และ Regex ของ Rubii ได้เลย ไม่ต้องเพิ่ม Prompt หากมีตัวแต่งคำพูดเดิม ให้ปิดกฎที่จับคำพูดซ้ำกันก่อน</small>}
+     <small>ตรวจว่าคำสั่งบอทมีพรอมต์นี้หลังนำเข้า หากยังไม่มีให้คัดลอกไปวางครั้งเดียว ปิดกฎเก่าที่จับซ้ำ</small>
+     <button className="btn-glass sm" disabled={!!error} onClick={()=>copy(pack.prompt)}>คัดลอกพรอมต์บทพูด{cast.on?' + NPC':''}</button>
+     <textarea aria-label="พรอมต์บทพูด" className="field" readOnly rows={6} value={pack.prompt}/>
      {!error&&<details><summary>ติดตั้งเอง · คัดลอกแยกช่อง</summary>
        {pack.regex_rules.map(r=><div key={r.name}><h3>{r.name} · Display</h3>
          {[r.expression,r.replacement].map((s,i)=><div key={i}><button className="btn-glass sm" onClick={()=>copy(s)}>คัดลอก {i?'Replacement':'Expression'}</button><textarea className="field" readOnly value={s}/></div>)}</div>)}

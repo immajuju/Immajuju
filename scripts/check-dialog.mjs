@@ -10,7 +10,7 @@ const api = await import('data:text/javascript;base64,'+Buffer.from(result[0].ou
 const {initialPair,makeDialog,chatDoc,displayText,readPack,combine,checkRubii,FONTS,linkedStyle}=api;
 const defaults=makeDialog(initialPair,'ชา').pack;
 assert.deepEqual(defaults.regex_rules.map(x=>x.target),['character','user']);
-assert.equal(defaults.prompt,'');
+assert(defaults.prompt.includes('ห้ามแต่งคำพูด'));
 assert.equal(defaults.tags.length,0);
 const [c,u]=defaults.regex_rules;
 const re=r=>new RegExp(r.expression.slice(1,-2),'g');
@@ -57,7 +57,7 @@ const s=api.generateVerifiedShellBundle({prefix:'dns',shell:api.VERIFIED_BOX_SHE
  fontPair:api.getFontPairPreset('sweet-coquette'),headingFontId:'mali',enableFooterGuardRegex:true,collapsible:true});
 const sticker=api.buildRubiiStylePackV1({name:'กล่อง',intro:'',sample:s.testText,prompt:s.systemPrompt,css:s.globalCss,tags:s.tagDecorators.map(t=>({name:t.tagName,html:t.replacement})),regexRules:s.regexRules});
 const together=combine('ทดสอบ',[{slot:'status',pack:sticker},{slot:'dialog',pack:defaults}]).pack;
-assert.equal(together.prompt,sticker.prompt);
+assert(together.prompt.includes(sticker.prompt)&&together.prompt.includes(defaults.prompt));
 assert.equal(together.regex_rules.filter(r=>r.scope==='display').length,2);
 checkRubii(readPack(together));
 console.log('PASS Dialog',count,'combinations, targets, quote pairs, guard rules, vault + sticker export');
@@ -67,10 +67,10 @@ for(const frame of ['soft','bar','double','vn']){
  const pair={character:{...initialPair.character,speaker:'ชา',frame,look:0},user:{...initialPair.user,speaker:'จู',frame,look:0}};
  const {pack,error}=makeDialog(pair,api.frames[frame]+' · ชา & จู');
  assert.equal(error,'');
- assert.equal(pack.prompt,'');
+ assert(pack.prompt.includes('ห้ามแต่งคำพูด'));
  assert.deepEqual(pack.regex_rules.map(r=>r.expression),defaults.regex_rules.map(r=>r.expression));
  const out=combine('ทดสอบ',[{slot:'status',pack:sticker},{slot:'dialog',pack}]).pack;
- assert.equal(out.prompt,sticker.prompt);
+ assert(out.prompt.includes(sticker.prompt)&&out.prompt.includes(pack.prompt));
  checkRubii(readPack(out));
  const split=['character','user'].map(k=>({slot:'dialog',pack:makeDialog({...pair,[k]:{...pair[k],enabled:false}},'เดี่ยว').pack}));
  const joined=combine('ทดสอบ',split).pack;
@@ -264,7 +264,7 @@ if(process.argv.includes('--v73'))writeFileSync('../immajuju-v73-sample.json',JS
 console.log('PASS V73 • endings, disabled mode, mixed messages, 45 motion/frame combinations × 8 channels, vault');
 {
  const cast=api.newCast(),scene=api.newScene();
- assert.equal(api.makeScene(scene,'test',cast).pack.prompt,'');
+ assert(api.makeScene(scene,'test',cast).pack.prompt.includes('ห้ามแต่งคำพูด'));
  cast.on=true;
  const [a,b]=cast.people;
  a.aliases='พี่ชา, ชา(1), ชา+, A/B';
@@ -327,4 +327,16 @@ console.log('PASS V73 • endings, disabled mode, mixed messages, 45 motion/fram
  assert.throws(()=>combine('คู่',[out.pack,out.pack].map(pack=>({slot:'dialog',pack}))),/เครื่องหมาย/);
  if(process.argv.includes('--v75'))writeFileSync('../immajuju-v75.project.json',data);
  console.log('PASS V75 · project round trip, malformed input, history, transfers, contrast, NPC collisions');
+}
+{
+ const s=api.newScene();
+ s.talk.character.mark=2;
+ assert(api.makeScene(s,'test').pack.prompt.includes('「รออยู่เหรอ」'));
+ for(const m of api.modes)s[m].character.enabled=true;
+ const p=api.makeScene(s,'test').pack;
+ for(const v of ['“รออยู่เหรอ”','『','「เบาหน่อยนะ」','【'])assert(p.prompt.includes(v));
+ assert(!p.prompt.includes('「รออยู่เหรอ」'));
+ for(const m of api.modes)s[m].character.enabled=false;
+ assert(!api.makeScene(s,'test').pack.prompt.includes('เมื่อ {{char}} พูด'));
+ console.log('PASS 77.1 dialog prompt routing');
 }

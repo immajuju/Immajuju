@@ -218,12 +218,48 @@ function npcPattern(a:Actor,guest:boolean){
  const who=guest?String.raw`([^\s:：“”「」『』【】<>&"',，][^\r\n:：“”「」『』【】<>&"',，]{0,47}?)`:'(?:'+(literal||'(?!)')+')';
  return String.raw`/(^|\n)[ \t]*`+who+String.raw`[ \t]*[:：][ \t]*“(?!\s*”)([^“”<>\r\n]+)”(?![^<>]*>)/g`;
 }
+function dialogPrompt(scene:Scene,cast?:Cast){
+ const on=(m:Mode)=>scene[m].character.enabled;
+ const main=scene.talk.character;
+ const lines=['[บทบรรยายและบทพูด] ใช้ภายในเนื้อเรื่องเท่านั้น แยกจากการ์ดและช่องข้อมูลทุกชนิด',
+ 'รักษาบุคลิกและเหตุการณ์เดิม ห้ามแต่งคำพูด ความคิด การตัดสินใจ หรือการกระทำแทน {{user}} กฎฝั่งผู้เล่นใช้แสดงข้อความของผู้เล่นเองเท่านั้น'];
+ const examples:string[]=[];
+ if(on('talk')){
+   const corner=!on('hush')&&main.mark===2;
+   const q=corner?'「…」':'“…”';
+   lines.push('เมื่อ {{char}} พูด ให้ครอบด้วย '+q+' เสมอ ไม่เติมชื่อหน้าประโยค'+(!on('hush')&&main.mark===0?' รองรับ 「…」 เป็นบทพูดอีกแบบ แต่ให้ใช้ “…” เป็นหลัก':''));
+   examples.push(corner?'เขาเงยหน้า 「รออยู่เหรอ」':'เขาเงยหน้า “รออยู่เหรอ”');
+ }
+ if(on('mind')){lines.push('เมื่อเปิดเผยมุมคิดของ {{char}} ใช้ 『…』 เฉพาะสิ่งที่คิดในใจ คนอื่นไม่ได้ยิน');examples.push('『เกือบหลุดปากแล้วสิ』')}
+ if(on('hush')){lines.push('สงวน 「…」 ให้คำกระซิบที่ออกเสียงจริงเท่านั้น');examples.push('「เบาหน่อยนะ」')}
+ if(on('phone')){lines.push('ใช้ 【…】 เฉพาะข้อความที่ตัวละครส่งผ่านมือถือจริง หากมีการ์ดแชตแสดงข้อความนั้นแล้วให้ใช้การ์ดเพียงครั้งเดียว');examples.push('【ถึงแล้วบอกด้วย】')}
+ function mood(v:Voice,label:string){
+   const cfg=v.emotions;
+   if(!cfg?.enabled)return;
+   const keys=feelings.flatMap((f,i)=>cfg.items[i]?.on?[f.name+' '+f.marks[0]]:[]);
+   if(keys.length)lines.push(label+' เลือกเครื่องหมายตามอารมณ์จริงก่อนปิดคำพูด ไม่บังคับทุกประโยค ('+keys.join(' / ')+')');
+ }
+ for(const m of modes)if(on(m))mood(scene[m].character,channel[m].title);
+ if(cast?.on){
+  lines.push('[NPC] ขึ้นบรรทัดใหม่ ใช้ ชื่อ: “บทพูด” หนึ่งคนหนึ่งประโยคต่อบรรทัด ไม่ใส่หัวข้อหรือดอกจัน แยกคำบรรยายไปอีกบรรทัด ให้พูดเฉพาะผู้ที่อยู่ในเหตุการณ์');
+  for(const a of cast.people){
+    lines.push('ชื่อหลัก '+a.v.speaker.trim()+(names(a).length>1?' (ชื่อสำรอง '+names(a).slice(1).join(', ')+')':'')+' ตัวอย่าง '+npcLine(a));
+    mood(a.v,a.v.speaker.trim());
+  }
+  lines.push('ตัวประกอบอื่นใช้ชื่อของตนตามรูปแบบเดียวกัน');
+  mood(cast.guest.v,'ตัวประกอบอื่น');
+ }
+ if(examples.length||cast?.on){
+  lines.push('ใช้เฉพาะประเภทที่เกิดในฉาก ห้ามบังคับให้ครบทุกแบบ ห้ามใช้เครื่องหมายคำพูดตรง ห้ามซ้อนคู่หรือขึ้นบรรทัดใหม่กลางคู่ ไม่พิมพ์ HTML หรือ CSS เอง');
+  if(examples.length)lines.push('ตัวอย่างแยกกรณี เปลี่ยนเนื้อหาตามฉากทุกครั้ง\n'+examples.join('\n'));
+  lines.push('ก่อนส่ง ตรวจผู้พูด เครื่องหมายเปิดปิด และแยกคำบรรยายออกจากคำพูดให้ครบ ไม่พิมพ์รายการตรวจนี้');
+ }
+ return lines.join('\n');
+}
 export function makeScene(scene:Scene,name:string,cast?:Cast){
  const people=cast?.on?cast.people:[];
  const actors=cast?.on?[...people,cast.guest]:[];
- const prompt=cast?.on?['[รูปแบบบทพูด NPC] เมื่อ NPC พูด ให้ขึ้นบรรทัดใหม่ทุกครั้ง ใช้ ชื่อ: “บทพูด” หนึ่งคนหนึ่งประโยคต่อบรรทัด ไม่ใส่หัวข้อหรือดอกจัน ไม่ซ้อนเครื่องหมาย แยกคำบรรยายไปอีกบรรทัด',
- ...people.map(a=>'ชื่อหลัก '+a.v.speaker.trim()+(names(a).length>1?' (ชื่อสำรอง '+names(a).slice(1).join(', ')+')':'')+' ตัวอย่าง '+npcLine(a)),
- 'ตัวละครอื่นใช้ชื่อของตนตามรูปแบบเดียวกัน ตัวละครหลักใช้ “บทพูด” โดยไม่เติมชื่อ ห้ามพูดแทน {{user}} และไม่ต้องให้ทุกคนพูดทุกรอบ'].join('\n'):'';
+ const prompt=dialogPrompt(scene,cast);
  const active=modes.flatMap(m=>speakers.filter(k=>scene[m][k].enabled).map(target=>({m,target,v:scene[m][target]})));
  if(!active.length)throw Error('เลือกผู้พูดอย่างน้อยหนึ่งฝั่ง');
  const ids=[...active,...actors].map(a=>a.v.font);
