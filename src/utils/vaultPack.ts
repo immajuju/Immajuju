@@ -2,7 +2,7 @@ import {activeAssets} from './assets80';
 import {master,type Block,type Settings} from './masterPrompt';
 import {makeRubiiPackId, type RubiiStylePackV1 as Pack} from './rubiiStylePack';
 
-export const slots={status:'🎀 กล่องสถานะ',dialog:'💬 บทพูด & ตัวเอียง',footer:'📎 แถบท้ายข้อความ',summary:'📝 สรุปเนื้อเรื่อง'};
+export const slots={status:'🎀 กล่องสถานะ',dialog:'💬 บทพูด ตัวเอียง & Sound FX',footer:'📎 แถบท้ายข้อความ',summary:'📝 สรุปเนื้อเรื่อง'};
 export type Slot=keyof typeof slots;
 export const order=Object.keys(slots) as Slot[];
 export type Piece={slot:Slot;pack:Pack};

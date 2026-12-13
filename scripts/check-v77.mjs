@@ -1,7 +1,7 @@
 import {build} from 'esbuild';
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
-const modules=['utils/assistant90','utils/studio89','utils/design88','utils/life87','utils/chat86','utils/money85','utils/social84','utils/phone83','utils/emotion82','utils/dialogText','utils/mind81','data/fonts','utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
+const modules=['utils/sound91','utils/assistant90','utils/studio89','utils/design88','utils/life87','utils/chat86','utils/money85','utils/social84','utils/phone83','utils/emotion82','utils/dialogText','utils/mind81','data/fonts','utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
 const b=await build({stdin:{contents:modules.map(m=>"export * from './src/"+m+"'").join(';'),resolveDir:process.cwd()},platform:'node',format:'esm',bundle:true,write:false});
 const a=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
 const parts=a.INITIAL_VERIFIED_STICKERS;
@@ -305,3 +305,26 @@ if(process.argv.includes('--v90')){
 }
 console.log('PASS V90 state transitions, money, invalid, incomplete, conflicts and limits');
 assert(a.inspect90(sample90,sample90.sample.replace('120|100','30|90')).some(x=>x.includes('เปอร์เซ็นต์')));
+for(let mask=1;mask<128;mask++)for(const still of [true,false]){
+ const {pack,cards}=a.sound91({...a.start91,still,items:a.start91.items.map((x,i)=>({...x,on:!!(mask&(1<<i))}))});
+ a.checkRubii(a.readPack(pack));
+ assert.equal(cards.length,pack.tags.length);
+ assert.equal((pack.css.match(/@keyframes/g)||[]).length,still?0:cards.length);
+ assert(!/@keyframes[^}]*%|script|dashed|dotted/i.test(JSON.stringify(pack)));
+ for(const [i,[key]] of a.effects91.entries()){
+  const on=!!(mask&(1<<i));
+  for(const t of [pack.sample,pack.prompt])assert.equal(t.includes('<vx_'+key+'>'),on);
+  assert.equal(pack.css.includes('.vx-'+key+'{'),on);
+  assert.equal(pack.tags.some(t=>t.name==='vx_'+key),on);
+ }
+}
+for(const f of a.soundFonts)a.sound91({...a.start91,font:f.id});
+assert.throws(()=>a.sound91({...a.start91,items:a.start91.items.map(x=>({...x,on:false}))}));
+assert.throws(()=>a.sound91({...a.start91,items:a.start91.items.map(x=>({...x,text:'script'}))}));
+const sample91=a.sound91(a.start91).pack;
+const pair91=a.combine('test',[{slot:'status',pack:status},{slot:'dialog',pack:dialog},{slot:'dialog',pack:sample91},{slot:'dialog',pack:sample91},{slot:'footer',pack:sample90}],4,opts79).pack;
+assert(pair91.prompt.includes('<vx2_loud>'));
+assert(pair91.css.includes('@keyframes vx2-loud-fx'));
+a.checkRubii(pair91);
+if(process.argv.includes('--v91'))writeFileSync('../immajuju-v91-sample.json',JSON.stringify(sample91,null,2));
+console.log('PASS V91 254 configurations, duplicate prefix, fonts',a.soundFonts.length);

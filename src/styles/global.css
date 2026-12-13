@@ -7415,3 +7415,13 @@ body[data-theme] .ju-master .jm-content .field{min-width:0;width:100%;box-sizing
 .assistant90 .note90{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:10px;margin:6px 0;background:linear-gradient(120deg,#ffeff7,#f0eaff);color:#643455;border-radius:14px}
 .assistant90 .note90 small{color:#803c55}
 .assistant90 p{margin:8px 0}
+.fx91-choices{display:flex;gap:5px;flex-wrap:wrap}
+.fx91-choices .chat86-tab{min-width:0;flex:1 1 135px;margin:0;gap:5px}
+.fx91 .chat86-tab button[aria-pressed=true]{background:#ffe3f3;box-shadow:inset 0 0 0 2px #c46591;color:#632b4b}
+.fx91 fieldset{margin:0;padding:12px;min-width:0;border:1px solid #b24e8b55;border-radius:20px}
+.fx91 input:is([type=color],[type=range]){display:block;width:100%;height:38px;accent-color:#ad467d}
+.fx91 aside header:first-child button{background:#ffffffbf;color:#623253}
+.fx91 aside small{display:block;text-align:center;margin-top:4px;color:#723f60}
+.fx91 aside p{overflow-wrap:anywhere;color:#8a254d}
+.fx91 .m81-edit label{margin:0}
+@media(max-width:800px){.fx91 aside header{gap:3px}.fx91 aside header button{padding:6px 8px}}
