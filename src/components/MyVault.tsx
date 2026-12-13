@@ -1,3 +1,5 @@
+import {MasterPrompt} from './MasterPrompt';
+import {settings} from '../utils/masterPrompt';
 import {PearlIcon} from './Conservatory';
 import {VaultShare,type SharePiece} from './VaultShare';
 import {VaultPreview} from './VaultPreview';
@@ -33,7 +35,7 @@ export function MyVault({vault,go,share,react}:{react:(msg:string,pose:'save'|'d
         if(!pieces[key])throw Error('มีชิ้นงานที่หาไม่พบ กรุณาถอดออกก่อน');
         return pieces[key];
       });
-      return combine(draft.name,selection,draft.rounds);
+      return combine(draft.name,selection,draft.rounds,settings(draft.master));
     }catch(e){return {error:(e as Error).message}}
   },[draft,pieces]);
   async function upload(file:File){
@@ -105,9 +107,10 @@ export function MyVault({vault,go,share,react}:{react:(msg:string,pose:'save'|'d
         {count>0&&<button className="btn-glass sm" onClick={()=>set({...draft,items:[]})}>ล้างที่เลือก</button>}</div>
       <div className="jv-chips">{draft.items.map((k,i)=><button key={k} onClick={()=>toggle(k)}>{i+1}. {pieces[k]?.pack.name||'ไม่พบชิ้นงาน'} ×</button>)}</div>
       {draft.items.some(k=>pieces[k]?.slot==='summary')&&<label>สรุปทุก<select className="field" value={draft.rounds} onChange={e=>set({...draft,rounds:+e.target.value})}>{[4,5,6,7,8].map(x=><option value={x} key={x}>{x} รอบ</option>)}</select></label>}
+      {count>0&&<MasterPrompt key={id} value={draft.master} change={master=>set({...draft,master})} report={'report' in result?result.report:undefined}/>}
       {'error' in result?<small>{result.error}</small>:<>
         <small>{result.changes.length?'ปรับ Prefix ให้แล้ว · '+result.changes.join(' / '):'ตรวจแล้ว ไม่มี Prefix ซ้ำ'}</small>
-        <details><summary>ดู Prompt รวม · {result.pack.tags.length} แท็ก · {result.pack.regex_rules.length} Regex</summary><p>{result.pack.prompt||'ไม่มี Prompt'}</p></details>
+
       </>}
       <div className="jv-actions">
         <button className="btn-glass" disabled={!count||!draft.name.trim()} onClick={()=>run(()=>{

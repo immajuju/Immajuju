@@ -1,10 +1,11 @@
+import {master,type Block,type Settings} from './masterPrompt';
 import {makeRubiiPackId, type RubiiStylePackV1 as Pack} from './rubiiStylePack';
 
 export const slots={status:'🎀 กล่องสถานะ',dialog:'💬 บทพูด & ตัวเอียง',footer:'📎 แถบท้ายข้อความ',summary:'📝 สรุปเนื้อเรื่อง'};
 export type Slot=keyof typeof slots;
 export const order=Object.keys(slots) as Slot[];
 export type Piece={slot:Slot;pack:Pack};
-export type Outfit={name:string;items:string[];rounds:number};
+export type Outfit={name:string;items:string[];rounds:number;master?:Settings};
 export const limit=1024*1024;
 function requireValue(ok:unknown,msg:string):asserts ok {if(!ok)throw Error(msg)}
 const badFormat='ต้องเป็นไฟล์ rubii-style-pack v1 ที่มีข้อมูลครบ';
@@ -67,7 +68,8 @@ export function dialogConflict(items:Piece[]){
  }
  return '';
 }
-export function combine(name:string,pieces:Piece[],rounds=4){
+export function combine(name:string,pieces:Piece[],rounds=4,options?:Settings){
+  const blocks:Block[]=[];
   requireValue(name.trim(),'ตั้งชื่อชุดประจำบอทก่อน');
   requireValue(pieces.length,'เลือกชิ้นงานอย่างน้อย 1 ชิ้น');
   requireValue(Number.isInteger(rounds)&&rounds>=4&&rounds<=8,'เลือกรอบสรุป 4–8 รอบ');
@@ -141,6 +143,7 @@ export function combine(name:string,pieces:Piece[],rounds=4){
       requireValue(!r.enabled||!rules.some(x=>x.enabled&&x.scope===r.scope&&(x.target===r.target||x.target==='both'||r.target==='both')&&overlappingQuotes(x.expression,expression)),'เครื่องหมายบทพูดซ้ำในฝั่ง '+r.target+' ลองปิดกฎเดิมหรือรวมประเภทในตู้บทพูด');
       rules.push({...r,id:makeRubiiPackId(),name:rewrite(r.name),expression,replacement:rewrite(r.replacement)});
     }
+    const previous=prompts.length;
     if(p.prompt.trim()){
       let prompt=rewrite(p.prompt);
       for(const [a,b] of renames)prompt=prompt.replaceAll(' · '+a.toUpperCase()+'\n',' · '+b.toUpperCase()+'\n');
@@ -148,6 +151,7 @@ export function combine(name:string,pieces:Piece[],rounds=4){
       prompts.push(prompt);
     }
     
+    if(options)blocks.push({slot,name:p.name,sample:rewrite(p.sample),prompt:prompts[previous]||""});
     if(p.sample.trim())samples.push(rewrite(p.sample));
   }
   if(pieces.some(p=>p.slot==='summary'))prompts.push('ให้สรุปเนื้อเรื่องทุก '+rounds+' รอบเท่านั้น');
@@ -156,6 +160,8 @@ export function combine(name:string,pieces:Piece[],rounds=4){
     by:[...new Set(pieces.map(x=>x.pack.by))].join(' · '),css:[...imports,...faces,...headers,...bodies].join('\n'),
     tags,regex_rules:rules.sort((a,b)=>Number(/-cleanup$/.test(a.name))-Number(/-cleanup$/.test(b.name))),
     sample:samples.join('\n'),prompt:prompts.join('\n\n')};
+  const report=options?master(blocks,rounds,options):undefined;
+  if(report)pack.prompt=report.prompt;
   checkRubii(readPack(pack));
-  return {pack,changes};
+  return {pack,changes,report};
 }

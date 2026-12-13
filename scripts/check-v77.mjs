@@ -35,3 +35,21 @@ const paired=a.combine('Rose Diary',[{slot:'status',pack:status},{slot:'dialog',
 assert(paired.prompt.includes('NPC')&&paired.prompt.includes('group1'));
 if(process.argv.includes('--sample'))writeFileSync('../RoseDiary-v77.box.json',JSON.stringify({format:'immajuju-box',version:77,code}));
 console.log('PASS V77 · 175 copy combinations, isolated regex, styles, sections, hidden items, recipe round trip, NPC merge');
+const dialog=a.makeScene(project.scene,'NPC',project.cast).pack;
+for(const level of ['Lite','Balanced','Detailed','Strict'])for(let rounds=4;rounds<=8;rounds++){
+ const options={level,budget:1800,notes:'เล่าผ่านมุมมองชา'};
+ const fake=(name,sample)=>({...status,name,tags:[],css:'.zz-init{}',prompt:'แสดง '+sample,sample});
+ const pieces=[{slot:'summary',pack:fake('summary','[rs_item:a|b]')},{slot:'footer',pack:fake('ท้าย','<foo_box>[foo_msg:คน|คำ|เวลา]</foo_box>')},{slot:'dialog',pack:dialog},{slot:'status',pack:status}];
+ const {pack,report}=a.combine('ทดสอบ',pieces,rounds,options);
+ assert(pack.prompt===report.prompt&&pack.prompt.includes('เมื่อครบ '+rounds+' รอบ'));
+ assert(pack.prompt.indexOf('◆ กล่องสถานะ')<pack.prompt.indexOf('◆ ท้ายฉาก'));
+ assert(pack.prompt.includes('1800')&&pack.prompt.includes(options.notes));
+ assert.equal(pack.prompt.includes('foo_msg  3 ช่อง'),['Detailed','Strict'].includes(level));
+ a.checkRubii(a.readPack(pack));
+}
+const issue=a.combine('ตรวจ',[{slot:'footer',pack:{...status,prompt:'[xx_code:1|2] [รูป](https://example.com)',sample:'<xx_box>[xx_code:1]'}}],4,{level:'Strict',budget:0,notes:''});
+assert(issue.report.warnings.length>=3);
+const sample78=a.combine('Rose Diary',[{slot:'dialog',pack:dialog},{slot:'status',pack:status}],4,{level:'Strict',budget:1800,notes:''});
+assert(!sample78.pack.prompt.includes('เมื่อครบ 4 รอบ'));
+if(process.argv.includes('--v78'))writeFileSync('../immajuju-v78-prompt.txt',sample78.pack.prompt);
+console.log('PASS V78 levels, routing, warnings, rounds, source prompts');

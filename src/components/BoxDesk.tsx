@@ -49,7 +49,7 @@ export function BoxDesk({uid,code,restore,title,pack,pin,compare,toggle,hasBefor
   }
   const built=makeScene(d.scene,d.name,d.cast);
   if(built.error)throw Error(built.error);
-  const result=combine(title||'ธีมคู่',[{slot:'status',pack},{slot:'dialog',pack:built.pack}]);
+  const result=combine(title||'ธีมคู่',[{slot:'status',pack},{slot:'dialog',pack:built.pack}],4,{level:'Balanced',notes:'',budget:0});
   download(result.pack,result.pack.name);
  }
  return <div className="ju77">
