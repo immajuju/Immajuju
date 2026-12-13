@@ -7300,3 +7300,12 @@ body[data-theme] .ju-master .jm-content .field{min-width:0;width:100%;box-sizing
 .jc79 .jc79-fields :is(textarea,input,button){min-height:43px}
 .jc79 .jc79-fields textarea{resize:vertical}
 .jc79 input[type=checkbox]{accent-color:#914774;width:19px;height:19px;vertical-align:middle}
+
+.ja80{min-width:0;max-width:100%;padding:12px;border-radius:20px;background:linear-gradient(128deg,#fffafaec,#f5eaffee);color:#623855;box-shadow:inset 0 0 0 1px white}
+.ja80-body{display:flex;flex-direction:column;gap:10px;padding-top:10px}
+.ja80-body :is(input,label,button){min-width:0;max-width:100%;box-sizing:border-box}
+.ja80-strip{display:flex;overflow-x:auto;gap:6px;padding:4px;scroll-snap-type:x proximity}
+.ja80-strip button{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 14px;background:white;border-radius:24px;color:#653656;min-height:44px;scroll-snap-align:start}
+.ja80 button[aria-pressed=true]{background:#f6cae2;box-shadow:inset 0 0 0 2px #c86599}
+.ja80-view{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-evenly;gap:8px;padding:10px;border-radius:16px;background:#ffffffad}
+.ja80-view img{width:112px;height:112px;object-fit:contain;border-radius:12px}

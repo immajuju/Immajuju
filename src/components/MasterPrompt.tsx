@@ -1,7 +1,8 @@
+import {Assets80} from "./Assets80";
 import {Character79} from './Character79';
 import React,{useState} from 'react';
 import {levels,settings,type Settings,type master} from '../utils/masterPrompt';
-export function MasterPrompt({value,change,report}:{value?:Settings;change:(s:Settings)=>void;report?:ReturnType<typeof master>}){
+export function MasterPrompt({value,change,report,outfits={}}:{outfits?:Record<string,import("../utils/vaultPack").Outfit>;value?:Settings;change:(s:Settings)=>void;report?:ReturnType<typeof master>}){
  const [feedback,tell]=useState('');
  const s=settings(value);
  const patch=(v:Partial<Settings>)=>{tell('');change({...s,...v})};
@@ -12,6 +13,7 @@ export function MasterPrompt({value,change,report}:{value?:Settings;change:(s:Se
    <small>{['กฎจำเป็นและพรอมต์ต้นฉบับ','เพิ่มความต่อเนื่องและกฎข้อมูล','เพิ่มจำนวนช่องและตัวคั่นจากตัวอย่าง','เพิ่มจำนวนแท็กคู่และรายการตรวจก่อนตอบ'][levels.indexOf(s.level)]}</small>
    <label>ความยาวบทบรรยายรวมบทพูด<select className="field" value={s.budget} onChange={e=>patch({budget:+e.target.value})}>{[0,1200,1800,2400,3000].map(n=><option key={n} value={n}>{n?'ไม่เกิน '+n+' อักขระ':'ใช้คำสั่งเดิม'}</option>)}</select></label>
    <Character79 s={s} patch={patch}/>
+   <Assets80 s={s} patch={patch} outfits={outfits}/>
    <label>กฎเพิ่มเติมของบอท<textarea className="field" rows={2} maxLength={1500} value={s.notes} placeholder="เช่น เล่าผ่านมุมมองตัวละครหลัก" onChange={e=>patch({notes:e.target.value})}/></label>
    {report&&<>
     <small>{report.flow} · พรอมต์ {report.prompt.length.toLocaleString()} อักขระ</small>

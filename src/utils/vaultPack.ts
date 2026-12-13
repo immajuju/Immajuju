@@ -1,3 +1,4 @@
+import {activeAssets} from './assets80';
 import {master,type Block,type Settings} from './masterPrompt';
 import {makeRubiiPackId, type RubiiStylePackV1 as Pack} from './rubiiStylePack';
 
@@ -156,11 +157,26 @@ export function combine(name:string,pieces:Piece[],rounds=4,options?:Settings){
   }
   if(pieces.some(p=>p.slot==='summary'))prompts.push('ให้สรุปเนื้อเรื่องทุก '+rounds+' รอบเท่านั้น');
   requireValue(imports.size+faces.size<=8,'ฟอนต์รวมเกิน 8 กฎ ลองใช้ฟอนต์เดียวกัน');
+  let prefix='jupic',index=2;
+  const images=options?.imageCodes?activeAssets(options.assets):[];
+  if(images.length){
+    while(used.has(prefix))prefix='jupic'+index++;
+    if(prefix!=='jupic')changes.push('ภาพ · jupic → '+prefix);
+    headers.push(guards(prefix,false));
+    bodies.push('.'+prefix+'-box{display:flex;justify-content:center;margin:8px auto;}.'+prefix+'-photo{max-width:100%;height:auto;border-radius:14px;}');
+    for(const r of images){
+      const width=r.group==='จิบิ'?132:320;
+      rules.push({id:makeRubiiPackId(),name:prefix+'-'+r.code,enabled:true,target:'character',scope:'display',
+        expression:'/\\['+prefix+'_pic:'+r.code+'\\]/g',
+        replacement:'<span class="'+prefix+'-box"><img class="'+prefix+'-photo" width="'+width+'" src="'+r.url+'" alt="'+r.code+'"></span>'});
+    }
+    samples.unshift('['+prefix+'_pic:'+images[0].code+']');
+  }
   const pack:Pack={format:'rubii-style-pack',version:1,name:name.trim(),intro:pieces.map(x=>x.pack.name).join(' · '),
     by:[...new Set(pieces.map(x=>x.pack.by))].join(' · '),css:[...imports,...faces,...headers,...bodies].join('\n'),
     tags,regex_rules:rules.sort((a,b)=>Number(/-cleanup$/.test(a.name))-Number(/-cleanup$/.test(b.name))),
     sample:samples.join('\n'),prompt:prompts.join('\n\n')};
-  const report=options?master(blocks,rounds,options):undefined;
+  const report=options?master(blocks,rounds,options,prefix):undefined;
   if(report)pack.prompt=report.prompt;
   checkRubii(readPack(pack));
   return {pack,changes,report};
