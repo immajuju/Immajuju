@@ -21,7 +21,7 @@ export function moodRule(expression:string,html:string,cls:string,config?:Emotio
  const ending=feelings.flatMap(f=>f.marks).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.?]/g,'\\$&')).join('|');
  let refs='';
  let group=1;
- expression=expression.replace(/\]\+([”」』】])/g,(_,close)=>{
+ expression=expression.replace(/\]\+(\)?[”」』】])/g,(_,close)=>{
    refs+='$'+(++group);
    return ']*?(?:('+ending+')[ \\t]*)?'+close;
  });

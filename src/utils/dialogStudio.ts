@@ -188,10 +188,45 @@ function specialPattern(m:Mode){
 export function makeDialog(pair:Pair,name:string){
  return makeScene({...newScene(),talk:pair},name);
 }
-export function makeScene(scene:Scene,name:string){
+export type Actor={v:Voice;aliases:string;line:string};
+export function actor(speaker:string,i:number,line='สวัสดี!'):Actor{
+ const [ink,tint]=[['#ffcee5','#cb568a'],['#aff3e6','#328d89'],['#ffdb99','#bc7544'],['#ddd3ff','#7862ae']][i%4];
+ return {v:{...initialPair.character,speaker,ink,tint,look:0,frame:(['soft','bar','double','soft'] as const)[i%4]},aliases:'',line};
+}
+export function newCast(){
+ return {on:false,people:[actor('ชา',0,'มึงจะไปไหน'),actor('ไผ่',1,'ปล่อยเขาไปเถอะ'),actor('จ๋าย',2,'หวงก็บอกว่าหวงดิครับ')],guest:actor('แขก',3,'ขอแจมด้วยได้ไหม?')};
+}
+export type Cast=ReturnType<typeof newCast>;
+const names=(a:Actor)=>[a.v.speaker.trim(),...a.aliases.split(/[,，]/).map(n=>n.trim()).filter(Boolean)];
+export function npcLine(a:Actor){return a.v.speaker.trim()+': “'+a.line+'”'}
+const validName=/^[^\s:：“”「」『』【】<>&"',，][^\r\n:：“”「」『』【】<>&"',，]{0,47}$/;
+function castError(people:Actor[]){
+ const used=new Set<string>();
+ for(const a of people){
+  for(const n of names(a)){
+   if(!validName.test(n))return 'ตรวจชื่อและชื่อสำรอง ใช้ 1–48 ตัวอักษร งดเครื่องหมายคำพูด โคลอน และ < > &';
+   if(used.has(n))return 'ชื่อซ้ำ「'+n+'」กรุณาแก้ก่อนส่งออก';
+   used.add(n);
+  }
+  if(!a.line.trim()||/[“”「」『』【】<>]/.test(a.line))return 'ตรวจบททดลองของ '+a.v.speaker+' ใส่ข้อความโดยไม่ซ้อนเครื่องหมาย';
+ }
+ return '';
+}
+function npcPattern(a:Actor,guest:boolean){
+ // Consume delimiters so the later Char rule cannot decorate this line twice.
+ const literal=names(a).filter(n=>validName.test(n)).map(n=>n.replace(/[.*+?^${}()|[\]\\/]/g,'\\$&')).join('|');
+ const who=guest?String.raw`([^\s:：“”「」『』【】<>&"',，][^\r\n:：“”「」『』【】<>&"',，]{0,47}?)`:'(?:'+(literal||'(?!)')+')';
+ return String.raw`/(^|\n)[ \t]*`+who+String.raw`[ \t]*[:：][ \t]*“(?!\s*”)([^“”<>\r\n]+)”(?![^<>]*>)/g`;
+}
+export function makeScene(scene:Scene,name:string,cast?:Cast){
+ const people=cast?.on?cast.people:[];
+ const actors=cast?.on?[...people,cast.guest]:[];
+ const prompt=cast?.on?['[รูปแบบบทพูด NPC] เมื่อ NPC พูด ให้ขึ้นบรรทัดใหม่ทุกครั้ง ใช้ ชื่อ: “บทพูด” หนึ่งคนหนึ่งประโยคต่อบรรทัด ไม่ใส่หัวข้อหรือดอกจัน ไม่ซ้อนเครื่องหมาย แยกคำบรรยายไปอีกบรรทัด',
+ ...people.map(a=>'ชื่อหลัก '+a.v.speaker.trim()+(names(a).length>1?' (ชื่อสำรอง '+names(a).slice(1).join(', ')+')':'')+' ตัวอย่าง '+npcLine(a)),
+ 'ตัวละครอื่นใช้ชื่อของตนตามรูปแบบเดียวกัน ตัวละครหลักใช้ “บทพูด” โดยไม่เติมชื่อ ห้ามพูดแทน {{user}} และไม่ต้องให้ทุกคนพูดทุกรอบ'].join('\n'):'';
  const active=modes.flatMap(m=>speakers.filter(k=>scene[m][k].enabled).map(target=>({m,target,v:scene[m][target]})));
  if(!active.length)throw Error('เลือกผู้พูดอย่างน้อยหนึ่งฝั่ง');
- const ids=active.map(a=>a.v.font);
+ const ids=[...active,...actors].map(a=>a.v.font);
  const fonts=generateFontCss(ids[0],ids[1],ids.slice(2));
   const css=[fonts.headCss,'.jud-init{display:none !important;}',
     '.jud-box br{display:none !important;}',
@@ -212,19 +247,36 @@ export function makeScene(scene:Scene,name:string){
       replacement:mood.html,
       scope:'display',target,enabled:true};
   });
+  // Reserve group 1 for the line boundary and group 2 for a guest name.
+  const npcRules=actors.map((a,i)=>{
+    const guest=i===people.length,cls='jud-npc'+(guest?'guest':i);
+    const v={...a.v,showName:true,speaker:guest?'NPC':a.v.speaker};
+    const family=generateFontCss(v.font).headingFontFamily;
+    const box=(v.frame==='inline'?inlineRules:frameRules)(v,cls,'character',family);
+    const mood=moodRule(npcPattern(a,guest),box.html,cls,v.emotions);
+    const expression=mood.expression;
+    const shift=guest?2:1;
+    let html=mood.html.replace(/\$(\d+)/g,(_,n)=>'$'+(+n+shift));
+    if(guest)html=html.replace(/(<span class="jud-title">)[^<]*/,()=>'<span class="jud-title">'+escape(v.before)+'$2'+escape(v.after));
+    css.push(box.css,inkRules(v,cls),mood.css);
+    return {name:cls,expression,replacement:'$1'+html,scope:'display',target:'character' as const,enabled:true};
+  });
+  regexRules.unshift(...npcRules);
   const pack=buildRubiiStylePackV1({
-    name:name.trim()||'บทพูด · Char & User',intro:active.map(({m,v})=>m==='talk'?frames[v.frame]:channel[m].title).join(' · ')+' · บทพูดอัตโนมัติ',by:'immajuju',tags:[],prompt:'',
-    sample:speakers.filter(k=>active.some(a=>a.target===k)).map(k=>(k==='user'?'{{user}}':'{{char}}')+' · '+sceneLines(scene)[k]).join('\n'),
+    name:name.trim()||'บทพูด · Char & User',intro:(actors.length?'NPC · ':'')+active.map(({m,v})=>m==='talk'?frames[v.frame]:channel[m].title).join(' · ')+' · บทพูดอัตโนมัติ',by:'immajuju',tags:[],prompt,
+    sample:speakers.filter(k=>active.some(a=>a.target===k)).map(k=>(k==='user'?'{{user}}':'{{char}}')+' · '+sceneLines(scene)[k]).join('\n')+actors.map(a=>'\n'+npcLine(a)).join(''),
     css:css.filter(Boolean).join('\n').replace(/NopScript(?=\.ttf)/gi,'Nop%53cript').replace(/TFNopScript/gi,'TFNopFace'),regexRules});
   let error=fonts.isRubiiSafe?'':'เกิน 8 กฎฟอนต์ ลองเลือกฟอนต์เดียวกันทั้งคู่';
   try{checkRubii(pack)}catch(e){error=(e as Error).message}
   const bad=active.find(({v})=>v.photoOn&&!portraitUrl(v));
   if(bad)error='ตรวจลิงก์ภาพ HTTPS ฝั่ง '+(bad.target==='user'?'User':'Char')+' · '+channel[bad.m].title+' หรือปิดรูปก่อนส่งออก';
-  return {pack,error,quota:fonts.ruleCount};
+  const broken=actors.find(a=>a.v.photoOn&&!portraitUrl(a.v));
+  if(broken)error='ตรวจลิงก์รูป HTTPS ของ '+broken.v.speaker;
+  return {pack,error:castError(actors)||error,quota:fonts.ruleCount};
 }
 export function chatDoc(pack:RubiiStylePackV1,lines:Record<Speaker,string>,room:number){
   const colors=['#251f31','#fff7f9','radial-gradient(ellipse at top left,#824c78,transparent 70%),linear-gradient(130deg,#312941,#2f5870)'];
-  const rows=(pack.regex_rules.some(r=>/-(mind|hush|phone)$/.test(r.name))?[...speakers]:[...speakers,...speakers]).map((k,i)=>{
+  const rows=(pack.regex_rules.some(r=>/-(mind|hush|phone)$|^jud-npc/.test(r.name))?[...speakers]:[...speakers,...speakers]).map((k,i)=>{
     const rules=pack.regex_rules.filter(r=>r.target===k);
     const rule=rules[0];
     const mark=rule?.expression.includes('“')?1:2;

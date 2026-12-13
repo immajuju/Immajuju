@@ -2,7 +2,7 @@ import React from 'react';
 import {defaultFeelings,feelings,motionNames,type Feeling,type Emotions} from '../utils/dialogEmotion';
 import type {Voice} from '../utils/dialogStudio';
 
-type Props={v:Voice;index:number;select:(n:number)=>void;edit:(e:Emotions)=>void;both:(e:Emotions)=>void;replay:()=>void};
+type Props={v:Voice;index:number;select:(n:number)=>void;edit:(e:Emotions)=>void;both?:(e:Emotions)=>void;replay:()=>void};
 export function DialogMood({v,index,select,edit,both,replay}:Props){
  const config=v.emotions??{enabled:false,items:defaultFeelings()};
  const current=config.items[index];
@@ -35,7 +35,7 @@ export function DialogMood({v,index,select,edit,both,replay}:Props){
     {!config.items.some(f=>f.on)&&<small>ปิดทุกอารมณ์อยู่ ระบบจะใช้กฎเดิม</small>}
     <button className="jd-recap" onClick={()=>change(defaultFeelings()[index])}>คืนค่าเฉพาะอารมณ์นี้</button>
    </>}
-   <button className="jd-recap" onClick={()=>both({...config,enabled:true})}>ใช้ชุดอารมณ์นี้ทั้ง Char และ User</button>
+   {both&&<button className="jd-recap" onClick={()=>both({...config,enabled:true})}>ใช้ชุดอารมณ์นี้ทั้ง Char และ User</button>}
    <small>ใช้เฉพาะประเภทที่เลือกและฝั่งที่เปิด หมวดนี้ตั้งค่าแยกจากปุ่มซิงก์ สีอารมณ์มีผลเฉพาะประโยคที่ตรง ส่วนประโยคอื่นคงสีและเอฟเฟกต์เดิม</small>
  </div>
 }

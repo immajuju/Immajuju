@@ -7252,3 +7252,7 @@ body[data-theme] .jd-page .ed-tabs button:not([aria-pressed=true]){color:#572e56
 .jd-page .jd-feelings select{font-size:16px;width:100%}
 .jd-page .ed-tabs button{min-width:0;padding-inline:1px;white-space:nowrap}
 @media(max-width:420px){body[data-theme] .jd-page .ed-tabs button{font-size:11px;flex:1 1 auto}}
+.ju-cast .jd-pills button{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.ju-cast .jd-pills i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;box-shadow:0 0 0 2px #fff9}
+.ju-cast [role=alert]{color:#a32351;background:#fff1f6;padding:8px;border-radius:10px}
+@media(max-width:480px){body[data-theme] .jd-page .ed-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;height:auto}body[data-theme] .jd-page .ed-tabs button{min-height:28px;padding-block:2px}}

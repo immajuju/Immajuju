@@ -1,11 +1,12 @@
 import React,{useMemo,useState,useRef,useEffect} from 'react';
+import {DialogCast} from './DialogCast';
 import {Profile,DuetShelf} from './DialogProfile';
 import {DialogMood} from './DialogMood';
 import {EditDesk} from './EditDesk';
 import {FontLibrary,Library,Palette} from './DialogChoices';
 import {FONTS} from '../data/fonts';
 import {downloadRubiiStylePackJson,type RubiiStylePackV1} from '../utils/rubiiStylePack';
-import {frames,type Frame,type Pair,chatDoc,feelingLine,initialPair,linkedStyle,looks,makeScene,modes,newScene,channel,sceneLines,type Mode,marks,speakers,type Speaker,type Voice} from '../utils/dialogStudio';
+import {newCast,npcLine,frames,type Frame,type Pair,chatDoc,feelingLine,initialPair,linkedStyle,looks,makeScene,modes,newScene,channel,sceneLines,type Mode,marks,speakers,type Speaker,type Voice} from '../utils/dialogStudio';
 
 type Go=(path:string)=>void;
 const title={character:'Char · บอท',user:'User · ผู้เล่น'};
@@ -15,7 +16,7 @@ export function StudioMenu({go}:{go:Go}){
   <header><small>IMMAJUJU　✧　STUDIO</small><h1 className="cute">ตู้สติ๊กเกอร์</h1><p>เลือกส่วนของแชตที่อยากแต่ง</p></header>
   <div className="jd-doors">
     <button onClick={()=>go('#/sticker-box/header')}><img src="/pearl/stickers.webp" alt=""/><span><small>HEADER</small><b>กล่องสถานะ</b>แต่งกล่องและสติ๊กเกอร์</span><i>›</i></button>
-    <button onClick={()=>go('#/sticker-box/dialog')}><img src="/pearl/wing.webp" alt=""/><span><small>CHAR + USER DIALOG</small><b>บทพูดอัตโนมัติ</b>บทพูด · ในใจ · กระซิบ · มือถือ</span><i>›</i></button>
+    <button onClick={()=>go('#/sticker-box/dialog')}><img src="/pearl/wing.webp" alt=""/><span><small>CHAR + USER + NPC</small><b>บทพูดอัตโนมัติ</b>บทพูด NPC · ในใจ · กระซิบ · มือถือ</span><i>›</i></button>
   </div>
   <button className="btn-glass" onClick={()=>go('#/vault')}>👜 ตู้ของฉัน · เลือกชิ้นงานส่งออก</button>
   <details className="glass"><summary>ตู้ที่วางแผนไว้ · ยังไม่เปิดใช้งาน</summary>{planned.map(x=><p key={x}>{x}</p>)}</details>
@@ -50,14 +51,21 @@ export function DialogStudio({go,save,notify,standalone}:Props){
  function sync(on:boolean){setSyncs({...syncs,[mode]:on})}
  const [custom,typeLines]=useState<ReturnType<typeof sceneLines>|null>(null);
  const [full,overview]=useState(false);
- const [tab,show]=useState(0);
- const lines=useMemo(()=>custom??sceneLines(scene),[custom,scene]);
+ const [tab,show]=useState(standalone?5:0);
+ const [cast,setCast]=useState(newCast);
+ const [who,pick]=useState(0);
+ const actors=useMemo(()=>cast.on?[...cast.people,cast.guest]:[],[cast]);
+ const lines=useMemo(()=>{
+  if(custom)return custom;
+  const demo=sceneLines(scene);
+  return {...demo,character:[demo.character,...actors.map(npcLine)].filter(Boolean).join('\n')};
+ },[custom,scene,actors]);
  const [feeling,pickFeeling]=useState(0);
  const [repeat,replay]=useState(0);
  const preview=useMemo(()=>tab===4?{
    character:feelingLine(scene,mode,'character',feeling),
    user:feelingLine(scene,mode,'user',feeling)
- }:tab>=5||full?lines:sceneLines(scene,mode),[tab,full,lines,scene,mode,feeling]);
+ }:tab===5&&cast.on?{character:[actors[who],...actors.filter((_,i)=>i!==who)].map(npcLine).join('\n'),user:''}:tab>=6||full?lines:sceneLines(scene,mode),[tab,full,lines,scene,mode,feeling,actors,who,cast.on]);
  function enableAll(){
    const next={...scene};
    for(const m of modes){
@@ -83,7 +91,7 @@ export function DialogStudio({go,save,notify,standalone}:Props){
    const next={...v,...patch};
    setPair({...pair,[side]:next,[other]:linked?linkedStyle(next,pair[other]):pair[other]});
  }
- const {pack,quota,error}=useMemo(()=>makeScene(scene,name),[scene,name]);
+ const {pack,quota,error}=useMemo(()=>makeScene(scene,name,cast),[scene,name,cast]);
  const doc=useMemo(()=>{
    const filtered=tab>=5||(full&&tab!==4)?pack:{...pack,regex_rules:pack.regex_rules.filter(r=>mode==='talk'?!/-(mind|hush|phone)$/.test(r.name):r.name.endsWith('-'+mode))};
    return chatDoc(filtered,preview,room);
@@ -105,12 +113,12 @@ export function DialogStudio({go,save,notify,standalone}:Props){
     <select className="jd-channel" aria-label="เลือกประเภทข้อความ" value={mode} onChange={e=>changeMode(e.target.value as Mode)}>
       {modes.map(m=><option key={m} value={m}>{channel[m].sign} {channel[m].title} · {speakers.filter(k=>scene[m][k].enabled).length}/2</option>)}
     </select>
-    {standalone?<small>V73 · immajuju</small>:<button className="btn-glass sm" onClick={()=>go('#/sticker-box')}>← เลือกตู้</button>}
+    {standalone?<small>V74 · immajuju</small>:<button className="btn-glass sm" onClick={()=>go('#/sticker-box')}>← เลือกตู้</button>}
   </div>
-  <EditDesk title="แต่งบทพูด" kind="sticker" active={tab} onTab={show} tabs={['แบบ','แต่ง','สี','ฟอนต์','อารมณ์','ลอง','รับโค้ด']}
+  <EditDesk title="แต่งบทพูด" kind="sticker" active={tab} onTab={show} tabs={['แบบ','แต่ง','สี','ฟอนต์','อารมณ์','NPC','ลอง','รับโค้ด']}
    bar={<div className="ed-options">{['กลางคืน','กลางวัน','วอลเปเปอร์'].map((x,i)=>
     <button key={x} aria-pressed={room===i} onClick={()=>setRoom(i)}>{x}</button>)}</div>}
-   preview={<ChatFrame key={repeat} side={side} doc={doc}/>}>
+   preview={<ChatFrame key={repeat} side={tab===5?'character':side} doc={doc}/>}>
    <section className="jd-form jd-frame-form">{controls}
      <div className="jd-mode-line">{common}
        <button aria-pressed={full} onClick={()=>overview(!full)}>{full?'ดูเฉพาะแบบ':'ดูรวม'}</button>
@@ -162,7 +170,9 @@ export function DialogStudio({go,save,notify,standalone}:Props){
       edit={emotions=>setPair({...pair,[side]:{...v,emotions}})}
       both={emotions=>{setPair({character:{...pair.character,emotions},user:{...pair.user,emotions}});notify('คัดลอกอารมณ์ให้ทั้งคู่แล้ว','ok')}}/>}
    </section>
+   <DialogCast cast={cast} set={setCast} index={who} pick={pick} quota={quota} error={error} replay={()=>replay(n=>n+1)}/>
    <section className="jd-form">
+     {cast.on&&<small>NPC · ชื่อ: “บทพูด” คนละบรรทัด กดคืนตัวอย่างเพื่อโหลดรายชื่อล่าสุด</small>}
      {speakers.map(k=><label key={k}>{title[k]}{!modes.some(m=>scene[m][k].enabled)?' · ปิดอยู่':''}
        <textarea className="field" rows={3} onFocus={()=>choose(k)} value={lines[k]} maxLength={2000} onChange={e=>typeLines({...lines,[k]:e.target.value})}/></label>)}
      <div className="jd-pills">{['“…”','『…』','「…」','【…】'].map(x=><button key={x} onClick={()=>typeLines({...lines,[side]:lines[side]+x[0]+'ลองอีกครั้ง'+x[2]})}>+ {x}</button>)}</div>
@@ -172,7 +182,7 @@ export function DialogStudio({go,save,notify,standalone}:Props){
    </section>
    <section className="jd-form">
      <label>ชื่อชิ้นงาน<input className="field" value={name} maxLength={80} onChange={e=>rename(e.target.value)}/></label>
-     <small>Display Regex · {count} กฎ · ฟอนต์ {quota}/8 กฎ</small>
+     <small>Display Regex · {pack.regex_rules.length} กฎ · ฟอนต์ {quota}/8 กฎ</small>
      {modes.map(m=>speakers.some(k=>scene[m][k].enabled)&&<button key={m} className="jd-recap" onClick={()=>changeMode(m)}>{channel[m].title} · {speakers.filter(k=>scene[m][k].enabled).map(k=>(k==='user'?'User':'Char')+' '+(m==='talk'?marks[scene.hush[k].enabled?1:scene[m][k].mark]:channel[m].sign)).join(' / ')} ›</button>)}
      {modes.some(m=>speakers.some(k=>scene[m][k].enabled&&scene[m][k].emotions?.enabled))&&<small>เปิดอารมณ์ · {modes.flatMap(m=>speakers.filter(k=>scene[m][k].enabled&&scene[m][k].emotions?.enabled).map(k=>channel[m].title+' '+(k==='user'?'User':'Char'))).join(' / ')}</small>}
      <small>เลือกประเภทจากเมนูด้านบนเพื่อเพิ่มกฎ แล้วเปิดใช้ฝั่งที่ต้องการ</small>
@@ -180,9 +190,9 @@ export function DialogStudio({go,save,notify,standalone}:Props){
      {!standalone&&<button className="jelly" disabled={!!error} onClick={()=>save(pack)}>💾 เก็บเข้าตู้ของฉัน</button>}
      <div className="jd-two"><button className="btn-glass sm" disabled={!!error} onClick={()=>{downloadRubiiStylePackJson(pack,pack.name);notify('สร้างไฟล์บทพูดแล้ว','ok')}}>ดาวน์โหลด .json</button>
      {!standalone&&<button className="btn-glass sm" onClick={()=>go('#/vault')}>เปิดตู้ของฉัน →</button>}</div>
-     <small>นำเข้าไฟล์ในสไตล์และ Regex ของ Rubii ได้เลย ไม่ต้องเพิ่ม Prompt หากมีตัวแต่งคำพูดเดิม ให้ปิดกฎที่จับคำพูดซ้ำกันก่อน</small>
+     {cast.on?<><small>นำเข้า JSON แล้วตรวจว่าพรอมต์ NPC อยู่ในคำสั่งบอท หากยังไม่มี ให้คัดลอกด้านล่าง ปิดกฎบทพูดเก่าที่ซ้ำกัน</small><button className="btn-glass sm" disabled={!!error} onClick={()=>copy(pack.prompt)}>คัดลอกพรอมต์ NPC</button><textarea className="field" readOnly rows={5} value={pack.prompt}/></>:<small>นำเข้าไฟล์ในสไตล์และ Regex ของ Rubii ได้เลย ไม่ต้องเพิ่ม Prompt หากมีตัวแต่งคำพูดเดิม ให้ปิดกฎที่จับคำพูดซ้ำกันก่อน</small>}
      {!error&&<details><summary>ติดตั้งเอง · คัดลอกแยกช่อง</summary>
-       {pack.regex_rules.map(r=><div key={r.target}><h3>{r.name} · Display</h3>
+       {pack.regex_rules.map(r=><div key={r.name}><h3>{r.name} · Display</h3>
          {[r.expression,r.replacement].map((s,i)=><div key={i}><button className="btn-glass sm" onClick={()=>copy(s)}>คัดลอก {i?'Replacement':'Expression'}</button><textarea className="field" readOnly value={s}/></div>)}</div>)}
        <button className="btn-glass sm" onClick={()=>copy(pack.css)}>คัดลอก CSS กลาง</button><textarea className="field" readOnly value={pack.css}/>
      </details>}

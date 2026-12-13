@@ -262,3 +262,38 @@ moodSample.pack.sample='{{char}} · “รอก่อน!” เขาชะง
 checkRubii(readPack(moodSample.pack));
 if(process.argv.includes('--v73'))writeFileSync('../immajuju-v73-sample.json',JSON.stringify(moodSample.pack,null,2));
 console.log('PASS V73 • endings, disabled mode, mixed messages, 45 motion/frame combinations × 8 channels, vault');
+{
+ const cast=api.newCast(),scene=api.newScene();
+ assert.equal(api.makeScene(scene,'test',cast).pack.prompt,'');
+ cast.on=true;
+ const [a,b]=cast.people;
+ a.aliases='พี่ชา, ชา(1), ชา+, A/B';
+ b.v.speaker='ชาช่า';
+ a.v.emotions=cast.guest.v.emotions={enabled:true,items:api.defaultFeelings()};
+ a.v.photoOn=true;a.v.photo='https://example.org/a.gif';
+ const build=()=>api.makeScene(scene,'NPC',cast);
+ const {pack,error}=build();
+ assert.equal(error,'');
+ const apply=(s,target='character',p=pack)=>p.regex_rules.filter(x=>x.target===target).reduce((s,r)=>s.replace(re(r),r.replacement),s);
+ for(const n of ['ชา','พี่ชา','ชา(1)','ชา+','A/B']){
+  const out=apply(n+': “หยุด!!!”');
+  assert(out.includes('jud-npc0 mood!!!')&&out.includes('a.gif')&&out.includes('>ชา<'),out);
+ }
+ const input='ชา: “มึงจะไปไหน”\nชาช่า： “ปล่อยเขาไปเถอะ”\nจ๋าย: “หวงก็บอกว่าหวงดิครับ”\nคนขับรถ: “กลับไหม?”\n“รอด้วย”';
+ for(const p of [pack,combine('ทดสอบ',[{slot:'dialog',pack}]).pack]){
+  const out=apply(input,'character',p);
+  assert.equal((out.match(/class="jud-box /g)||[]).length,5,out);
+  assert(out.includes('jud-npc1')&&out.includes('jud-npcguest mood?')&&out.includes('>คนขับรถ<'));
+  assert(!apply(input,'user',p).includes('jud-npc'));
+  assert(p.prompt.includes('พี่ชา'));
+ }
+ b.aliases='ชา';assert.match(build().error,/ซ้ำ/);
+ const sample=api.newCast();sample.on=true;
+ sample.people[0].aliases='พี่ชา, ชาช่า';
+ sample.people[1].v.font='mali';
+ sample.people[2].v.emotions={enabled:true,items:api.defaultFeelings()};
+ const demo=api.makeScene(scene,'NPC · ชา ไผ่ จ๋าย',sample);
+ assert.equal(demo.error,'');
+ if(process.argv.includes('--v74'))writeFileSync('../immajuju-v74-npc.json',JSON.stringify(demo.pack,null,2));
+ console.log('PASS V74 • NPC aliases, escaping, guest, mixed lines, moods, user isolation, duplicate names, vault');
+}
