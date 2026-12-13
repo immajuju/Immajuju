@@ -1,7 +1,7 @@
 import {build} from 'esbuild';
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
-const modules=['utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
+const modules=['utils/mind81','data/fonts','utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
 const b=await build({stdin:{contents:modules.map(m=>"export * from './src/"+m+"'").join(';'),resolveDir:process.cwd()},platform:'node',format:'esm',bundle:true,write:false});
 const a=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
 const parts=a.INITIAL_VERIFIED_STICKERS;
@@ -84,3 +84,20 @@ assert.throws(()=>test80([image80,image80]));
 for(const url of ['http://x','https://a/"','https://a/script','https://x/a&b'])assert.throws(()=>test80([{...image80,url}]));
 a.checkRubii(a.readPack(img80));
 console.log('PASS V80 image modes, privacy, invalid URLs, collision, regex');
+for(let mask=1;mask<128;mask++)for(const fold of [true,false]){
+ const keys=a.rooms.filter((_,i)=>mask&(1<<i)).map(r=>r[0]);
+ const {pack,html}=a.mind({...a.start81,keys,fold,palette:mask%4});
+ assert.equal(pack.tags.length,keys.length+1);
+ assert(!html.includes('<jumi_')&&!html.includes('$1'));
+ assert(pack.prompt.includes(pack.sample));
+ assert.equal(html.includes('<details>'),fold||keys.includes('secret'));
+ a.checkRubii(pack);
+}
+console.log(a.mindFonts.length);for(const f of a.mindFonts)a.mind({...a.start81,font:f.id});
+const foot81=a.mind({...a.start81,keys:a.rooms.map(x=>x[0]),person:'ชา',tone:'ปากแข็ง'}).pack;
+const both81=a.combine('คู่',[{slot:'dialog',pack:dialog},{slot:'footer',pack:foot81},{slot:'footer',pack:foot81}],4,opts79);
+assert(both81.pack.prompt.includes('<jumi2_box>'));
+assert.throws(()=>a.mind({...a.start81,title:'<em>'}));
+assert.throws(()=>a.mind({...a.start81,photo:'http://x'}));
+if(process.argv.includes('--v81'))writeFileSync('../immajuju-v81-sample.json',JSON.stringify(foot81,null,2));
+console.log('PASS V81 254 layouts, fonts, master and duplicate footer');

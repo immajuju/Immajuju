@@ -1,0 +1,48 @@
+import {FONTS,generateFontCss} from '../data/fonts';
+import {makeRubiiPackId,type RubiiStylePackV1} from './rubiiStylePack';
+import {checkRubii,readPack} from './vaultPack';
+import {validImage} from './assets80';
+
+export const mindFonts=FONTS.filter(f=>{const css=generateFontCss(f);return !/script/i.test(css.headCss+css.bodyFontFamily)});
+export const rooms=[
+ ['mask','ท่าทีที่แสดงออก','สิ่งที่มองเห็นได้จริงในฉาก','เหลือบมองนาฬิกาแล้วทำเป็นหันไปดูฝน'],
+ ['inner','ความคิดจริง','เสียงในใจบุคคลที่หนึ่ง ให้ต่างจากท่าทีภายนอก','บอกว่าไม่รอ แต่จำเสียงลิฟต์ได้ทุกชั้นแล้ว'],
+ ['tell','พิรุธเล็ก ๆ','ท่าทางที่เผลอหลุดโดยไม่รู้ตัว','หมุนแหวนวงเดิมเป็นรอบที่สิบ'],
+ ['draft','ข้อความที่ไม่ได้ส่ง','ประโยคที่อยากบอกแต่ยังไม่ได้ส่ง ห้ามถือว่าส่งจริง','ฝนตกหนัก ให้ไปรับไหม'],
+ ['wish','อยากให้เกิดขึ้น','ความหวังลับ ห้ามกำหนดการกระทำของผู้เล่น','อยากให้ประตูเปิดก่อนกาแฟจะเย็น'],
+ ['secret','ความลับ','ข้อเท็จจริงที่ปิดไว้ อิงเรื่องเดิม ถ้าไม่มีก็ใช้ ยังไม่มี','แอบอุ่นกาแฟแก้วที่สองไปแล้วสามครั้ง'],
+ ['diary','บันทึกหลังฉาก','ไดอารี่ส่วนตัว 1–2 ประโยค เก็บเหตุการณ์ที่กระทบใจ','วันนี้ฝนตกนานผิดปกติ หรือเพราะเรานับทุกนาทีที่รอ']
+];
+export const palettes=[
+ ['Rose Milk','#fff4f7','#933959','#45263a'],['Lilac Moon','#f3efff','#7046a0','#382952'],['Matcha','#eef8ec','#336652','#203e34'],['Midnight','#342c49','#ffcadf','#fff8fe']
+];
+export const start81={title:'ห้องลับในใจ',person:'',tone:'',photo:'',prefix:'jumi',font:'mali',palette:0,fold:true,keys:['mask','inner','tell','draft']};
+export type Mind=typeof start81;
+export function mind(s:Mind){
+ const p=s.prefix;
+ if(!/^[a-z][a-z0-9]{1,9}$/.test(p))throw Error('Prefix ใช้ a–z ขึ้นต้น ตามด้วยตัวอักษรเล็กหรือตัวเลข รวม 2–10 ตัว');
+ if(!s.title.trim()||/[<>$|&"\[\]\r\n]/.test(s.title+s.person+s.tone))throw Error('ใส่ชื่อและข้อความธรรมดาโดยไม่มีเครื่องหมายพิเศษ');
+ if(s.photo&&!validImage(s.photo))throw Error('ตรวจ URL รูป ใช้ HTTPS แบบลิงก์ดิบ');
+ const parts=rooms.filter(([id])=>s.keys.includes(id));
+ if(!parts.length)throw Error('เลือกอย่างน้อยหนึ่งหัวข้อ');
+ const [,bg,accent,ink]=palettes[s.palette];
+ const f=generateFontCss(s.font);
+ const css=f.headCss+'\n.'+p+'-init{display:none !important;}.'+p+'-box br{display:none !important;}.'+p+'-box p{margin:0 !important;padding:0 !important;display:inline !important;}.'+p+'-ghost{font-size:1px !important;color:transparent !important;}'+
+ '.'+p+'-box{padding:13px !important;margin:10px auto !important;background:'+bg+' !important;color:'+ink+' !important;font-family:'+f.bodyFontFamily+';font-size:14px !important;line-height:1.65 !important;border:1px solid '+accent+'44 !important;border-radius:21px !important;overflow-wrap:anywhere !important;}'+
+ '.'+p+'-sum{list-style:none !important;cursor:pointer !important;}.'+p+'-sum::-webkit-details-marker{display:none !important;}.'+p+'-head{display:flex !important;align-items:center !important;gap:9px !important;color:'+accent+' !important;font-weight:700 !important;}.'+p+'-pic{width:44px !important;height:44px !important;object-fit:cover !important;border-radius:50% !important;}.'+p+'-row{padding:8px 11px !important;border-radius:13px !important;margin-top:8px !important;background:'+accent+'10 !important;}.'+p+'-label{display:block !important;color:'+accent+' !important;font-size:12px !important;font-weight:700 !important;}';
+ const head='<span class="'+p+'-head">'+(s.photo?'<img class="'+p+'-pic" src="'+s.photo+'" alt="">':'♡ ')+s.title+(s.person?' · '+s.person:'')+(s.fold?' ▾':'')+'</span>';
+ const tag=(id:string,html:string)=>({id:makeRubiiPackId(),target:'character' as const,name:p+'_'+id,html});
+ const wrap=(id:string,v:string)=>'<'+p+'_'+id+'>'+v+'</'+p+'_'+id+'>';
+ const tags=[tag('box','<div class="'+p+'-box">'+(s.fold?'<details><summary class="'+p+'-sum">'+head+'</summary>$1</details>':head+'$1')+'</div>'),
+ ...parts.map(([id,label])=>tag(id,'<div class="'+p+'-row">'+(id==='secret'?'<details><summary class="'+p+'-sum">🔒 '+label+' ▾</summary>$1</details>':'<span class="'+p+'-label">'+label+'</span>$1')+'</div>'))];
+ const sample=wrap('box',parts.map(([id,,,v])=>wrap(id,v)).join(''));
+ const prompt=['ท้ายฉากของ '+(s.person||'{{char}}')+' หลังบทบรรยายทุกเทิร์น ก่อนส่วนสรุปถ้ามี',
+ 'ส่งหนึ่งบรรทัดต่อเนื่องตามตัวอย่าง ครบทุกแท็กตามลำดับ ปิดทุกคู่ ห้ามใส่แท็กหรือเครื่องหมายคำพูดในค่า เขียนสั้นช่องละหนึ่งวลี เว้นแต่ระบุไว้',
+ 'เขียนจากสิ่งที่ตัวละครรับรู้เท่านั้น ผู้เล่นอ่านได้แต่คนในเรื่องไม่ได้ยินความคิดนี้ ห้ามสวมบทผู้เล่น ปรับตามเหตุการณ์จริง ห้ามคัดลอกตัวอย่าง',
+ s.tone?'น้ำเสียง '+s.tone:'',...parts.map(([id,,rule])=>p+'_'+id+' · '+rule),sample].filter(Boolean).join('\n');
+ const pack:RubiiStylePackV1={format:'rubii-style-pack',version:1,name:s.title+(s.person?' · '+s.person:''),by:'immajuju',intro:'Footer · Mind Room',tags,css,sample,prompt,regex_rules:[]};
+ checkRubii(readPack(pack));
+ let html=sample;
+ for(const t of tags)html=html.replace(new RegExp('<'+t.name+'>(.*?)</'+t.name+'>'),t.html);
+ return {pack,html};
+}

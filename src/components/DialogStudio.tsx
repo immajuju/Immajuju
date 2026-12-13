@@ -12,13 +12,14 @@ import {newCast,npcLine,frames,type Frame,type Pair,chatDoc,feelingLine,initialP
 
 type Go=(path:string)=>void;
 const title={character:'Char · บอท',user:'User · ผู้เล่น'};
-const planned=['Footer · ท้ายข้อความ','Sound FX · เอฟเฟกต์เสียง','Summary · สรุป 4–8 รอบ','NSFW · เนื้อหาเฉพาะ','Special · ปลดล็อกเควส'];
+const planned=['Sound FX · เอฟเฟกต์เสียง','Summary · สรุป 4–8 รอบ','NSFW · เนื้อหาเฉพาะ','Special · ปลดล็อกเควส'];
 export function StudioMenu({go}:{go:Go}){
  return <section className="jd-menu">
   <header><small>IMMAJUJU　✧　STUDIO</small><h1 className="cute">ตู้สติ๊กเกอร์</h1><p>เลือกส่วนของแชตที่อยากแต่ง</p></header>
   <div className="jd-doors">
     <button onClick={()=>go('#/sticker-box/header')}><img src="/pearl/stickers.webp" alt=""/><span><small>HEADER</small><b>กล่องสถานะ</b>แต่งกล่องและสติ๊กเกอร์</span><i>›</i></button>
     <button onClick={()=>go('#/sticker-box/dialog')}><img src="/pearl/wing.webp" alt=""/><span><small>CHAR + USER + NPC</small><b>บทพูดอัตโนมัติ</b>บทพูด NPC · ในใจ · กระซิบ · มือถือ</span><i>›</i></button>
+    <button onClick={()=>go('#/sticker-box/footer')}><img src="/pearl/desk.webp" alt=""/><span><small>FOOTER · MIND ROOM</small><b>ห้องลับในใจ</b>แอบดูความคิดหลังจบฉาก</span><i>›</i></button>
   </div>
   <button className="btn-glass" onClick={()=>go('#/vault')}>👜 ตู้ของฉัน · เลือกชิ้นงานส่งออก</button>
   <details className="glass"><summary>ตู้ที่วางแผนไว้ · ยังไม่เปิดใช้งาน</summary>{planned.map(x=><p key={x}>{x}</p>)}</details>
