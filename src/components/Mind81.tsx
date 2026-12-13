@@ -1,3 +1,5 @@
+import {Emotion82} from './Emotion82';
+import {empty82} from '../utils/emotion82';
 import React,{useMemo,useState} from 'react';
 import {mind,rooms,start81,palettes,type Mind} from '../utils/mind81';
 import {mindFonts as FONTS} from '../utils/mind81';
@@ -7,8 +9,9 @@ import {downloadRubiiStylePackJson} from '../utils/rubiiStylePack';
 
 export function Mind81({vault,go}:{vault:Vault;go:(s:string)=>void}){
  const [s,set]=useState(start81),[message,tell]=useState(''),[id,select]=useState(''),[dark,night]=useState(false);
+ const [board,update]=useState(empty82);
  const patch=(v:Partial<Mind>)=>{set({...s,...v});tell('')};
- const result=useMemo(()=>{try{return {...mind(s),error:''}}catch(e){return {pack:undefined,html:'',error:(e as Error).message}}},[s]);
+ const result=useMemo(()=>{try{return {...mind(s,board),error:''}}catch(e){return {pack:undefined,html:'',error:(e as Error).message}}},[s,board]);
  const {pack,html}=result;
  const images=settings(vault.outfits[id]?.master).assets?.filter(a=>a.on)||[];
  const doc=pack?'<style>'+pack.css+'</style><style>body{margin:10px;background:'+(dark?'#292437':'#f6eaf1')+'}</style>'+(s.fold?html.replace('<details>','<details open>'):html):'';
@@ -21,14 +24,15 @@ export function Mind81({vault,go}:{vault:Vault;go:(s:string)=>void}){
  <button className="jelly" disabled={!pack} onClick={()=>pack&&downloadRubiiStylePackJson(pack,pack.name)}>ส่งออก .json</button></header>
  <small role="status">{message}</small></aside>
  <div className="glass m81-edit">
+ <Emotion82 b={board} change={v=>{update(v);tell('')}} images={images}/>
  <h2>แอบดูอะไรหลังจบฉากดี?</h2>
  <small>เลือกหัวข้อที่อยากอ่าน พรีวิวกางไว้ให้แต่ง แตะชื่อกล่องเพื่อพับ</small>
  <div className="m81-list">{rooms.map(([key,label])=><button className="btn-glass" key={key} aria-pressed={s.keys.includes(key)} onClick={()=>patch({keys:s.keys.includes(key)?s.keys.filter(k=>k!==key):[...s.keys,key]})}>{s.keys.includes(key)?'✓ ':'＋ '}{label}</button>)}</div>
  <label><input type="checkbox" checked={s.fold} onChange={()=>patch({fold:!s.fold})}/> พับกล่องเมื่อเริ่มอ่าน</label>
  {input('title','ชื่อกล่อง')}
  <details open><summary>เจ้าของห้อง · ชื่อและภาพ</summary>
- <label>ดึงชื่อและน้ำเสียงจากชุดที่บันทึก<select className="field" value={id} onChange={e=>{
- const key=e.target.value;select(key);const p=settings(vault.outfits[key]?.master).profile;
+ <label>เลือกชุดเพื่อใช้ชื่อและน้ำเสียง (เปลี่ยนชุดจะล้างรูปจิบิ)<select className="field" value={id} onChange={e=>{
+ const key=e.target.value;select(key);update({...board,photos:empty82.photos});const p=settings(vault.outfits[key]?.master).profile;
  patch({person:p?.name||'',tone:p?.tone||'',photo:''})
  }}><option value="">กำหนดเอง</option>{Object.entries(vault.outfits).map(([k,o])=><option key={k} value={k}>{o.name}</option>)}</select></label>
  {input('person','ชื่อตัวละคร · เว้นว่างเพื่อใช้ {{char}}',400)}{input('tone','น้ำเสียงในใจ',400)}
@@ -39,7 +43,7 @@ export function Mind81({vault,go}:{vault:Vault;go:(s:string)=>void}){
  <div className="m81-list">{palettes.map(([title,bg,color],i)=><button key={title} style={{background:bg,color}} aria-pressed={s.palette===i} onClick={()=>patch({palette:i})}>{title}</button>)}</div>
  <label>ฟอนต์<select className="field" value={s.font} onChange={e=>patch({font:e.target.value})}>{FONTS.map(f=><option key={f.id} value={f.id}>{f.label}</option>)}</select></label>
  {input('prefix','Prefix',10)}</details>
- {pack&&<details><summary>พรอมต์กำกับ Footer · {pack.tags.length} แท็ก</summary>
+ {pack&&<details><summary>พรอมต์กำกับ Footer · {pack.tags.length} แท็ก · {pack.regex_rules.length} Regex</summary>
  <textarea className="field" readOnly rows={7} value={pack.prompt}/>
  <button className="btn-glass" onClick={async()=>{try{await navigator.clipboard.writeText(pack.prompt);tell('คัดลอกแล้ว')}catch{tell('เลือกข้อความในช่องพรอมต์เพื่อคัดลอก')}}}>คัดลอกพรอมต์</button></details>}
  </div></section>

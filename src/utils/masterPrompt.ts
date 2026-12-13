@@ -31,6 +31,17 @@ export function master(blocks:Block[],rounds:number,options:Settings,imagePrefix
  const library=assetText(options.assets,options.imageCodes===true,imagePrefix);
  if(library)lines.push(library);
  const bio=profileText(profile,rules);
+ const gaugeLines=new Map<string,string>();
+ for(const source of [bio,...blocks.filter(b=>b.slot==='footer'&&b.prompt.includes('เกจท้ายฉาก')).map(b=>b.prompt)]){
+  for(const line of source.split('\n')){
+   const marker=' · เพิ่มหรือลด · ';
+   const split=line.indexOf(marker);
+   if(split<0)continue;
+   const key=line.slice(0,split),prior=gaugeLines.get(key);
+   if(prior&&prior!==line)warnings.add(key+' · กฎสถานะต่างกัน ตรวจค่าเริ่มต้นและเงื่อนไขก่อนส่งออก');
+   gaugeLines.set(key,line);
+  }
+ }
  if(bio)lines.push(bio);
  if(notes.trim())lines.push('กฎของผู้สร้าง\n'+notes.trim());
  const ordered=['status','dialog','footer','summary'].flatMap(slot=>blocks.filter(b=>b.slot===slot));

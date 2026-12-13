@@ -7323,3 +7323,11 @@ body[data-theme] .ju-master .jm-content .field{min-width:0;width:100%;box-sizing
 .m81-list button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #c46591;background:#ffe0ef;color:#6a3053}
 @media(max-width:800px){.mind81{display:block}.mind81>.glass{margin-top:10px;padding:9px}.mind81 iframe{height:clamp(102px,23dvh,230px)}.mind81 button{font-size:13px;padding:7px 9px}.mind81 .field{scroll-margin-top:55dvh}}
 @media(max-height:520px){.mind81>aside.glass{position:static}}
+.emo82{min-width:0;overflow-wrap:anywhere}
+.emo82 input[type=range]{display:block;width:100%;min-height:34px;accent-color:#bf558b}
+.emo82-pair{display:flex;gap:10px}
+.emo82-pair label{flex:1;min-width:0}
+.emo82 button{max-width:100%;overflow-wrap:anywhere}
+.emo82 button:disabled{opacity:.48}
+.emo82 details{margin-top:10px}
+.emo82 textarea.field{white-space:normal}

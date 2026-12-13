@@ -1,7 +1,7 @@
 import {build} from 'esbuild';
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
-const modules=['utils/mind81','data/fonts','utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
+const modules=['utils/emotion82','utils/dialogText','utils/mind81','data/fonts','utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
 const b=await build({stdin:{contents:modules.map(m=>"export * from './src/"+m+"'").join(';'),resolveDir:process.cwd()},platform:'node',format:'esm',bundle:true,write:false});
 const a=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
 const parts=a.INITIAL_VERIFIED_STICKERS;
@@ -101,3 +101,26 @@ assert.throws(()=>a.mind({...a.start81,title:'<em>'}));
 assert.throws(()=>a.mind({...a.start81,photo:'http://x'}));
 if(process.argv.includes('--v81'))writeFileSync('../immajuju-v81-sample.json',JSON.stringify(foot81,null,2));
 console.log('PASS V81 254 layouts, fonts, master and duplicate footer');
+const b82={gauges:a.gauges82.slice(0,4),primary:1,photos:[0,1,2].map(n=>'https://example.org/p'+n+'.png')};
+const apply82=(pack,text)=>pack.regex_rules.reduce((html,r)=>a.displayText(html,new RegExp(r.expression.slice(1,-2),'g'),r.replacement,r.target),text);
+for(let n=0;n<=100;n++){
+ const {pack,html}=a.mind({...a.start81,keys:[]},{...b82,gauges:[a.presets[0],{...a.presets[1],start:String(n)}]});
+ assert(html.includes('width:'+n+'% !important'));
+ assert(html.includes(b82.photos[n<34?0:n<67?1:2]));
+ assert.equal(html.split('<img').length,2);
+ assert(!html.includes('[jumi_'));
+ assert.equal(apply82(pack,'[jumi_g2:101]'),'[jumi_g2:101]');
+}
+const {pack:g82}=a.mind(a.start81,b82);
+const pair82=a.combine('test',[g82,g82].map(pack=>({pack,slot:'footer'})),4,opts79).pack;
+assert(!apply82(pair82,pair82.sample).includes('_g2:'));
+assert(pair82.prompt.includes('jumi2_g2'));
+for(const start of ['-1','101','1.5','00'])assert.throws(()=>a.mind(a.start81,{...a.empty82,gauges:[{...a.presets[0],start}]}));
+assert.throws(()=>a.mind(a.start81,{...b82,photos:['http://x','','']}));
+assert.throws(()=>a.mind(a.start81,{...b82,gauges:[a.presets[0],a.presets[0]]}));
+const sample82=a.mind({...a.start81,person:'ชา',tone:'ปากแข็ง หวงแต่ไม่ยอมรับ'},{...b82,photos:['','','']}).pack;
+a.checkRubii(sample82);
+if(process.argv.includes('--v82'))writeFileSync('../immajuju-v82-sample.json',JSON.stringify(sample82,null,2));
+console.log('PASS V82 101 scores, mood images, limits, combined prefixes');
+const conflict82=a.combine('warn',[{slot:'footer',pack:g82}],4,{...opts79,rules:[{...a.presets[0],start:'1'}]});
+assert(conflict82.report.warnings.some(x=>x.includes('กฎสถานะต่างกัน')));
