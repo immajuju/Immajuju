@@ -7358,3 +7358,20 @@ body[data-theme] .ju-master .jm-content .field{min-width:0;width:100%;box-sizing
 .life87 button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #c46591;background:#ffe0ef;color:#6a3053}
 .life87-sim{background:linear-gradient(125deg,#fff5fa,#f2eaff);color:#653658}
 .life87-sim input{width:100%;height:36px;accent-color:#b35788}
+.design88,.design88 fieldset{min-width:0;overflow-wrap:anywhere}
+.design88 fieldset{border:1px solid #b555852f;border-radius:20px;padding:12px;margin:10px 0}
+.d88-themes{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.d88-themes button{flex:1 1 110px;font-weight:600}
+.design88 button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #c56492;background:#ffe2ec;color:#692e52}
+.d88-row{display:flex;align-items:center;gap:4px;margin:6px 0;border-radius:16px;background:#fff8fa9e}
+.d88-row button{background:transparent;color:#663353;min-width:40px}
+.d88-row button:nth-child(2){flex:1}
+.d88-row button:disabled{opacity:.35}
+.d88-grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:20px}
+.d88-grip.moving{background:#facfe6}
+.d88-colors{display:flex;gap:8px}
+.d88-colors input,.design88 input[type=range]{display:block;width:100%;height:36px;accent-color:#ba548c}
+.design88 h3{margin:16px 0 6px}
+.mind81 aside[data-preview="0"] iframe{height:11dvh}
+.mind81 aside[data-preview="2"] iframe{height:58dvh}
+@media(max-width:800px){.mind81 aside[data-preview="2"] iframe{height:40dvh}.mind81 aside[data-preview] header b{font-size:13px}.mind81 aside[data-preview] header{gap:3px}}

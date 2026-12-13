@@ -19,6 +19,7 @@ export function StudioMenu({go}:{go:Go}){
   <div className="jd-doors">
     <button onClick={()=>go('#/sticker-box/header')}><img src="/pearl/stickers.webp" alt=""/><span><small>HEADER</small><b>กล่องสถานะ</b>แต่งกล่องและสติ๊กเกอร์</span><i>›</i></button>
     <button onClick={()=>go('#/sticker-box/dialog')}><img src="/pearl/wing.webp" alt=""/><span><small>CHAR + USER + NPC</small><b>บทพูดอัตโนมัติ</b>บทพูด NPC · ในใจ · กระซิบ · มือถือ</span><i>›</i></button>
+    <button onClick={()=>go('#/sticker-box/design')}><img src="/pearl/studio.webp" alt=""/><span><small>FOOTER · DESIGN STUDIO</small><b>แต่งดีไซน์ท้ายฉาก</b>ธีม · เรียงหมวด · สูตรของฉัน</span><i>›</i></button>
     <button onClick={()=>go('#/sticker-box/footer')}><img src="/pearl/desk.webp" alt=""/><span><small>FOOTER · MIND ROOM</small><b>ห้องลับในใจ</b>เกจอารมณ์ · จิบิ · ความคิดหลังฉาก</span><i>›</i></button>
     <button onClick={()=>go('#/sticker-box/phone')}><img src="/pearl/request.webp" alt=""/><span><small>FOOTER · PHONE ROOM</small><b>แอบส่องมือถือ</b>คำค้น · โน้ต · ไดอารี่ · ข้อความร่าง</span><i>›</i></button>
     <button onClick={()=>go('#/sticker-box/social')}><img src="/pearl/library.webp" alt=""/><span><small>FOOTER · SOCIAL ROOM</small><b>ส่องโซเชียล</b>โพสต์ · สตอรี่ · คอมเมนต์ · อัลบั้ม</span><i>›</i></button>

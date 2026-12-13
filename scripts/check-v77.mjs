@@ -1,7 +1,7 @@
 import {build} from 'esbuild';
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
-const modules=['utils/life87','utils/chat86','utils/money85','utils/social84','utils/phone83','utils/emotion82','utils/dialogText','utils/mind81','data/fonts','utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
+const modules=['utils/design88','utils/life87','utils/chat86','utils/money85','utils/social84','utils/phone83','utils/emotion82','utils/dialogText','utils/mind81','data/fonts','utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
 const b=await build({stdin:{contents:modules.map(m=>"export * from './src/"+m+"'").join(';'),resolveDir:process.cwd()},platform:'node',format:'esm',bundle:true,write:false});
 const a=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
 const parts=a.INITIAL_VERIFIED_STICKERS;
@@ -243,3 +243,23 @@ assert(!apply82(combo87.pack,combo87.pack.sample).includes('[jusl'));
 assert(combo87.pack.prompt.includes('jusl2_lfradar'));
 if(process.argv.includes('--v87'))writeFileSync('../immajuju-v87-sample.json',JSON.stringify(sample87,null,2));
 console.log('PASS V87 254 layouts, daily reset, countdown, validation, merged prefixes');
+const paint={accent:'#724053',ink:'#332233',bg:'#fff1f8',font:'mali',border:2,shadow:8};
+const design88={layout:2,motion:2,order:[6,5,4,3,2,1,0],styles:Object.fromEntries(a.categories.map((x,i)=>[i,paint]))};
+for(const [palette,t] of a.themes.entries())for(let layout=0;layout<4;layout++)for(let motion=0;motion<4;motion++){
+ const args=[{...a.start81,palette,font:t[4]},b82,a.full83,a.full84,w85,a.full86,a.full87,{...design88,layout,motion}];
+ const {pack,html}=a.mind(...JSON.parse(JSON.stringify(args)));
+ a.checkRubii(pack);
+ assert(pack.sample.startsWith('<jumi_box><jumi_mask>'));
+ assert(pack.prompt.includes(pack.sample));
+ assert(html.indexOf('jumi-paint6')<html.indexOf('jumi-paint0'));
+ for(let i=0;i<7;i++)assert(html.includes('jumi-paint'+i));
+ assert(!html.includes('[jumi_'));
+ assert(pack.css.lastIndexOf('@import')<pack.css.indexOf('.jumi-init'));
+}
+const sample88=a.mind({...a.start81,title:'เรื่องหลังฉาก',person:'ชา',font:'trirong',palette:5,keys:['mask','inner']},{...b82,photos:['','','']},{ids:['search'],live:false},a.off84,a.off85,a.off86,a.off87,{...design88,styles:{4:paint}}).pack;
+const pair88=a.combine('สองธีม',[sample88,sample88].map(pack=>({slot:'footer',pack})),4,opts79);
+assert(pair88.pack.css.includes('@keyframes jumi2-reveal88'));
+assert(pair88.pack.sample.includes('jumi2_phsearch'));
+assert.throws(()=>a.mind(a.start81,a.empty82,a.off83,a.off84,a.off85,a.off86,a.off87,{...design88,order:[1,1]}));
+if(process.argv.includes('--v88'))writeFileSync('../immajuju-v88-sample.json',JSON.stringify(sample88,null,2));
+console.log('PASS V88 192 styles, 7 categories, font order, recipe restore and merged prefixes');

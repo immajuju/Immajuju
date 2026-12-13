@@ -8016,12 +8016,13 @@ export default function RubiiHubApp({
     if (p0 === 'submit') return renderSubmitView();
     if (p0 === 'doctor') return renderCodeDoctorView();
     if (p0 === 'vault') return <MyVault react={(text,pose)=>addToast(text,'ok',pose)} share={authUserId?shareVaultPiece:undefined} vault={vault} go={navigateTo}/>;
-    if(p0==='sticker-box' && p1==='phone')return <Mind81 mobile key={'phone-'+(authUserId||'guest')} vault={vault} go={navigateTo}/>;
-    if(p0==='sticker-box' && p1==='social')return <Mind81 feed key={'social-'+(authUserId||'guest')} vault={vault} go={navigateTo}/>;
-    if(p0==='sticker-box' && p1==='money')return <Mind81 money key={'money-'+(authUserId||'guest')} vault={vault} go={navigateTo}/>;
-    if(p0==='sticker-box' && p1==='secret')return <Mind81 secret key={'secret-'+(authUserId||'guest')} vault={vault} go={navigateTo}/>;
-    if(p0==='sticker-box' && p1==='life')return <Mind81 lifeMode key={'life-'+(authUserId||'guest')} vault={vault} go={navigateTo}/>;
-    if(p0==='sticker-box' && p1==='footer')return <Mind81 key={authUserId||'guest'} vault={vault} go={navigateTo}/>;
+    if(p0==='sticker-box' && p1==='phone')return <Mind81 scope={authUserId||"guest"} mobile key={'phone-'+(authUserId||'guest')} vault={vault} go={navigateTo}/>;
+    if(p0==='sticker-box' && p1==='social')return <Mind81 scope={authUserId||"guest"} feed key={'social-'+(authUserId||'guest')} vault={vault} go={navigateTo}/>;
+    if(p0==='sticker-box' && p1==='money')return <Mind81 scope={authUserId||"guest"} money key={'money-'+(authUserId||'guest')} vault={vault} go={navigateTo}/>;
+    if(p0==='sticker-box' && p1==='secret')return <Mind81 scope={authUserId||"guest"} secret key={'secret-'+(authUserId||'guest')} vault={vault} go={navigateTo}/>;
+    if(p0==='sticker-box' && p1==='life')return <Mind81 scope={authUserId||"guest"} lifeMode key={'life-'+(authUserId||'guest')} vault={vault} go={navigateTo}/>;
+    if(p0==='sticker-box' && p1==='design')return <Mind81 scope={authUserId||"guest"} studio key={'design-'+(authUserId||'guest')} vault={vault} go={navigateTo}/>;
+    if(p0==='sticker-box' && p1==='footer')return <Mind81 scope={authUserId||"guest"} key={authUserId||'guest'} vault={vault} go={navigateTo}/>;
     if (p0 === 'sticker-box' && p1==='dialog') return <DialogStudio key={authUserId||"guest"} uid={authUserId} go={navigateTo} notify={addToast} save={pack=>{
       try{
         checkRubii(readPack(pack));
