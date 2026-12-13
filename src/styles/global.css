@@ -7375,3 +7375,37 @@ body[data-theme] .ju-master .jm-content .field{min-width:0;width:100%;box-sizing
 .mind81 aside[data-preview="0"] iframe{height:11dvh}
 .mind81 aside[data-preview="2"] iframe{height:58dvh}
 @media(max-width:800px){.mind81 aside[data-preview="2"] iframe{height:40dvh}.mind81 aside[data-preview] header b{font-size:13px}.mind81 aside[data-preview] header{gap:3px}}
+.studio89{scroll-margin-top:72px}
+.studio89 .switch89{display:flex;gap:6px}
+.studio89 .switch89 select{min-width:0;flex:1;min-height:40px;padding:5px 7px;font-size:15px}
+.studio89 .switch89 select:first-child{background:#fce4f0;font-weight:600}
+.studio89 aside header button[aria-label]{color:#643551;min-width:40px;background:#f1e0ef}
+.studio89 aside header button:disabled{opacity:.45}
+.studio89 aside header button:nth-child(-n+2){font-size:21px;line-height:1}
+.studio89 aside small{display:block;text-align:center;margin-top:3px;color:#754961;overflow-wrap:anywhere}
+.studio89 aside p{color:#76324d;overflow-wrap:anywhere;max-height:18dvh;overflow:auto}
+.icons89,.looks89{display:flex;gap:6px;flex-wrap:wrap}
+.icons89 button{font-size:14px;background:#fffbfe;color:#653752;border:1px solid #c86d942b}
+.icons89 button[aria-pressed=true]{background:#833f68;color:white}
+.start89>small{letter-spacing:.02em}
+.start89 h2{font-size:22px;margin:6px 0}
+.start89 p{line-height:1.65;margin:6px 0 12px}
+.looks89 button{display:flex;flex:1 1 175px;min-height:86px;flex-direction:column;text-align:left;justify-content:center;gap:4px;color:#653553;background:linear-gradient(125deg,#fffafa,#ffe0e9);border:1px solid #fff;border-radius:18px;box-shadow:0 3px 10px #783c6112}
+.looks89 button:nth-child(3n){background:linear-gradient(125deg,#fff6e7,#f8e7cf)}
+.looks89 button:nth-child(3n+2){background:linear-gradient(125deg,#f5f8ff,#e7e3ff)}
+.looks89 b{font-size:16px}
+.looks89 small{color:#684360;font-size:13px}
+.looks89 button:hover{box-shadow:inset 0 0 0 2px #be7099}
+@media(max-width:800px){
+ .studio89 .icons89{flex-wrap:nowrap;overflow-x:auto;padding:1px;scrollbar-width:none}
+ .studio89 .icons89 button{flex:none}
+ .studio89 .looks89 button{flex-basis:125px}
+ .studio89>aside.glass{top:70px}
+ .studio89 aside[data-preview] header button{padding:5px 7px}
+ .studio89 aside[data-preview="1"] iframe{height:clamp(92px,21dvh,204px)}
+ .studio89 aside[data-preview="2"] iframe{height:34dvh}
+ .studio89 aside small{font-size:12px}
+ .studio89 aside header button[aria-label]{min-width:35px}
+}
+@media(min-width:801px){.studio89 aside[data-preview="2"] iframe{height:min(56dvh,calc(100dvh - 320px))}}
+@media(max-height:520px){.studio89>aside.glass{position:static}}

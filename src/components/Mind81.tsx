@@ -1,3 +1,5 @@
+import {Start89} from './Start89';
+import {tabs89,presets89,preset89,theme89,edit89,travel89,type History89} from '../utils/studio89';
 import {DesignPanel,type Recipe88} from './Design88';
 import {base88,themes} from '../utils/design88';
 import {LifePanel} from './Life87';
@@ -20,61 +22,99 @@ import {settings} from '../utils/masterPrompt';
 import {downloadRubiiStylePackJson} from '../utils/rubiiStylePack';
 
 export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=false,lifeMode=false,studio=false,scope='guest'}:{scope?:string;studio?:boolean;lifeMode?:boolean;secret?:boolean;money?:boolean;feed?:boolean;mobile?:boolean;vault:Vault;go:(s:string)=>void}){
- const [s,set]=useState<Mind>(studio?{...start81,title:'เรื่องหลังฉาก',prefix:'juft',keys:['mask','inner']}:lifeMode?{...start81,title:'ชีวิตลับ',prefix:'jusl',keys:[]}:secret?{...start81,title:'กล่องข้อความ',prefix:'jusc',keys:[]}:money?{...start81,title:'กระเป๋าของฉัน',prefix:'juba',keys:[]}:feed?{...start81,title:'บันทึกบนฟีด',prefix:'juso',keys:[]}:mobile?{...start81,title:'มือถือส่วนตัว',prefix:'juph',keys:[]}:start81),[message,tell]=useState(''),[id,select]=useState(''),[dark,night]=useState(false);
- const [wallet,setWallet]=useState({...off85,enabled:money});
- const [chat,setChat]=useState(secret?full86:off86);
- const [life,setLife]=useState(lifeMode?full87:off87);
+ const firstTab=studio?0:lifeMode?8:secret?7:money?6:feed?5:mobile?4:2;
+ const storageKey='immajuju.draft89.'+scope;
+ const [tab,tabSet]=useState(firstTab);
+ const [message,tell]=useState(''),[dark,night]=useState(false),[size,resize]=useState(1);
+ const [saved,status]=useState('');
  const [focus,focusOn]=useState(lifeMode?8:secret?5:money?4:-1);
- const [social,setSocial]=useState(feed?full84:off84);
- const [phone,changePhone]=useState(mobile?full83:studio?{...off83,ids:['search']}:off83);
- const [board,update]=useState(empty82);
- const patch=(v:Partial<Mind>)=>{set({...s,...v});tell('')};
- const [design,designSet]=useState(base88),[size,resize]=useState(1);
- const recipe:Recipe88=[s,board,phone,social,wallet,chat,life,design];
+ const [history,write]=useState<History89>(()=>{
+  const recipe:Recipe88=[studio?{...start81,title:'เรื่องหลังฉาก',prefix:'juft',keys:['mask','inner']}:lifeMode?{...start81,title:'ชีวิตลับ',prefix:'jusl',keys:[]}:secret?{...start81,title:'กล่องข้อความ',prefix:'jusc',keys:[]}:money?{...start81,title:'กระเป๋าของฉัน',prefix:'juba',keys:[]}:feed?{...start81,title:'บันทึกบนฟีด',prefix:'juso',keys:[]}:mobile?{...start81,title:'มือถือส่วนตัว',prefix:'juph',keys:[]}:start81,empty82,mobile?full83:studio?{...off83,ids:['search']}:off83,feed?full84:off84,{...off85,enabled:money},secret?full86:off86,lifeMode?full87:off87,base88];
+  const initial:History89={past:[],future:[],now:{recipe,id:''}};
+  try{
+   const raw=localStorage.getItem(storageKey);
+   if(!raw)return initial;
+   const row=JSON.parse(raw),r=row.recipe;
+   if(Array.isArray(r)&&r.length===8&&Array.isArray(r[0]?.keys)&&Array.isArray(r[1]?.gauges)&&Array.isArray(r[2]?.ids)&&[3,5,6].every(i=>Array.isArray(r[i]?.enabled))&&Array.isArray(r[4]?.rows)&&Array.isArray(r[7]?.order))return {...initial,now:row};
+  }catch{}
+  return initial;
+ });
+ const {recipe,id}=history.now;
+ const [s,board,phone,social,wallet,chat,life,design]=recipe;
+ React.useEffect(()=>{
+  try{localStorage.setItem(storageKey,JSON.stringify(history.now));status('เก็บร่างในเครื่องแล้ว')}
+  catch{status('เก็บร่างไม่ได้ ตรวจพื้นที่คงเหลือ')}
+ },[history.now,storageKey]);
+ function commit(next:Recipe88,owner=id){write(h=>edit89(h,{recipe:next,id:owner}));tell('')}
+ function replace<K extends 0|1|2|3|4|5|6|7>(k:K,value:Recipe88[K]){
+  const next:Recipe88=[...recipe];next[k]=value;commit(next);
+ }
+ const patch=(v:Partial<Mind>)=>replace(0,{...s,...v});
+ const root=React.useRef<HTMLElement>(null);
+ function open(n:number){
+  tabSet(n);tell('');
+  const index=(arr:boolean[],offset:number)=>arr.some(Boolean)?arr.indexOf(true)+offset:-1;
+  focusOn(n===8?index(life.enabled,8):n===7?index(chat.enabled,5):n===6?4:n===5?index(social.enabled,0):n===4?16:n===3?15:n===2?17:-1);
+  if(size===2)resize(1);
+  requestAnimationFrame(()=>root.current?.scrollIntoView({block:'start'}));
+ }
+ function apply(next:Recipe88){commit(next);focusOn(-1)}
+ function travel(forward:boolean){write(h=>travel89(h,forward));focusOn(-1);tell('')}
+ const sectionNames=['เกจอารมณ์','มือถือ','ความคิด'];
  const enabled=[life.enabled.some(Boolean),chat.enabled.some(Boolean),wallet.enabled,social.enabled.some(Boolean),phone.ids.length>0,board.gauges.length>0,s.keys.length>0];
  const result=useMemo(()=>{try{return {...mind(...recipe),error:''}}catch(e){return {pack:undefined,html:'',error:(e as Error).message}}},[s,board,phone,social,wallet,chat,life,design]);
  const {pack,html}=result;
  const images=settings(vault.outfits[id]?.master).assets?.filter(a=>a.on)||[];
- const active=(focus>=8?life.enabled[focus-8]:focus>=5?chat.enabled[focus-5]:focus===4?wallet.enabled:social.enabled[focus])?focus:-1;
+ const active=(focus>=15?enabled[[5,4,6][focus-15]]:focus>=8?life.enabled[focus-8]:focus>=5?chat.enabled[focus-5]:focus===4?wallet.enabled:social.enabled[focus])?focus:-1;
  const preview=useMemo(()=>{
   if(!pack||active<0)return s.fold?html.replace('<details>','<details open>'):html;
+  if(active>=15)return mind({...s,keys:active===17?s.keys:[],fold:false},active===15?board:empty82,active===16?phone:off83,off84,off85,off86,off87,design).html.replace('<details>','<details open>');
   if(active>=8)return mind({...s,keys:[],fold:false},empty82,off83,off84,off85,off86,{...life,enabled:life.enabled.map((_,i)=>i===active-8)},design).html.replace('<details>','<details open>');
   if(active>=5)return mind({...s,keys:[],fold:false},empty82,off83,off84,off85,{...chat,enabled:chat.enabled.map((_,i)=>i===active-5)},off87,design).html.replace('<details>','<details open>');
   if(active===4)return mind({...s,keys:[],fold:false},empty82,off83,off84,wallet,off86,off87,design).html.replace('<details>','<details open>');
   const isolated={...social,enabled:social.enabled.map((_,i)=>i===active)};
   return mind({...s,keys:[],fold:false},empty82,off83,isolated,off85,off86,off87,design).html.replace('<details>','<details open>');
- },[pack,active,s,social,html,wallet,chat,life,design]);
+ },[pack,active,s,social,html,wallet,chat,life,design,board,phone]);
  const doc=pack?'<style>'+pack.css+'</style><style>body{margin:10px;background:'+(dark?'#292437':'#f6eaf1')+'}</style>'+preview:'';
  const input=(key:'title'|'person'|'tone'|'photo'|'prefix',label:string,maxLength=45)=><label>{label}<input className="field" maxLength={maxLength} value={s[key]} onChange={e=>patch({[key]:e.target.value})}/></label>;
- return <section className="mind81">
+ return <section ref={root} className="mind81 studio89">
  <header><button className="btn-glass" onClick={()=>go('#/sticker-box')}>‹ ตู้สติ๊กเกอร์</button><button className="btn-glass" onClick={()=>go('#/vault')}>ตู้ของฉัน ›</button></header>
- <aside className="glass" data-preview={size}><header><b>{studio?'🎀 Design':lifeMode?'♡ Secret Life':secret?'✉ Secret Chat':money?'◈ Money Room':feed?'♡ Social Room':mobile?'📱 Phone Room':'♡ Mind Room'}</b><button className="btn-glass" aria-label="ขนาดพรีวิว" onClick={()=>resize((size+1)%3)}>{['ปกติ','ขยาย','ย่อ'][size]}</button><button className="btn-glass" onClick={()=>night(!dark)}>{dark?'☀ สว่าง':'☾ มืด'}</button></header>
- {(life.enabled.some(Boolean)||chat.enabled.some(Boolean)||wallet.enabled||social.enabled.some(Boolean))&&<select className="field focus84" aria-label="เลือกส่วนพรีวิว" value={active} onChange={e=>focusOn(+e.target.value)}>
- <option value={-1}>พรีวิวทั้งหมด</option>{lifeSections.map(({title},j)=>life.enabled[j]&&<option key={title} value={j+8}>ดูเฉพาะ {title}</option>)}{chats86.map((name,j)=>chat.enabled[j]&&<option key={j} value={j+5}>ดูเฉพาะ {name}</option>)}{wallet.enabled&&<option value={4}>ดูเฉพาะบัญชี</option>}{sections84.map((x,i)=>social.enabled[i]&&<option key={i} value={i}>ดูเฉพาะ {x}</option>)}</select>}
+ <aside className="glass" data-preview={size}>
+ <header><button aria-label="ย้อนกลับ" disabled={!history.past.length} onClick={()=>travel(false)}>↶</button>
+ <button aria-label="ทำซ้ำ" disabled={!history.future.length} onClick={()=>travel(true)}>↷</button>
+ <button aria-label="สุ่มธีมเข้าคู่" onClick={()=>apply(theme89(recipe,(s.palette+1+Math.floor(Math.random()*(themes.length-1)))%themes.length))}>🎲 ธีม</button>
+ <button className="btn-glass" aria-label="ขนาดพรีวิว" onClick={()=>resize((size+1)%3)}>{['ปกติ','ขยาย','ย่อ'][size]}</button><button className="btn-glass" onClick={()=>night(!dark)}>{dark?'☀ สว่าง':'☾ มืด'}</button></header>
+ <div className="switch89"><select className="field focus84" aria-label="เลือกหมวด Footer" value={tab} onChange={e=>open(+e.target.value)}>{tabs89.map((label,n)=><option key={label} value={n}>{label}</option>)}</select><select className="field focus84" aria-label="เลือกส่วนพรีวิว" value={active} onChange={e=>focusOn(+e.target.value)}>
+ <option value={-1}>พรีวิวทั้งหมด</option>{sectionNames.map((name,j)=>enabled[[5,4,6][j]]&&<option key={name} value={j+15}>{name}</option>)}{lifeSections.map(({title},j)=>life.enabled[j]&&<option key={title} value={j+8}>ดูเฉพาะ {title}</option>)}{chats86.map((name,j)=>chat.enabled[j]&&<option key={j} value={j+5}>ดูเฉพาะ {name}</option>)}{wallet.enabled&&<option value={4}>ดูเฉพาะบัญชี</option>}{sections84.map((x,i)=>social.enabled[i]&&<option key={i} value={i}>ดูเฉพาะ {x}</option>)}</select></div>
  {pack?<iframe title="พรีวิวท้ายฉาก" sandbox="" referrerPolicy="no-referrer" srcDoc={doc}/>:<p role="alert">{result.error}</p>}
  <header><button className="btn-glass" disabled={!pack} onClick={()=>{if(pack)try{vault.save({slot:'footer',pack});tell('เก็บเข้าตู้แล้ว ♡')}catch(e){tell((e as Error).message)}}}>💾 เก็บเข้าตู้</button>
  <button className="jelly" disabled={!pack} onClick={()=>pack&&downloadRubiiStylePackJson(pack,pack.name)}>ส่งออก .json</button></header>
- <small role="status">{message}</small></aside>
+ <small role="status">{message||saved}</small></aside>
  <div className="glass m81-edit">
- <DesignPanel initial={studio} scope={scope} recipe={recipe} ready={!!pack} enabled={enabled}
- change={(next,n)=>{designSet(next);focusOn(-1);tell('');if(n!==undefined)patch({palette:n,font:themes[n][4]})}}
- restore={([m,b,ph,so,w,ch,lf,d])=>{set(m);update(b);changePhone(ph);setSocial(so);setWallet(w);setChat(ch);setLife(lf);designSet(d);select('');focusOn(-1);tell('')}}/>
- <LifePanel initial={lifeMode} value={life} change={(v,index)=>{focusOn(index<0?-1:index+8);setLife(v);tell('')}}/>
- <SecretPanel initial={secret} value={chat} change={(v,index)=>{if(index!==undefined)focusOn(index<0?-1:index+5);setChat(v);tell('')}}/>
- <MoneyPanel initial={money} value={wallet} change={v=>{if(!v.enabled&&focus===4)focusOn(-1);else if(v.enabled&&!wallet.enabled)focusOn(4);setWallet(v);tell('')}}/>
- <SocialPanel initial={feed} images={images} value={social} change={v=>{if(focus<4&&!v.enabled[focus])focusOn(-1);setSocial(v);tell('')}}/>
- <PhonePanel initial={mobile} phone={phone} change={v=>{changePhone(v);tell('')}}/>
- {phone.ids.some(x=>x==='unsent'&&s.keys.includes('draft')||x==='journal'&&s.keys.includes('diary'))&&<small>มีหัวข้อคล้ายกันในห้องลับและมือถือ หากต้องการให้สั้นลง ลองปิดไดอารี่หรือข้อความร่างฝั่งใดฝั่งหนึ่ง</small>}
- <Emotion82 b={board} change={v=>{update(v);tell('')}} images={images}/>
+ <nav className="icons89" aria-label="หมวด Footer">{tabs89.map((label,n)=><button key={label} aria-pressed={n===tab} onClick={()=>open(n)}>{label}</button>)}</nav>
+ {tab===0&&<Start89 open={open} preset={n=>{apply(preset89(n,s));tell('ใช้ชุด '+presets89[n].name+' แล้ว')}} blank={()=>{commit([start81,empty82,off83,off84,off85,off86,off87,base88],'');focusOn(-1)}}/>}
+ {tab===9&&<DesignPanel initial scope={scope} recipe={recipe} ready={!!pack} enabled={enabled}
+ change={(next,n)=>{const r:Recipe88=[...recipe];r[7]=next;apply(n===undefined?r:theme89(r,n))}}
+ restore={r=>{commit(r,'');focusOn(-1)}}/>}
+ {tab===8&&<LifePanel initial value={life} change={(v,index)=>{focusOn(index<0?-1:index+8);replace(6,v)}}/>}
+ {tab===7&&<SecretPanel initial value={chat} change={(v,index)=>{if(index!==undefined)focusOn(index<0?-1:index+5);replace(5,v)}}/>}
+ {tab===6&&<MoneyPanel initial value={wallet} change={v=>{focusOn(v.enabled?4:-1);replace(4,v)}}/>}
+ {tab===5&&<SocialPanel initial images={images} value={social} change={v=>{const k=v.enabled.findIndex((x,i)=>x&&!social.enabled[i]);focusOn(k>=0?k:v.enabled[focus]?focus:v.enabled.indexOf(true));replace(3,v)}}/>}
+ {tab===4&&<PhonePanel initial phone={phone} change={v=>{replace(2,v);focusOn(16)}}/>}
+ {(tab===4||tab===2)&&phone.ids.some(x=>x==='unsent'&&s.keys.includes('draft')||x==='journal'&&s.keys.includes('diary'))&&<small>มีหัวข้อคล้ายกันในห้องลับและมือถือ ลองปิดหัวข้อซ้ำเพื่อย่อข้อความ</small>}
+ {tab===3&&<Emotion82 b={board} change={v=>{replace(1,v);focusOn(15)}} images={images}/>}
+ {tab===2&&<>
  <h2>แอบดูอะไรหลังจบฉากดี?</h2>
  <small>เลือกหัวข้อที่อยากอ่าน พรีวิวกางไว้ให้แต่ง แตะชื่อกล่องเพื่อพับ</small>
  <div className="m81-list">{rooms.map(([key,label])=><button className="btn-glass" key={key} aria-pressed={s.keys.includes(key)} onClick={()=>patch({keys:s.keys.includes(key)?s.keys.filter(k=>k!==key):[...s.keys,key]})}>{s.keys.includes(key)?'✓ ':'＋ '}{label}</button>)}</div>
+ </>}
+ {tab===1&&<>
  <label><input type="checkbox" checked={s.fold} onChange={()=>patch({fold:!s.fold})}/> พับกล่องเมื่อเริ่มอ่าน</label>
  {input('title','ชื่อกล่อง')}
  <details open><summary>เจ้าของห้อง · ชื่อและภาพ</summary>
  <label>เลือกชุดเพื่อใช้ชื่อและน้ำเสียง (เปลี่ยนชุดจะล้างรูปจิบิและโซเชียล)<select className="field" value={id} onChange={e=>{
- const key=e.target.value;select(key);setSocial({...social,photos:off84.photos,labels:off84.labels});update({...board,photos:empty82.photos});const p=settings(vault.outfits[key]?.master).profile;
- patch({person:p?.name||'',tone:p?.tone||'',photo:''})
+ const key=e.target.value;const p=settings(vault.outfits[key]?.master).profile;
+ commit([{...s,person:p?.name||'',tone:p?.tone||'',photo:''},{...board,photos:empty82.photos},phone,{...social,photos:off84.photos,labels:off84.labels},wallet,chat,life,design],key)
  }}><option value="">กำหนดเอง</option>{Object.entries(vault.outfits).map(([k,o])=><option key={k} value={k}>{o.name}</option>)}</select></label>
  {input('person','ชื่อตัวละคร · เว้นว่างเพื่อใช้ {{char}}',400)}{input('tone','น้ำเสียงในใจ',400)}
  {!!images.length&&<select className="field" aria-label="รูปจากคลัง" value={s.photo} onChange={e=>patch({photo:e.target.value})}><option value="">เลือกรูปจากคลัง</option>{images.map((a,i)=><option key={i} value={a.url}>{a.label}</option>)}</select>}
@@ -84,7 +124,9 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  <div className="m81-list">{palettes.map(([title,bg,color],i)=><button key={title} style={{background:bg,color}} aria-pressed={s.palette===i} onClick={()=>patch({palette:i})}>{title}</button>)}</div>
  <label>ฟอนต์<select className="field" value={s.font} onChange={e=>patch({font:e.target.value})}>{FONTS.map(f=><option key={f.id} value={f.id}>{f.label}</option>)}</select></label>
  {input('prefix','Prefix',10)}</details>
- {pack&&<details><summary>พรอมต์กำกับ Footer · {pack.tags.length} แท็ก · {pack.regex_rules.length} Regex</summary>
+ </>}
+ {tab===10&&!pack&&<p>{result.error}</p>}
+ {tab===10&&pack&&<details open><summary>พรอมต์กำกับ Footer · {pack.tags.length} แท็ก · {pack.regex_rules.length} Regex</summary>
  <textarea className="field" readOnly rows={7} value={pack.prompt}/>
  <button className="btn-glass" onClick={async()=>{try{await navigator.clipboard.writeText(pack.prompt);tell('คัดลอกแล้ว')}catch{tell('เลือกข้อความในช่องพรอมต์เพื่อคัดลอก')}}}>คัดลอกพรอมต์</button></details>}
  </div></section>

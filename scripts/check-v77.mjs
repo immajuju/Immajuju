@@ -1,7 +1,7 @@
 import {build} from 'esbuild';
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
-const modules=['utils/design88','utils/life87','utils/chat86','utils/money85','utils/social84','utils/phone83','utils/emotion82','utils/dialogText','utils/mind81','data/fonts','utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
+const modules=['utils/studio89','utils/design88','utils/life87','utils/chat86','utils/money85','utils/social84','utils/phone83','utils/emotion82','utils/dialogText','utils/mind81','data/fonts','utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
 const b=await build({stdin:{contents:modules.map(m=>"export * from './src/"+m+"'").join(';'),resolveDir:process.cwd()},platform:'node',format:'esm',bundle:true,write:false});
 const a=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
 const parts=a.INITIAL_VERIFIED_STICKERS;
@@ -263,3 +263,18 @@ assert(pair88.pack.sample.includes('jumi2_phsearch'));
 assert.throws(()=>a.mind(a.start81,a.empty82,a.off83,a.off84,a.off85,a.off86,a.off87,{...design88,order:[1,1]}));
 if(process.argv.includes('--v88'))writeFileSync('../immajuju-v88-sample.json',JSON.stringify(sample88,null,2));
 console.log('PASS V88 192 styles, 7 categories, font order, recipe restore and merged prefixes');
+const draft89={recipe:a.preset89(0),id:'test'};
+let h89={past:[],now:draft89,future:[]};
+for(let i=0;i<a.presets89.length;i++)for(let n=0;n<a.themes.length;n++){
+ const r=a.theme89(a.preset89(i,{...a.start81,person:'ชา'}),n);
+ const {pack,html}=a.mind(...JSON.parse(JSON.stringify(r)));
+ assert(pack.name.includes('ชา'));assert(pack.prompt.includes(pack.sample));
+ assert(!html.includes('[jumi_'));a.checkRubii(pack);
+ h89=a.edit89(h89,{recipe:r,id:'test'});
+}
+assert.equal(h89.past.length,40);
+const back89=a.travel89(h89,false);
+assert.deepEqual(a.travel89(back89,true),h89);
+assert.equal(a.edit89(back89,draft89).future.length,0);
+if(process.argv.includes('--v89'))writeFileSync('../immajuju-v89-sample.json',JSON.stringify(a.mind(...a.preset89(0,{...a.start81,person:'ชา'})).pack,null,2));
+console.log('PASS V89 six presets × twelve themes, undo, redo, branch, history cap');
