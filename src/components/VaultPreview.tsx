@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {checkRubii,type Piece} from '../utils/vaultPack';
 
-export function VaultPreview({pack}:{pack:Piece['pack']}){
+export function VaultPreview({pack,expand=true}:{pack:Piece['pack'];expand?:boolean}){
   const ref=useRef<HTMLDivElement>(null);
   const [doc,setDoc]=useState<string|null>('');
   useEffect(()=>{
@@ -21,14 +21,14 @@ export function VaultPreview({pack}:{pack:Piece['pack']}){
         worker.onmessage=({data})=>{
           stop();
           if(!data)return fail();
-          setDoc(`<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https:; img-src https:; font-src https:; base-uri 'none'; form-action 'none'"><style>${pack.css}</style><style>body{margin:10px;background:#262237;color:#fff2fa;font:14px/1.55 system-ui;overflow-wrap:anywhere}img{max-width:100%}a{pointer-events:none}</style><body>${data.replace(/<details\b/gi,'<details open')}`);
+          setDoc(`<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https:; img-src https:; font-src https:; base-uri 'none'; form-action 'none'"><style>${pack.css}</style><style>body{margin:10px;background:#262237;color:#fff2fa;font:14px/1.55 system-ui;overflow-wrap:anywhere}img{max-width:100%}a{pointer-events:none}</style><body>${!expand?data:data.replace(/<details\b/gi,'<details open')}`);
         };
         worker.postMessage(pack);
       }catch{fail()}
     },{rootMargin:'160px'});
     observer.observe(ref.current!);
     return ()=>{observer.disconnect();stop()};
-  },[pack]);
+  },[pack,expand]);
   return <div ref={ref} className="jv-preview">
     {doc?<iframe title={'พรีวิว '+pack.name} sandbox="" referrerPolicy="no-referrer" srcDoc={doc}/>:
       doc===null?<p>{pack.sample||'แสดงตัวอย่างไม่ได้'}</p>:'กำลังเตรียมพรีวิว…'}

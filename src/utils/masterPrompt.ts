@@ -1,18 +1,19 @@
 import {cleanAssets,assetText,type Asset} from './assets80';
 import {cleanProfile,cleanRules,profileText,type Profile,type Rule} from './profile79';
 import type {Slot} from './vaultPack';
+export const fx94=['เมื่อจำเป็นเท่านั้น','1–2 จุดต่อเทิร์น','ไม่เกิน 3 จุดต่อเทิร์น'];
 export const levels=['Lite','Balanced','Detailed','Strict'] as const;
-export type Settings={assets?:Asset[];imageCodes?:boolean;level:typeof levels[number];budget:number;notes:string;profile?:Profile;rules?:Rule[]};
+export type Settings={fx?:string;compact?:boolean;assets?:Asset[];imageCodes?:boolean;level:typeof levels[number];budget:number;notes:string;profile?:Profile;rules?:Rule[]};
 export const standard:Settings={level:'Balanced',budget:0,notes:''};
 export type Block={slot:Slot;name:string;sample:string;prompt:string};
 export function settings(value?:Partial<Settings>):Settings{
  const n=Number(value?.budget);
- return {assets:cleanAssets(value?.assets),imageCodes:value?.imageCodes===true,profile:cleanProfile(value?.profile),rules:cleanRules(value?.rules),level:value?.level&&levels.includes(value.level)?value.level:'Balanced',
+ return {fx:fx94.includes(value?.fx||"")?value?.fx:"",compact:value?.compact===true,assets:cleanAssets(value?.assets),imageCodes:value?.imageCodes===true,profile:cleanProfile(value?.profile),rules:cleanRules(value?.rules),level:value?.level&&levels.includes(value.level)?value.level:'Balanced',
  budget:Number.isInteger(n)&&n>=0&&n<=20000?n:0,notes:typeof value?.notes==='string'?value.notes.slice(0,1500):''};
 }
 const labels={status:'กล่องสถานะ',dialog:'บทบรรยายและบทพูด',footer:'ท้ายฉาก',summary:'สรุป'};
 export function master(blocks:Block[],rounds:number,options:Settings,imagePrefix='jupic'){
- const {level,budget,notes,profile,rules}=settings(options);
+ const {level,budget,notes,profile,rules,fx,compact}=settings(options);
  const rank=levels.indexOf(level);
  const warnings=new Set<string>(),fields=new Map<string,number>(),counts=new Map<string,number>();
  const has=(slot:Slot)=>blocks.some(b=>b.slot===slot);
@@ -20,6 +21,7 @@ export function master(blocks:Block[],rounds:number,options:Settings,imagePrefix
  const lines=['MASTER UI · '+level,'ลำดับทุกครั้ง  '+flow];
  if(has('summary'))lines.push('เมื่อครบ '+rounds+' รอบ  '+flow+' → สรุป',
  'นับคำตอบตัวละครจากรอบล่าสุดหลังสรุป เริ่ม 01 ถ้าไม่มีประวัติ นับรวมคำตอบนี้ เมื่อครบให้สรุปเฉพาะ '+rounds+' รอบล่าสุดแล้วเริ่ม 01 ในครั้งถัดไป ห้ามสร้างแท็กเลขรอบเพิ่ม');
+ if(blocks.some(b=>b.slot==='summary'&&b.prompt.startsWith('MEMORY · ')))lines.push('ส่งตัวนับที่กำหนดหลังท้ายฉากทุกครั้ง แม้ไม่มีการ์ดท้ายฉาก เมื่อครบให้ต่อด้วยสมุดที่เลือกตามลำดับ คำสั่งตำแหน่งรวมนี้มีผลเหนือคำสั่งท้ายสุดของชิ้นเดี่ยว');
  lines.push('เว้นบรรทัดว่างหนึ่งบรรทัดระหว่างบล็อก ใช้เฉพาะรูปแบบที่กำหนด ไม่เขียนโค้ดหรือกรอบ Markdown เอง ไม่พูดหรือกระทำแทนผู้เล่น');
  if(budget)lines.push('จำกัดเนื้อเรื่องรวมบทพูดไม่เกิน '+budget+' อักขระ เผื่อพื้นที่ให้ส่วนที่ตามมา');
  if(rank>0)lines.push('รักษาบุคลิกและขอบเขตความรู้ของแต่ละคน ใช้ตัวอย่างเพื่อดูรูปแบบเท่านั้น ปรับเนื้อหาตามฉาก');
@@ -44,6 +46,13 @@ export function master(blocks:Block[],rounds:number,options:Settings,imagePrefix
  }
  if(bio)lines.push(bio);
  if(notes.trim())lines.push('กฎของผู้สร้าง\n'+notes.trim());
+ const fxStart='เสียงและน้ำหนักคำในบทบรรยายของ {{char}} · ';
+ const sounds=blocks.filter(b=>b.slot==='dialog'&&b.prompt.startsWith(fxStart));
+ const rates=sounds.map(b=>b.prompt.split('\n')[0].slice(fxStart.length));
+ if(!fx&&new Set(rates).size>1)warnings.add('ความถี่เสียงต่างกัน เลือกกฎกลาง · '+sounds.map((b,i)=>b.name+' '+rates[i]).join(' / '));
+ if(fx&&sounds.length)lines.push('ใช้ความถี่รวมทุกชุดเสียง '+fx+' ห้ามนับแยกชุด');
+ const seen=new Set<string>();
+ let saved=0;
  const ordered=['status','dialog','footer','summary'].flatMap(slot=>blocks.filter(b=>b.slot===slot));
  let sampleSize=0;
  for(const b of ordered){
@@ -70,7 +79,16 @@ export function master(blocks:Block[],rounds:number,options:Settings,imagePrefix
  for(const m of b.prompt.matchAll(/\[([a-z][\w-]*_[\w-]+):([^\]\n]*)\]/gi))
  if(fields.has(m[1])&&fields.get(m[1])!==m[2].split('|').length)warn(m[1]+' จำนวนช่องในคำสั่งต่างจากตัวอย่าง');
  }
- if(b.prompt.trim())lines.push('\n◆ '+labels[b.slot]+' · '+b.name+'\n'+b.prompt.trim());
+ let content=b.prompt.trim();
+ if(fx&&sounds.includes(b))content=content.split('\n').slice(1).join('\n');
+ if(compact&&sounds.includes(b))content=content.split('\n').filter(line=>{
+   if(!line||line.includes('→')||line.startsWith(fxStart))return true;
+   if(seen.has(line)){saved+=line.length+1;return false}
+   seen.add(line);return true;
+ }).join('\n');
+ if(content)lines.push('\n◆ '+labels[b.slot]+' · '+b.name+'\n'+content);
+ if(b.slot==='summary'&&!b.prompt.startsWith('MEMORY · ')&&/รอบ 0[4-8]/.test(b.prompt)&&!b.prompt.includes('รอบ 0'+rounds))warn('ตรวจเลขรอบในคำสั่งภายนอกกับรอบของชุด');
+ if(budget&&Array.from(b.prompt.matchAll(/ไม่เกิน (\d[\d,]*) อักขระ/g)).some(m=>Number(m[1].replaceAll(',',''))!==budget))warn('เพดานความยาวต่างจากชุด');
  }
  if(rank>=2&&fields.size)lines.push('\nตรวจรหัสตามตัวอย่าง\n'+[...fields].map(([k,n])=>k+'  '+n+' ช่อง ('+(n-1)+' ขีด |)').join('\n'));
  if(rank===3&&counts.size)lines.push('เทียบจำนวนแท็กคู่ในตัวอย่าง เฉพาะส่วนที่เข้าเงื่อนไข\n'+[...counts].map(([k,n])=>k+' × '+n).join(' · '));
@@ -78,5 +96,5 @@ export function master(blocks:Block[],rounds:number,options:Settings,imagePrefix
  const prompt=lines.join('\n');
  if(prompt.length>10000||sampleSize+budget>6000)warnings.add('ข้อความยาว ลองลดจำนวนชิ้นหรือย่อบทบรรยายเพื่อกันตัดจบ');
  if(/\[[^\]\n]*\]\(https?:\/\//i.test(notes))warnings.add('ตรวจลิงก์ Markdown ในกฎของผู้สร้าง');
- return {prompt,warnings:[...warnings],flow,sampleSize};
+ return {prompt,saved,sounds:sounds.length,warnings:[...warnings],flow,sampleSize};
 }

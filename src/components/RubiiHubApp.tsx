@@ -1,3 +1,4 @@
+import {MemoryStudio} from './MemoryStudio';
 import {SoundStudio} from "./SoundStudio";
 import {Mind81} from "./Mind81";
 import {DialogStudio,StudioMenu} from './DialogStudio';
@@ -8024,6 +8025,7 @@ export default function RubiiHubApp({
     if(p0==='sticker-box' && p1==='life')return <Mind81 scope={authUserId||"guest"} lifeMode key={'life-'+(authUserId||'guest')} vault={vault} go={navigateTo}/>;
     if(p0==='sticker-box' && p1==='design')return <Mind81 scope={authUserId||"guest"} studio key={'design-'+(authUserId||'guest')} vault={vault} go={navigateTo}/>;
     if(p0==='sticker-box' && p1==='footer')return <Mind81 scope={authUserId||"guest"} key={authUserId||'guest'} vault={vault} go={navigateTo}/>;
+    if(p0==='sticker-box' && p1==='memory')return <MemoryStudio vault={vault} go={navigateTo}/>;
     if(p0==='sticker-box' && p1==='sound')return <SoundStudio key={authUserId||'guest'} scope={authUserId||'guest'} vault={vault} go={navigateTo}/>;
     if (p0 === 'sticker-box' && p1==='dialog') return <DialogStudio key={authUserId||"guest"} uid={authUserId} go={navigateTo} notify={addToast} save={pack=>{
       try{

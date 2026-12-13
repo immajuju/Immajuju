@@ -1,3 +1,4 @@
+import {template92} from './memory92';
 import {activeAssets} from './assets80';
 import {master,type Block,type Settings} from './masterPrompt';
 import {makeRubiiPackId, type RubiiStylePackV1 as Pack} from './rubiiStylePack';
@@ -79,8 +80,19 @@ export function combine(name:string,pieces:Piece[],rounds=4,options?:Settings){
   const imports=new Set<string>(),faces=new Set<string>(),used=new Set<string>(),classes=new Set<string>(),names=new Set<string>();
   const headers:string[]=[],bodies:string[]=[],changes:string[]=[],prompts:string[]=[],samples:string[]=[];
   const tags:Pack['tags']=[],rules:Pack['regex_rules']=[];
+  let clock=false;
   for(const {pack,slot} of pieces){
-    const p=readPack(pack);
+    let p=readPack(pack);
+    const mem=slot==='summary'&&p.prompt.startsWith('MEMORY · ทุก ')&&p.sample.match(/^<([a-z][a-z0-9]*)_turn>/);
+    if(mem){
+      const key=mem[1];
+      if(!p.prompt.startsWith('MEMORY · ทุก '+rounds+' รอบ'))changes.push(p.name+' → '+rounds+' รอบ');
+      const base=template92(key,Number(p.prompt.match(/ทุก (\d+) รอบ/)?.[1]),p.sample.includes('<'+key+'_bond>'),p.sample.includes('<'+key+'_thread>'));
+      if(base.prompt===p.prompt&&base.sample===p.sample){
+        p={...p,...template92(key,rounds,p.sample.includes('<'+key+'_bond>'),p.sample.includes('<'+key+'_thread>'),!clock)};
+        clock=true;
+      }else throw Error('สมุดถูกแก้ภายนอก ตรวจรูปแบบก่อนใช้กับชุด');
+    }
     checkRubii(p);
     const body=p.css.replace(/\/\*[\s\S]*?\*\//g,'').replace(sources,x=>{
       (/^@import/i.test(x)?imports:faces).add(x);return '';
@@ -152,7 +164,7 @@ export function combine(name:string,pieces:Piece[],rounds=4,options?:Settings){
       prompts.push(prompt);
     }
     
-    if(options)blocks.push({slot,name:p.name,sample:rewrite(p.sample),prompt:prompts[previous]||""});
+    blocks.push({slot,name:p.name,sample:rewrite(p.sample),prompt:prompts[previous]||""});
     if(p.sample.trim())samples.push(rewrite(p.sample));
   }
   if(pieces.some(p=>p.slot==='summary'))prompts.push('ให้สรุปเนื้อเรื่องทุก '+rounds+' รอบเท่านั้น');
@@ -179,5 +191,5 @@ export function combine(name:string,pieces:Piece[],rounds=4,options?:Settings){
   const report=options?master(blocks,rounds,options,prefix):undefined;
   if(report)pack.prompt=report.prompt;
   checkRubii(readPack(pack));
-  return {pack,changes,report};
+  return {pack,changes,report,blocks};
 }

@@ -1,7 +1,7 @@
 import {build} from 'esbuild';
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
-const modules=['utils/sound91','utils/assistant90','utils/studio89','utils/design88','utils/life87','utils/chat86','utils/money85','utils/social84','utils/phone83','utils/emotion82','utils/dialogText','utils/mind81','data/fonts','utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
+const modules=['utils/memory92','utils/scene93','utils/sound91','utils/assistant90','utils/studio89','utils/design88','utils/life87','utils/chat86','utils/money85','utils/social84','utils/phone83','utils/emotion82','utils/dialogText','utils/mind81','data/fonts','utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
 const b=await build({stdin:{contents:modules.map(m=>"export * from './src/"+m+"'").join(';'),resolveDir:process.cwd()},platform:'node',format:'esm',bundle:true,write:false});
 const a=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
 const parts=a.INITIAL_VERIFIED_STICKERS;
@@ -328,3 +328,38 @@ assert(pair91.css.includes('@keyframes vx2-loud-fx'));
 a.checkRubii(pair91);
 if(process.argv.includes('--v91'))writeFileSync('../immajuju-v91-sample.json',JSON.stringify(sample91,null,2));
 console.log('PASS V91 254 configurations, duplicate prefix, fonts',a.soundFonts.length);
+for(let rounds=4;rounds<=8;rounds++)for(let theme=0;theme<3;theme++)for(let i=0;i<8;i++){
+ const m=a.memory92({...a.default92,rounds,theme,open:!!(i&4),bond:!!(i&1),thread:!!(i&2)});
+ a.checkRubii(a.readPack(m));
+ assert.equal(m.sample.split('<rs_line>').length-1,rounds);
+ assert(!/script|dashed|dotted|<summary[^>]*>[^<]*<div/i.test(JSON.stringify(m)));
+}
+const m92=a.memory92(a.default92),piece92={slot:'summary',pack:m92};
+const fx94=[sample91,a.sound91({...a.start91,frequency:2}).pack].map(pack=>({slot:'dialog',pack}));
+assert(a.combine('x',fx94,4,a.standard).report.warnings.some(w=>w.includes('ความถี่เสียง')));
+for(let n=4;n<=8;n++)for(const full of [true,false]){
+ const list=full?[piece92,{slot:'footer',pack:sample90},{slot:'status',pack:status},{slot:'dialog',pack:dialog},...fx94,piece92]:[piece92];
+ const z=a.combine('Memory',list,n,{...a.standard,compact:true,fx:a.fx94[0]});
+ assert(z.pack.prompt.includes('เฉพาะรอบ 0'+n));
+ assert.equal(z.pack.sample.match(/<rs\d*_turn>/g).length,1);
+ assert.equal(z.pack.sample.match(/<rs_line>/g).length,n);
+ if(full){assert(z.report.saved>0);assert(!z.pack.prompt.includes('ไม่เกิน 3 จุดต่อเทิร์น'))}
+ for(let t=1;t<=n;t++){
+  const r=a.scene93(z.blocks,t,n);
+  assert.equal(r.sample.includes('<rs_book>'),t===n);
+  assert(r.sample.includes('<rs_turn>0'+t+'</rs_turn>'));
+  assert.deepEqual(r.inspect(r.sample),[]);
+  assert(r.inspect(r.sample.replace('</rs_turn>','')).length);
+  assert(r.inspect(r.sample.replace('<rs_turn>0'+t,'<rs_turn>99')).length);
+  if(t===n)assert(r.inspect(r.sample.replace(/<rs_line>.*?<\/rs_line>/,'')).length);
+ }
+ if(process.argv.includes('--v94')&&full&&n===4){
+  const demo=a.combine('Rose Memory',[{slot:'status',pack:status},{slot:'dialog',pack:dialog},fx94[0],{slot:'footer',pack:sample90},piece92],4,a.standard).pack;
+  writeFileSync('../immajuju-v94-sample.json',JSON.stringify(demo,null,2));
+ }
+}
+console.log('PASS V92–94 120 designs, 60 scene rounds, prompt conflicts');
+const fields93=a.scene93([{name:'A',slot:'footer',sample:'<ft_box>[ft_row:a|b]</ft_box>',prompt:''}],1,4);
+assert(fields93.inspect('<ft_box>[ft_row:a]</ft_box>').some(v=>v.includes('2 ช่อง')));
+assert(fields93.inspect('<ft_box>[ft_row:a|b]</ft_box><rs_book></rs_book>').length);
+if(process.argv.includes('--v94'))writeFileSync('../immajuju-v92-memory.json',JSON.stringify(m92,null,2));
