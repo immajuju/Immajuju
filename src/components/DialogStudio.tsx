@@ -24,6 +24,7 @@ export function StudioMenu({go}:{go:Go}){
     <button onClick={()=>go('#/sticker-box/social')}><img src="/pearl/library.webp" alt=""/><span><small>FOOTER · SOCIAL ROOM</small><b>ส่องโซเชียล</b>โพสต์ · สตอรี่ · คอมเมนต์ · อัลบั้ม</span><i>›</i></button>
     <button onClick={()=>go('#/sticker-box/money')}><img src="/pearl/vault.webp" alt=""/><span><small>FOOTER · MONEY ROOM</small><b>บัญชีสมมติ</b>ยอดคงเหลือ · เงินเข้าออก 3 รายการล่าสุด</span><i>›</i></button>
     <button onClick={()=>go('#/sticker-box/secret')}><img src="/pearl/wing.webp" alt=""/><span><small>FOOTER · SECRET CHAT</small><b>แอบอ่านแชท</b>กลุ่มเพื่อน · AI คู่กัด · ข้อความส่วนตัว</span><i>›</i></button>
+    <button onClick={()=>go('#/sticker-box/life')}><img src="/pearl/desk.webp" alt=""/><span><small>FOOTER · SECRET LIFE</small><b>ชีวิตลับ</b>เรดาร์ · ของที่ซ่อน · นับถอยหลัง</span><i>›</i></button>
   </div>
   <button className="btn-glass" onClick={()=>go('#/vault')}>👜 ตู้ของฉัน · เลือกชิ้นงานส่งออก</button>
   <details className="glass"><summary>ตู้ที่วางแผนไว้ · ยังไม่เปิดใช้งาน</summary>{planned.map(x=><p key={x}>{x}</p>)}</details>

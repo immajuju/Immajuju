@@ -7351,3 +7351,10 @@ body[data-theme] .ju-master .jm-content .field{min-width:0;width:100%;box-sizing
 .chat86-tab button{flex:1}
 .chat86 button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #c46591;background:#ffe0ef;color:#6a3053}
 .chat86 button:disabled{opacity:.5}
+.life87,.life87 fieldset{min-width:0;overflow-wrap:anywhere}
+.life87 fieldset,.life87-sim{margin:10px 0;padding:10px;border-radius:18px;border:1px solid #bf558b52}
+.life87-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.life87-tabs .chat86-tab{flex:1 1 165px;margin:0}
+.life87 button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #c46591;background:#ffe0ef;color:#6a3053}
+.life87-sim{background:linear-gradient(125deg,#fff5fa,#f2eaff);color:#653658}
+.life87-sim input{width:100%;height:36px;accent-color:#b35788}
