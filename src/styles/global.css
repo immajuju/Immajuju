@@ -7531,3 +7531,19 @@ body[data-theme] .ju-master .jm-content .field{min-width:0;width:100%;box-sizing
 .fx91 .fonts103 button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;white-space:normal;line-height:1.7;min-width:0;padding:9px 12px}
 .fx91 .fonts103 button[aria-pressed=true]{background:#ffe4f1;box-shadow:inset 0 0 0 2px #bf668f}
 .fx91 .m81-edit select{max-width:100%;min-width:0;text-overflow:ellipsis}
+
+.layout106{padding:12px;border:1px solid #cbadcb66;border-radius:18px;background:#fff7fc9c;margin-bottom:12px}
+.layout106 summary,.looks106 button{cursor:pointer;font-weight:700}
+.layout106 p,.layout106 small{font-size:12px;display:block;line-height:1.6}
+.rows106,.looks106{overflow:auto;max-height:42vh;overscroll-behavior:contain;padding:6px}
+.rows106>div,.actions106,.looks106{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px}
+.rows106>div{padding:7px 0;border-bottom:1px solid #ab8fab33;font-size:13px;overflow-wrap:anywhere}
+.layout106 .field{min-width:0;width:100%;padding:6px;font-size:12px}
+.actions106{grid-template-columns:minmax(0,1fr) auto;margin:10px 0}
+.layout106 fieldset{border:1px solid #ab8fab55;border-radius:14px;margin-top:8px;min-width:0;overflow-wrap:anywhere}
+.layout106 fieldset button{background:white;color:inherit;border:0;border-radius:10px;margin:3px;padding:8px;cursor:pointer}
+.layout106 button:disabled{opacity:.45}
+.mem92 .looks106{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}
+.mem92 .looks106 button{background:#fff9fd;border:2px solid transparent;padding:6px;border-radius:16px;color:#66465e;font:inherit;font-size:12px}
+.mem92 .looks106 button[aria-pressed=true]{border-color:#bd5796}
+.mem92 .looks106 button span{display:block;padding:10px 6px;line-height:1.7;margin-bottom:6px}

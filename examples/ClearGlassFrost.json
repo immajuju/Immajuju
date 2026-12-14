@@ -1,0 +1,224 @@
+{
+  "format": "rubii-style-pack",
+  "version": 1,
+  "name": "Clear Glass Frost · Radar",
+  "intro": "ทดลองจัดแถวและหมวดพับ 4 หมวด · V106",
+  "by": "immajuju",
+  "sample": "<igs_box>\n<igs_sum>\n✦\n</igs_sum>\n<igs_panel>\n<igs_line106>\n<igs_day>ภูผา</igs_day>\n<igs_time>21:47</igs_time>\n</igs_line106>\n<igs_line106>\n<igs_loc>คาเฟ่ริมแม่น้ำ</igs_loc>\n</igs_line106>\n<igs_mind>ถ้าบอกไปตอนนี้... จะเร็วเกินไปไหมนะ</igs_mind>\n[igs_bar:คนสนิทที่เริ่มหวั่นไหว|72]\n<igs_line106>\n<igs_sec>ประหม่าปนดีใจ ใจเต้นแรงทุกครั้งที่สบตา</igs_sec>\n<igs_fit>อยากให้เวลาตรงนี้ช้าลงอีกนิด</igs_fit>\n</igs_line106>\n<igs_act>อีกฝ่ายจำได้ว่าเขาไม่กินผักชี แล้วเขี่ยออกให้</igs_act>\n<igs_group1>\n<igs_fitc1>เชิ้ตลินินสีขาวพับแขน · กางเกงสแล็กสีเทา · นาฬิกาสายเงิน</igs_fitc1>\n<igs_actc1>หมุนแก้วกาแฟไปมา แกล้งมองแม่น้ำเพื่อหลบตา</igs_actc1>\n<igs_inv>มือถือ · กระเป๋าสตางค์ · กุญแจรถ · ลูกอมมิ้นต์</igs_inv>\n</igs_group1>\n<igs_group2>\n[igs_tri:คิดวนซ้ำ|85|หัวใจ|78|เก็บอาการ|60]\n[igs_pulse:112|เต้นแรงผิดปกติ]\n</igs_group2>\n<igs_group3>\n[igs_phone:21:47|34]\n<igs_wallet>12,480.50 บาท · รับโอนจากแม่ 3,000 บาท</igs_wallet>\n[igs_notif:ต้นข้าว|อยู่ไหนแล้ว]\n[igs_social:@phupha|แม่น้ำวันนี้สวยเป็นพิเศษ · ❤ 128]\n<igs_fitc2>พระอาทิตย์ตกริมน้ำ · เค้ก · แมวส้มหน้าร้าน</igs_fitc2>\n<igs_fitc3>วิธีบอกชอบแบบไม่เขิน · คาเฟ่ริมแม่น้ำเปิดถึงกี่โมง</igs_fitc3>\n</igs_group3>\n<igs_group4>\n<igs_fitc4>บางวันก็แค่อยากนั่งเงียบ ๆ กับใครสักคน 🌙</igs_fitc4>\n<igs_fitc5>ถ้าชอบเพื่อนสนิท ควรบอกไหม</igs_fitc5>\n<igs_fitc6>ต้นข้าว  ภูผาหายไปไหน · บอส  ไปเดทแน่นอน 100%</igs_fitc6>\n<igs_fitc7>☕ บาริสต้า · สองคนนี้นั่งนานแต่คุยน้อยจัง</igs_fitc7>\n</igs_group4>\n<igs_fitc8>03</igs_fitc8>\n</igs_panel>\n</igs_box>\n\n“ยืนนิ่งทำไมตรงนั้นล่ะครับ... เข้ามาใกล้ๆ สิ เดี๋ยวเปียกฝนหมดนะ”",
+  "prompt": "กระจกใส IOS GLASS พับได้ · IGS\n1. ลำดับการตอบกลับ\n- ส่งกล่องสถานะ <igs_box>...</igs_box> ไว้บนสุดของทุกข้อความตัวละครเสมอ\n- เว้นบรรทัดว่าง 1 บรรทัดหลังปิดแท็ก </igs_box> แล้วจึงเขียนเนื้อเรื่องตามปกติ\n\n2. วิธีเขียนข้อมูลและข้อบังคับ\n- <igs_day>...</igs_day> : ระบุข้อมูลตามหัวข้อ ชื่อ ให้ตรงกับฉากปัจจุบัน\n- <igs_time>...</igs_time> : เวลาปัจจุบันในฉาก (เช่น 23:42 น.)\n- <igs_loc>...</igs_loc> : สถานที่ปัจจุบันสั้นๆ (<= 30 ตัวอักษร)\n- <igs_mind>...</igs_mind> : ความคิดในใจลึกๆ ของตัวละคร 1 ประโยคสั้นๆ (ไม่ต้องใส่เครื่องหมายคำพูด)\n- [igs_bar:คนสนิทที่เริ่มหวั่นไหว|ตัวเลข] : หัวข้อ คนสนิทที่เริ่มหวั่นไหว · ตัวเลข 0-100 เท่านั้น (ไม่ต้องใส่เครื่องหมาย %)\n- <igs_sec>...</igs_sec> : ระบุข้อมูลตามหัวข้อ ความรู้สึก ให้ตรงกับฉากปัจจุบัน\n- <igs_fit>...</igs_fit> : ระบุข้อมูลตามหัวข้อ ความต้องการ ให้ตรงกับฉากปัจจุบัน\n- <igs_act>...</igs_act> : ระบุข้อมูลตามหัวข้อ ความสัมพันธ์ ▲ +6% ให้ตรงกับฉากปัจจุบัน\n- <igs_fitc1>...</igs_fitc1> : หัวข้อ ชุดที่ใส่ · ชุดหรือเครื่องแต่งกายปัจจุบันสั้นๆ\n- <igs_actc1>...</igs_actc1> : ระบุข้อมูลตามหัวข้อ ท่าทาง ให้ตรงกับฉากปัจจุบัน\n- <igs_inv>...</igs_inv> : หัวข้อ ติดตัว · ของที่พกติดตัว 2-3 อย่าง คั่นด้วย ·\n- [igs_tri:ชื่อ1|ค่า1|ชื่อ2|ค่า2|ชื่อ3|ค่า3] : หัวข้อ สภาพร่างกาย · รูปแบบ ชื่อ1|ค่า1|ชื่อ2|ค่า2|ชื่อ3|ค่า3 (ค่า 0-100 เท่านั้น)\n- [igs_pulse:BPM|อาการ] : หัวข้อ ชีพจร · รูปแบบ ตัวเลขBPM|อาการสั้นๆ (คั่นด้วย |)\n- [igs_phone:เครือข่าย|แบต%] : หัวข้อ มือถือ · รูปแบบ เครือข่ายหรือเมือง|แบต0-100 (คั่นด้วย |)\n- <igs_wallet>...</igs_wallet> : หัวข้อ ยอดเงิน · ยอดเงินหรือทรัพยากรที่มีอยู่ตอนนี้สั้นๆ\n- [igs_notif:ผู้ส่ง|ข้อความ] : หัวข้อ แชต · รูปแบบ ชื่อผู้ส่ง|ข้อความแจ้งเตือนสั้นๆ (คั่นด้วย |)\n- [igs_social:@ชื่อแอค|โพสต์] : หัวข้อ IG · รูปแบบ @ชื่อแอค|โพสต์สั้นๆ (คั่นด้วย |)\n- <igs_fitc2>...</igs_fitc2> : ระบุข้อมูลตามหัวข้อ แกลเลอรี ให้ตรงกับฉากปัจจุบัน\n- <igs_fitc3>...</igs_fitc3> : ระบุข้อมูลตามหัวข้อ ค้นหาล่าสุด ให้ตรงกับฉากปัจจุบัน\n- <igs_fitc4>...</igs_fitc4> : ระบุข้อมูลตามหัวข้อ ภูผา · 2 ชม. ให้ตรงกับฉากปัจจุบัน\n- <igs_fitc5>...</igs_fitc5> : ระบุข้อมูลตามหัวข้อ ถาม AI ให้ตรงกับฉากปัจจุบัน\n- <igs_fitc6>...</igs_fitc6> : ระบุข้อมูลตามหัวข้อ แก๊งค์ข้าวมันไก่ ให้ตรงกับฉากปัจจุบัน\n- <igs_fitc7>...</igs_fitc7> : ระบุข้อมูลตามหัวข้อ เรดาร์รอบตัว ให้ตรงกับฉากปัจจุบัน\n- <igs_fitc8>...</igs_fitc8> : ระบุข้อมูลตามหัวข้อ รอบ ให้ตรงกับฉากปัจจุบัน\n- คงแถว <igs_line106> และปิดแต่ละแถวตามตัวอย่าง ห้ามรวมแถวข้ามหมวด\n- คงหมวด <igs_group1> ของ 🔎 ค้นตัว ตามตัวอย่าง\n- คงหมวด <igs_group2> ของ 🫀 ร่างกาย ตามตัวอย่าง\n- คงหมวด <igs_group3> ของ 📱 โทรศัพท์ ตามตัวอย่าง\n- คงหมวด <igs_group4> ของ 🌐 โซเชียลและเรดาร์ ตามตัวอย่าง\n\n3. รูปแบบจริงที่ต้องส่งทุกครั้ง (ห้ามเปลี่ยนชื่อแท็ก)\n<igs_box>\n<igs_sum>\n✦\n</igs_sum>\n<igs_panel>\n<igs_line106>\n<igs_day>ภูผา</igs_day>\n<igs_time>21:47</igs_time>\n</igs_line106>\n<igs_line106>\n<igs_loc>คาเฟ่ริมแม่น้ำ</igs_loc>\n</igs_line106>\n<igs_mind>ถ้าบอกไปตอนนี้... จะเร็วเกินไปไหมนะ</igs_mind>\n[igs_bar:คนสนิทที่เริ่มหวั่นไหว|72]\n<igs_line106>\n<igs_sec>ประหม่าปนดีใจ ใจเต้นแรงทุกครั้งที่สบตา</igs_sec>\n<igs_fit>อยากให้เวลาตรงนี้ช้าลงอีกนิด</igs_fit>\n</igs_line106>\n<igs_act>อีกฝ่ายจำได้ว่าเขาไม่กินผักชี แล้วเขี่ยออกให้</igs_act>\n<igs_group1>\n<igs_fitc1>เชิ้ตลินินสีขาวพับแขน · กางเกงสแล็กสีเทา · นาฬิกาสายเงิน</igs_fitc1>\n<igs_actc1>หมุนแก้วกาแฟไปมา แกล้งมองแม่น้ำเพื่อหลบตา</igs_actc1>\n<igs_inv>มือถือ · กระเป๋าสตางค์ · กุญแจรถ · ลูกอมมิ้นต์</igs_inv>\n</igs_group1>\n<igs_group2>\n[igs_tri:คิดวนซ้ำ|85|หัวใจ|78|เก็บอาการ|60]\n[igs_pulse:112|เต้นแรงผิดปกติ]\n</igs_group2>\n<igs_group3>\n[igs_phone:21:47|34]\n<igs_wallet>12,480.50 บาท · รับโอนจากแม่ 3,000 บาท</igs_wallet>\n[igs_notif:ต้นข้าว|อยู่ไหนแล้ว]\n[igs_social:@phupha|แม่น้ำวันนี้สวยเป็นพิเศษ · ❤ 128]\n<igs_fitc2>พระอาทิตย์ตกริมน้ำ · เค้ก · แมวส้มหน้าร้าน</igs_fitc2>\n<igs_fitc3>วิธีบอกชอบแบบไม่เขิน · คาเฟ่ริมแม่น้ำเปิดถึงกี่โมง</igs_fitc3>\n</igs_group3>\n<igs_group4>\n<igs_fitc4>บางวันก็แค่อยากนั่งเงียบ ๆ กับใครสักคน 🌙</igs_fitc4>\n<igs_fitc5>ถ้าชอบเพื่อนสนิท ควรบอกไหม</igs_fitc5>\n<igs_fitc6>ต้นข้าว  ภูผาหายไปไหน · บอส  ไปเดทแน่นอน 100%</igs_fitc6>\n<igs_fitc7>☕ บาริสต้า · สองคนนี้นั่งนานแต่คุยน้อยจัง</igs_fitc7>\n</igs_group4>\n<igs_fitc8>03</igs_fitc8>\n</igs_panel>\n</igs_box>\n\n4. กฎเหล็ก\n- ห้ามพิมพ์โค้ด HTML เช่น <div> หรือ <span> ออกมาเอง ให้ใช้เฉพาะแท็กตกแต่งและรหัสสั้นข้างต้นเท่านั้น\n- ปิดแท็กทุกอันให้ครบทุกครั้งเพื่อไม่ให้กล่องสถานะเพี้ยน",
+  "tags": [
+    {
+      "id": "gQeGLCDDRixg54LYDEWqZ",
+      "name": "igs_box",
+      "html": "<div class=\"igs-box\"><div class=\"igs-bar\"><span class=\"igs-dots\">✧</span><span class=\"igs-brand\">Clear Glass Frost · ภูผา</span></div>$1</div>",
+      "target": "character"
+    },
+    {
+      "id": "ZHTcc9Xdha_P8Jxx8CGTe",
+      "name": "igs_sum",
+      "html": "<div class=\"igs-sum\"><div class=\"igs-sum-in\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "rdgrNh24xoUHRMBMxtpmL",
+      "name": "igs_panel",
+      "html": "<div class=\"igs-panel\">$1</div>",
+      "target": "character"
+    },
+    {
+      "id": "WfN07R3rWmNbRxBTMo3Qa",
+      "name": "igs_day",
+      "html": "<span class=\"igs-part0 igs-chip\"><span class=\"igs-ic\">✧</span> $1</span>",
+      "target": "character"
+    },
+    {
+      "id": "G0_Qww0lS5RaXzCafCgcF",
+      "name": "igs_time",
+      "html": "<span class=\"igs-part1 igs-chip igs-chip-hi\"><span class=\"igs-ic\">◷</span> $1</span>",
+      "target": "character"
+    },
+    {
+      "id": "tBu8kelOmfT8o54d30TWA",
+      "name": "igs_loc",
+      "html": "<span class=\"igs-part2 igs-loc\">⌖ $1</span>",
+      "target": "character"
+    },
+    {
+      "id": "xj8yKEWxnMQgB8YMoG5cI",
+      "name": "igs_mind",
+      "html": "<div class=\"igs-mind\"><div class=\"igs-lbl\">♡ ความคิดในใจ</div><div class=\"igs-mind-txt\">“$1”</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "oGX0t8yY5niufWCru3uqV",
+      "name": "igs_sec",
+      "html": "<div class=\"igs-part5 igs-mind\"><div class=\"igs-lbl\">☁ ความรู้สึก</div><div class=\"igs-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "wyVe0QSIUt1Cl06PRrSPd",
+      "name": "igs_fit",
+      "html": "<div class=\"igs-part6 igs-mind\"><div class=\"igs-lbl\">✦ ความต้องการ</div><div class=\"igs-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "0ryR1sgErc66LVqkTYXTf",
+      "name": "igs_act",
+      "html": "<div class=\"igs-mind\"><div class=\"igs-lbl\">↗ ความสัมพันธ์ ▲ +6%</div><div class=\"igs-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "PA_e53_1xQoBHiBn8Qa-S",
+      "name": "igs_fitc1",
+      "html": "<div class=\"igs-mind\"><div class=\"igs-lbl\">👔 ชุดที่ใส่</div><div class=\"igs-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "Dfe97T6i4fAbhNOahQ508",
+      "name": "igs_actc1",
+      "html": "<div class=\"igs-mind\"><div class=\"igs-lbl\">☕ ท่าทาง</div><div class=\"igs-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "sO0nn3_tmtbQHy-nZJzKE",
+      "name": "igs_fitc2",
+      "html": "<div class=\"igs-mind\"><div class=\"igs-lbl\">▧ แกลเลอรี</div><div class=\"igs-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "UOdNPVADZ8RHwnPSkdH_C",
+      "name": "igs_fitc3",
+      "html": "<div class=\"igs-mind\"><div class=\"igs-lbl\">⌕ ค้นหาล่าสุด</div><div class=\"igs-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "9NBAjol6KmEkqlYOeqRDd",
+      "name": "igs_fitc4",
+      "html": "<div class=\"igs-mind\"><div class=\"igs-lbl\">ⓕ ภูผา · 2 ชม.</div><div class=\"igs-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "V2PRgDit2S4eWuUf1krmb",
+      "name": "igs_fitc5",
+      "html": "<div class=\"igs-mind\"><div class=\"igs-lbl\">✧ ถาม AI</div><div class=\"igs-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "_ZfTkjo9u35ZnW8cWfB57",
+      "name": "igs_fitc6",
+      "html": "<div class=\"igs-mind\"><div class=\"igs-lbl\">💬 แก๊งค์ข้าวมันไก่</div><div class=\"igs-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "HeGHX5w8Zm7D-g7w9nDZF",
+      "name": "igs_fitc7",
+      "html": "<div class=\"igs-mind\"><div class=\"igs-lbl\">◎ เรดาร์รอบตัว</div><div class=\"igs-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "PvrKa1LtCI5fXeoRdg49C",
+      "name": "igs_fitc8",
+      "html": "<div class=\"igs-mind\"><div class=\"igs-lbl\">◷ รอบ</div><div class=\"igs-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "q9iixFagZ-LsB3u3v3koB",
+      "name": "igs_inv",
+      "html": "<div class=\"igs-inv\"><div class=\"igs-inv-lbl\">👜 ติดตัว</div><div class=\"igs-inv-val\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "7B_QIHNjaGZR6rouXMQUB",
+      "name": "igs_wallet",
+      "html": "<div class=\"igs-wallet\"><span class=\"igs-w-lbl\">฿ ยอดเงิน</span><span class=\"igs-w-val\">$1</span></div>",
+      "target": "character"
+    },
+    {
+      "id": "w585sBA2y2Uea3E1bqQfc",
+      "name": "igs_group1",
+      "html": "<details class=\"igs-group\"><summary>🔎 ค้นตัว</summary><div class=\"igs-fields\">$1</div></details>",
+      "target": "character"
+    },
+    {
+      "id": "bUsbERknuAyBklatelrpY",
+      "name": "igs_group2",
+      "html": "<details class=\"igs-group\"><summary>🫀 ร่างกาย</summary><div class=\"igs-fields\">$1</div></details>",
+      "target": "character"
+    },
+    {
+      "id": "FMlrx-Xiw14DCADmadThx",
+      "name": "igs_group3",
+      "html": "<details class=\"igs-group\"><summary>📱 โทรศัพท์</summary><div class=\"igs-fields\">$1</div></details>",
+      "target": "character"
+    },
+    {
+      "id": "RpPlDwXPR0UvC4N6kMXaG",
+      "name": "igs_group4",
+      "html": "<details class=\"igs-group\"><summary>🌐 โซเชียลและเรดาร์</summary><div class=\"igs-fields\">$1</div></details>",
+      "target": "character"
+    },
+    {
+      "id": "n-skEENTCXbUqj5-mOTll",
+      "name": "igs_line106",
+      "html": "<div class=\"igs-line106\">$1</div>",
+      "target": "character"
+    }
+  ],
+  "css": "@import url('https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap');\n.igs-init{display:none !important;}\n.igs-box{display:flex !important;flex-direction:column !important;width:100% !important;max-width:500px !important;margin:12px auto !important;padding:0 !important;box-sizing:border-box !important;font-family:'Mali', cursive !important;background:rgba(16,18,30,0.22) !important;backdrop-filter:blur(8px) !important;-webkit-backdrop-filter:blur(8px) !important;border:1.5px solid #c4dbef !important;border-radius:16px !important;overflow:hidden !important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.24),0 12px 28px rgba(0,0,0,0.48) !important;color:#f3f6ff !important;-webkit-text-fill-color:#f3f6ff !important;}\n.igs-box br{display:none !important;}\n.igs-box p{margin:0 !important;padding:0 !important;display:inline !important;}\n.igs-ghost{font-size:1px !important;line-height:1px !important;color:transparent !important;-webkit-text-fill-color:transparent !important;user-select:none !important;}\n.igs-bar{display:flex !important;align-items:center !important;justify-content:space-between !important;width:100% !important;padding:8px 14px !important;box-sizing:border-box !important;background:rgba(255,255,255,0.06) !important;border-bottom:1px solid rgba(255,255,255,0.1) !important;}\n.igs-dots{display:flex !important;align-items:center !important;gap:6px !important;width:fit-content !important;flex:0 0 auto !important;}\n.igs-d1,.igs-d2,.igs-d3{display:inline-block !important;width:9px !important;height:9px !important;border-radius:999px !important;font-size:1px !important;color:transparent !important;-webkit-text-fill-color:transparent !important;}\n.igs-d1{background:#ff5f57 !important;}.igs-d2{background:#febc2e !important;}.igs-d3{background:#28c840 !important;}\n.igs-brand{font-family:'Mali', cursive !important;font-size:10.5px !important;font-weight:700 !important;letter-spacing:1.4px !important;color:rgba(226,236,255,0.78) !important;-webkit-text-fill-color:rgba(226,236,255,0.78) !important;}\n.igs-det{width:100% !important;margin:0 !important;padding:0 !important;background:transparent !important;border:none !important;box-shadow:none !important;}\n.igs-sum{display:flex !important;flex-direction:column !important;width:100% !important;padding:12px 14px 10px 14px !important;box-sizing:border-box !important;cursor:pointer !important;list-style:none !important;background:transparent !important;border:none !important;}\n.igs-sum::-webkit-details-marker{display:none !important;}\n.igs-sum-in{display:flex !important;flex-direction:row !important;flex-wrap:wrap !important;align-items:center !important;gap:7px !important;width:100% !important;box-sizing:border-box !important;}\n.igs-chip{display:inline-flex !important;align-items:center !important;gap:5px !important;width:fit-content !important;flex:0 0 auto !important;padding:4px 10px !important;border-radius:999px !important;background:rgba(255,255,255,0.09) !important;border:1px solid rgba(255,255,255,0.16) !important;font-size:11.5px !important;font-weight:600 !important;color:#eef3ff !important;-webkit-text-fill-color:#eef3ff !important;}\n.igs-chip-hi{background:#d2eaff30 !important;border:1px solid #d2eaff75 !important;color:#e0e7ff !important;-webkit-text-fill-color:#e0e7ff !important;}\n.igs-ic,.igs-em{display:inline-block !important;}\n.igs-loc{flex:1 0 100% !important;width:100% !important;margin-top:2px !important;font-size:12.5px !important;color:rgba(226,236,255,0.88) !important;-webkit-text-fill-color:rgba(226,236,255,0.88) !important;}\n.igs-hint{width:100% !important;text-align:right !important;margin-top:6px !important;font-size:10.5px !important;color:#d2eaff !important;-webkit-text-fill-color:#d2eaff !important;}\n.igs-panel{display:flex !important;flex-direction:column !important;gap:8px !important;width:100% !important;padding:10px 14px 14px 14px !important;box-sizing:border-box !important;border-top:1px solid rgba(255,255,255,0.1) !important;}\n.igs-mind{width:100% !important;padding:9px 11px !important;border-radius:13px !important;background:rgba(255,255,255,0.07) !important;border:1px solid rgba(255,255,255,0.13) !important;box-sizing:border-box !important;}\n.igs-lbl{display:block !important;font-size:11px !important;font-weight:600 !important;color:#d2eaff !important;-webkit-text-fill-color:#d2eaff !important;margin-bottom:3px !important;}\n.igs-mind-txt{display:block !important;font-size:12.5px !important;line-height:1.5 !important;color:#f3f6ff !important;-webkit-text-fill-color:#f3f6ff !important;}\n.igs-stat{width:100% !important;padding:9px 11px !important;border-radius:13px !important;background:rgba(255,255,255,0.07) !important;border:1px solid rgba(255,255,255,0.13) !important;box-sizing:border-box !important;}\n.igs-bar-head{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:6px !important;margin-bottom:6px !important;}\n.igs-pct{font-size:12px !important;font-weight:700 !important;color:#d2eaff !important;-webkit-text-fill-color:#d2eaff !important;}\n.igs-bar-bg{width:100% !important;height:8px !important;border-radius:999px !important;background:rgba(255,255,255,0.12) !important;overflow:hidden !important;}\n.igs-bar-fill{height:100% !important;border-radius:999px !important;background:linear-gradient(90deg,#d2eaff,#eee7ff) !important;}\n.igs-sum{cursor:default !important;}\n.igs-box{overflow-wrap:anywhere !important;}\n.igs-box *{min-width:0 !important;max-width:100% !important;}\n.igs-inv{flex:1 0 100% !important;width:100% !important;padding:8px 11px !important;border-radius:12px !important;background:rgba(255,255,255,0.06) !important;border:1px solid rgba(255,255,255,0.14) !important;box-sizing:border-box !important;}\n.igs-inv-lbl{display:block !important;font-size:10.5px !important;font-weight:700 !important;color:#cbd5e1 !important;-webkit-text-fill-color:#cbd5e1 !important;margin-bottom:2px !important;}\n.igs-inv-val{display:block !important;font-size:12.5px !important;line-height:1.45 !important;color:#f8f5ff !important;-webkit-text-fill-color:#f8f5ff !important;}\n.igs-tri{display:flex !important;flex-direction:row !important;align-items:stretch !important;justify-content:space-between !important;gap:6px !important;flex:1 0 100% !important;width:100% !important;box-sizing:border-box !important;}\n.igs-tcard{display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;width:32% !important;flex:1 1 31% !important;padding:8px 6px !important;border-radius:11px !important;background:rgba(255,255,255,0.06) !important;border:1px solid rgba(255,255,255,0.14) !important;box-sizing:border-box !important;text-align:center !important;}\n.igs-tlbl{font-size:10.5px !important;color:#cbd5e1 !important;-webkit-text-fill-color:#cbd5e1 !important;margin-bottom:2px !important;}\n.igs-tv1{font-family:'Mali', cursive !important;font-size:16px !important;font-weight:800 !important;color:#d2eaff !important;-webkit-text-fill-color:#d2eaff !important;}\n.igs-tv2{font-family:'Mali', cursive !important;font-size:16px !important;font-weight:800 !important;color:#eee7ff !important;-webkit-text-fill-color:#eee7ff !important;}\n.igs-tv3{font-family:'Mali', cursive !important;font-size:16px !important;font-weight:800 !important;color:#f59e0b !important;-webkit-text-fill-color:#f59e0b !important;}\n.igs-pulse{display:flex !important;flex-direction:row !important;align-items:center !important;gap:10px !important;flex:1 0 100% !important;width:100% !important;padding:8px 11px !important;border-radius:12px !important;background:rgba(244,63,94,0.14) !important;border:1px solid rgba(251,113,133,0.44) !important;box-sizing:border-box !important;}\n.igs-p-bpm{display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;width:54px !important;height:48px !important;flex:0 0 54px !important;border-radius:10px !important;background:rgba(244,63,94,0.24) !important;border:1px solid rgba(251,113,133,0.5) !important;box-sizing:border-box !important;}\n.igs-p-num{font-family:'Mali', cursive !important;font-size:18px !important;font-weight:700 !important;line-height:1 !important;color:#fda4af !important;-webkit-text-fill-color:#fda4af !important;}\n.igs-p-unit{font-family:'Mali', cursive !important;font-size:9px !important;font-weight:700 !important;color:#fecdd3 !important;-webkit-text-fill-color:#fecdd3 !important;}\n.igs-p-col{display:flex !important;flex-direction:column !important;flex:1 1 auto !important;gap:2px !important;}\n.igs-p-lbl{font-size:10.5px !important;font-weight:700 !important;color:#fda4af !important;-webkit-text-fill-color:#fda4af !important;}\n.igs-p-txt{font-size:12.5px !important;line-height:1.45 !important;color:#fff1f2 !important;-webkit-text-fill-color:#fff1f2 !important;}\n.igs-phone{display:flex !important;align-items:center !important;justify-content:space-between !important;flex:1 0 100% !important;width:100% !important;padding:6px 11px !important;border-radius:999px !important;background:rgba(255,255,255,0.06) !important;border:1px solid rgba(255,255,255,0.14) !important;box-sizing:border-box !important;}\n.igs-ph-l{font-family:'Mali', cursive !important;font-size:11px !important;font-weight:700 !important;color:#f8f5ff !important;-webkit-text-fill-color:#f8f5ff !important;}\n.igs-ph-r{font-family:'Mali', cursive !important;font-size:11px !important;font-weight:700 !important;color:#4ade80 !important;-webkit-text-fill-color:#4ade80 !important;}\n.igs-wallet{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:8px !important;flex:1 0 100% !important;width:100% !important;padding:8px 11px !important;border-radius:12px !important;background:rgba(250,204,21,0.11) !important;border:1px solid rgba(250,204,21,0.36) !important;box-sizing:border-box !important;}\n.igs-w-lbl{font-size:11.5px !important;font-weight:600 !important;color:#fde68a !important;-webkit-text-fill-color:#fde68a !important;white-space:nowrap !important;}\n.igs-w-val{font-size:12px !important;font-weight:600 !important;color:#fefce8 !important;-webkit-text-fill-color:#fefce8 !important;text-align:right !important;}\n.igs-notif{display:flex !important;flex-direction:column !important;gap:3px !important;flex:1 0 100% !important;width:100% !important;padding:9px 11px !important;border-radius:14px !important;background:rgba(30,41,59,0.92) !important;border:1px solid rgba(148,163,184,0.34) !important;box-sizing:border-box !important;}\n.igs-n-top{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:6px !important;width:100% !important;}\n.igs-n-app{font-size:11px !important;font-weight:600 !important;color:#93c5fd !important;-webkit-text-fill-color:#93c5fd !important;}\n.igs-n-now{font-size:10px !important;color:#94a3b8 !important;-webkit-text-fill-color:#94a3b8 !important;white-space:nowrap !important;}\n.igs-n-msg{font-size:12.5px !important;line-height:1.45 !important;color:#f8fafc !important;-webkit-text-fill-color:#f8fafc !important;}\n.igs-soc{display:flex !important;flex-direction:column !important;gap:4px !important;flex:1 0 100% !important;width:100% !important;padding:9px 11px !important;border-radius:13px !important;background:rgba(255,255,255,0.06) !important;border:1px solid rgba(255,255,255,0.14) !important;box-sizing:border-box !important;}\n.igs-soc-top{display:flex !important;align-items:center !important;justify-content:space-between !important;width:100% !important;}\n.igs-soc-user{font-size:11.5px !important;font-weight:600 !important;color:#93c5fd !important;-webkit-text-fill-color:#93c5fd !important;}\n.igs-soc-tag{font-family:'Mali', cursive !important;font-size:9.5px !important;font-weight:700 !important;padding:1px 6px !important;border-radius:999px !important;background:rgba(56,189,248,0.2) !important;color:#bae6fd !important;-webkit-text-fill-color:#bae6fd !important;}\n.igs-soc-txt{font-size:12.5px !important;line-height:1.45 !important;color:#f8f5ff !important;-webkit-text-fill-color:#f8f5ff !important;}\n.igs-part0.igs-part0.igs-part0{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere;width:50% !important;flex:0 0 50% !important;margin-left:0 !important;margin-right:0 !important;}\n.igs-part1.igs-part1.igs-part1{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere;width:50% !important;flex:0 0 50% !important;margin-left:0 !important;margin-right:0 !important;}\n.igs-part2.igs-part2.igs-part2{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere;width:100% !important;flex:0 0 100% !important;margin-left:0 !important;margin-right:0 !important;}\n.igs-part5.igs-part5.igs-part5{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere;width:50% !important;flex:0 0 50% !important;margin-left:0 !important;margin-right:0 !important;}\n.igs-part6.igs-part6.igs-part6{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere;width:50% !important;flex:0 0 50% !important;margin-left:0 !important;margin-right:0 !important;}\n.igs-group{flex:1 0 100%;width:100%;margin:4px 0;padding:6px;box-sizing:border-box;border:1px solid #d2eaff77;border-radius:12px}.igs-group summary{cursor:pointer;font-weight:700}.igs-fields{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0}\n.igs-line106{display:flex !important;flex-wrap:wrap !important;align-items:center;width:100% !important;box-sizing:border-box;min-width:0;gap:4px 0 !important;flex:0 0 100%;margin:3px 0;}",
+  "regex_rules": [
+    {
+      "id": "VpzT7WaeGV9FDJVhOfvcF",
+      "name": "igs-bar",
+      "expression": "/\\[igs_bar:([^\\[\\]<>&|\\r\\n]+)\\|(\\d{1,3})\\]/g",
+      "replacement": "<div class=\"igs-stat\"><div class=\"igs-bar-head\"><span class=\"igs-lbl\">♡ $1</span><span class=\"igs-pct\">$2%</span></div><div class=\"igs-bar-bg\"><div class=\"igs-bar-fill\" style=\"width:$2%;\"><span class=\"igs-ghost\">·</span></div></div></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "xdxif0h42fVZU4-XelkiC",
+      "name": "igs-tri",
+      "expression": "/\\[igs_tri:([^|\\[\\]<>\\r\\n]+)\\|(\\d{1,3})\\|([^|\\[\\]<>\\r\\n]+)\\|(\\d{1,3})\\|([^|\\[\\]<>\\r\\n]+)\\|(\\d{1,3})\\]/g",
+      "replacement": "<div class=\"igs-tri\"><div class=\"igs-tcard\"><div class=\"igs-tlbl\">$1</div><div class=\"igs-tv1\">$2%</div></div><div class=\"igs-tcard\"><div class=\"igs-tlbl\">$3</div><div class=\"igs-tv2\">$4%</div></div><div class=\"igs-tcard\"><div class=\"igs-tlbl\">$5</div><div class=\"igs-tv3\">$6%</div></div></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "Gixlsff6ehMDb2qz5rF8c",
+      "name": "igs-pulse",
+      "expression": "/\\[igs_pulse:(\\d{2,3})\\|([^|\\[\\]<>\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"igs-pulse\"><div class=\"igs-p-bpm\"><span class=\"igs-p-num\">$1</span><span class=\"igs-p-unit\">BPM</span></div><div class=\"igs-p-col\"><div class=\"igs-p-lbl\">♥ ชีพจร</div><div class=\"igs-p-txt\">$2</div></div></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "QghqQItBGqj-BSAINancZ",
+      "name": "igs-phone",
+      "expression": "/\\[igs_phone:([^|\\[\\]<>\\r\\n]+)\\|(\\d{1,3})\\]/g",
+      "replacement": "<div class=\"igs-phone\"><span class=\"igs-ph-l\">📶 $1</span><span class=\"igs-ph-r\">🔋 $2%</span></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "YWANx4oMzl_O0Nr96lhK4",
+      "name": "igs-notif",
+      "expression": "/\\[igs_notif:([^|\\[\\]<>\\r\\n]+)\\|([^|\\[\\]<>\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"igs-notif\"><div class=\"igs-n-top\"><span class=\"igs-n-app\">💬 ข้อความเข้า · $1</span><span class=\"igs-n-now\">เมื่อสักครู่</span></div><div class=\"igs-n-msg\">$2</div></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "DZrwor6DqSxEp0QF6fPGy",
+      "name": "igs-social",
+      "expression": "/\\[igs_social:([^|\\[\\]<>\\r\\n]+)\\|([^|\\[\\]<>\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"igs-soc\"><div class=\"igs-soc-top\"><span class=\"igs-soc-user\">📷 $1</span><span class=\"igs-soc-tag\">NOTE</span></div><div class=\"igs-soc-txt\">$2</div></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    }
+  ]
+}

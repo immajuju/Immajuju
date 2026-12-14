@@ -121,7 +121,23 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   const boxTitle = input.showTitle===false?'':safeText(title).trim();
   const cornerEmoji = input.showCorner===false?'':safeText(corner).trim();
   const form=input.form101||0, free=form===1;
-  const activeStickers = selected.filter(s=>!s.hidden).map(s => ({...s, label:safeText(s.label), emoji:safeText(s.emoji), sampleValue:safeText(s.sampleValue)}));
+  const visible106 = selected.filter(s=>!s.hidden).map(s => ({...s, label:safeText(s.label), emoji:safeText(s.emoji), sampleValue:safeText(s.sampleValue)}));
+  // Stable buckets keep each drawer and row intact at its first position.
+  function collect106<T>(items:T[],key:(x:T)=>string){
+    const bins=new Map<string|T,T[]>();
+    for(const x of items){const k=key(x)||x;if(!bins.has(k))bins.set(k,[]);bins.get(k)!.push(x)}
+    return Array.from(bins.values());
+  }
+  const activeStickers=collect106(visible106,x=>x.section?.trim()||'').flatMap(bucket=>
+    bucket[0].section?.trim()?collect106(bucket,x=>String(x.line106||'')).flat():bucket);
+  const seenRows=new Set<number>();
+  const ordered=activeStickers.flatMap(x=>{
+    if(x.section?.trim()||!x.line106)return [x];
+    if(seenRows.has(x.line106))return [];
+    seenRows.add(x.line106);
+    return activeStickers.filter(y=>!y.section?.trim()&&y.line106===x.line106);
+  });
+  activeStickers.splice(0,activeStickers.length,...ordered);
   const boxTagName = `${p}_box`;
   const tagNameOf = (s: StickerPartConfig) => `${p}_${s.shortKey}`;
   const barSticker = activeStickers.find((s) => s.kind === 'bar');
@@ -145,7 +161,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   const isTopSticker = (s: StickerPartConfig) =>
     s.kind === 'inline' || (s.origin||s.id) === 'location' || (s.origin||s.id) === 'weather' || (s.origin||s.id) === 'phoneBar';
   // Split only at a boundary, never promote later items ahead of the chosen order.
-  const boundary = activeStickers.findIndex(s => !!s.section?.trim() || !isTopSticker(s) || (fold && (s.origin||s.id) === 'phoneBar'));
+  const boundary = activeStickers.findIndex(s => !!s.line106 || !!s.span106 || !!s.section?.trim() || !isTopSticker(s) || (fold && (s.origin||s.id) === 'phoneBar'));
   const topStickers = activeStickers.slice(0, boundary < 0 ? activeStickers.length : boundary);
   // iOS summary is restricted to phrasing content. Keep block items in the panel.
   const summaryItems = fold ? topStickers.filter(s => (s.origin||s.id) !== 'phoneBar') : topStickers;
@@ -774,10 +790,10 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     const section=s.section?.trim();
     if(section&&!sectionTags.has(section)){
       const key='group'+(sectionTags.size+1);
-      const d={id:key,tagName:p+'_'+key,title:section,replacement:'<details class="'+p+'-group"><summary>'+escapeHtml(safeText(section))+'</summary><div class="'+p+'-fields">$1</div></details>'};
+      const d={id:key,tagName:p+'_'+key,title:section,replacement:'<details '+(s.expanded106?'open ':'')+'class="'+p+'-group"><summary>'+escapeHtml(safeText(section))+'</summary><div class="'+p+'-fields">$1</div></details>'};
       sectionTags.set(section,d);tagDecorators.push(d);
     }
-    if(!s.face&&!s.ink&&!s.clear&&!s.place&&!s.gapY&&!s.inset&&s.dance===undefined&&!free)continue;
+    if(!s.span106&&!s.line106&&!s.face&&!s.ink&&!s.clear&&!s.place&&!s.gapY&&!s.inset&&s.dance===undefined&&!free)continue;
     const cls=p+'-part'+i;
     const attach=(html:string)=>html.replace('class="','class="'+cls+' ');
     const dec=tagDecorators.find(d=>d.id===s.id);
@@ -794,7 +810,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     const width=place===1?'100%':place===2?'46%':place?'fit-content':'';
     const margin=['','','','margin-right:auto !important;','margin-left:auto !important;margin-right:auto !important;','margin-left:auto !important;',''][place];
     const reset=s.clear||free?'background:transparent !important;box-shadow:none !important;border:none !important;backdrop-filter:none !important;':'';
-    const size=width?'width:'+width+' !important;flex:0 1 '+(place===2?'46%':'auto')+' !important;':'';
+    const size=s.span106?'width:'+s.span106+'% !important;flex:0 0 '+s.span106+'% !important;margin-left:0 !important;margin-right:0 !important;':width?'width:'+width+' !important;flex:0 1 '+(place===2?'46%':'auto')+' !important;':'';
     const offset=(s.gapY?'margin-top:'+s.gapY+'px !important;':'')+(s.inset?'padding-left:'+s.inset+'px !important;':'');
     let anim='';
     if(s.category==='jiggle'&&s.dance!==undefined&&!s.still){
@@ -806,14 +822,24 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
 
   }
   if(sectionTags.size)specialCssLines.push('.'+p+'-group{flex:1 0 100%;width:100%;margin:4px 0;padding:6px;box-sizing:border-box;border:1px solid '+accentColor+'77;border-radius:12px}.'+p+'-group summary{cursor:pointer;font-weight:700}.'+p+'-fields{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0}');
+  const lineTag=p+'_line106';
+  if(activeStickers.some(x=>x.line106||x.span106)){
+    tagDecorators.push({id:'line106',tagName:lineTag,title:'แถวอิสระ',replacement:'<div class="'+p+'-line106">$1</div>'});
+    specialCssLines.push('.'+p+'-line106{display:flex !important;flex-wrap:wrap !important;align-items:center;width:100% !important;box-sizing:border-box;min-width:0;gap:4px 0 !important;flex:0 0 100%;margin:3px 0;}');
+  }
   function grouped(items:StickerPartConfig[],render:(s:StickerPartConfig)=>string,html=false){
+    const wrap=(name:string,template:string,body:string)=>html?template.replace('$1',()=>body):'<'+name+'>\n'+body+'\n</'+name+'>';
+    const sep=html?'':'\n';
     const out:string[]=[];
     for(let i=0;i<items.length;){
-      const section=items[i].section?.trim(),d=section&&sectionTags.get(section);
-      if(!d){out.push(render(items[i++]));continue}
-      const group:string[]=[];
-      while(i<items.length&&items[i].section?.trim()===section)group.push(render(items[i++]));
-      out.push(html?d.replacement.replace('$1',()=>group.join('')):'<'+d.tagName+'>\n'+group.join('\n')+'\n</'+d.tagName+'>');
+      const section=items[i].section?.trim()||'',d=section&&sectionTags.get(section);
+      const chunk:string[]=[];
+      do{
+        const first=items[i++],row=[render(first)];
+        while(first.line106&&i<items.length&&items[i].line106===first.line106&&(items[i].section?.trim()||'')===section)row.push(render(items[i++]));
+        chunk.push(first.line106||first.span106?wrap(lineTag,'<div class="'+p+'-line106">$1</div>',row.join(sep)):row[0]);
+      }while(i<items.length&&(items[i].section?.trim()||'')===section);
+      if(d)out.push(wrap(d.tagName,d.replacement,chunk.join(sep)));else out.push(...chunk);
     }
     return out;
   }
@@ -861,7 +887,9 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     .join('\n\n')}`;
 
   const promptRuleLines = activeStickers.map((s) => {
-    const rule=(s.origin||s.label!==s.defaultLabel?'หัวข้อ '+s.label+' · ':'')+s.promptRule;
+    const rule=s.label&&s.label!==s.defaultLabel&&['block','inline','thought'].includes(s.kind)
+      ?'ระบุข้อมูลตามหัวข้อ '+s.label+' ให้ตรงกับฉากปัจจุบัน'
+      :(s.origin||s.label!==s.defaultLabel?'หัวข้อ '+s.label+' · ':'')+s.promptRule;
     if (s.kind === 'bar') return `- [${p}_${s.shortKey}:${s.label}|ตัวเลข] : ${rule}`;
     if (s.kind === 'special_regex') {
       return `- [${p}_${s.shortKey}:${s.regexHint || 'ค่า'}] : ${rule}`;
@@ -869,6 +897,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     return `- <${tagNameOf(s)}>...</${tagNameOf(s)}> : ${rule}`;
   });
 
+  if(activeStickers.some(x=>x.line106||x.span106))promptRuleLines.push('- คงแถว <'+lineTag+'> และปิดแต่ละแถวตามตัวอย่าง ห้ามรวมแถวข้ามหมวด');
   for(const d of sectionTags.values())promptRuleLines.push('- คงหมวด <'+d.tagName+'> ของ '+d.title+' ตามตัวอย่าง');
   const rawSampleBlock = `<${boxTagName}>\n${sampleLines.join('\n')}\n</${boxTagName}>`;
 

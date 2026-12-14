@@ -1,4 +1,5 @@
 import {radius101,forms,layouts,borders101,moves101,positions} from '../data/status101'
+import {Layout106} from './Layout106'
 import {Grip,ImageNotice} from './StatusTools101'
 import {BoxDesk} from './BoxDesk';
 import {generateFontCss} from '../data/fonts';
@@ -1022,6 +1023,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
         </div>
           {/* 2. ACTIVE STICKERS + ADD STICKER PICKER */}
           <section className="ju-sb-soft-panel">
+            <Layout106 items={stickers} set={setStickers} glass={()=>{setForm(0);setShellId('ios-glass');setCornerEmoji('✧');setCollapsible(false);setTransparentBox(true);setBgImageUrl('');setBgPatternId('');setAccentColor('#d2eaff');setBorderColor('#c4dbef');setSecondaryColor('#eee7ff');setRoom('dark')}}/>
             <div className="ju-sb-panel-head ed-parts-head">
               <div>
                 <h2 className="cute ju-sb-sec-title" style={{ margin: 0 }}>
@@ -1103,7 +1105,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
  <select aria-label="ฟอนต์เฉพาะชิ้น"  className="field" value={st.face||''} onChange={e=>patchItem(st,{face:e.target.value})}><option value="">ตามฟอนต์กล่อง · {fontCount}/8 กฎ</option>{FONTS.map(f=><option key={f.id} value={f.id}>{f.label}</option>)}</select>
  <label>หมวดพับได้<input className="field" maxLength={40} list="groups77" placeholder="เช่น ความรู้สึก" value={st.section||''} onChange={e=>patchItem(st,{section:e.target.value})}/></label>
  <datalist id="groups77">{Array.from(new Set(activeStickers.map(x=>x.section).filter(Boolean))).map(x=><option key={x} value={x}/>)}</datalist>
- <small>ลาก ⠿ เพื่อเรียงชิ้นที่มีชื่อหมวดเดียวกันไว้ติดกัน ให้พับรวมในกลุ่มเดียว</small>
+ <small>หมวดชื่อเดียวกันจะรวมที่ชิ้นแรกโดยอัตโนมัติ</small>
  </div>
  <div className="ju-sb-sticker-edit-stack">
                           <label className="ju-sb-mini-field">

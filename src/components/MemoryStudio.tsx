@@ -1,3 +1,4 @@
+import {BG_PATTERN_THEMES} from '../data/bgPatternThemes';
 import {PaperEditor} from './Paper103';
 import {paper103} from '../utils/paper103';
 import React,{useMemo,useState} from 'react';
@@ -23,10 +24,15 @@ export function MemoryStudio({vault,go}:{vault:Vault;go:(path:string)=>void}){
  <button className="jelly" disabled={!pack} onClick={()=>pack&&download(pack,pack.name)}>ส่งออก .json</button></header>
  <small role="status">{msg||'พรีวิวกางให้ดู · ตั้งค่าการพับในเมนูชื่อและไอคอน'}</small></aside>
  <div className="glass m81-edit">
- <div><small>MEMORY　✧　103</small><h2>บันทึกท้ายฉาก</h2>แสดงเลขรอบทุกคำตอบ สรุปเมื่อครบแล้วเริ่ม 01 ใหม่</div>
+ <div><small>MEMORY　✧　106</small><h2>บันทึกท้ายฉาก</h2>แสดงเลขรอบทุกคำตอบ สรุปเมื่อครบแล้วเริ่ม 01 ใหม่</div>
  <label>ชื่อชิ้นงาน<input className="field" maxLength={60} value={s.name} onChange={e=>patch({name:e.target.value})}/></label>
  <label>สรุปทุก<select className="field" value={s.rounds} onChange={e=>{patch({rounds:+e.target.value});end(true)}}>{[1,2,3,4,5,6,7,8].map(n=><option key={n} value={n}>{n} รอบ</option>)}</select></label>
- <label>ธีม<select className="field" value={s.theme} onChange={e=>patch({theme:+e.target.value,paper:{...paper103(+e.target.value),photo:s.paper.photo,position:s.paper.position,height:s.paper.height,background:s.paper.background}})}>{themes92.map(([v],i)=><option key={v} value={i}>{v}</option>)}</select></label>
+ <details className="paper103"><summary>ธีม · {themes92[s.theme][0]}</summary>
+ <div className="looks106">{themes92.map(([v],i)=>{
+ const a=paper103(i),pattern=BG_PATTERN_THEMES.find(t=>t.id===a.pattern);
+ return <button type="button" key={v} aria-pressed={s.theme===i} onClick={()=>patch({theme:i,paper:{...a,photo:s.paper.photo,position:s.paper.position,height:s.paper.height,background:s.paper.background}})}>
+ <span style={{background:pattern?'linear-gradient('+a.bg+'db,'+a.bg+'db),'+pattern.background:a.bg,backgroundSize:pattern?.backgroundSize,color:a.ink,borderRadius:a.radius,border:a.border===1||a.border===2?a.width+'px '+(a.border===2?'double':'solid')+' '+a.edge:'none',borderLeft:a.border===3?'4px solid '+a.edge:undefined,textAlign:a.align==='center'?'center':'left',boxShadow:'0 2px '+a.shadow+'px '+a.edge+'33'}}><b style={{color:a.accent}}>✧ บันทึกท้ายฉาก</b><br/>01 · พบกันวันฝนตก</span>
+ {s.theme===i?'✓ ':''}{v}</button>})}</div></details>
  <fieldset><legend>บันทึกเหตุการณ์ทุกรอบ พร้อมกับ</legend>
  {(['bond','thread','promise','remember','other'] as const).map((k,i)=><label key={k}><input type="checkbox" checked={s[k]} onChange={()=>patch({[k]:!s[k]})}/> {['พัฒนาการความสัมพันธ์','ปมค้างคา','คำสัญญา','จุดสำคัญที่ต้องจำ','อื่น ๆ (ระบุเอง)'][i]}</label>)}
  {s.other&&<label>หัวข้อที่อยากบันทึก<input className="field" placeholder="เช่น เบาะแสที่พบ" maxLength={60} value={s.custom} onChange={e=>patch({custom:e.target.value})}/></label>}</fieldset>

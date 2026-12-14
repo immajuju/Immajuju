@@ -51,7 +51,7 @@ export type StickerPartId =
 
 export interface StickerPartConfig {
   place?: number; gapY?:number; inset?:number; clear?:boolean; still?:boolean; dance?:number;
-  origin?:StickerPartId; hidden?:boolean; ink?:string; face?:string; section?:string;
+  origin?:StickerPartId; hidden?:boolean; ink?:string; face?:string; section?:string; line106?:number; span106?:number; expanded106?:boolean;
   id: StickerPartId;
   shortKey: string;
   category: StickerPartCategory;
