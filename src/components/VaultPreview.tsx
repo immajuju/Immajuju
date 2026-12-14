@@ -1,11 +1,13 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {checkRubii,type Piece} from '../utils/vaultPack';
 
-export function VaultPreview({pack,expand=true}:{pack:Piece['pack'];expand?:boolean}){
+export function VaultPreview({pack,expand=true,allowEvents=false}:{pack:Piece['pack'];expand?:boolean;allowEvents?:boolean}){
+  const [revealed,reveal]=useState('');
+  const hidden=pack.tags.some(t=>t.name.endsWith('_event')&&(!pack.sample.trim()||pack.sample.toLowerCase().includes('<'+t.name.toLowerCase()+'>')))&&!allowEvents&&revealed!==pack.tags.map(t=>t.id).join('.');
   const ref=useRef<HTMLDivElement>(null);
   const [doc,setDoc]=useState<string|null>('');
   useEffect(()=>{
-    setDoc('');
+    setDoc('');if(hidden)return;
     let worker:Worker|undefined;
     let timer:number;
     const stop=()=>{worker?.terminate();window.clearTimeout(timer)};
@@ -28,7 +30,8 @@ export function VaultPreview({pack,expand=true}:{pack:Piece['pack'];expand?:bool
     },{rootMargin:'160px'});
     observer.observe(ref.current!);
     return ()=>{observer.disconnect();stop()};
-  },[pack,expand]);
+  },[pack,expand,hidden]);
+  if(hidden)return <button className="btn-glass" onClick={()=>reveal(pack.tags.map(t=>t.id).join('.'))}>แสดงการ์ดเหตุการณ์ · อาจโหลดภาพ</button>;
   return <div ref={ref} className="jv-preview">
     {doc?<iframe title={'พรีวิว '+pack.name} sandbox="" referrerPolicy="no-referrer" srcDoc={doc}/>:
       doc===null?<p>{pack.sample||'แสดงตัวอย่างไม่ได้'}</p>:'กำลังเตรียมพรีวิว…'}

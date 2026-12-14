@@ -19,6 +19,7 @@ export function Workspace95({scope,vault,go}:{scope:string;vault:Vault;go:(s:str
  const [tab,page]=useState(0),[msg,tell]=useState(''),[search,find]=useState(''),[filter,only]=useState('');
  const [round,turn]=useState(1),[mini,fold]=useState(false),[dirty,mark]=useState(false);
  const [resume,offer]=useState(()=>{try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}});
+ const [events,enable]=useState(false);
  const [peek,view]=useState("");
  const root=useRef<HTMLDivElement>(null);
  const look=clean95(draft.look),s=settings(draft.master);
@@ -38,7 +39,7 @@ export function Workspace95({scope,vault,go}:{scope:string;vault:Vault;go:(s:str
  function theme(x:Partial<Look95>){patch({look:{...look,...x}})}
  function load(k:string){
   if((dirty||resume)&&!confirm('ทิ้งการแก้ไขที่ยังไม่บันทึกแล้วเปิดชุดอื่น?'))return;
-  view("");clear();mark(false);select(k);baseline(k?JSON.stringify(outfits[k]):'');set(outfits[k]||blank());turn(1);tell('');page(0);only('');find('');
+  enable(false);view("");clear();mark(false);select(k);baseline(k?JSON.stringify(outfits[k]):'');set(outfits[k]||blank());turn(1);tell('');page(0);only('');find('');
  }
  const selected=draft.items.map(k=>pieces[k]).filter(Boolean);
  const colors=useMemo(()=>palette95(selected),[draft.items,pieces]);
@@ -46,9 +47,9 @@ export function Workspace95({scope,vault,go}:{scope:string;vault:Vault;go:(s:str
   try{
    const list=draft.items.map(k=>{if(!pieces[k])throw Error('ไม่พบชิ้นงาน ลองซิงก์หรือถอดชิ้นที่หาย');return style95(pieces[k],k,draft.look)});
    const z=combine(draft.name.trim()||'ตัวอย่าง',list,draft.rounds,settings(draft.master));
-   return {...z,preview:{...z.pack,sample:scene93(z.blocks,Math.min(round,draft.rounds),draft.rounds).sample}};
+   return {...z,preview:{...z.pack,sample:scene93(z.blocks,Math.min(round,draft.rounds),draft.rounds,events).sample}};
   }catch(e){return {error:(e as Error).message,pack:undefined,preview:undefined,report:undefined,changes:undefined}}
- },[draft,pieces,round]);
+ },[draft,pieces,round,events]);
  function store(copy=false){
   try{
    if(!draft.name.trim())throw Error('ตั้งชื่อบอทก่อน');
@@ -81,13 +82,14 @@ export function Workspace95({scope,vault,go}:{scope:string;vault:Vault;go:(s:str
  <div className="w95row"><button onClick={()=>fold(!mini)}>{mini?'เปิดพรีวิว':'ย่อพรีวิว'}</button>
  {single?<button onClick={()=>view('')}>กลับไปดูทั้งชุด</button>:<><select aria-label="รอบพรีวิว" value={Math.min(round,draft.rounds)} onChange={e=>turn(+e.target.value)}>{Array.from({length:draft.rounds},(_,i)=><option key={i} value={i+1}>รอบ {i+1} / {draft.rounds}</option>)}</select>
  <button onClick={()=>turn(Math.min(round,draft.rounds)%draft.rounds+1)}>ถัดไป ›</button></>}</div>
- {!mini&&(single?<VaultPreview pack={single}/>:result.preview?<VaultPreview pack={result.preview}/>:<div className="w95empty">{draft.items.length?result.error:'♡ เลือกงานด้านล่างเพื่อดูฉากของบอท'}</div>)}
+ {!mini&&(single?<VaultPreview pack={single}/>:result.preview?result.preview.sample.trim()?<VaultPreview pack={result.preview} allowEvents={events}/>:<div className="w95empty">ยังไม่มีการ์ดในรอบนี้</div>:<div className="w95empty">{draft.items.length?result.error:'♡ เลือกงานด้านล่างเพื่อดูฉากของบอท'}</div>)}
  </aside>
  <section>
  <nav>{tabs.map((t,i)=><button key={t} aria-pressed={tab===i} onClick={()=>{view("");page(i)}}>{t}</button>)}</nav>
  <div className="w95edit" key={tab}>
  {resume?.draft&&<div className="w95row"><button onClick={()=>{select(resume.id);baseline(resume.base);set(resume.draft);mark(true);offer(null)}}>เปิดร่างล่าสุด · {resume.draft.name||'บอทใหม่'}</button><button onClick={clear}>ลบร่าง</button></div>}
  {tab===0&&<>
+ {selected.some(x=>x.slot==='event')&&<label><input type="checkbox" checked={events} onChange={()=>{view('');enable(!events)}}/> จำลองเหตุการณ์ที่ผ่าน · อาจโหลดภาพ</label>}
  <label>ชื่อบอทหรือชุด<input maxLength={80} placeholder="เช่น คชา · คืนฝนตก" value={draft.name} onChange={e=>patch({name:e.target.value})}/></label>
  <div className="w95row"><b>เลือกแล้ว {draft.items.length} ชิ้น</b>
  <label>รอบสรุป <select value={draft.rounds} onChange={e=>{turn(1);patch({rounds:+e.target.value})}}>{[4,5,6,7,8].map(n=><option key={n}>{n}</option>)}</select></label></div>

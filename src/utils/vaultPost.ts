@@ -4,6 +4,7 @@ import {combine,type Piece} from './vaultPack';
 const targets: Record<'both'|'character'|'user',RubiiMessageTarget>={both:'all',character:'char',user:'user'};
 
 export function vaultPost(piece:Piece,title:string,description:string,author:string,slug:string):CodeEntry {
+  if(piece.pack.tags.some(t=>t.name.endsWith('_event')&&/<img/i.test(t.html)))throw Error('นำภาพออกก่อนแชร์การ์ดเหตุการณ์สาธารณะ');
   if(!author) throw Error('กรุณาเข้าสู่ระบบก่อนโพสต์');
   if(!title.trim()||title.trim().length>120||description.trim().length>300)
     throw Error('ระบุชื่อไม่เกิน 120 ตัวอักษรและคำอธิบายไม่เกิน 300 ตัวอักษร');

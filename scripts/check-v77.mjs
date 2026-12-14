@@ -1,7 +1,7 @@
 import {build} from 'esbuild';
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
-const modules=['utils/workspace95','utils/memory92','utils/scene93','utils/sound91','utils/assistant90','utils/studio89','utils/design88','utils/life87','utils/chat86','utils/money85','utils/social84','utils/phone83','utils/emotion82','utils/dialogText','utils/mind81','data/fonts','utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
+const modules=['utils/events98','utils/workspace95','utils/memory92','utils/scene93','utils/sound91','utils/assistant90','utils/studio89','utils/design88','utils/life87','utils/chat86','utils/money85','utils/social84','utils/phone83','utils/emotion82','utils/dialogText','utils/mind81','data/fonts','utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
 const b=await build({stdin:{contents:modules.map(m=>"export * from './src/"+m+"'").join(';'),resolveDir:process.cwd()},platform:'node',format:'esm',bundle:true,write:false});
 const a=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
 const parts=a.INITIAL_VERIFIED_STICKERS;
@@ -381,3 +381,28 @@ assert.equal(d95.history.length,5);
 assert.equal(d95.history[0].recipe.name,'Test6');
 assert(!('history' in d95.history[0].recipe));
 console.log('PASS V95 themes, locked pieces, fonts, history',a.fonts95.length);
+const fact98={...a.initial98,started:true,matched:true,value:4};
+for(let i=0;i<10;i++)for(let gate=0;gate<4;gate++)for(let skin=0;skin<4;skin++)for(const fold of [true,false]){
+ const s={...a.preset98(i),gate,skin,fold,limit:4,enabled:true};
+ const p=a.event98(s);a.checkRubii(a.readPack(p));
+ assert.equal(a.evaluate98(s,fact98),'ปลดล็อก');
+ for(const x of [{started:false},{matched:false},{cancelled:true},...(s.once?[{claimed:true}]:[])])
+  assert.notEqual(a.evaluate98(s,{...fact98,...x}),'ปลดล็อก');
+ if(gate)assert.notEqual(a.evaluate98(s,{...fact98,value:gate===1?3:5}),'ปลดล็อก');
+ assert(!/script|dashed|dotted|<summary[^>]*>[^<]*<div/i.test(JSON.stringify(p)));
+}
+const event98={...a.preset98(7),enabled:true};
+for(const patch of [{enabled:false},{image:'http://bad.com/x'},{name:'script'},{reward:'<b>'},{prefix:'-1'}])assert.throws(()=>a.event98({...event98,...patch}));
+const ev98={slot:'event',pack:a.event98(event98)};
+const test98=a.combine('ทดสอบ',[{slot:'status',pack:status},{slot:'dialog',pack:dialog},ev98,ev98,{slot:'footer',pack:sample90},piece92],4,opts79);
+assert(test98.pack.prompt.includes('<ev82_event>'));
+for(const active of [true,false]){
+ const sc=a.scene93(test98.blocks,4,4,active);
+ assert.equal(sc.sample.includes('ev82_event'),active);
+ assert.deepEqual(sc.inspect(sc.sample),[]);
+}
+const gated=a.combine('รอบ',[{slot:'event',pack:a.event98({...event98,gate:2})}],4,a.standard);
+assert.equal(a.scene93(gated.blocks,2,4,true).sample,'');
+assert(a.scene93(gated.blocks,3,4,true).sample);
+if(process.argv.includes('--v98'))writeFileSync('../immajuju-v98-event.json',JSON.stringify(ev98.pack,null,2));
+console.log('PASS V97–98 320 designs, eligibility, repeats, cancellation, expiry, hidden scenes and prefix collisions');

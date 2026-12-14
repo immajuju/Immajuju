@@ -1414,6 +1414,7 @@ const LazyLiveCover = React.memo(function LazyLiveCover({
 });
 
 const Mind81=React.lazy(()=>import('./Mind81').then(m=>({default:m.Mind81})));
+const EventStudio=React.lazy(()=>import('./EventStudio').then(m=>({default:m.EventStudio})));
 const MemoryStudio=React.lazy(()=>import('./MemoryStudio').then(m=>({default:m.MemoryStudio})));
 const SoundStudio=React.lazy(()=>import('./SoundStudio').then(m=>({default:m.SoundStudio})));
 const MyVault=React.lazy(()=>import('./MyVault').then(m=>({default:m.MyVault})));
@@ -8028,6 +8029,7 @@ export default function RubiiHubApp({
     if(p0==='sticker-box' && p1==='life')return <Mind81 scope={authUserId||"guest"} lifeMode key={'life-'+(authUserId||'guest')} vault={vault} go={navigateTo}/>;
     if(p0==='sticker-box' && p1==='design')return <Mind81 scope={authUserId||"guest"} studio key={'design-'+(authUserId||'guest')} vault={vault} go={navigateTo}/>;
     if(p0==='sticker-box' && p1==='footer')return <Mind81 scope={authUserId||"guest"} key={authUserId||'guest'} vault={vault} go={navigateTo}/>;
+    if(p0==='sticker-box' && p1==='events')return <EventStudio key={authUserId||'guest'} vault={vault} go={navigateTo}/>;
     if(p0==='sticker-box' && p1==='memory')return <MemoryStudio vault={vault} go={navigateTo}/>;
     if(p0==='sticker-box' && p1==='sound')return <SoundStudio key={authUserId||'guest'} scope={authUserId||'guest'} vault={vault} go={navigateTo}/>;
     if (p0 === 'sticker-box' && p1==='dialog') return <DialogStudio key={authUserId||"guest"} uid={authUserId} go={navigateTo} notify={addToast} save={pack=>{

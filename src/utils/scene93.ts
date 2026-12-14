@@ -1,8 +1,12 @@
 import type {Block} from './masterPrompt';
 import {pad92} from './memory92';
-export function scene93(blocks:Block[],turn:number,total:number){
- const ordered=['status','dialog','footer','summary'].flatMap(slot=>blocks.filter(b=>b.slot===slot));
+export function scene93(blocks:Block[],turn:number,total:number,events=false){
+ const ordered=['status','dialog','event','footer','summary'].flatMap(slot=>blocks.filter(b=>b.slot===slot));
  const pieces=ordered.map(b=>{
+  if(b.slot==='event'){
+   const gate=b.prompt.match(/เลขรอบของชุดเท่ากับ (\d+)/);
+   return events&&(!gate||Number(gate[1])===turn)?b:{...b,sample:''};
+  }
   if(b.slot!=='summary')return {...b,sample:b.sample.replace(/(\[\w+_round:)\d+(\])/g,'$1'+pad92(turn)+'$2')};
   const tick=b.sample.match(/^<(\w+_turn)>\d+<\/\1>/)?.[0]||'';
   return {...b,sample:(turn===total?b.sample:tick).replace(/(_turn>)\d+</,'$1'+pad92(turn)+'<')};

@@ -12,11 +12,12 @@ import {newCast,npcLine,frames,type Frame,type Pair,chatDoc,feelingLine,initialP
 
 type Go=(path:string)=>void;
 const title={character:'Char · บอท',user:'User · ผู้เล่น'};
-const planned=['NSFW · เนื้อหาเฉพาะ','Special · ปลดล็อกเควส'];
+const planned=['NSFW · เนื้อหาเฉพาะ'];
 export function StudioMenu({go}:{go:Go}){
  return <section className="jd-menu">
   <header><small>IMMAJUJU　✧　STUDIO</small><h1 className="cute">ตู้สติ๊กเกอร์</h1><p>เลือกส่วนของแชตที่อยากแต่ง</p></header>
   <div className="jd-doors">
+    <button onClick={()=>go('#/sticker-box/events')}><img src="/pearl/studio.webp" alt=""/><span><small>EVENT STUDIO</small><b>เหตุการณ์พิเศษ</b>เควส · รางวัล · การ์ดเฉพาะฉาก</span><i>›</i></button>
     <button onClick={()=>go('#/sticker-box/header')}><img src="/pearl/stickers.webp" alt=""/><span><small>HEADER</small><b>กล่องสถานะ</b>แต่งกล่องและสติ๊กเกอร์</span><i>›</i></button>
     <button onClick={()=>go('#/sticker-box/dialog')}><img src="/pearl/wing.webp" alt=""/><span><small>CHAR + USER + NPC</small><b>บทพูดอัตโนมัติ</b>บทพูด NPC · ในใจ · กระซิบ · มือถือ</span><i>›</i></button>
     <button onClick={()=>go('#/sticker-box/memory')}><img src="/pearl/stickers.webp" alt=""/><span><small>MEMORY</small><b>สมุดท้ายฉาก</b>สรุปทุก 4–8 รอบ</span><i>›</i></button>

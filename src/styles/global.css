@@ -7480,3 +7480,18 @@ body[data-theme] .ju-master .jm-content .field{min-width:0;width:100%;box-sizing
 @media(min-width:801px){.w95body>aside[data-mini=true]{flex:0 0 180px}.w95body>aside[data-mini=true] .w95row{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.desk95 *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .w95edit .w95item{flex:1}.w95edit .w95row>button:not(.w95item){flex:none}.w95edit .w95row>button:not(.w95item):first-child{flex:1}
+.ev98 .jv-preview{min-height:0;max-height:none;overflow:hidden}
+.ev98 .jv-preview iframe{height:min(32dvh,310px)}
+.ev98blank{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:#fff6fb;color:#804363;min-height:86px;border-radius:16px;padding:12px;overflow-wrap:anywhere}
+.ev98 fieldset label{display:block;padding:6px 0}
+.ev98 input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:#a63d77}
+.ev98 .field{font-size:16px}
+.ev98 aside button{min-height:42px}
+@media(max-width:800px) and (min-height:521px){
+ .mind81.ev98{display:flex;flex-flow:column nowrap;height:calc(100dvh - 106px);align-items:stretch;gap:6px;padding:2px;margin:6px auto 80px}
+ .mind81.ev98>aside.glass{position:static;flex:none;margin:0;padding:6px}
+ .ev98 .jv-preview iframe{height:clamp(90px,21dvh,220px);margin:0}
+ .mind81.ev98>.m81-edit{flex:1 1 auto;min-height:0;overflow:auto;margin:0;scroll-padding:10px}
+ .ev98 .m81-edit>*{flex:none}
+ .ev98 .m81-edit .field{scroll-margin-top:12px}
+}

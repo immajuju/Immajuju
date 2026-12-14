@@ -11,13 +11,13 @@ export function settings(value?:Partial<Settings>):Settings{
  return {fx:fx94.includes(value?.fx||"")?value?.fx:"",compact:value?.compact===true,assets:cleanAssets(value?.assets),imageCodes:value?.imageCodes===true,profile:cleanProfile(value?.profile),rules:cleanRules(value?.rules),level:value?.level&&levels.includes(value.level)?value.level:'Balanced',
  budget:Number.isInteger(n)&&n>=0&&n<=20000?n:0,notes:typeof value?.notes==='string'?value.notes.slice(0,1500):''};
 }
-const labels={status:'กล่องสถานะ',dialog:'บทบรรยายและบทพูด',footer:'ท้ายฉาก',summary:'สรุป'};
+const labels={status:'กล่องสถานะ',dialog:'บทบรรยายและบทพูด',event:'เหตุการณ์เฉพาะเมื่อผ่าน',footer:'ท้ายฉาก',summary:'สรุป'};
 export function master(blocks:Block[],rounds:number,options:Settings,imagePrefix='jupic'){
  const {level,budget,notes,profile,rules,fx,compact}=settings(options);
  const rank=levels.indexOf(level);
  const warnings=new Set<string>(),fields=new Map<string,number>(),counts=new Map<string,number>();
  const has=(slot:Slot)=>blocks.some(b=>b.slot===slot);
- const flow=[has('status')?'กล่องสถานะ':'','บทบรรยายและบทพูด',has('footer')?'ท้ายฉาก':''].filter(Boolean).join(' → ');
+ const flow=[has('status')?'กล่องสถานะ':'','บทบรรยายและบทพูด',has('event')?'การ์ดเมื่อผ่านเท่านั้น':'',has('footer')?'ท้ายฉาก':''].filter(Boolean).join(' → ');
  const lines=['MASTER UI · '+level,'ลำดับทุกครั้ง  '+flow];
  if(has('summary'))lines.push('เมื่อครบ '+rounds+' รอบ  '+flow+' → สรุป',
  'นับคำตอบตัวละครจากรอบล่าสุดหลังสรุป เริ่ม 01 ถ้าไม่มีประวัติ นับรวมคำตอบนี้ เมื่อครบให้สรุปเฉพาะ '+rounds+' รอบล่าสุดแล้วเริ่ม 01 ในครั้งถัดไป ห้ามสร้างแท็กเลขรอบเพิ่ม');
@@ -53,9 +53,15 @@ export function master(blocks:Block[],rounds:number,options:Settings,imagePrefix
  if(fx&&sounds.length)lines.push('ใช้ความถี่รวมทุกชุดเสียง '+fx+' ห้ามนับแยกชุด');
  const seen=new Set<string>();
  let saved=0;
- const ordered=['status','dialog','footer','summary'].flatMap(slot=>blocks.filter(b=>b.slot===slot));
+ const ordered=['status','dialog','event','footer','summary'].flatMap(slot=>blocks.filter(b=>b.slot===slot));
  let sampleSize=0;
  for(const b of ordered){
+ if(b.slot==='event'){
+  const gate=b.prompt.match(/เลขรอบของชุดเท่ากับ (\d+)/);
+  if(gate&&(!has('summary')||Number(gate[1])>rounds))warnings.add(b.name+' · ตรวจตัวนับรอบและจำนวนรอบของชุด');
+  lines.push('\n◆ '+labels.event+' · '+b.name+'\n'+b.prompt.trim());
+  continue;
+ }
  const src=b.sample.split('\n\n')[0];
  const text=b.prompt+'\n'+b.sample;
  const warn=(s:string)=>warnings.add(b.name+' · '+s);
