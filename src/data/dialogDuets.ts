@@ -46,3 +46,13 @@ export function swapLooks(p:Pair):Pair{
  }
  return {character:swap(p.character,p.user),user:swap(p.user,p.character)};
 }
+
+const names102=['จดหมายสีชมพู','ฟ้าหลังฝน','ชานมวันอาทิตย์','เทียนหอม','กุหลาบแก้ว','นัดดูดาว','คืนงานเลี้ยง','เมฆสีครีม','ห้องสมุด','ชั้นหนังสือ','ฤดูชมพู','กาแฟเช้า','ขอบฟ้า','แสงบ่าย','ลูกอม','คืนหิมะ','สวนดอกไม้','กล่องเพลง','ฉากหนัง','เกาะเล็ก','กลิ่นฝน','เสียงคลื่น','กระดาษโน้ต','สนธยา','จันทร์เต็มดวง','ใต้ต้นไม้','ร้านขนม','รอยยิ้ม','ริมหน้าต่าง','ดอกไม้ไฟ']
+const mix102=(a:string,b:string)=>'#'+[1,3,5].map(i=>Math.round((parseInt(a.slice(i,i+2),16)+parseInt(b.slice(i,i+2),16))/2).toString(16).padStart(2,'0')).join('')
+export const trios102=Array.from({length:50},(_,i)=>{
+ const id=(i*13+3)%200
+ const [a,b]=duets[i]?.styles??lists.map(items=>items[id].style)
+ const ink=mix102(a.ink!,b.ink!),tint=mix102(a.tint!,b.tint!)
+ const npc:Partial<Voice>={...a,ink,tint,extra:[],motion:0,nameInk:ink,before:'✧ ',start:'· ',end:' ·',weight:500}
+ return {title:duets[i]?.title??names102[i-duets.length],styles:[a,b,npc]}
+})

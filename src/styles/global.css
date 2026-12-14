@@ -7506,3 +7506,16 @@ body[data-theme] .ju-master .jm-content .field{min-width:0;width:100%;box-sizing
 .ed-sticker .ju-sb-form-grid input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:#ad5681}
 .ed-sticker .ju-sb-shell-grid-resp{grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr))}
 .ed-sticker .ju-sb-shell-grid-resp .ju-sb-shell-card{overflow-wrap:anywhere;min-width:0}
+
+/* Dialogue studio · role picker */
+.jd-page .pick102{display:flex;align-items:center;gap:10px;border:1px solid #dab9d8;border-radius:18px;padding:7px 12px;background:linear-gradient(110deg,#fff9ff,#f6f2ff);color:#704569}
+.jd-page .pick102:has(input:checked){background:linear-gradient(110deg,#ffe2ef,#f2e6ff);border-color:#cc84ac}
+.jd-page .pick102 button{display:flex;align-items:flex-start;flex-direction:column;text-align:left;flex:1;background:none;border:none;color:inherit;font:inherit;min-height:44px;justify-content:center}
+.jd-page .pick102 small{font-size:12px;color:#754f71;overflow-wrap:anywhere}
+.jd-page :is(.pick102,.jd-check) input[type=checkbox]{width:19px;height:19px;accent-color:#a54c80;flex-shrink:0}
+.jd-page .jd-switch select{max-width:38%;font-size:16px;border:1px solid #dbc1de;background:#fffaff;border-radius:10px;color:#64395e}
+.jd-page .duet-shelf code{overflow-wrap:anywhere;white-space:normal;font-size:13px}
+.jd-page .duet-list i{min-width:0;overflow-wrap:anywhere}
+.jd-page .ed-sheet .duet-list button>span{flex-wrap:wrap}
+.jd-page .start102{gap:9px}
+@media(max-width:480px){.jd-page .ed-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.jd-page .ed-tabs button{min-height:34px}.jd-page .duet-list button>span i{font-size:11px;padding:4px}}

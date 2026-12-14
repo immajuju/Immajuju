@@ -194,29 +194,28 @@ export function actor(speaker:string,i:number,line='สวัสดี!'):Actor{
  return {v:{...initialPair.character,speaker,ink,tint,look:0,frame:(['soft','bar','double','soft'] as const)[i%4]},aliases:'',line};
 }
 export function newCast(){
- return {on:false,people:[actor('ชา',0,'มึงจะไปไหน'),actor('ไผ่',1,'ปล่อยเขาไปเถอะ'),actor('จ๋าย',2,'หวงก็บอกว่าหวงดิครับ')],guest:actor('แขก',3,'ขอแจมด้วยได้ไหม?')};
+ return {on:false,people:[] as Actor[],guest:actor('NPC',3,'ขอแจมด้วยได้ไหม?')};
 }
 export type Cast=ReturnType<typeof newCast>;
 const names=(a:Actor)=>[a.v.speaker.trim(),...a.aliases.split(/[,，]/).map(n=>n.trim()).filter(Boolean)];
-export function npcLine(a:Actor){return a.v.speaker.trim()+': “'+a.line+'”'}
+export function npcLine(a:Actor,named=false){return '<npc_dialog>'+(named?a.v.speaker.trim()+': ':'')+a.line+'</npc_dialog>'}
 const validName=/^[^\s:：“”「」『』【】<>&"',，][^\r\n:：“”「」『』【】<>&"',，]{0,47}$/;
 function castError(people:Actor[]){
  const used=new Set<string>();
  for(const a of people){
   for(const n of names(a)){
-   if(!validName.test(n))return 'ตรวจชื่อและชื่อสำรอง ใช้ 1–48 ตัวอักษร งดเครื่องหมายคำพูด โคลอน และ < > &';
+   if(!validName.test(n)&&!(a===people.at(-1)&&!n&&!a.v.showName))return 'ตรวจชื่อและชื่อสำรอง ใช้ 1–48 ตัวอักษร งดเครื่องหมายคำพูด โคลอน และ < > &';
    if(used.has(n))return 'ชื่อซ้ำ「'+n+'」กรุณาแก้ก่อนส่งออก';
    used.add(n);
   }
-  if(!a.line.trim()||/[“”「」『』【】<>]/.test(a.line))return 'ตรวจบททดลองของ '+a.v.speaker+' ใส่ข้อความโดยไม่ซ้อนเครื่องหมาย';
+  if(!a.line.trim()||/[\r\n“”「」『』【】<>]/.test(a.line))return 'ตรวจบททดลองของ '+a.v.speaker+' ใส่ข้อความโดยไม่ซ้อนเครื่องหมาย';
  }
  return '';
 }
 function npcPattern(a:Actor,guest:boolean){
- // Consume delimiters so the later Char rule cannot decorate this line twice.
  const literal=names(a).filter(n=>validName.test(n)).map(n=>n.replace(/[.*+?^${}()|[\]\\/]/g,'\\$&')).join('|');
- const who=guest?String.raw`([^\s:：“”「」『』【】<>&"',，][^\r\n:：“”「」『』【】<>&"',，]{0,47}?)`:'(?:'+(literal||'(?!)')+')';
- return String.raw`/(^|\n)[ \t]*`+who+String.raw`[ \t]*[:：][ \t]*“(?!\s*”)([^“”<>\r\n]+)”(?![^<>]*>)/g`;
+ const person=guest?'':'(?:'+(literal||'(?!)')+')[ \\t]*[:：][ \\t]*';
+ return String.raw`/<npc_dialog>[ \t]*`+person+String.raw`(?![ \t]*<)([^<>“”「」『』【】\r\n]+)<\/npc_dialog>/g`;
 }
 function dialogPrompt(scene:Scene,cast?:Cast){
  const on=(m:Mode)=>scene[m].character.enabled;
@@ -241,13 +240,13 @@ function dialogPrompt(scene:Scene,cast?:Cast){
  }
  for(const m of modes)if(on(m))mood(scene[m].character,channel[m].title);
  if(cast?.on){
-  lines.push('[NPC] ขึ้นบรรทัดใหม่ ใช้ ชื่อ: “บทพูด” หนึ่งคนหนึ่งประโยคต่อบรรทัด ไม่ใส่หัวข้อหรือดอกจัน แยกคำบรรยายไปอีกบรรทัด ให้พูดเฉพาะผู้ที่อยู่ในเหตุการณ์');
+  lines.push('[NPC] เฉพาะตัวประกอบที่กำลังพูดในฉาก ใช้ <npc_dialog>บทพูด</npc_dialog> หนึ่งประโยคต่อแท็ก บรรทัดเดียว ไม่ครอบคำพูด ไม่ซ้อนแท็ก ห้ามใช้กับ {{char}} หรือ {{user}} หากไม่มีตัวประกอบพูดให้งด');
   for(const a of cast.people){
-    lines.push('ชื่อหลัก '+a.v.speaker.trim()+(names(a).length>1?' (ชื่อสำรอง '+names(a).slice(1).join(', ')+')':'')+' ตัวอย่าง '+npcLine(a));
+    lines.push('ลุคเฉพาะ '+a.v.speaker.trim()+(names(a).length>1?' (ชื่อสำรอง '+names(a).slice(1).join(', ')+')':'')+' ใช้ชื่อในแท็กเท่านั้น เช่น '+npcLine(a,true));
     mood(a.v,a.v.speaker.trim());
   }
-  lines.push('ตัวประกอบอื่นใช้ชื่อของตนตามรูปแบบเดียวกัน');
-  mood(cast.guest.v,'ตัวประกอบอื่น');
+  examples.push(npcLine(cast.guest));
+  mood(cast.guest.v,'NPC');
  }
  if(examples.length||cast?.on){
   lines.push('ใช้เฉพาะประเภทที่เกิดในฉาก ห้ามบังคับให้ครบทุกแบบ ห้ามใช้เครื่องหมายคำพูดตรง ห้ามซ้อนคู่หรือขึ้นบรรทัดใหม่กลางคู่ ไม่พิมพ์ HTML หรือ CSS เอง');
@@ -261,7 +260,7 @@ export function makeScene(scene:Scene,name:string,cast?:Cast){
  const actors=cast?.on?[...people,cast.guest]:[];
  const prompt=dialogPrompt(scene,cast);
  const active=modes.flatMap(m=>speakers.filter(k=>scene[m][k].enabled).map(target=>({m,target,v:scene[m][target]})));
- if(!active.length)throw Error('เลือกผู้พูดอย่างน้อยหนึ่งฝั่ง');
+ if(!active.length&&!actors.length)throw Error('เลือกผู้พูดอย่างน้อยหนึ่งฝั่ง');
  const ids=[...active,...actors].map(a=>a.v.font);
  const fonts=generateFontCss(ids[0],ids[1],ids.slice(2));
   const css=[fonts.headCss,'.jud-init{display:none !important;}',
@@ -283,24 +282,21 @@ export function makeScene(scene:Scene,name:string,cast?:Cast){
       replacement:mood.html,
       scope:'display',target,enabled:true};
   });
-  // Reserve group 1 for the line boundary and group 2 for a guest name.
+  // More specific tag contents are matched before the general NPC style.
   const npcRules=actors.map((a,i)=>{
     const guest=i===people.length,cls='jud-npc'+(guest?'guest':i);
-    const v={...a.v,showName:true,speaker:guest?'NPC':a.v.speaker};
+    const v=a.v;
     const family=generateFontCss(v.font).headingFontFamily;
     const box=(v.frame==='inline'?inlineRules:frameRules)(v,cls,'character',family);
     const mood=moodRule(npcPattern(a,guest),box.html,cls,v.emotions);
     const expression=mood.expression;
-    const shift=guest?2:1;
-    let html=mood.html.replace(/\$(\d+)/g,(_,n)=>'$'+(+n+shift));
-    if(guest)html=html.replace(/(<span class="jud-title">)[^<]*/,()=>'<span class="jud-title">'+escape(v.before)+'$2'+escape(v.after));
     css.push(box.css,inkRules(v,cls),mood.css);
-    return {name:cls,expression,replacement:'$1'+html,scope:'display',target:'character' as const,enabled:true};
+    return {name:cls,expression,replacement:mood.html,scope:'display',target:'character' as const,enabled:true};
   });
   regexRules.unshift(...npcRules);
   const pack=buildRubiiStylePackV1({
-    name:name.trim()||'บทพูด · Char & User',intro:(actors.length?'NPC · ':'')+active.map(({m,v})=>m==='talk'?frames[v.frame]:channel[m].title).join(' · ')+' · บทพูดอัตโนมัติ',by:'immajuju',tags:[],prompt,
-    sample:speakers.filter(k=>active.some(a=>a.target===k)).map(k=>(k==='user'?'{{user}}':'{{char}}')+' · '+sceneLines(scene)[k]).join('\n')+actors.map(a=>'\n'+npcLine(a)).join(''),
+    name:name.trim()||'บทพูดอัตโนมัติ',intro:(actors.length?'NPC · ':'')+active.map(({m,v})=>m==='talk'?frames[v.frame]:channel[m].title).join(' · ')+' · บทพูดอัตโนมัติ',by:'immajuju',tags:[],prompt,
+    sample:speakers.filter(k=>active.some(a=>a.target===k)).map(k=>(k==='user'?'{{user}}':'{{char}}')+' · '+sceneLines(scene)[k]).join('\n')+actors.map((a,i)=>'\n'+npcLine(a,i<people.length)).join(''),
     css:css.filter(Boolean).join('\n').replace(/NopScript(?=\.ttf)/gi,'Nop%53cript').replace(/TFNopScript/gi,'TFNopFace'),regexRules});
   let error=fonts.isRubiiSafe?'':'เกิน 8 กฎฟอนต์ ลองเลือกฟอนต์เดียวกันทั้งคู่';
   try{checkRubii(pack)}catch(e){error=(e as Error).message}
@@ -313,17 +309,42 @@ export function makeScene(scene:Scene,name:string,cast?:Cast){
 export function chatDoc(pack:RubiiStylePackV1,lines:Record<Speaker,string>,room:number){
   const colors=['#251f31','#fff7f9','radial-gradient(ellipse at top left,#824c78,transparent 70%),linear-gradient(130deg,#312941,#2f5870)'];
   const rows=(pack.regex_rules.some(r=>/-(mind|hush|phone)$|^jud-npc/.test(r.name))?[...speakers]:[...speakers,...speakers]).map((k,i)=>{
+    if(i>=2&&pack.regex_rules.length===1)return '';
     const rules=pack.regex_rules.filter(r=>r.target===k);
     const rule=rules[0];
     const mark=rule?.expression.includes('“')?1:2;
     const text=i<2?lines[k]:adaptMarks(k==='character'?'เขาเงียบไปครู่หนึ่ง ก่อนจะยิ้มออกมา “งั้นคืนนี้อยู่คุยกันก่อนนะ”':'“อื้ม” ฉันพยักหน้า 「อีกห้านาทีนะ」',mark);
 
-    // Keep the same text boundaries as Display while escaping typed markup.
-    const inner=text.split(/(<[^>]*>)/g).map((part,n)=>{
-      if(!rule||n%2)return escape(part);
-      return rules.reduce((html,r)=>html.split(/(<[^>]*>)/g).map((chunk,j)=>j%2?chunk:chunk.replace(new RegExp(r.expression.slice(1,-2),'g'),r.replacement)).join(''),escape(part));
+    // Only allow the exact NPC delimiters through preview escaping.
+    const inner=text.split(/(<npc_dialog>[^<>\r\n]*<\/npc_dialog>|<[^>]*>)/g).map(part=>{
+      const tagged=part.startsWith('<npc_dialog>')&&part.endsWith('</npc_dialog>');
+      if(!rule||part.startsWith('<')&&!tagged)return escape(part);
+      if(tagged){
+        for(const r of rules.filter(r=>r.name.startsWith('jud-npc'))){
+          const rx=new RegExp(r.expression.slice(1,-2),'g');
+          const safe='<npc_dialog>'+escape(part.slice(12,-13))+'</npc_dialog>';
+          if(safe.match(rx))return safe.replace(rx,r.replacement);
+        }
+        return escape(part);
+      }
+      return rules.filter(r=>!r.name.startsWith('jud-npc')).reduce((html,r)=>html.split(/(<[^>]*>)/g).map((chunk,j)=>j%2?chunk:chunk.replace(new RegExp(r.expression.slice(1,-2),'g'),r.replacement)).join(''),escape(part));
     }).join('');
+    if(!rules.length||!text)return '';
     return '<div data-turn="'+k+'" style="text-align:'+(k==='user'?'right':'left')+'">'+inner.replaceAll('\n','<br>')+'</div>';
   });
   return '<!doctype html><html lang="th"><head><meta charset="utf-8"><style>'+pack.css+'</style><style>body{margin:0;padding:9px 13px;font:14px/1.65 system-ui;overflow-wrap:anywhere;background:'+colors[room]+';background-attachment:fixed;color:'+(room===1?'#4e3347':'#fff7fd')+'}body>div+div{margin-top:5px}body>div:nth-child(n+3){display:none}@media(max-height:245px){body{padding:3px 13px;line-height:1.35}body>div+div{margin-top:0}}@media(min-height:350px){body{padding:20px;font-size:16px}body>div+div{margin-top:20px}body>div:nth-child(n+3){display:block}}</style></head><body>'+rows.join('')+'</body></html>';
+}
+
+export const roles102=['character','user','npc'] as const
+export type Role102=typeof roles102[number]
+export function enabled102(scene:Scene,cast:Cast){
+ return roles102.filter(k=>k==='npc'?cast.on:modes.some(m=>scene[m][k].enabled))
+}
+export function subset102(scene:Scene,cast:Cast,roles:Role102[]){
+ const filtered={...scene}
+ for(const m of modes){
+  const next=filtered[m]={...scene[m]}
+  for(const k of speakers)if(!roles.includes(k))next[k]={...next[k],enabled:false}
+ }
+ return {scene:filtered,cast:{...cast,on:cast.on&&roles.includes('npc')}}
 }

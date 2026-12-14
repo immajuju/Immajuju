@@ -55,7 +55,7 @@ const rows:Row[] = [
  ['inline','noto-serif-thai',4,'ผงเวท','❈ | ✦','fff9b9 ffb4b9 eecbff','น้ำค้าง','◇ | 𓈒','c8ffed bacfff ffe7ff']
 ];
 
-export function choicesFor(side:Speaker){
+function baseChoices(side:Speaker){
   return rows.map(([frame,font,look,a,p,c,b,q,d],i)=>{
     const left=side==='character';
     const colors=(left?c:d).split(' ').map(x=>'#'+x);
@@ -66,4 +66,25 @@ export function choicesFor(side:Speaker){
       weight:[400,600,500,700,500][i%5],italic:i===26||i===35,strength:look===1?47:31,opacity:32};
     return {id:i+1,title:left?a:b,frame,style,colors,start,end};
   });
+}
+
+// Retain the original 50 IDs for existing paired looks.
+export function choicesFor(side:Speaker){
+ const base=baseChoices(side)
+ const editions=[
+   {name:'ประกายดาว',font:'mali',left:'✦ ',right:' ˚',weight:600,look:1},
+   {name:'หมึกเย็น',font:'anuphan',left:'〈 ',right:' 〉',weight:500,look:3},
+   {name:'จดหมาย',font:'pridi',left:'❝ ',right:' ❞',weight:400,look:0},
+ ]
+ return [...base,...editions.flatMap((e,j)=>base.map((item,i)=>{
+   const {style}=item
+   const companion=base[(i+7+j*4)%50]
+   const colors=j===0?[item.colors[0],companion.colors[0]]:j===1?[item.colors[0]]:[...item.colors].reverse()
+   const start=e.left+(j===0?item.start:''),end=(j===2?item.end:'')+e.right
+   const next:Partial<Voice>={...style,font:e.font,start,end,weight:e.weight,italic:j===2,
+    variant:item.frame==='inline'?0:(i+5*(j+1))%25,opacity:[46,21,67][j],
+    size:[16,15,17][j],strength:[45,36,28][j],look:e.look,ink:colors[0],
+    extra:colors.slice(1),motion:j===0?1+i%10:0}
+   return {...item,id:51+j*50+i,title:item.title+' · '+e.name,colors,start,end,style:next}
+ }))]
 }

@@ -1,47 +1,48 @@
-import React,{useState} from 'react';
-import {Profile} from './DialogProfile';
-import {DialogMood} from './DialogMood';
-import {Palette,FontLibrary,Library} from './DialogChoices';
-import {actor,frames,looks,type Cast,type Actor,type Voice,type Frame} from '../utils/dialogStudio';
-export function DialogCast({cast,set,index,pick,error,quota,replay}:{cast:Cast;set:(c:Cast)=>void;index:number;pick:(n:number)=>void;error:string;quota:number;replay:()=>void}){
- const [page,open]=useState(0),[emotion,select]=useState(0);
- const {people,guest}=cast,all=[...people,guest],fallback=index===people.length;
- const a=all[index],v=a.v;
- function patch(p:Partial<Actor>){
-  const next={...a,...p};
-  set(fallback?{...cast,guest:next}:{...cast,people:people.map((x,i)=>i===index?next:x)});
+import React,{useState} from 'react'
+import {actor,npcLine,type Actor,type Cast} from '../utils/dialogStudio'
+import {trios102} from '../data/dialogDuets'
+
+export function DialogCast({cast,set,index,pick}:{cast:Cast;set:(c:Cast)=>void;index:number;pick:(i:number)=>void}){
+ const {people,guest}=cast,all=[...people,guest],item=all[index],named=index<people.length
+ function patch(change:Partial<Actor>){
+  const next={...item,...change}
+  set(named?{...cast,people:people.map(x=>x===item?next:x)}:{...cast,guest:next})
  }
- function edit(p:Partial<Voice>){patch({v:{...v,...p}})}
- function add(){
-  let i=people.length+1;
-  while(all.some(x=>x.v.speaker==='คนที่ '+i))i++;
-  set({...cast,people:[...people,actor('คนที่ '+i,people.length)]});pick(people.length);open(0)
- }
- function copy(x:Voice){
-  edit({...structuredClone(x),speaker:v.speaker,photo:v.photo,photoOn:v.photoOn,subtitle:v.subtitle,before:v.before,after:v.after,showName:true});
- }
- return <section className="jd-form ju-cast">
-  <div className="jd-mode-line"><label className="jd-check"><input type="checkbox" checked={cast.on} onChange={e=>set({...cast,on:e.target.checked})}/>เปิดบทพูด NPC</label><small>{people.length} คน · ฟอนต์ {quota}/8 กฎ</small></div>
-  <small>ชา: “มึงจะไปไหน”　เริ่มบรรทัดใหม่ทุกคน ใช้เฉพาะฝั่งบอท</small>
-  {!cast.on?<button className="jelly" onClick={()=>set({...cast,on:true})}>ลองฉากของชา ไผ่ และจ๋าย</button>:<>
-   <div className="jd-pills">{all.map(({v},i)=><button key={i} aria-pressed={index===i} onClick={()=>pick(i)}><i style={{background:v.tint}}/>{i===people.length?'สไตล์กลาง':v.speaker||'ยังไม่มีชื่อ'}</button>)}<button onClick={add}>＋ เพิ่มตัวละคร</button></div>
-   {error&&<small role="alert">{error}</small>}
-   <div className="jd-pills">{['ตัวตน','ทรง','สี','ฟอนต์','อารมณ์'].map((s,i)=><button key={s} aria-pressed={page===i} onClick={()=>open(i)}>{s}</button>)}</div>
-   {page===0&&<>
-    {fallback&&<small>ชื่อที่ไม่มีในรายชื่อจะใช้ลุคนี้ ป้ายชื่อแสดงตามที่บอทเขียน</small>}
-    <label>{fallback?'ชื่อสำหรับทดลอง':'ชื่อเล่นบนป้าย'}<input className="field" maxLength={48} value={v.speaker} onChange={e=>edit({speaker:e.target.value})}/></label>
-    {!fallback&&<label>ชื่อสำรอง · คั่นด้วยจุลภาค<input className="field" maxLength={320} placeholder="พี่ชา, ชาช่า" value={a.aliases} onChange={e=>patch({aliases:e.target.value})}/></label>}
-    <label>บททดลองในไฟล์และพรอมต์<input className="field" maxLength={240} value={a.line} onChange={e=>patch({line:e.target.value})}/></label>
-    <Profile v={v} edit={edit}/>
-    <label>คัดลอกสไตล์จาก<select className="field" value="" onChange={e=>copy(all[+e.target.value].v)}><option value="" disabled>เลือกคนต้นแบบ</option>{all.map((x,i)=>i!==index&&<option key={i} value={i}>{i===people.length?'สไตล์กลาง':x.v.speaker}</option>)}</select></label>
-    <small>คงชื่อ รูป สัญลักษณ์ และคำบรรยายของคนนี้ไว้</small>
-    {!fallback&&<button className="btn-glass sm" onClick={()=>{if(confirm('นำ '+v.speaker+' ออกจากฉาก?')){pick(0);set({...cast,people:people.filter((_,i)=>i!==index)})}}}>นำตัวละครออก</button>}
-   </>}
-   {page===1&&<><div className="jd-pills">{(Object.keys(frames) as Frame[]).map(f=><button key={f} aria-pressed={v.frame===f} onClick={()=>edit({frame:f,variant:0})}>{frames[f]}</button>)}</div>
-    <label>ความเข้มกล่อง<input type="range" value={v.opacity} onChange={e=>edit({opacity:+e.target.value})}/></label><Library v={v} side="character" edit={edit}/></>}
-   {page===2&&<><div className="jd-pills">{looks.map((s,i)=><button key={s} aria-pressed={v.look===i} onClick={()=>edit({look:i})}>{s}</button>)}</div><Palette v={v} side="character" edit={edit}/></>}
-   {page===3&&<><label>ขนาด · {v.size}px<input type="range" min={12} max={26} value={v.size} onChange={e=>edit({size:+e.target.value})}/></label><FontLibrary active v={v} edit={edit}/></>}
-   {page===4&&<DialogMood v={v} index={emotion} select={select} replay={replay} edit={emotions=>edit({emotions})}/>}
+ return <div className="duet-shelf">
+  <small>ใช้แท็กนี้เท่านั้น · ตัวอย่าง</small><code>{npcLine(item,named)}</code>
+  <div className="jd-pills">
+   <button aria-pressed={!named} onClick={()=>pick(people.length)}>NPC ทั่วไป</button>
+   {people.map((a,i)=><button key={i} aria-pressed={index===i} onClick={()=>pick(i)}>{a.v.speaker||'ตั้งชื่อ'}</button>)}
+   <button onClick={()=>{
+    let n=people.length+1
+    while(all.some(a=>a.v.speaker==='คนที่ '+n))n++
+    set({...cast,people:[...people,actor('คนที่ '+n,people.length)]});pick(people.length)
+   }}>＋ แยกลุครายคน</button>
+  </div>
+  {named&&<>
+   <small>ชื่อในแท็กใช้เลือกลุค แม้ปิดป้ายชื่อไว้</small>
+   <label>ชื่อในแท็ก<input className="field" maxLength={48} value={item.v.speaker} onChange={e=>patch({v:{...item.v,speaker:e.target.value}})}/></label>
+   <label>ชื่อสำรอง คั่นด้วยจุลภาค<input className="field" maxLength={320} value={item.aliases} onChange={e=>patch({aliases:e.target.value})}/></label>
+   <button className="btn-glass sm" onClick={()=>{if(confirm('นำคนนี้ออกจากฉาก?')){pick(people.length-1);set({...cast,people:people.filter(x=>x!==item)})}}}>นำคนนี้ออก</button>
   </>}
- </section>
+  <label>บททดลอง NPC<input className="field" maxLength={240} value={item.line} onChange={e=>patch({line:e.target.value})}/></label>
+  {all.length>1&&<label>คัดลอกลุคจาก<select className="field" value="" onChange={e=>patch({v:{...all[+e.target.value].v,speaker:item.v.speaker,photo:item.v.photo,photoOn:item.v.photoOn,subtitle:item.v.subtitle}})}><option value="" disabled>เลือกคนต้นแบบ</option>{all.map((a,i)=>i!==index&&<option key={i} value={i}>{a.v.speaker}</option>)}</select></label>}
+ </div>
+}
+
+export function TrioShelf({apply}:{apply:(i:number)=>void}){
+ const [page,set]=useState(0)
+ return <div className="duet-shelf">
+ <small>Char · User · NPC ตามลำดับ ใช้กับฝั่งที่เปิดอยู่และ NPC ทุกคน โดยเก็บชื่อและรูปเดิม</small>
+ <div className="jd-pills">
+  <button disabled={!page} onClick={()=>set(page-1)}>‹ ก่อนหน้า</button><span>{page+1}/5</span>
+  <button disabled={page===4} onClick={()=>set(page+1)}>ถัดไป ›</button>
+  <button onClick={()=>apply(Math.floor(Math.random()*50))}>🎲 สุ่มธีม</button>
+ </div>
+ <div className="duet-list">{trios102.slice(page*10,page*10+10).map(({title,styles},i)=>
+  <button key={title} onClick={()=>apply(page*10+i)}>
+   <span>{styles.map((s,j)=><i key={j} style={{background:s.tint+'55',color:s.ink,borderColor:s.tint}}>{['Char','User','NPC'][j]}</i>)}</span>
+   <b>{page*10+i+1} · {title}</b>
+  </button>)}</div>
+ </div>
 }

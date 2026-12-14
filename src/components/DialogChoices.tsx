@@ -10,7 +10,7 @@ const sets={character:choicesFor('character'),user:choicesFor('user')};
 const thumbnails=Object.entries(sets).map(([k,items])=>items.map(({id,style})=>
   '.jd-page .dv-swatch.'+k+'-'+id+'{'+trimStyle(style.variant!,style.tint!,k==='user')+'}').join('')).join('');
 
-export function Library({v,side,edit}:Props){
+export function Library({v,side,edit,npc}:Props&{npc?:boolean}){
  const [filter,category]=useState(0);
  const [page,turn]=useState(0);
  const [term,query]=useState('');
@@ -21,8 +21,8 @@ export function Library({v,side,edit}:Props){
  const selected=sets[side].find(p=>Object.entries(p.style).every(([k,value])=>JSON.stringify(v[k as keyof Voice])===JSON.stringify(value)));
  return <div className="dv-library">
    <style>{thumbnails}</style>
-   <div className="dv-heading"><strong>คลัง {side==='user'?'User':'Char'}</strong><span>{selected?'✓ '+selected.title:'ปรับเอง'}</span></div>
-   <div className="dv-filter">{['ทั้งหมด 50','มีกล่อง 25','ไม่มีกล่อง 25'].map((n,j)=><button key={n} aria-pressed={j===filter} onClick={()=>{category(j);turn(0)}}>{n}</button>)}</div>
+   <div className="dv-heading"><strong>คลัง {npc?'NPC':side==='user'?'User':'Char'}</strong><span>{selected?'✓ '+selected.title:'ปรับเอง'}</span></div>
+   <div className="dv-filter">{['ทั้งหมด 200','มีกล่อง 100','ไม่มีกล่อง 100'].map((n,j)=><button key={n} aria-pressed={j===filter} onClick={()=>{category(j);turn(0)}}>{n}</button>)}</div>
    <div className="dv-navigate">
     <input className="field" type="search" aria-label="ค้นหาแบบ" placeholder="ชื่อ เลข หรืออีโมจิ" value={term} onChange={e=>{query(e.target.value);turn(0)}}/>
     <button aria-label="หน้าก่อน" disabled={!i} onClick={()=>turn(i-1)}>‹</button>

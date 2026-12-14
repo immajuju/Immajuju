@@ -1,14 +1,16 @@
 import {DialogProjects} from './DialogProjects';
 import {contrast,fresh,step,transfer,type History,type Group,type Project} from '../utils/dialogProject';
 import React,{useMemo,useState,useRef,useEffect} from 'react';
-import {DialogCast} from './DialogCast';
+import {feelings} from '../utils/dialogEmotion';
+import {trios102} from '../data/dialogDuets';
+import {DialogCast,TrioShelf} from './DialogCast';
 import {Profile,DuetShelf} from './DialogProfile';
 import {DialogMood} from './DialogMood';
 import {EditDesk} from './EditDesk';
 import {FontLibrary,Library,Palette} from './DialogChoices';
 import {FONTS} from '../data/fonts';
 import {downloadRubiiStylePackJson,type RubiiStylePackV1} from '../utils/rubiiStylePack';
-import {newCast,npcLine,frames,type Frame,type Pair,chatDoc,feelingLine,initialPair,linkedStyle,looks,makeScene,modes,newScene,channel,sceneLines,type Mode,marks,speakers,type Speaker,type Voice} from '../utils/dialogStudio';
+import {enabled102,subset102,roles102,type Role102,newCast,npcLine,frames,type Frame,type Pair,chatDoc,feelingLine,initialPair,linkedStyle,looks,makeScene,modes,newScene,channel,sceneLines,type Mode,marks,speakers,type Speaker,type Voice} from '../utils/dialogStudio';
 
 type Go=(path:string)=>void;
 const title={character:'Char · บอท',user:'User · ผู้เล่น'};
@@ -61,126 +63,155 @@ export function DialogStudio({uid,go,save,notify,standalone}:Props){
  const pair=scene[mode];
  function setPair(p:Pair){update({...scene,[mode]:p})}
  const [syncs,setSyncs]=useState<Partial<Record<Mode,boolean>>>({});
- const linked=!!syncs[mode];
- function sync(on:boolean){setSyncs({...syncs,[mode]:on})}
- 
- const [full,overview]=useState(false);
- const [tab,show]=useState(standalone?5:0);
- 
- const [selected,pick]=useState(0); const who=Math.min(selected,cast.people.length);
- const actors=useMemo(()=>cast.on?[...cast.people,cast.guest]:[],[cast]);
- const lines=useMemo(()=>{
-  if(custom)return custom;
-  const demo=sceneLines(scene);
-  return {...demo,character:[demo.character,...actors.map(npcLine)].filter(Boolean).join('\n')};
- },[custom,scene,actors]);
- const [feeling,pickFeeling]=useState(0);
- const [repeat,replay]=useState(0);
- const preview=useMemo(()=>tab===4?{
-   character:feelingLine(scene,mode,'character',feeling),
-   user:feelingLine(scene,mode,'user',feeling)
- }:tab===5&&cast.on?{character:[actors[who],...actors.filter((_,i)=>i!==who)].map(npcLine).join('\n'),user:''}:tab>=6||full?lines:sceneLines(scene,mode),[tab,full,lines,scene,mode,feeling,actors,who,cast.on]);
- function enableAll(){
-   const next={...scene};
-   for(const m of modes){
-     next[m]={character:{...scene[m].character,enabled:true},user:{...scene[m].user,enabled:true}};
-   }
-   update(next);overview(true);
+ const [tab,show]=useState(-1)
+ const [target,choose]=useState<Role102>('character')
+ const [skip,omit]=useState<Role102[]>([])
+ const [selected,pick]=useState(0)
+ const [room,setRoom]=useState(0)
+ const [shelf,switchShelf]=useState(0)
+ const [feeling,pickFeeling]=useState(0)
+ const [repeat,replay]=useState(0)
+ const [full,overview]=useState(false)
+ const enabled=enabled102(scene,cast)
+ const role=enabled.includes(target)?target:enabled[0]
+ const side:Speaker=role==='user'?'user':'character'
+ const other=side==='character'?'user':'character'
+ const who=Math.min(selected,cast.people.length)
+ const actors=cast.on?[...cast.people,cast.guest]:[]
+ const npc=role==='npc'?actors[who]:null
+ const v=npc?.v||pair[side]
+ const linked=!npc&&enabled.includes(other)&&!!syncs[mode]
+ const exporting=tab===7
+ const kept=enabled.filter(k=>!skip.includes(k))
+ const output=exporting&&kept.length?kept:enabled
+ const filtered=subset102(scene,cast,output)
+ const {pack,quota,error}=useMemo(()=>makeScene(filtered.scene,name,filtered.cast),[scene,name,cast,output.join()])
+ const labels={character:'Char',user:'User',npc:'NPC'}
+ function focus(k:Role102){
+  choose(k);selectMode(k==='npc'?'talk':mode);overview(false);toggle(false);switchShelf(0)
  }
  function changeMode(m:Mode){
-   selectMode(m);overview(false);duet(false);
-   if(tab>=5)show(0);
-   document.querySelectorAll('.jd-page .ed-sheet').forEach(el=>el.scrollTop=0);
+  selectMode(m);overview(false);switchShelf(0)
+  if(tab>=6||tab<0)show(0)
  }
- const count=modes.reduce((n,m)=>n+speakers.filter(k=>scene[m][k].enabled).length,0);
- const [side,choose]=useState<Speaker>('character');
- const [room,setRoom]=useState(0);
-
-
- 
- const [duo,duet]=useState(false);
- const v=pair[side];
- const other=side==='user'?'character':'user';
+ const last=useRef<Partial<Record<Speaker,Mode[]>>>({})
+ function include(k:Role102,on:boolean){
+  if(!on&&enabled.length===1)return
+  if(k==='npc'){setCast({...cast,on});pick(cast.people.length)}
+  else {
+   const next={...scene}
+   if(!on)last.current[k]=modes.filter(m=>scene[m][k].enabled)
+   for(const m of modes)next[m]={...scene[m],[k]:{...scene[m][k],enabled:on&&(last.current[k]||['talk']).includes(m)}}
+   update(next)
+  }
+  setSyncs({});omit([]);focus(on?k:enabled.find(x=>x!==k)!)
+ }
+ function patchActor(style:Voice){
+  if(!npc)return
+  const next={...npc,v:style}
+  setCast(npc===cast.guest?{...cast,guest:next}:{...cast,people:cast.people.map(a=>a===npc?next:a)})
+ }
  function edit(patch:Partial<Voice>){
-   const next={...v,...patch};
-   setPair({...pair,[side]:next,[other]:linked?linkedStyle(next,pair[other]):pair[other]});
+  const next={...v,...patch}
+  if(npc)return patchActor(next)
+  setPair({...pair,[side]:next,[other]:linked?linkedStyle(next,pair[other]):pair[other]})
  }
- const {pack,quota,error}=useMemo(()=>makeScene(scene,name,cast),[scene,name,cast]);
- const doc=useMemo(()=>{
-   const filtered=tab>=5||(full&&tab!==4)?pack:{...pack,regex_rules:pack.regex_rules.filter(r=>mode==='talk'?!/-(mind|hush|phone)$/.test(r.name):r.name.endsWith('-'+mode))};
-   return chatDoc(filtered,preview,room);
- },[pack,preview,room,tab,mode,full]);
+ function theme(i:number){
+  const styles=trios102[i].styles
+  const dress=(voice:Voice,j:number)=>transfer({...voice,...styles[j]},voice,locks)
+  const next={...pair}
+  speakers.forEach((k,j)=>{if(enabled.includes(k))next[k]=dress(pair[k],j)})
+  const actorStyle=(a:typeof cast.guest)=>({...a,v:dress(a.v,2)})
+  send({scene:{...scene,[mode]:next},cast:cast.on?{...cast,people:cast.people.map(actorStyle),guest:actorStyle(cast.guest)}:cast})
+  overview(true);toggle(false);notify('ใช้ธีม '+trios102[i].title+' แล้ว','ok')
+ }
+ const npcSamples=actors.map(a=>npcLine(a,a!==cast.guest))
+ const demo=sceneLines(scene)
+ const lines=custom||{...demo,character:[demo.character,...npcSamples].filter(Boolean).join('\n')}
+ const only=sceneLines(scene,mode)
+ const preview=exporting?{...sceneLines(filtered.scene),character:[sceneLines(filtered.scene).character,...(filtered.cast.on?npcSamples:[])].filter(Boolean).join('\n')}
+  :tab===6||tab===-1||full&&tab!==4?lines
+  :npc?{character:npcLine(tab===4?{...npc,line:feelings[feeling].sample}:npc,npc!==cast.guest),user:''}
+  :{character:pair.character.enabled?(tab===4?feelingLine(scene,mode,'character',feeling):only.character):'',user:pair.user.enabled?(tab===4?feelingLine(scene,mode,'user',feeling):only.user):''}
+ const doc=useMemo(()=>chatDoc(pack,preview,room),[pack,preview.character,preview.user,room])
  const controls=<div className="jd-switch">
-   {speakers.map(k=><button key={k} aria-pressed={side===k} onClick={()=>{choose(k)}}>{title[k]}</button>)}
-   <button aria-pressed={linked} onClick={()=>{
-     if(!linked)setPair({...pair,[other]:linkedStyle(v,pair[other])});
-     sync(!linked);
-   }}>{linked?'🔗 ซิงก์อยู่':'แยกอิสระ'}</button>
- </div>;
- const common=<label className="jd-check"><input type="checkbox" checked={v.enabled} disabled={count===1&&v.enabled} onChange={e=>edit({enabled:e.target.checked})}/> เปิด{channel[mode].title}ฝั่ง {side==='user'?'User':'Char'}</label>;
+  {enabled.map(k=><button key={k} aria-pressed={role===k} onClick={()=>focus(k)}>{labels[k]}</button>)}
+  {npc&&actors.length>1&&<select aria-label="เลือก NPC" value={who} onChange={e=>pick(+e.target.value)}>{actors.map((a,i)=><option key={i} value={i}>{a===cast.guest?'ทั่วไป':a.v.speaker}</option>)}</select>}
+  {!npc&&enabled.includes(other)&&<button aria-pressed={linked} onClick={()=>{
+   if(!linked)setPair({...pair,[other]:linkedStyle(v,pair[other])})
+   setSyncs({...syncs,[mode]:!linked})
+  }}>{linked?'🔗 ซิงก์อยู่':'แยกอิสระ'}</button>}
+ </div>
+ const common=npc?<small>NPC · {'<npc_dialog>บทพูด</npc_dialog>'}</small>:<label className="jd-check"><input type="checkbox" checked={v.enabled} disabled={v.enabled&&modes.filter(m=>scene[m][side].enabled).length===1} onChange={e=>edit({enabled:e.target.checked})}/> เปิด{channel[mode].title}ฝั่ง {labels[role]}</label>
  function copy(text:string){
    if(!navigator.clipboard){notify('เลือกข้อความในช่องเพื่อคัดลอก','err');return}
    navigator.clipboard.writeText(text).then(()=>notify('คัดลอกแล้ว','ok')).catch(()=>notify('เลือกข้อความในช่องเพื่อคัดลอก','err'));
  }
- const npc=tab===5&&cast.on?actors[who]:null;
  const current=npc?.v||v;
  const rgb=current.ink.slice(1).match(/../g)!.map(n=>parseInt(n,16));
  const background=current.frame==='inline'?(room===1?'#fff7f9':'#251f31'):(rgb[0]*.299+rgb[1]*.587+rgb[2]*.114>145?'#241e30':'#fffafd');
  const ratio=Math.min(...[current.ink,...current.extra].map(c=>contrast(c,background)));
- function apply(style:Voice){
-  if(!npc){setPair({...pair,[side]:style});return}
-  const next={...npc,v:style};
-  setCast(npc===cast.guest?{...cast,guest:next}:{...cast,people:cast.people.map(a=>a===npc?next:a)});
- }
+ function apply(style:Voice){edit({...style,enabled:v.enabled})}
  return <div className="ju-sb-page jd-page" onChangeCapture={()=>toggle(false)}>
   <div className="ju-sb-hero glass pearl">
-    <select className="jd-channel" aria-label="เลือกประเภทข้อความ" value={mode} onChange={e=>changeMode(e.target.value as Mode)}>
+     {npc?<b>NPC · บทพูดตัวประกอบ</b>:<select className="jd-channel"  aria-label="เลือกประเภทข้อความ" value={mode} onChange={e=>changeMode(e.target.value as Mode)}>
       {modes.map(m=><option key={m} value={m}>{channel[m].sign} {channel[m].title} · {speakers.filter(k=>scene[m][k].enabled).length}/2</option>)}
-    </select>
-    {standalone?<small>V76 · immajuju</small>:<button className="btn-glass sm" onClick={()=>go('#/sticker-box')}>← เลือกตู้</button>}
+    </select>}
+    {standalone?<small>V102 · immajuju</small>:<button className="btn-glass sm" onClick={()=>go('#/sticker-box')}>← เลือกตู้</button>}
   </div>
   <div className="jp-tools">
     <button className="btn-glass" disabled={!history.past.length} onClick={()=>{send('undo');toggle(false)}}>↶ ย้อน</button>
     <button className="btn-glass" disabled={!history.future.length} onClick={()=>{send('redo');toggle(false)}}>↷ ทำซ้ำ</button>
     <DialogProjects uid={uid} p={history.now} v={current} locks={locks} lock={lock} apply={apply}
-     copy={npc?undefined:g=>setPair({...pair,[other]:transfer(pair[other],v,[g])})}
-     load={p=>{send(p);pick(0);selectMode('talk');choose('character');show(p.cast.on?5:6);setSyncs({});pin('');toggle(false);notify('เปิดโปรเจกต์แล้ว','ok')}}
+     copy={npc||!enabled.includes(other)?undefined:g=>setPair({...pair,[other]:transfer(pair[other],v,[g])})}
+     load={p=>{send(p);pick(p.cast.people.length);last.current={};omit([]);focus(enabled102(p.scene,p.cast)[0]);show(-1);setSyncs({});pin('');toggle(false);notify('เปิดโปรเจกต์แล้ว','ok')}}
      pin={()=>{pin(doc);toggle(false);notify('เก็บภาพก่อนแต่งแล้ว','ok')}}/>
     {before&&<button className="btn-glass" aria-pressed={compare} onClick={()=>toggle(!compare)}>{compare?'ดูหลังแต่ง':'ดูก่อนแต่ง'}</button>}
     {ratio<4.5&&<small>⚠ {current.speaker} อาจอ่านยาก · สีพื้นประมาณ {ratio.toFixed(1)}:1</small>}
   </div>
-  <EditDesk title="แต่งบทพูด" kind="sticker" active={tab} onTab={show} tabs={['แบบ','แต่ง','สี','ฟอนต์','อารมณ์','NPC','ลอง','รับโค้ด']}
+  <EditDesk title="แต่งบทพูด" kind="sticker" active={tab<5?tab+1:tab} onTab={i=>{show(i<=5?i-1:i);toggle(false)}} tabs={['00 ฝั่ง','แบบ','แต่ง','สี','ฟอนต์','อารมณ์','ลอง','รับโค้ด']}
    bar={<div className="ed-options">{['กลางคืน','กลางวัน','วอลเปเปอร์'].map((x,i)=>
     <button key={x} aria-pressed={room===i} onClick={()=>setRoom(i)}>{x}</button>)}</div>}
-   preview={<ChatFrame key={repeat} side={tab===5?'character':side} doc={compare?before:doc}/>}>
+   preview={<ChatFrame key={repeat} side={side} doc={compare?before:doc}/>}>
+   <section className="jd-form start102">
+    <b>00 · เลือกฝั่งที่อยากแต่ง</b>
+    <small>ติ๊กได้หลายฝั่ง แล้วแตะชื่อเพื่อเริ่มทีละคน ปิดฝั่งอื่นได้โดยเก็บลุคไว้</small>
+    {roles102.map((k,i)=><div className="pick102" key={k}>
+      <input type="checkbox" aria-label={'ใช้ '+labels[k]} checked={enabled.includes(k)} disabled={enabled.length===1&&enabled.includes(k)} onChange={e=>include(k,e.target.checked)}/>
+      <button onClick={()=>{if(!enabled.includes(k))include(k,true);else focus(k);show(0)}}><b>{labels[k]} · {['ตัวละคร','ผู้เล่น','ตัวประกอบ'][i]}</b><small>{k==='npc'?'<npc_dialog>บทพูด</npc_dialog>':'เลือกแบบ สี ฟอนต์ และอารมณ์'}</small></button>
+      <span>›</span>
+    </div>)}
+    <button className="jelly" onClick={()=>show(0)}>ถัดไป · เลือกแบบ {labels[role]}</button>
+    <button className="btn-glass" onClick={()=>{const both={...scene.talk};for(const k of speakers)both[k]={...both[k],enabled:true};send({scene:{...scene,talk:both},cast:{...cast,on:true}});omit([]);focus('character');show(0);switchShelf(1)}}>เลือกธีมพร้อมกัน 3 ฝั่ง</button>
+   </section>
    <section className="jd-form jd-frame-form">{controls}
-     <div className="jd-mode-line">{common}
-       <button aria-pressed={full} onClick={()=>overview(!full)}>{full?'ดูเฉพาะแบบ':'ดูรวม'}</button>
-     </div>
-     {mode==='talk'&&count<8&&<button className="jd-recap" onClick={enableAll}>＋ เปิดครบ 4 ประเภททั้ง Char และ User</button>}
-     {!v.enabled&&<button className="jd-recap" onClick={()=>setPair({character:{...pair.character,enabled:true},user:{...pair.user,enabled:true}})}>＋ เปิด{channel[mode].title}ทั้งสองฝั่ง</button>}
-     {mode==='hush'&&<small>เปิดกระซิบ 「…」 แล้วบทพูดฝั่งนั้นจะใช้ “…” จนกว่าจะปิดกระซิบ</small>}
-     <div className="dv-filter duo-mode"><button aria-pressed={!duo} onClick={()=>duet(false)}>รายคน · 50 แบบ</button><button aria-pressed={duo} onClick={()=>duet(true)}>♡ ธีมคู่ · 20 คู่</button></div>
-     {duo?<DuetShelf locks={locks} pair={pair} set={setPair}/>:<Library v={v} edit={edit} side={side}/>}
+    <div className="jd-mode-line">{common}<button aria-pressed={full} onClick={()=>overview(!full)}>{full?'ดูเฉพาะแบบ':'ดูรวม'}</button></div>
+    {!npc&&mode==='hush'&&<small>เมื่อเปิดกระซิบ 「…」 บทพูดหลักใช้ “…”</small>}
+    <div className="jd-pills">
+     <button aria-pressed={!shelf} onClick={()=>switchShelf(0)}>รายคน · 200</button>
+     <button aria-pressed={shelf===1} onClick={()=>switchShelf(1)}>ธีม 3 ฝั่ง · 50</button>
+     {!npc&&enabled.includes(other)&&<button aria-pressed={shelf===2} onClick={()=>switchShelf(2)}>คู่เดิม · 20</button>}
+    </div>
+    {shelf===1?<TrioShelf apply={theme}/>:shelf===2&&!npc&&enabled.includes(other)?<DuetShelf locks={locks} pair={pair} set={setPair}/>:<Library npc={!!npc} v={v} edit={edit} side={side}/>}
    </section>
    <section className="jd-form">{controls}
-     {common}
+     {npc?<DialogCast cast={cast} set={setCast} index={who} pick={pick}/>:common}
      <label className="jd-check"><input type="checkbox" checked={v.showName} onChange={e=>edit({showName:e.target.checked})}/>ใส่ชื่อผู้พูด</label>
-     {v.showName&&<label>ชื่อ {side==='user'?'User':'Char'}<input className="field" maxLength={48} value={v.speaker} placeholder={side==='user'?'User':'Char'} onChange={e=>edit({speaker:e.target.value})}/></label>}
+     {v.showName&&(!npc||npc===cast.guest)&&<label>ชื่อ {labels[role]}<input className="field" maxLength={48} value={v.speaker} placeholder={labels[role]} onChange={e=>edit({speaker:e.target.value})}/></label>}
      <Profile v={v} edit={edit}/>
      <div className="jd-two">{(['start','end'] as const).map(k=><label key={k}>{k==='start'?'คำ / อีโมจินำหน้า':'คำ / อีโมจิท้าย'}<input className="field" maxLength={64} placeholder={k==='start'?'✦':'♡'} value={v[k]} onChange={e=>edit({[k]:e.target.value})}/></label>)}</div>
      {v.frame==='vn'&&<label>สัญลักษณ์มุมกล่อง<input className="field" maxLength={16} value={v.cue} onChange={e=>edit({cue:e.target.value})}/></label>}
      <button className="btn-glass sm" onClick={()=>edit({start:'',end:'',cue:''})}>ล้างคำและอีโมจิตกแต่ง</button>
-     <small>{linked?'ซิงก์ทรง ฟอนต์ ลุคและจังหวะสีวิ่ง ชื่อ สี และคำตกแต่งแยกกัน':'สองฝั่งแต่งแยกกันได้ เปิดซิงก์เพื่อใช้ทรงและฟอนต์จากฝั่งที่เลือก'}</small>
+     <small>{npc?'แต่ง NPC แยกจากบอทและผู้เล่น':linked?'ซิงก์ทรง ฟอนต์ ลุคและจังหวะสีวิ่ง ชื่อ สี และคำตกแต่งแยกกัน':'สองฝั่งแต่งแยกกันได้ เปิดซิงก์เพื่อใช้ทรงและฟอนต์จากฝั่งที่เลือก'}</small>
      <div className="jd-shapes" role="group" aria-label="รูปแบบบทพูด">
        {choices.map((key,i)=><button key={key} title={frames[key]} aria-label={frames[key]} aria-pressed={v.frame===key}
         onClick={()=>edit({frame:key,variant:0})}><i aria-hidden="true" className={'jd-example jd-'+key}/>{shortNames[i]}</button>)}
      </div>
      {v.frame!=='inline'&&<label>ความเข้มสีกล่อง · {v.opacity}<input type="range" min="0" max="100" value={v.opacity} onChange={e=>edit({opacity:+e.target.value})}/></label>}
      <div className="jd-pills">{looks.map((x,i)=><button key={x} aria-pressed={v.look===i} onClick={()=>edit({look:i})}>{x}</button>)}</div>
-     {mode!=='talk'?<small>ใช้ {channel[mode].sign} สำหรับ{channel[mode].title}</small>:scene.hush[side].enabled?<small>ใช้ “…” เพราะ 「…」 เปิดเป็นกระซิบอยู่</small>:<label>จับคำพูดแบบไหน<select className="field" value={v.mark} onChange={e=>edit({mark:+e.target.value})}>{marks.map((s,i)=><option value={i} key={i}>{s}</option>)}</select></label>}
+     {npc?null:mode!=='talk'?<small>ใช้ {channel[mode].sign} สำหรับ{channel[mode].title}</small>:scene.hush[side].enabled?<small>ใช้ “…” เพราะ 「…」 เปิดเป็นกระซิบอยู่</small>:<label>จับคำพูดแบบไหน<select className="field" value={v.mark} onChange={e=>edit({mark:+e.target.value})}>{marks.map((s,i)=><option value={i} key={i}>{s}</option>)}</select></label>}
      <small>Display Regex จับเฉพาะคำพูดในบรรทัดเดียว เว้นเครื่องหมาย " ตรงและคำบรรยายไว้ตามเดิม</small>
-     <button className="btn-glass sm" onClick={()=>{const reset=newScene()[mode];for(const k of speakers)reset[k].enabled=pair[k].enabled;setPair(reset);sync(false);choose('character')}}>คืนลุคทั้งคู่เฉพาะประเภทนี้</button>
+     <button className="btn-glass sm" onClick={()=>{const reset=npc?newCast().guest.v:newScene()[mode][side];if(npc)patchActor({...reset,speaker:v.speaker});else setPair({...pair,[side]:{...reset,enabled:v.enabled}})}}>คืนลุคเฉพาะ {labels[role]}</button>
    </section>
    <section className="jd-form">{controls}
      {!v.enabled&&common}
@@ -201,32 +232,35 @@ export function DialogStudio({uid,go,save,notify,standalone}:Props){
    </section>
    <section className="jd-form">{controls}
      {!v.enabled?common:<DialogMood v={v} index={feeling} select={pickFeeling} replay={()=>replay(n=>n+1)}
-      edit={emotions=>setPair({...pair,[side]:{...v,emotions}})}
-      both={emotions=>{setPair({character:{...pair.character,emotions},user:{...pair.user,emotions}});notify('คัดลอกอารมณ์ให้ทั้งคู่แล้ว','ok')}}/>}
+      edit={emotions=>edit({emotions})}
+      both={npc||!enabled.includes(other)?undefined:emotions=>{setPair({character:{...pair.character,emotions},user:{...pair.user,emotions}});notify('คัดลอกอารมณ์ให้ทั้งคู่แล้ว','ok')}}/>}
    </section>
-   <DialogCast cast={cast} set={setCast} index={who} pick={pick} quota={quota} error={error} replay={()=>replay(n=>n+1)}/>
    <section className="jd-form">
-     {cast.on&&<small>NPC · ชื่อ: “บทพูด” คนละบรรทัด กดคืนตัวอย่างเพื่อโหลดรายชื่อล่าสุด</small>}
-     {speakers.map(k=><label key={k}>{title[k]}{!modes.some(m=>scene[m][k].enabled)?' · ปิดอยู่':''}
+     {cast.on&&<small>ใส่บทพูด NPC ในช่องบอทด้วย {'<npc_dialog>บทพูด</npc_dialog>'} เท่านั้น</small>}
+     {speakers.filter(k=>enabled.includes(k)||k==='character'&&cast.on).map(k=><label key={k}>{k==='character'&&cast.on?'บอท / NPC':title[k]}
        <textarea className="field" rows={3} onFocus={()=>choose(k)} value={lines[k]} maxLength={2000} onChange={e=>typeLines({...lines,[k]:e.target.value})}/></label>)}
-     <div className="jd-pills">{['“…”','『…』','「…」','【…】'].map(x=><button key={x} onClick={()=>typeLines({...lines,[side]:lines[side]+x[0]+'ลองอีกครั้ง'+x[2]})}>+ {x}</button>)}</div>
-     <small>เพิ่มข้อความให้ {side==='character'?'Char':'User'} · เขียนทีละคู่ในบรรทัดเดียว หลีกเลี่ยงการซ้อนเครื่องหมาย</small>
+     {cast.on&&<button className="btn-glass" onClick={()=>typeLines({...lines,character:lines.character+'\n'+npcLine(cast.guest)})}>＋ บทพูด NPC</button>}
+     {!npc&&<div className="jd-pills">{['“…”' ,'『…』','「…」','【…】'].map(x=><button key={x} onClick={()=>typeLines({...lines,[side]:lines[side]+x[0]+'ลองอีกครั้ง'+x[2]})}>+ {x}</button>)}</div>}
+     {!npc&&<small>เพิ่มข้อความให้ {side==='character'?'Char':'User'} · เขียนทีละคู่ในบรรทัดเดียว หลีกเลี่ยงการซ้อนเครื่องหมาย</small>}
      <small>ข้อความที่พิมพ์ใช้ลองในหน้านี้เท่านั้น ไฟล์และตู้ใช้บทสนทนาตัวอย่าง</small>
-     <button className="btn-glass sm" onClick={()=>typeLines({character:[...actors.map(npcLine),'“เดี๋ยวก่อน!” เขาเดินกลับมา “ยังฟังอยู่ไหม?”','“'+('มีเรื่องอยากเล่าให้ฟังอีกนิดนะ '.repeat(18))+'…”'].join('\n'),user:'“ได้สิ” ฉันยิ้ม “ค่อย ๆ เล่านะ♡”'})}>ลองฉากยาวหลายประโยค</button>
+     <button className="btn-glass sm" onClick={()=>typeLines({character:[...npcSamples,'“เดี๋ยวก่อน!” เขาเดินกลับมา “ยังฟังอยู่ไหม?”','“'+('มีเรื่องอยากเล่าให้ฟังอีกนิดนะ '.repeat(18))+'…”'].join('\n'),user:'“ได้สิ” ฉันยิ้ม “ค่อย ๆ เล่านะ♡”'})}>ลองฉากยาวหลายประโยค</button>
      <button className="btn-glass sm" onClick={()=>typeLines(null)}>คืนตัวอย่าง</button>
    </section>
    <section className="jd-form">
+     <b>รับโค้ดเฉพาะฝั่งที่เลือก</b>
+     <div className="jd-pills">{roles102.map(k=><label key={k} className="jd-check"><input type="checkbox" aria-label={'ส่งออก '+labels[k]} checked={output.includes(k)} disabled={!enabled.includes(k)||output.length===1&&output.includes(k)} onChange={e=>omit(e.target.checked?skip.filter(x=>x!==k):[...skip,k])}/>{labels[k]}</label>)}</div>
+     <small>เปิดฝั่งเพิ่มที่ 00 · ตัวเลือกนี้ใช้กับ JSON ตู้ของฉัน พรอมต์ และโค้ดแยก</small>
      <label>ชื่อชิ้นงาน<input className="field" value={name} maxLength={80} onChange={e=>rename(e.target.value)}/></label>
      <small>Display Regex · {pack.regex_rules.length} กฎ · ฟอนต์ {quota}/8 กฎ</small>
-     {modes.map(m=>speakers.some(k=>scene[m][k].enabled)&&<button key={m} className="jd-recap" onClick={()=>changeMode(m)}>{channel[m].title} · {speakers.filter(k=>scene[m][k].enabled).map(k=>(k==='user'?'User':'Char')+' '+(m==='talk'?marks[scene.hush[k].enabled?1:scene[m][k].mark]:channel[m].sign)).join(' / ')} ›</button>)}
-     {modes.some(m=>speakers.some(k=>scene[m][k].enabled&&scene[m][k].emotions?.enabled))&&<small>เปิดอารมณ์ · {modes.flatMap(m=>speakers.filter(k=>scene[m][k].enabled&&scene[m][k].emotions?.enabled).map(k=>channel[m].title+' '+(k==='user'?'User':'Char'))).join(' / ')}</small>}
+     {modes.map(m=>speakers.some(k=>filtered.scene[m][k].enabled)&&<button key={m} className="jd-recap" onClick={()=>{choose(speakers.find(k=>filtered.scene[m][k].enabled)!);changeMode(m)}}>{channel[m].title} · {speakers.filter(k=>filtered.scene[m][k].enabled).map(k=>(k==='user'?'User':'Char')+' '+(m==='talk'?marks[scene.hush[k].enabled?1:filtered.scene[m][k].mark]:channel[m].sign)).join(' / ')} ›</button>)}
+     {modes.some(m=>speakers.some(k=>filtered.scene[m][k].enabled&&filtered.scene[m][k].emotions?.enabled))&&<small>เปิดอารมณ์ · {modes.flatMap(m=>speakers.filter(k=>filtered.scene[m][k].enabled&&filtered.scene[m][k].emotions?.enabled).map(k=>channel[m].title+' '+(k==='user'?'User':'Char'))).join(' / ')}</small>}
      <small>เลือกประเภทจากเมนูด้านบนเพื่อเพิ่มกฎ แล้วเปิดใช้ฝั่งที่ต้องการ</small>
      {error&&<p role="alert">{error}</p>}
      {!standalone&&<button className="jelly" disabled={!!error} onClick={()=>save(pack)}>💾 เก็บเข้าตู้ของฉัน</button>}
      <div className="jd-two"><button className="btn-glass sm" disabled={!!error} onClick={()=>{downloadRubiiStylePackJson(pack,pack.name);notify('สร้างไฟล์บทพูดแล้ว','ok')}}>ดาวน์โหลด .json</button>
      {!standalone&&<button className="btn-glass sm" onClick={()=>go('#/vault')}>เปิดตู้ของฉัน →</button>}</div>
      <small>ตรวจว่าคำสั่งบอทมีพรอมต์นี้หลังนำเข้า หากยังไม่มีให้คัดลอกไปวางครั้งเดียว ปิดกฎเก่าที่จับซ้ำ</small>
-     <button className="btn-glass sm" disabled={!!error} onClick={()=>copy(pack.prompt)}>คัดลอกพรอมต์บทพูด{cast.on?' + NPC':''}</button>
+     <button className="btn-glass sm" disabled={!!error} onClick={()=>copy(pack.prompt)}>คัดลอกพรอมต์บทพูด{filtered.cast.on?' + NPC':''}</button>
      <textarea aria-label="พรอมต์บทพูด" className="field" readOnly rows={6} value={pack.prompt}/>
      {!error&&<details><summary>ติดตั้งเอง · คัดลอกแยกช่อง</summary>
        {pack.regex_rules.map(r=><div key={r.name}><h3>{r.name} · Display</h3>

@@ -64,7 +64,7 @@ export function dialogConflict(items:Piece[]){
    const npc=(n:string)=>/^jud\d*-npc/.test(n);
    const other=npc(x.name)?y:x;
    const both=npc(x.name)&&npc(y.name);
-   const mixed=(npc(x.name)||npc(y.name))&&overlappingQuotes(other.expression,'(“(?!');
+   const mixed=((npc(x.name)&&!x.expression.includes('<npc_dialog>'))||(npc(y.name)&&!y.expression.includes('<npc_dialog>')))&&overlappingQuotes(other.expression,'(“(?!');
    if(overlappingQuotes(x.expression,y.expression)||both||mixed)
     return 'เครื่องหมายบทพูดหรือ Regex ซ้ำ · '+a.name+' ('+x.name+') กับ '+b.name+' ('+y.name+') เลือกชุดเดียวหรือรวมในตู้บทพูด';
   }
