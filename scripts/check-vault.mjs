@@ -1,7 +1,7 @@
 // Run from project root with node scripts/check-vault.mjs
 import assert from 'node:assert/strict';
 import { build } from 'vite';
-const files = ['utils/vaultPost','utils/vaultPack','utils/rubiiStylePack','utils/stickerShellGenerator','utils/fontPairings','data/stickerBoxShells','data/stickerPartsCatalog','data/bgPatternThemes','data/fonts','data/stickerLooks'];
+const files = ['utils/community100','utils/vaultPost','utils/vaultPack','utils/rubiiStylePack','utils/stickerShellGenerator','utils/fontPairings','data/stickerBoxShells','data/stickerPartsCatalog','data/bgPatternThemes','data/fonts','data/stickerLooks'];
 const result = await build({configFile:false,logLevel:'silent',build:{write:false,minify:false,lib:{entry:'entry',formats:['es']}},plugins:[{
   name:'sticker-check', resolveId(id){if(id==='entry'||id.endsWith('/entry'))return '\0entry'},
   load(id){if(id==='\0entry')return files.map(f=>'export * from '+JSON.stringify(process.cwd()+'/src/'+f+'.ts')).join(';')}
@@ -73,3 +73,13 @@ assert.equal(again.regex_rules[0].enabled,false);
 assert.equal(again.sample,fixture.sample);
 assert.equal(again.prompt,fixture.prompt);
 console.log('PASS Vault sharing and Rubii round trip');
+const source100='aaaaaaaa-0000-4000-8000-000000000001';
+const remix100={slot:'status',pack:{...fixture,intro:'JUJU100/'+source100+' · v2',by:'A → B'}};
+assert.equal(api.origin100(remix100),source100);
+const bundle100=combine('Pair',[remix100,{slot:'footer',pack:fixture}]).pack;
+assert.equal(api.origin100({slot:'status',pack:bundle100}),source100);
+assert(bundle100.by.includes('A → B'));
+assert.throws(()=>api.vaultPost(remix100,'Copy','Test','creator','vault-1'));
+assert.throws(()=>api.public100({slot:'event',pack:{...fixture,tags:[{...fixture.tags[0],name:'xx_event',html:'<img src="https://example.org/x.jpg">'}]}}));
+assert(!('draft' in api.public100({...remix100,pack:{...remix100.pack,draft:'private'}})));
+console.log('PASS V100 origin, merged credits, personal fields, event privacy, legacy sharing');

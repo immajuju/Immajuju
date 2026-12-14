@@ -34,6 +34,7 @@ export function Conservatory({calm,go}:{calm:boolean;go:(s:string,e:React.MouseE
       <h1>เสกโค้ดบอทในแบบคุณ</h1>
       <p>เลือกโค้ดที่ชอบ ปรับสี แล้วเก็บเป็นชุดประจำบอท</p>
       <a className="jelly sm" href="#/sticker-box" onClick={e=>go('#/sticker-box',e)}>เริ่มแต่งสติ๊กเกอร์</a>
+      <a className="btn-glass sm" href="#/community" onClick={e=>go('#/community',e)}>🌸 สวนผลงาน</a>
     </div>
     <img src="/pearl/wing.webp" alt=""/>
   </section>

@@ -1422,6 +1422,7 @@ const MakeMine=React.lazy(()=>import('./MakeMine').then(m=>({default:m.MakeMine}
 const StickerBoxBuilder=React.lazy(()=>import('./StickerBoxBuilder').then(m=>({default:m.StickerBoxBuilder})));
 const DialogStudio=React.lazy(()=>import('./DialogStudio').then(m=>({default:m.DialogStudio})));
 const StudioMenu=React.lazy(()=>import('./DialogStudio').then(m=>({default:m.StudioMenu})));
+const Community100=React.lazy(()=>import('./Community100').then(m=>({default:m.Community100})));
 const Workspace95=React.lazy(()=>import('./Workspace95').then(m=>({default:m.Workspace95})));
 export default function RubiiHubApp({
   initialUser = null,
@@ -6442,7 +6443,7 @@ export default function RubiiHubApp({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span className="badge">1. หน้าโปรไฟล์ครีเอเตอร์</span>
+            <span className="badge">1. หน้าโปรไฟล์ครีเอเตอร์</span><a className="jelly sm" href={"#/community/creator/"+uid}>สวนผลงาน</a>
             <span className="small muted">
               แก้ไขชื่อเล่น ตกแต่งโปรไฟล์ ลงโพสต์โค้ด และตั้งกติกาการใช้งานของตัวเองได้
             </span>
@@ -8020,6 +8021,7 @@ export default function RubiiHubApp({
     if (p0 === 'code' && p1) return renderCodeDetailView(p1);
     if (p0 === 'submit') return renderSubmitView();
     if (p0 === 'doctor') return renderCodeDoctorView();
+    if(p0==='community')return <Community100 key={hash+(authUserId||'')} uid={authUserId} go={navigateTo} path={routeParts} users={users} vault={vault}/>;
     if (p0==='vault'&&p1==='workspace')return <Workspace95 key={authUserId||'guest'} scope={authUserId||'guest'} vault={vault} go={navigateTo}/>;
     if (p0 === 'vault') return <MyVault react={(text,pose)=>addToast(text,'ok',pose)} share={authUserId?shareVaultPiece:undefined} vault={vault} go={navigateTo}/>;
     if(p0==='sticker-box' && p1==='phone')return <Mind81 scope={authUserId||"guest"} mobile key={'phone-'+(authUserId||'guest')} vault={vault} go={navigateTo}/>;

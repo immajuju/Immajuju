@@ -1,0 +1,27 @@
+.hub100{max-width:980px;margin:16px auto 110px;overflow-wrap:anywhere}
+.hub100 *{box-sizing:border-box;min-width:0}
+.hub100 header,.hub100 article{padding:clamp(14px,3vw,26px);border-radius:26px;margin:12px 0}
+.hub100 header{background:linear-gradient(125deg,#fff6faed,#eee9ffdf);color:#663953}
+.hub100 :is(h1,h2,h3,p){margin:8px 0;white-space:pre-wrap}
+.hub100 h1{font-size:clamp(24px,4vw,36px)}
+.hub100 div:not(.jv-preview){display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.hub100 :is(button,a,summary){cursor:pointer;display:inline-flex;align-items:center;min-height:42px;padding:8px 12px;border-radius:16px;background:#fff8fc;color:#783e65;border:1px solid #bb719c44;font-size:14px;text-decoration:none;max-width:100%}
+.hub100 h3 a{font-size:18px}
+.hub100 button.jelly{background:linear-gradient(120deg,#943d69,#785293);color:white}
+.hub100 button:disabled{opacity:.55}
+.hub100 label,.hub100 small{display:block;margin:9px 0}
+.hub100 input,.hub100 select,.hub100 textarea{border:1px solid #c787ab70;padding:9px;border-radius:14px;max-width:100%;font:inherit;font-size:16px;background:white;color:#5e3957}
+.hub100 input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:#963864}
+.hub100 input[type=color]{height:44px;padding:2px;vertical-align:middle}
+.hub100 :is(label>input:not([type]),textarea,label>select){display:block;width:100%}
+.hub100 :is(pre,fieldset){white-space:pre-wrap;max-height:38dvh;overflow:auto;padding:12px;border:1px solid #b46a9c42;border-radius:18px;font:inherit}
+.hub100 fieldset{white-space:normal;max-height:none;overflow:visible;margin:10px 0}
+.hub100 .jv-preview{max-height:none}
+.hub100 .jv-preview iframe{height:clamp(165px,30dvh,320px)}
+.hub100 .shelf100{display:flex;gap:10px;flex-wrap:wrap}
+.hub100 .shelf100 article{flex:1 1 285px;margin:0}
+.hub100 .filters100{margin-bottom:16px}
+.hub100 .compose100{scroll-margin-top:86px}
+.hub100 .compose100>section{position:sticky;top:76px;z-index:3}
+@media(min-width:820px){.hub100 .compose100{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px}.hub100 .compose100 h2{width:100%}.hub100 .compose100>:is(section,fieldset){flex:1}.hub100 .compose100 iframe{height:60dvh}}
+@media(max-height:560px){.hub100 .compose100>section{position:static}}

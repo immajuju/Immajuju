@@ -1,3 +1,4 @@
+import {origin100} from '../utils/community100';
 import {style95,next95} from '../utils/workspace95';
 import {Scene93} from './Scene93';
 import {MasterPrompt} from './MasterPrompt';
@@ -61,7 +62,7 @@ export function MyVault({vault,go,share,react}:{react:(msg:string,pose:'save'|'d
       <div><small>MY VAULT　✦　IMMAJUJU</small><h1 className="cute"><PearlIcon name="vault"/> ตู้ของฉัน</h1></div>
       <button className="btn-glass sm" onClick={()=>go('#/sticker-box')}>🎀 เลือกตู้</button>
       <button className="jelly sm" onClick={()=>go('#/vault/workspace')}>🎀 โต๊ะประจำบอท</button>
-      <div className="jv-sync"><span>{status}</span>{status.includes('ล็อกอิน')?<button onClick={()=>go('#/login')}>เข้าสู่ระบบ</button>:<button onClick={tick}>ซิงก์อีกครั้ง</button>}</div>
+      <button className="btn-glass sm" onClick={()=>go('#/community')}>🌸 สวนผลงาน</button><div className="jv-sync"><span>{status}</span>{status.includes('ล็อกอิน')?<button onClick={()=>go('#/login')}>เข้าสู่ระบบ</button>:<button onClick={tick}>ซิงก์อีกครั้ง</button>}</div>
     </header>
     <div className="jv-tabs">
       {['ชิ้นงาน · '+list.length,'ชุดประจำบอท · '+Object.keys(outfits).length].map((t,i)=>
@@ -101,7 +102,9 @@ export function MyVault({vault,go,share,react}:{react:(msg:string,pose:'save'|'d
                 if(confirm('ลบ '+p.pack.name+' จากตู้ของฉัน?')){save(null,key);if(draft.items.includes(key))toggle(key);react('ลบชิ้นงานแล้ว','delete')}
               })}>ลบ</button>
             </div>
-            <VaultShare piece={p} share={share} login={()=>go('#/login')}/>
+            {origin100(p)?<button className="btn-glass sm" onClick={()=>go('#/community/post/'+origin100(p)+'/'+key)}>ดูเครดิตและสิทธิ์ต้นทาง</button>:<>
+            <button className="jelly sm" onClick={()=>go('#/community/publish/'+key)}>เผยแพร่ใน Creator Hub</button>
+            <details><summary>แชร์ในคลังเดิม</summary><VaultShare piece={p} share={share} login={()=>go('#/login')}/></details></>}
           </article>)}
         {list.length>0&&<button className="jelly" onClick={openPicker}>เลือกชิ้นให้บอท →</button>}
       </div>

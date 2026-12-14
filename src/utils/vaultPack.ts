@@ -185,7 +185,7 @@ export function combine(name:string,pieces:Piece[],rounds=4,options?:Settings){
     }
     samples.unshift('['+prefix+'_pic:'+images[0].code+']');
   }
-  const pack:Pack={format:'rubii-style-pack',version:1,name:name.trim(),intro:pieces.map(x=>x.pack.name).join(' · '),
+  const pack:Pack={format:'rubii-style-pack',version:1,name:name.trim(),intro:pieces.map(x=>[x.pack.name,...(x.pack.intro.match(/JUJU100\/[a-f0-9-]{36}/gi)||[])].join(' ')).join(' · '),
     by:[...new Set(pieces.map(x=>x.pack.by))].join(' · '),css:[...imports,...faces,...headers,...bodies].join('\n'),
     tags,regex_rules:rules.sort((a,b)=>Number(/-cleanup$/.test(a.name))-Number(/-cleanup$/.test(b.name))),
     sample:samples.join('\n'),prompt:prompts.join('\n\n')};
