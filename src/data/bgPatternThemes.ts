@@ -426,3 +426,26 @@ export function getBgPatternById(id?: string): BgPatternTheme | undefined {
   if (!id) return undefined;
   return BG_PATTERN_THEMES.find((p) => p.id === id);
 }
+
+const palettes101=[
+ ['กุหลาบ','#ffeff5','#c05281'],['บลูเบอร์รี','#edf3ff','#507aba'],['ชาเขียว','#effaf3','#3e9479'],['ชานม','#fff2df','#b17c4a'],['ไลแลค','#f4ecff','#8860bc'],['เที่ยงคืน','#181933','#9dbaf9'],['ไวน์','#34172b','#f595bb'],['ทะเลลึก','#0d303c','#85dfdf'],['โกโก้','#2e201e','#f1c6a0'],['ม่วงหมอก','#291b40','#d1a6ff']
+]
+palettes101.forEach(([tone,bg,ink],i)=>{
+ const a=ink+'38',b=ink+'22'
+ const line=(deg:number,w=1)=>`linear-gradient(${deg}deg,${a} ${w}px,transparent ${w}px)`
+ const dot=(x:number,y:number,r:number)=>`radial-gradient(circle at ${x}px ${y}px,${a} ${r}px,transparent ${r+.6}px)`
+ const motifs:[string,BgPatternCategory,number,string][]=[
+ ['สร้อยมุก','coquette',20,dot(4,5,2)+','+dot(14,15,1)],
+ ['ริบบิ้นไขว้','coquette',32,line(45,3)+','+line(135,3)],
+ ['กระดาษโน้ต','paper',22,line(0)+','+dot(3,11,1)],
+ ['ตารางสมุด','paper',16,line(0)+','+line(90)],
+ ['หน้าต่างโบสถ์','gothic',36,`repeating-linear-gradient(60deg,${a} 0px 1px,transparent 1px 16px),repeating-linear-gradient(120deg,${a} 0px 1px,transparent 1px 16px)`],
+ ['วงแหวน','gothic',26,`radial-gradient(circle,transparent 7px,${a} 7px 8px,transparent 9px)`],
+ ['คลื่นสัญญาณ','cyber',12,line(0,2)+','+dot(6,7,1)],
+ ['แผงไฟ','cyber',24,line(90)+','+dot(1,1,3)+','+dot(12,12,2)],
+ ['หมอกฝัน','aurora',110,`radial-gradient(ellipse,${a},transparent 54px)`],
+ ['ลำแสง','aurora',84,`linear-gradient(135deg,transparent,${b},transparent,${a},transparent)`],
+ ['ข้าวหลามตัด','geometric',24,`linear-gradient(45deg,${b} 6px,transparent 6px),linear-gradient(225deg,${a} 6px,transparent 6px)`],
+ ['แถบทะแยง','geometric',28,`repeating-linear-gradient(45deg,${a} 0px 2px,transparent 2px 5px,${b} 5px 7px,transparent 7px 20px)`]]
+ motifs.forEach(([name,category,size,paint],j)=>BG_PATTERN_THEMES.push({id:'pearl-'+i+'-'+j,name:name+' · '+tone,category,tone:i<5?'light':'dark',background:paint+','+bg,backgroundSize:size+'px '+size+'px'}))
+})

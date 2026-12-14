@@ -1,4 +1,5 @@
 export type StickerPartCategory =
+  | 'clear' | 'jiggle' | 'scene' | 'heart' | 'game'
   | 'basic'
   | 'lifestyle'
   | 'romance'
@@ -6,6 +7,7 @@ export type StickerPartCategory =
   | 'roleplay';
 
 export type StickerPartId =
+  | `pearl${number}`
   // Basic (8 — v48)
   | 'date'
   | 'time'
@@ -48,11 +50,12 @@ export type StickerPartId =
   | 'promise';
 
 export interface StickerPartConfig {
+  place?: number; gapY?:number; inset?:number; clear?:boolean; still?:boolean; dance?:number;
   origin?:StickerPartId; hidden?:boolean; ink?:string; face?:string; section?:string;
   id: StickerPartId;
   shortKey: string;
   category: StickerPartCategory;
-  verifiedBatch: 'v48' | 'SP1' | 'SP2' | 'SP3' | 'SP4' | 'SP5';
+  verifiedBatch: 'V101' | 'v48' | 'SP1' | 'SP2' | 'SP3' | 'SP4' | 'SP5';
   defaultLabel: string;
   defaultEmoji: string;
   sampleValue: string;
@@ -76,6 +79,7 @@ export const STICKER_CATEGORIES: Array<{
   label: string;
 }> = [
   { id: 'all', icon: '✨', label: 'ทั้งหมด' },
+  {id:'clear',icon:'🫧',label:'ใส'}, {id:'jiggle',icon:'🍮',label:'ดุ๊กดิ๊ก'}, {id:'scene',icon:'🌙',label:'บรรยากาศ'}, {id:'heart',icon:'💌',label:'อ่านใจ'}, {id:'game',icon:'🎮',label:'ผจญภัย'},
   { id: 'basic', icon: '📅', label: 'พื้นฐาน' },
   { id: 'lifestyle', icon: '🎀', label: 'น่ารัก & ไลฟ์สไตล์' },
   { id: 'romance', icon: '💗', label: 'ความสัมพันธ์ & เกจ' },
@@ -561,3 +565,89 @@ export const INITIAL_VERIFIED_STICKERS: StickerPartConfig[] = [
     kind: 'special_tag', enabled: false,
   },
 ];
+
+const collections101 = {
+ scene:`🌅 แสงในฉาก|แดดอ่อนลอดม่าน
+🍃 กลิ่นรอบตัว|กลิ่นหญ้าหลังฝน
+🎧 เสียงพื้นหลัง|รถไฟผ่านสะพาน
+🌡 อุณหภูมิ|เย็นลงเล็กน้อย
+🌬 ทิศทางลม|จากหน้าต่างฝั่งซ้าย
+🪞 เงาสะท้อน|ไฟท้ายรถในแอ่งน้ำ
+🌒 ท้องฟ้า|เมฆบางบังจันทร์
+👥 ผู้คนรอบข้าง|ผู้โดยสารสองคน
+🪑 ที่นั่ง|ริมหน้าต่างแถวสาม
+🚪 ทางออก|บันไดด้านทิศเหนือ
+🕯 แหล่งกำเนิดแสง|เทียนบนโต๊ะ
+☕ เครื่องดื่ม|ลาเต้เย็นละลายไปครึ่งแก้ว
+🗺 จุดนัดพบ|ใต้หอนาฬิกา
+🚆 ปลายทาง|สถานีริมทะเล
+⏳ เวลาที่ผ่านไป|สิบห้านาที`,
+ heart:`💌 สิ่งที่อยากถาม|ยังเก็บรูปนั้นไว้ไหม
+💭 เรื่องที่คิดวน|ประโยคก่อนจากกัน
+💓 อาการประหม่า|จับสายกระเป๋าซ้ำ
+🫶 วิธีแสดงความห่วง|เลื่อนร่มไปอีกฝั่ง
+🧊 ข้ออ้าง|แค่ผ่านมาพอดี
+🥀 ความกลัว|กลัวพรุ่งนี้จะไม่ได้เจอ
+🌷 ความหวัง|อยากให้ฝนหยุดช้าลง
+🫣 สิ่งที่หลบสายตา|ซองจดหมายบนโต๊ะ
+🧷 เรื่องค้างใจ|คำขอโทษเมื่อวาน
+🎁 สิ่งที่อยากมอบให้|ตั๋วใบที่สอง
+💫 ความประทับใจ|จำเพลงโปรดได้
+🤍 ระยะความไว้ใจ|เริ่มเล่าเรื่องเก่า
+💢 จุดที่สะกิดใจ|ถูกเรียกว่าเพื่อน
+💬 คำติดปาก|ตามใจแล้วกัน
+🌙 ความทรงจำที่นึกถึง|วันแรกที่เจอกัน`,
+ game:`🏰 เขตแดน|ประตูเมืองเหนือ
+🧭 ทิศที่มุ่งหน้า|ตะวันตก
+🛡 สถานะป้องกัน|เกราะแสงยังทำงาน
+🔮 พลังที่เหลือ|ฟื้นฟูช้า
+💎 เงินในกระเป๋า|สิบเหรียญ
+🗝 กุญแจที่พบ|กุญแจทองแดง
+📜 เป้าหมายรอง|ตามหาแผนที่
+🐾 รอยเท้า|มุ่งไปทางป่า
+🕸 อุปสรรค|สะพานขาด
+🪽 ผู้ร่วมทาง|นกฮูกสีเงิน
+🪄 พรติดตัว|เข้าใจภาษาสัตว์
+⏱ เวลารอใช้พลัง|อีกสองรอบ
+🪙 รางวัลล่าสุด|ตรากิลด์
+⛺ จุดพัก|ลานริมห้วย
+📖 เบาะแสถัดไป|อักษรบนกำแพง`,
+ clear:`🕰 เวลานัด|ห้าโมงเย็น
+📍 ตำแหน่งย่อย|หน้าต่างฝั่งขวา
+🌤 ฤดูกาล|ต้นฤดูฝน
+🧥 เสื้อคลุม|เสื้อไหมพรม
+💍 เครื่องประดับ|แหวนเงิน
+👟 รองเท้า|ผ้าใบสีขาว
+👜 ของในมือ|ร่มคันเดียว
+📷 มุมมอง|ผ่านกระจกรถ
+🎼 ท่อนเพลง|ทำนองฮัมเบา ๆ
+📚 หนังสือที่อ่าน|นิทานก่อนนอน
+🛎 สถานะบริการ|ใกล้ปิด
+📅 นัดครั้งถัดไป|พรุ่งนี้เช้า
+🌸 ดอกไม้|เดซี่ขาว
+🎨 สีประจำฉาก|ฟ้าหม่น
+🍪 ของว่าง|คุกกี้ชิ้นสุดท้าย`,
+ jiggle:`💗 จังหวะหัวใจ|เต้นถี่ขึ้น
+🔔 เสียงเตือน|รถเที่ยวสุดท้าย
+🫧 ลมหายใจ|ผ่อนยาว
+🎀 ริบบิ้น|แกว่งตามลม
+🐈 สัตว์เลี้ยง|แมวส้มขยับหู
+🌧 หยาดฝน|เริ่มตกหนัก
+🦋 ผีเสื้อ|เกาะปลายแขน
+💡 ความคิดใหม่|ชวนเดินกลับด้วยกัน
+✨ จุดสนใจ|แสงไฟไกลลิบ
+💤 ความง่วง|เริ่มหาว
+🍂 สิ่งที่ปลิวผ่าน|ใบไม้แห้ง
+📩 ข้อความเข้า|ถึงบ้านหรือยัง
+🎵 เสียงเพลง|ทำนองเปียโน
+🥁 จังหวะก้าว|รีบเดิน
+🫨 ท่าทีตกใจ|เผลอถอยหลัง`
+}
+for(const category of Object.keys(collections101) as Array<keyof typeof collections101>){
+ collections101[category].split('\n').forEach((line,i)=>{
+  const [left,sampleValue]=line.split('|'),[emoji,label]=left.split(' ')
+  const id=`pearl${INITIAL_VERIFIED_STICKERS.length+1}` as const
+  const base=INITIAL_VERIFIED_STICKERS.find(s=>s.kind==='block')!
+  INITIAL_VERIFIED_STICKERS.push({...base,id,shortKey:id,category,label,emoji,defaultEmoji:emoji,defaultLabel:label,sampleValue,enabled:false,verifiedBatch:'V101',clear:category==='clear',dance:category==='jiggle'?i:undefined,promptRule:'ระบุ'+label+'ตามเหตุการณ์ปัจจุบันแบบสั้น ถ้าไม่มีให้ตอบว่าไม่มี'})
+ })
+}

@@ -1,3 +1,4 @@
+import {forms,borders101,moves101,positions} from '../data/status101';
 import { INITIAL_VERIFIED_STICKERS as catalog, type StickerPartConfig } from '../data/stickerPartsCatalog';
 import { VERIFIED_BOX_SHELLS } from '../data/stickerBoxShells';
 import { getFontById } from '../data/fonts';
@@ -9,10 +10,10 @@ const choices: Record<string, readonly string[]> = {
   surfaceId: ['pastel-cream','dark-glass','cyber-neon','vintage-paper'],
   fontPairId: FONT_PAIR_PRESETS.map(f => f.id),
   room: ['dark','light','wallpaper'], density: ['compact','normal','airy'],
-  motionKind: ['none','float','jelly','flicker','pulse'],
-  borderKind: ['solid','double','glow','dotted'],
+  motionKind: ['none','float','jelly','flicker','pulse',...moves101.map(m=>m.id)],
+  borderKind: ['solid','double','glow','dotted',...borders101.map(b=>b.id)],
 };
-const limits: Record<string,number> = {borderWidth:4, glowSize:36, motionSpeed:4, borderRadius:32, bgOverlayOpacity:85};
+const limits: Record<string,number> = {form101:forms.length,borderWidth:4, glowSize:36, motionSpeed:4, borderRadius:32, bgOverlayOpacity:85};
 type Config = { stickers:StickerPartConfig[] };
 function check(ok: unknown): asserts ok {
   if (!ok) throw Error('Invalid recipe');
@@ -22,7 +23,8 @@ function check(ok: unknown): asserts ok {
 export function encodeRecipe<T extends Config>(state:T) {
   const stickers = state.stickers.map(s => {
     const base = catalog.find(x=>x.id===(s.origin||s.id))!;
-    return [s.id, s.enabled?1:0, ...(['emoji','label','sampleValue'] as const).map(k=>s[k]===base[k]?null:s[k]),...(s.origin||s.hidden||s.ink||s.face||s.section?[s.hidden||false,s.ink||"",s.face||"",s.section||""]:[])];
+    const custom=s.clear!==base.clear||s.still||s.place||s.gapY||s.inset;
+    return [s.id, s.enabled?1:0, ...(['emoji','label','sampleValue'] as const).map(k=>s[k]===base[k]?null:s[k]),...(custom||s.origin||s.hidden||s.ink||s.face||s.section?[s.hidden||false,s.ink||"",s.face||"",s.section||""]:[]),...(custom?[s.place||0,s.gapY||0,s.inset||0,!!s.clear,!!s.still]:[])];
   });
   const bytes = new TextEncoder().encode(JSON.stringify({...state,stickers}));
   check(bytes.length <= 60000);
@@ -36,7 +38,8 @@ export function decodeRecipe<T extends Config>(code:string, template:T):T {
   const result:Record<string,unknown> = {};
   for (const [key,example] of Object.entries(template)) {
     if (key==='stickers') {result.stickers=null;continue}
-    const v=raw[key];
+    const v=raw[key]===undefined?({form101:0,showTitle:true,showCorner:true} as Record<string,unknown>)[key]:raw[key];
+    if(key==='form101')check(Number.isInteger(v)&&(!v||raw.shellId==='card'));
     check(typeof v===typeof example);
     if (choices[key]) check(choices[key].includes(v));
     if (typeof v==='number') check(v >= (key==='motionSpeed'?0.8:0) && v<=limits[key]);
@@ -46,22 +49,25 @@ export function decodeRecipe<T extends Config>(code:string, template:T):T {
     if (key==='bgImageUrl' && v.trim()) check(/^https?:\/\/[^\s"'()<>\\{}]+$/i.test(v.trim()));
     result[key]=v;
   }
-  check(Array.isArray(raw.stickers) && raw.stickers.length>=catalog.length);
+  check(Array.isArray(raw.stickers) && raw.stickers.length>=35);
   const seen=new Set<string>();
   const stickers:StickerPartConfig[]=raw.stickers.map((row:unknown[])=>{
-    check(Array.isArray(row) && [5,9].includes(row.length));
+    check(Array.isArray(row) && [5,9,14].includes(row.length));
     const [id,enabled,emoji,label,sampleValue]=row;
     check(typeof id==='string');
     const [source,no,...rest]=id.split('_copy');
     check(!rest.length&&(no===undefined||/^[1-9][0-9]{0,5}$/.test(no)));
     const base=catalog.find(s=>s.id===source);
     const [hidden,ink,face,section]=row.slice(5);
-    if(row.length===9)check(typeof hidden==='boolean'&&typeof ink==='string'&&(!ink||/^#[a-f0-9]{6}$/i.test(ink))&&typeof face==='string'&&(!face||getFontById(face))&&typeof section==='string'&&section.length<=40);
+    if(row.length>=9)check(typeof hidden==='boolean'&&typeof ink==='string'&&(!ink||/^#[a-f0-9]{6}$/i.test(ink))&&typeof face==='string'&&(!face||getFontById(face))&&typeof section==='string'&&section.length<=40);
     check(typeof id==="string" && base && !seen.has(id) && (enabled===0 || enabled===1));
+    const [place,gapY,inset,clear,still]=row.slice(9);
+    if(row.length===14)check(typeof place==='number'&&typeof gapY==='number'&&typeof inset==='number'&&[place,gapY,inset].every(n=>Number.isInteger(n))&&place>=0&&place<positions.length&&gapY>=0&&gapY<=48&&inset>=0&&inset<=64&&typeof clear==='boolean'&&typeof still==='boolean');
     seen.add(id);
     check([emoji,label,sampleValue].every(v=>v===null || typeof v==='string'));
-    return {...base,...(no?{origin:base.id,id:id as StickerPartConfig['id'],shortKey:base.shortKey+'c'+no}:{}),...(row.length===9?{hidden,ink,face,section}:{}),enabled:!!enabled,emoji:emoji??base.emoji,label:label??base.label,sampleValue:sampleValue??base.sampleValue};
+    return {...base,...(row.length===14?{place,gapY,inset,clear,still}:{}),...(no?{origin:base.id,id:id as StickerPartConfig['id'],shortKey:base.shortKey+'c'+no}:{}),...(row.length>=9?{hidden,ink,face,section}:{}),enabled:!!enabled,emoji:emoji??base.emoji,label:label??base.label,sampleValue:sampleValue??base.sampleValue};
   });
+  for(const s of catalog.slice(35))if(!seen.has(s.id)){stickers.push({...s});seen.add(s.id)}
   check(catalog.every(x=>seen.has(x.id))&&stickers.some(s=>s.enabled&&!s.hidden));
   return {...result,stickers} as T;
 }

@@ -1,3 +1,4 @@
+import {borders101,stroke101,moves101,frames101,layout101} from '../data/status101';
 import type { FontPairPreset } from './fontPairings';
 import { generateFontCss } from '../data/fonts';
 import { getBgPatternById } from '../data/bgPatternThemes';
@@ -17,12 +18,13 @@ export interface SurfaceThemeConfig {
   muted: string;
 }
 
-export type BorderKind = 'solid' | 'dotted' | 'double' | 'glow';
-export type MotionKind = 'none' | 'float' | 'jelly' | 'pulse' | 'flicker';
+export type BorderKind = `edge${number}` | 'solid' | 'dotted' | 'double' | 'glow';
+export type MotionKind = `move${number}` | 'none' | 'float' | 'jelly' | 'pulse' | 'flicker';
 
 export interface ShellGenInput {
   shell: VerifiedBoxShellMeta;
   prefix: string;
+  form101?:number; showTitle?:boolean; showCorner?:boolean;
   boxTitle: string;
   cornerEmoji: string;
   activeStickers: StickerPartConfig[];
@@ -116,8 +118,9 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   } = input;
 
   const fold = input.collapsible ?? shell.hasCollapsible;
-  const boxTitle = safeText(title);
-  const cornerEmoji = safeText(corner);
+  const boxTitle = input.showTitle===false?'':safeText(title).trim();
+  const cornerEmoji = input.showCorner===false?'':safeText(corner).trim();
+  const form=input.form101||0, free=form===1;
   const activeStickers = selected.filter(s=>!s.hidden).map(s => ({...s, label:safeText(s.label), emoji:safeText(s.emoji), sampleValue:safeText(s.sampleValue)}));
   const boxTagName = `${p}_box`;
   const tagNameOf = (s: StickerPartConfig) => `${p}_${s.shortKey}`;
@@ -162,12 +165,14 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   const effGlowColor = glowColor || accentColor;
 
   // Layer four edge strokes over the original background, including photo and glass.
-  const stitched = borderKind === 'dotted' && effBorderWidth > 0;
-  const stroke = (angle:number) => `repeating-linear-gradient(${angle}deg,${effBorderColor} 0px 6px,transparent 6px 10px)`;
+  const edge=borders101.findIndex(b=>b.id===borderKind);
+  const stitched = (edge>=0||borderKind === 'dotted') && effBorderWidth > 0;
+  const stroke = (angle:number) => edge>=0?stroke101(edge,effBorderColor,secondaryColor,angle): `repeating-linear-gradient(${angle}deg,${effBorderColor} 0px 6px,transparent 6px 10px)`;
   const edges = stitched ? ['top','bottom','left','right'].map((edge,i) =>
     `${stroke(i<2?90:180)} ${edge}/${i<2?'100% '+effBorderWidth+'px':effBorderWidth+'px 100%'} no-repeat,`
   ).join('') : '';
   const resolveBoxBg = (defaultBg: string): string => {
+    if(free)return 'background:transparent !important;';
     if (cleanBgUrl) {
       const scrim =
         isLightBox && !transparentBox
@@ -191,7 +196,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   const resolveBoxBorder = (defaultBorder: string): string => {
     if (effBorderWidth <= 0) return 'border:none !important;';
     if (borderKind === 'double') return `border:${Math.max(3, effBorderWidth)}px double ${effBorderColor} !important;`;
-    if (borderKind === 'dotted') return 'border:none !important;';
+    if (stitched) return 'border:none !important;';
     if (borderColor || borderWidth !== undefined || borderKind === 'glow') {
       return `border:${effBorderWidth}px solid ${effBorderColor} !important;`;
     }
@@ -199,6 +204,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   };
 
   const resolveBoxShadow = (defaultShadow: string): string => {
+    if(free)return 'box-shadow:none'+shadowImp+';';
     if (effGlowSize > 0) {
       const innerBlur = Math.max(4, Math.round(effGlowSize * 0.45));
       return `box-shadow:0 0 ${effGlowSize}px ${effGlowColor}99,0 6px 20px ${effGlowColor}44,inset 0 0 ${innerBlur}px ${effGlowColor}38${shadowImp};`;
@@ -206,7 +212,8 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     return `box-shadow:${defaultShadow}${shadowImp};`;
   };
 
-  const motionKeyframes =
+  const move=moves101.findIndex(m=>m.id===motionKind);
+  const motionKeyframes = move>=0?frames101(p+'-sway',move):
     motionKind === 'float'
       ? `@keyframes ${p}-float{from{transform:translateY(0px)}to{transform:translateY(-5px)}}\n`
       : motionKind === 'jelly'
@@ -217,7 +224,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
       ? `@keyframes ${p}-flicker{from{opacity:1}to{opacity:0.56}}\n`
       : '';
 
-  const cardAnimRule =
+  const cardAnimRule = move>=0?`animation:${p}-sway ${motionSpeed}s ease-in-out infinite alternate !important;`:
     motionKind === 'float'
       ? `animation:${p}-float ${motionSpeed}s ease-in-out infinite alternate !important;`
       : motionKind === 'jelly'
@@ -352,7 +359,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
         id: 'box',
         tagName: boxTagName,
         title: 'กล่อง iOS Glass หลัก (IG2)',
-        replacement: `<div class="${p}-box"><div class="${p}-bar"><div class="${p}-dots"><span class="${p}-d1">·</span><span class="${p}-d2">·</span><span class="${p}-d3">·</span></div><span class="${p}-brand">${escapeHtml(boxTitle)}</span></div><details class="${p}-det">$1</details></div>`,
+        replacement: `<div class="${p}-box"><div class="${p}-bar">${cornerEmoji?`<span class="${p}-dots">${escapeHtml(cornerEmoji)}</span>`:""}<span class="${p}-brand">${escapeHtml(boxTitle)}</span></div><details class="${p}-det">$1</details></div>`,
       },
       {
         id: 'sum',
@@ -448,7 +455,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
         id: 'box',
         tagName: boxTagName,
         title: 'กล่องตั๋วหลัก (TK3)',
-        replacement: `<div class="${p}-box"><div class="${p}-hdr"><span class="${p}-hdr-l">${escapeHtml(boxTitle)}</span><span class="${p}-hdr-r">${escapeHtml(cornerEmoji || 'NO. 0214')}</span></div>$1</div>`,
+        replacement: `<div class="${p}-box"><div class="${p}-hdr"><span class="${p}-hdr-l">${escapeHtml(boxTitle)}</span><span class="${p}-hdr-r">${escapeHtml(cornerEmoji)}</span></div>$1</div>`,
       },
       {
         id: 'top',
@@ -727,6 +734,11 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
 
   // Only phrasing content goes in summary. Keep nested drawers in the panel.
   const box = tagDecorators[0];
+  if(!boxTitle&&!cornerEmoji){
+    const header={card:'head',diary:'tape','ios-glass':'bar',ticket:'hdr',matrix:'mhdr'}[shell.id];
+    const start=box.replacement.indexOf('<div class="'+p+'-'+header+'">');
+    if(start>=0)box.replacement=box.replacement.slice(0,start)+box.replacement.slice(box.replacement.indexOf('</div>',start)+6);
+  }else box.replacement=box.replacement.replace(/<span class="[^"]+"><\/span>/g,'');
   const hint = '<span class="'+p+'-hint">แตะเปิด/พับ ▾</span>';
   if (shell.id === 'ios-glass') {
     if (!fold) {
@@ -765,7 +777,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
       const d={id:key,tagName:p+'_'+key,title:section,replacement:'<details class="'+p+'-group"><summary>'+escapeHtml(safeText(section))+'</summary><div class="'+p+'-fields">$1</div></details>'};
       sectionTags.set(section,d);tagDecorators.push(d);
     }
-    if(!s.face&&!s.ink)continue;
+    if(!s.face&&!s.ink&&!s.clear&&!s.place&&!s.gapY&&!s.inset&&s.dance===undefined&&!free)continue;
     const cls=p+'-part'+i;
     const attach=(html:string)=>html.replace('class="','class="'+cls+' ');
     const dec=tagDecorators.find(d=>d.id===s.id);
@@ -777,7 +789,21 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     const color=s.ink?'color:'+s.ink+' !important;-webkit-text-fill-color:'+s.ink+' !important;':'';
     const font=s.face?'font-family:'+generateFontCss(s.face).headingFontFamily+';':'';
     const sel='.'+cls+'.'+cls+'.'+cls;
-    specialCssLines.push(sel+','+sel+' *{'+color+font+'}');
+    if(color||font)specialCssLines.push(sel+','+sel+' *{'+color+font+'}');
+    const place=s.place||0;
+    const width=place===1?'100%':place===2?'46%':place?'fit-content':'';
+    const margin=['','','','margin-right:auto !important;','margin-left:auto !important;margin-right:auto !important;','margin-left:auto !important;',''][place];
+    const reset=s.clear||free?'background:transparent !important;box-shadow:none !important;border:none !important;backdrop-filter:none !important;':'';
+    const size=width?'width:'+width+' !important;flex:0 1 '+(place===2?'46%':'auto')+' !important;':'';
+    const offset=(s.gapY?'margin-top:'+s.gapY+'px !important;':'')+(s.inset?'padding-left:'+s.inset+'px !important;':'');
+    let anim='';
+    if(s.category==='jiggle'&&s.dance!==undefined&&!s.still){
+      const name=p+'-dance'+i;
+      specialCssLines.push(frames101(name,s.dance));
+      anim='animation:'+name+' '+(s.dance===10?0.32:1.4)+'s ease-in-out infinite alternate !important;';
+    }
+    specialCssLines.push(sel+'{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere;'+reset+size+margin+offset+anim+'}');
+
   }
   if(sectionTags.size)specialCssLines.push('.'+p+'-group{flex:1 0 100%;width:100%;margin:4px 0;padding:6px;box-sizing:border-box;border:1px solid '+accentColor+'77;border-radius:12px}.'+p+'-group summary{cursor:pointer;font-weight:700}.'+p+'-fields{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0}');
   function grouped(items:StickerPartConfig[],render:(s:StickerPartConfig)=>string,html=false){
@@ -791,6 +817,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     }
     return out;
   }
+  if(form)specialCssLines.push(layout101(p,form,accentColor,borderRadius));
   const globalCss = [resize(baseCss), ...new Set(specialCssLines.map(resize)), motionKeyframes.trim()]
     .filter(Boolean)
     .join('\n')

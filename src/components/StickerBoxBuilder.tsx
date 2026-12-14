@@ -1,3 +1,5 @@
+import {radius101,forms,layouts,borders101,moves101,positions} from '../data/status101'
+import {Grip,ImageNotice} from './StatusTools101'
 import {BoxDesk} from './BoxDesk';
 import {generateFontCss} from '../data/fonts';
 import {HslControls} from './HslControls';
@@ -97,15 +99,15 @@ const BORDER_OPTIONS: Array<{ id: BorderKind; code: string; label: string }> = [
   { id: 'solid', code: 's', label: 'เส้นทึบเรียบ' },
   { id: 'dotted', code: 't', label: 'เส้นประ' },
   { id: 'double', code: 'b', label: 'กรอบคู่หรู' },
-  { id: 'glow', code: 'g', label: 'เรืองแสงนีออน' },
+  { id: 'glow', code: 'g', label: 'เรืองแสงนีออน' },...borders101,
 ];
 
 const MOTION_OPTIONS: Array<{ id: MotionKind; label: string }> = [
-  { id: 'none', label: '🚫 ปิด (นิ่งสนิท)' },
+  { id: 'none', label: '🚫 ปิดการขยับกล่อง' },
   { id: 'float', label: '🫧 ลอยเบาๆ' },
   { id: 'jelly', label: '🍡 เด้งดึ๋ง' },
   { id: 'pulse', label: '💓 ชีพจร' },
-  { id: 'flicker', label: '⚡ กระพริบเบาๆ' },
+  { id: 'flicker', label: '⚡ กระพริบเบาๆ' },...moves101,
 ];
 
 export interface StickerBoxBuilderProps {
@@ -152,6 +154,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   const [transparentBox, setTransparentBox] = useState<boolean>(false);
   const [bgPatternId, setBgPatternId] = useState<string>('');
   const [patternPickerOpen, setPatternPickerOpen] = useState<boolean>(false);
+  const [patternQuery,findPattern]=useState("")
   const [patternCat, setPatternCat] = useState<'all' | BgPatternCategory>('all');
   const [patternLimit, setPatternLimit] = useState<number>(18);
   const [bgImageUrl, setBgImageUrl] = useState<string>('');
@@ -187,15 +190,17 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       if(Array.isArray(rows)) setSaved(rows.filter(x=>typeof x?.code==='string' && typeof x.name==='string'));
     } catch { onNotify('อ่านสูตรในเครื่องไม่ได้ ลองใช้รหัสสูตรแทนนะ','err'); }
   },[]);
-  const recipe = {shellId, boxTitle, cornerEmoji, stickers, surfaceId, accentColor, secondaryColor, borderKind, borderWidth, borderColor, glowSize, glowColor, transparentBox, bgPatternId, bgImageUrl, bgOverlayOpacity, borderRadius, motionKind, motionSpeed, fontPairId, headingFontId, bodyFontId, splitFontMode, enableFooterGuardRegex, packNameCustom, packIntroCustom, packAuthor, density, collapsible, room};
-  const dragTarget=React.useRef<string|null>(null);
+  const [form101,setForm]=useState(0), [showTitle,titleOn]=useState(true), [showCorner,cornerOn]=useState(true)
+  const [family,showFamily]=useState(-1)
+  const recipe = {form101,showTitle,showCorner,shellId, boxTitle, cornerEmoji, stickers, surfaceId, accentColor, secondaryColor, borderKind, borderWidth, borderColor, glowSize, glowColor, transparentBox, bgPatternId, bgImageUrl, bgOverlayOpacity, borderRadius, motionKind, motionSpeed, fontPairId, headingFontId, bodyFontId, splitFontMode, enableFooterGuardRegex, packNameCustom, packIntroCustom, packAuthor, density, collapsible, room};
+
   const [before,pin]=useState(''),[compare,toggle]=useState(false);
   let snapshot='';
   try{const code=encodeRecipe(recipe);decodeRecipe(code,recipe);snapshot=code}catch{}
   function restore(code:string) {
     try {
       const r = decodeRecipe(code.trim(),recipe);
-      toggle(false);setShellId(r.shellId);
+      toggle(false);setShellId(r.shellId);setForm(r.form101);titleOn(r.showTitle);cornerOn(r.showCorner);
       setBoxTitle(r.boxTitle);
       setCornerEmoji(r.cornerEmoji);
       setStickers(r.stickers);
@@ -248,7 +253,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     } catch { onNotify('ตรวจลิงก์รูปและความยาวข้อความก่อนบันทึกสูตร','err'); }
   }
   function applyLook([,id,a,b,c,h,font]:typeof STICKER_LOOKS[number]) {
-    setTransparentBox(false); setBgImageUrl(''); setBgPatternId(id);
+    if(form101===1)setForm(0);setTransparentBox(false); setBgImageUrl(''); setBgPatternId(id);
     setAccentColor(a); setSecondaryColor(b); setBorderColor(c); setGlowColor(c);
     setBorderWidth(1.5); setBorderKind('solid'); setGlowSize(0);
     setSurfaceId(getBgPatternById(id)?.tone==='light'?'pastel-cream':'dark-glass');
@@ -259,7 +264,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     const shells=VERIFIED_BOX_SHELLS.filter(x=>x.id!==shellId);
     const looks=STICKER_LOOKS.filter(x=>x[1]!==bgPatternId);
     const next = shells[Math.floor(Math.random()*shells.length)];
-    setShellId(next.id);
+    setShellId(next.id);setForm(0);
     if (boxTitle === shell.defaultTitle) setBoxTitle(next.defaultTitle);
     if (cornerEmoji === shell.defaultCorner) setCornerEmoji(next.defaultCorner);
     applyLook(looks[Math.floor(Math.random()*looks.length)]);
@@ -267,7 +272,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
 
   const sharedKit:DesignKit={
     palette:[accentColor,secondaryColor,borderColor],heading:headingFontId,body:splitFontMode?bodyFontId:headingFontId,
-    artwork:bgImageUrl,seconds:motionSpeed,motion:motionKind,glow:glowSize,radius:borderRadius,opacity:100
+    artwork:bgImageUrl,seconds:motionSpeed,motion:moves101.some(x=>x.id===motionKind)?'original':motionKind as DesignKit["motion"],glow:glowSize,radius:borderRadius,opacity:100
   };
   function useSharedKit(k:Partial<DesignKit>){
     const [a,b,c]=k.palette||[];
@@ -281,7 +286,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     if(k.seconds)setMotionSpeed(k.seconds);
     if(k.radius!=null)setBorderRadius(k.radius);
     if(k.glow!=null)setGlowSize(k.glow);
-    if(k.artwork){setBgImageUrl(k.artwork);setTransparentBox(false);setBgPatternId('')}
+    if(k.artwork){if(form101===1)setForm(0);setBgImageUrl(k.artwork);setTransparentBox(false);setBgPatternId('')}
     onNotify('ใช้ธีมกับตู้สติ๊กเกอร์แล้ว','ok');
   }
 
@@ -299,10 +304,12 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     return counts;
   }, [stickers, activeStickers.length]);
 
+  const [query101,search101]=useState("")
   const catalogStickers = useMemo(() => {
     const ordered = new Map(stickers.map(s=>[s.id,s]));
-    return INITIAL_VERIFIED_STICKERS.flatMap(s=>ordered.get(s.id) ?? []).filter((s) => stickerCategory === 'all' || s.category === stickerCategory);
-  }, [stickers, stickerCategory]);
+    return INITIAL_VERIFIED_STICKERS.flatMap(s=>ordered.get(s.id) ?? []).filter((s) => stickerCategory === 'all' || s.category === stickerCategory).filter(s=>
+      [s.label,s.defaultLabel,s.emoji,s.sampleValue].join(' ').toLowerCase().includes(query101.trim().toLowerCase()));
+  }, [stickers, stickerCategory,query101]);
 
   const filteredSymbols = useMemo(() => {
     const q = symbolSearch.trim().toLowerCase();
@@ -316,10 +323,10 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   const activeBgPattern = useMemo(() => getBgPatternById(bgPatternId), [bgPatternId]);
   const filteredBgPatterns = useMemo(
     () =>
-      patternCat === 'all'
+      (patternCat === 'all'
         ? BG_PATTERN_THEMES
-        : BG_PATTERN_THEMES.filter((pat) => pat.category === patternCat),
-    [patternCat]
+        : BG_PATTERN_THEMES.filter((pat) => pat.category === patternCat)).filter(p=>p.name.toLowerCase().includes(patternQuery.trim().toLowerCase())),
+    [patternCat,patternQuery]
   );
 
   const handleSymbolTap = (text: string) => {
@@ -330,7 +337,10 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     void copyText(`sym-${text}`, text, `"${text}"`);
   };
 
-  const shell = useMemo(() => getVerifiedBoxShell(shellId), [shellId]);
+  const shell = useMemo(() => {
+    const base=getVerifiedBoxShell(shellId),f=forms[form101-1]
+    return f?{...base,icon:f.icon,name:f.name,vibe:form101===1?'เลือกชิ้นแล้วปรับแถว ระยะ และตำแหน่งได้เลย':'ปรับสีและรัศมีมุมได้',verifiedLabel:'ใหม่ · V101'}:base
+  }, [shellId,form101]);
   const surface = useMemo(
     () => SURFACE_THEMES.find((t) => t.id === surfaceId) || SURFACE_THEMES[0],
     [surfaceId]
@@ -426,12 +436,14 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       ? `${surface.code}${borderObj.code}`
       : `${shell.code}${borderObj.code}`;
 
-  const selectBoxShell = (nextId: VerifiedBoxShellId) => {
+  const selectBoxShell = (nextId: VerifiedBoxShellId,form=0) => {
+    setForm(form);titleOn(form!==1);cornerOn(form!==1);
+    if(form){setBorderRadius(16);setBgImageUrl('');setBgPatternId('');setTransparentBox(false);setBorderWidth(1.5);setGlowSize(0)}
     const meta = getVerifiedBoxShell(nextId);
     setShellId(nextId);
     setCollapsible(meta.hasCollapsible);
     setBoxTitle(meta.defaultTitle);
-    setCornerEmoji(meta.defaultCorner);
+    setCornerEmoji(forms[form-1]?.icon||meta.defaultCorner);
     setAccentColor(meta.defaultAccent);
     setSecondaryColor(meta.defaultSecondary);
     setBorderColor(meta.defaultAccent);
@@ -450,7 +462,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       setBodyFontId(df.b);
       setSplitFontMode(df.split);
     }
-    setSurfaceId(meta.defaultSurfaceId);
+    setSurfaceId(form===1&&room==='light'?'pastel-cream':meta.defaultSurfaceId);
     setPackNameCustom('');
     setPackIntroCustom('');
     setShellPickerOpen(false);
@@ -547,7 +559,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   const generated = useMemo(() => {
     const bundle = generateVerifiedShellBundle({
       shell,
-      prefix: stylePrefix,
+      prefix: stylePrefix,form101,showTitle,showCorner,
       density, collapsible, room,
       boxTitle,
       cornerEmoji,
@@ -616,7 +628,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     };
   }, [
     shell,
-    stylePrefix, density, collapsible, room,
+    stylePrefix, form101,showTitle,showCorner,density, collapsible, room,
     boxTitle,
     cornerEmoji,
     activeStickers,
@@ -651,7 +663,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     if (!target) return '';
     return generateVerifiedShellBundle({
       shell,
-      prefix: stylePrefix,
+      prefix: stylePrefix,form101,showTitle,showCorner,
       density, collapsible, room,
       boxTitle,
       cornerEmoji,
@@ -675,7 +687,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     catalogPreviewId,
     stickers,
     shell,
-    stylePrefix, density, collapsible, room,
+    stylePrefix, form101,showTitle,showCorner,density, collapsible, room,
     boxTitle,
     cornerEmoji,
     surface,
@@ -716,7 +728,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
         <div className="ju-sb-hero-copy">
           <h1 className="cute ju-sb-title"><PearlIcon name="stickers"/> กล่องสถานะ</h1>
           <p className="muted ju-sb-subtitle">
-            {VERIFIED_BOX_SHELLS.length} ทรง · {stickers.length} สติ๊กเกอร์
+            {VERIFIED_BOX_SHELLS.length+forms.length} แบบ · {INITIAL_VERIFIED_STICKERS.length} สติ๊กเกอร์
           </p>
         </div>
         <button type="button" className="btn-glass sm" onClick={onBackHome}>
@@ -808,7 +820,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                 <div style={{ minWidth: 0 }}>
                   <div className="ju-sb-shell-title-row">
                     <b>{shell.name}</b>
-                    <span className="ju-sb-batch-pill">✅ {shell.verifiedLabel}</span>
+                    <span className="ju-sb-batch-pill">{!form101&&'✅ '}{shell.verifiedLabel}</span>
                   </div>
                   <small className="muted">{shell.vibe}</small>
                 </div>
@@ -816,7 +828,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
               <button
                 type="button"
                 className={shellPickerOpen ? 'jelly sm' : 'btn-glass sm'}
-                onClick={() => setShellPickerOpen((v) => !v)}
+                onClick={() => {showFamily(forms[form101-1]?.mode??-1);setShellPickerOpen(v=>!v)}}
                 aria-expanded={shellPickerOpen}
               >
                 {shellPickerOpen ? 'ซ่อนทรง ▴' : 'เปลี่ยนทรง ▾'}
@@ -824,9 +836,11 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
             </div>
 
             {shellPickerOpen && (
+              <div>
+              <div className="ju-font-pills">{['เดิม + อิสระ',...layouts].map((n,i)=><button type="button" className={'ju-font-pill '+(family===i-1?'is-active':'')} aria-pressed={family===i-1} key={n} onClick={()=>showFamily(i-1)}>{n} · {i?11:6}</button>)}</div>
               <div className="ju-sb-shell-grid ju-sb-shell-grid-resp">
-                {VERIFIED_BOX_SHELLS.map((sh) => {
-                  const isActive = sh.id === shellId;
+                {family===-1&&VERIFIED_BOX_SHELLS.map((sh) => {
+                  const isActive = !form101&&sh.id === shellId;
                   return (
                     <button
                       key={sh.id}
@@ -843,25 +857,28 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                     </button>
                   );
                 })}
+                {forms.map((x,i)=>x.mode===family&&<button key={x.name} type="button" aria-pressed={form101===i+1} className={'ju-sb-shell-card '+(form101===i+1?'is-active':'')} onClick={()=>selectBoxShell('card',i+1)}>
+                 <span className="form101" aria-hidden="true" style={{borderRadius:i?radius101(x.shape,9):0,flexDirection:(['column','column-reverse','row','column'] as const)[x.mode],background:i?'#fff8fc':'transparent',border:i?'1px solid #c98aa4':'none'}}><i style={{alignSelf:x.mode===3?'flex-end':'center',width:x.mode===2?10:28,height:x.mode===2?30:7}}/><span>{x.icon}</span></span><b className="ju-sb-shell-name">{x.name}</b><small>{i?'การ์ด · '+layouts[x.mode]:'ไม่มีกรอบหรือพื้นหลัง'}</small></button>)}
+              </div>
               </div>
             )}
           </section>
 
           <section className="ju-sb-soft-panel ju-sb-form-grid">
                 <label className="ju-sb-field">
-                  <span>ชื่อหัวกล่องสถานะ</span>
+                  <span><input type="checkbox" checked={showTitle} onChange={e=>titleOn(e.target.checked)}/> แสดงชื่อหัวกล่อง</span></label><label className="ju-sb-field" hidden={!showTitle}>
                   <input
                     className="field sm"
-                    value={boxTitle}
+                    aria-label="ชื่อหัวกล่อง" disabled={!showTitle} value={boxTitle}
                     onChange={(e) => setBoxTitle(e.target.value)}
                   />
                 </label>
 
                 <label className="ju-sb-field">
-                  <span>สติ๊กเกอร์ / รหัสประดับมุมขวา (ใส่อิโมจิ ชื่อ หรือสัญลักษณ์ได้หมด)</span>
+                  <span><input type="checkbox" checked={showCorner} onChange={e=>cornerOn(e.target.checked)}/> แสดงของประดับ</span></label><label className="ju-sb-field" hidden={!showCorner}>
                   <input
                     className="field sm"
-                    value={cornerEmoji}
+                    aria-label="ของประดับ" disabled={!showCorner} value={cornerEmoji}
                     onChange={(e) => setCornerEmoji(e.target.value)}
                     placeholder="เช่น ✿ · NO.0214 · 🎀 · @immajuju (ปล่อยว่างได้)"
                   />
@@ -1010,7 +1027,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                 <h2 className="cute ju-sb-sec-title" style={{ margin: 0 }}>
                   เลือกแล้ว {activeStickers.length} จาก {stickers.length}
                 </h2>
-                <small className="muted">แตะชื่อเพื่อแก้ข้อความ · กด ↑ ↓ เพื่อจัดลำดับ</small>
+                <small className="muted">แตะชื่อเพื่อแก้ · กด ⠿ ค้างแล้วลาก หรือใช้ ↑ ↓</small>
               </div>
               <div className="ju-sb-head-actions">
                 <button
@@ -1035,25 +1052,10 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                     className={`ju-sb-active-row ${isExpanded ? 'is-expanded' : ''}`}
                   >
                     <div className="ju-sort-line">
-                    <button type="button" aria-label={'ลาก '+st.label} className="drag77"
-                     onPointerDown={e=>{dragTarget.current=null;e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.classList.add('holding')}}
-                     onLostPointerCapture={e=>{e.currentTarget.classList.remove('holding');document.querySelector('.drop77')?.classList.remove('drop77')}}
-                     onPointerUp={()=>{
-                      const target=dragTarget.current;
-                      if(!target||target===st.id)return;
-                      const next=stickers.slice(),i=next.findIndex(x=>x.id===st.id),j=next.findIndex(x=>x.id===target);
-                      if(i>=0&&j>=0){next.splice(i,1);next.splice(j,0,st);setStickers(next);setMovedId(st.id)}
-                     }}
-                     onPointerMove={e=>{
-                      if(!e.currentTarget.hasPointerCapture(e.pointerId))return;
-                      const sheet=e.currentTarget.closest('.ed-sheet');if(!sheet)return;
-                      const r=sheet.getBoundingClientRect();
-                      if(e.clientY>r.bottom-35)sheet.scrollTop+=14;else if(e.clientY<r.top+65)sheet.scrollTop-=14;
-                      const row=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('[data-part77]');
-                      document.querySelector('.drop77')?.classList.remove('drop77');
-                      dragTarget.current=row?.dataset.part77||null;
-                      if(row&&row.dataset.part77!==st.id)row.classList.add('drop77');
-                     }}>⠿</button>
+                    <Grip label={st.label} drop={id=>{
+                      const next=stickers.slice(),i=next.indexOf(st),j=next.findIndex(x=>x.id===id);
+                      if(i>=0&&j>=0&&i!==j){next.splice(i,1);next.splice(j,0,st);setStickers(next);setMovedId(st.id)}
+                    }}/>
                     <button
                       type="button"
                       className="ju-sb-active-trigger"
@@ -1086,14 +1088,19 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                               ? `[${stylePrefix}_${st.shortKey}:${st.regexHint || 'ค่า'}]`
                               : `${stylePrefix}_${st.shortKey}`}
                           </code>
-                          <span className="ju-sb-batch-pill">{st.verifiedBatch === 'SP5' ? 'ใหม่ · SP5' : '✅ ' + st.verifiedBatch}</span>
+                          <span className="ju-sb-batch-pill">{st.verifiedBatch==='V101'?'ใหม่ · V101':st.verifiedBatch === 'SP5' ? 'ใหม่ · SP5' : '✅ ' + st.verifiedBatch}</span>
                         </div>
 
                         <div className="part77">
  <div className="jd-pills"><button onClick={()=>cloneItem(st)}>＋ สำเนา</button><button onClick={()=>patchItem(st,{hidden:!st.hidden})}>{st.hidden?'แสดงชิ้นนี้':'ซ่อนชิ้นนี้'}</button>
  <label>สี <input type="color" value={st.ink||accentColor} onChange={e=>patchItem(st,{ink:e.target.value})}/></label>
  <button onClick={()=>patchItem(st,{ink:'',face:''})}>คืนสีและฟอนต์</button></div>
- <select aria-label="ฟอนต์เฉพาะชิ้น" className="field" value={st.face||''} onChange={e=>patchItem(st,{face:e.target.value})}><option value="">ตามฟอนต์กล่อง · {fontCount}/8 กฎ</option>{FONTS.map(f=><option key={f.id} value={f.id}>{f.label}</option>)}</select>
+ <label>จัดวาง<select className="field" value={st.place||0} onChange={e=>patchItem(st,{place:+e.target.value})}>{positions.map((n,i)=><option key={n} value={i}>{n}</option>)}</select></label>
+ <label>ระยะด้านบน {st.gapY||0} px<input type="range" min={0} max={48} value={st.gapY||0} onChange={e=>patchItem(st,{gapY:+e.target.value})}/></label>
+ <label>เยื้องเนื้อหา {st.inset||0} px<input type="range" min={0} max={64} value={st.inset||0} onChange={e=>patchItem(st,{inset:+e.target.value})}/></label>
+ <label><input type="checkbox" disabled={form101===1} checked={form101===1||!!st.clear} onChange={e=>patchItem(st,{clear:e.target.checked})}/> พื้นชิ้นใส</label>
+ {st.category==='jiggle'&&<label><input type="checkbox" checked={!st.still} onChange={e=>patchItem(st,{still:!e.target.checked})}/> ดุ๊กดิ๊กชิ้นนี้</label>}
+ <select aria-label="ฟอนต์เฉพาะชิ้น"  className="field" value={st.face||''} onChange={e=>patchItem(st,{face:e.target.value})}><option value="">ตามฟอนต์กล่อง · {fontCount}/8 กฎ</option>{FONTS.map(f=><option key={f.id} value={f.id}>{f.label}</option>)}</select>
  <label>หมวดพับได้<input className="field" maxLength={40} list="groups77" placeholder="เช่น ความรู้สึก" value={st.section||''} onChange={e=>patchItem(st,{section:e.target.value})}/></label>
  <datalist id="groups77">{Array.from(new Set(activeStickers.map(x=>x.section).filter(Boolean))).map(x=><option key={x} value={x}/>)}</datalist>
  <small>ลาก ⠿ เพื่อเรียงชิ้นที่มีชื่อหมวดเดียวกันไว้ติดกัน ให้พับรวมในกลุ่มเดียว</small>
@@ -1149,7 +1156,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
             {addStickerOpen && (
               <div className="ju-sb-add-drawer">
                 <div className="ju-sb-panel-head" style={{ marginBottom: '8px' }}>
-                  <b style={{ fontSize: '13.5px' }}>คลังสติ๊กเกอร์ทั้งหมด ({stickers.length} ชิ้น)</b>
+                  <b style={{ fontSize: '13.5px' }}>คลังสติ๊กเกอร์ ({INITIAL_VERIFIED_STICKERS.length} ชิ้น)</b>
                   <button
                     type="button"
                     className="btn-glass sm"
@@ -1177,6 +1184,8 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                   })}
                 </div>
 
+                <input type="search" className="field" aria-label="ค้นหาสติกเกอร์" placeholder="ค้นชื่อ อิโมจิ หรือตัวอย่าง" value={query101} onChange={e=>search101(e.target.value)}/>
+                {!catalogStickers.length&&<button className="btn-glass" onClick={()=>{search101('');setStickerCategory('all')}}>ไม่พบในหมวดนี้ · ดูทั้งหมด</button>}
                 <div className="ju-sb-catalog-list">
                   {catalogStickers.map((st) => {
                     const isRegexKind = st.kind === 'bar' || st.kind === 'special_regex';
@@ -1237,16 +1246,17 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
               e.currentTarget.closest('.ed-sheet')?.scrollTo(0,0);
             }}>{label}</button>)}
           </div>
+          {form101===1&&styleTab<2&&<small>โหมดอิสระไม่มีพื้นหลังและกรอบ หากเลือกพื้นหรือกรอบจะกลับสู่ทรงการ์ด</small>}
           <div className="ju-sb-form-grid" hidden={styleTab!==0}>
-                {/* พื้นหลังกล่อง: ทรงเดิม / กล่องใส / แพทเทิร์น 50 ธีม / GIF-รูปภาพ */}
+                {/* พื้นหลังกล่อง: ทรงเดิม / กล่องใส / แพทเทิร์น 170 ธีม / GIF-รูปภาพ */}
                 <div className="ju-sb-field">
-                  <span>🧊 พื้นหลังกล่อง (ทรงเดิม · กล่องใส · แพทเทิร์น 50 ธีม · ภาพ/GIF)</span>
+                  <span>🧊 พื้นหลังกล่อง · {BG_PATTERN_THEMES.length} ลาย</span>
                   <div className="ju-font-pills">
                     <button
                       type="button"
-                      className={`ju-font-pill ${!transparentBox && !bgImageUrl.trim() && !bgPatternId ? 'is-active' : ''}`}
+                      className={`ju-font-pill ${form101!==1 && !transparentBox && !bgImageUrl.trim() && !bgPatternId ? 'is-active' : ''}`}
                       onClick={() => {
-                        setTransparentBox(false);
+                        if(form101===1)setForm(0);setTransparentBox(false);
                         setBgPatternId('');
                         setBgImageUrl('');
                       }}
@@ -1258,7 +1268,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                       className={`ju-font-pill ${transparentBox ? 'is-active' : ''}`}
                       onClick={() => {
                         setBgImageUrl('');
-                        setTransparentBox((v) => {
+                        if(form101===1)setForm(0);setTransparentBox((v) => {
                           if (!v) setBgPatternId('');
                           return !v;
                         });
@@ -1318,6 +1328,8 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                         ))}
                       </div>
 
+                      <input type="search" className="field" aria-label="ค้นลาย" value={patternQuery} placeholder="ค้นลายหรือโทนสี เช่น กุหลาบ" onChange={e=>{findPattern(e.target.value);setPatternLimit(18)}}/>
+                      {!filteredBgPatterns.length&&<button className="btn-glass" onClick={()=>{findPattern('');setPatternCat('all')}}>ไม่พบลาย · ดูทั้งหมด</button>}
                       <div className="ju-sb-pattern-grid">
                         {filteredBgPatterns.slice(0, patternLimit).map((pat) => {
                           const isSelected = bgPatternId === pat.id;
@@ -1328,7 +1340,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                               className={`ju-sb-pattern-card ${isSelected ? 'is-active' : ''}`}
                               onClick={() => {
                                 setBgPatternId(pat.id);
-                                setTransparentBox(false);
+                                if(form101===1)setForm(0);setTransparentBox(false);
                                 setBgImageUrl('');
                                 onNotify(`✨ เปลี่ยนพื้นหลังเป็น "${pat.name}" แล้ว!`, 'ok');
                               }}
@@ -1376,7 +1388,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                           key={t.id}
                           type="button"
                           className={`ju-font-pill ${surfaceId === t.id ? 'is-active' : ''}`}
-                          onClick={() => setSurfaceId(t.id)}
+                          onClick={() => {if(form101===1)setForm(0);setSurfaceId(t.id)}}
                         >
                           {t.label}
                         </button>
@@ -1392,7 +1404,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                       className="field sm"
                       style={{ flex: 1, minWidth: 0 }}
                       value={bgImageUrl}
-                      onChange={(e) => {setBgImageUrl(e.target.value); if(e.target.value) setTransparentBox(false);}}
+                      onChange={(e) => {if(form101===1&&e.target.value)setForm(0);setBgImageUrl(e.target.value); if(e.target.value) setTransparentBox(false);}}
                       placeholder="วางลิงก์ https://... (.gif / .png / .jpg / .webp)"
                     />
                     {bgImageUrl && (
@@ -1408,7 +1420,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                   </div>
                 </label>
 
-                {bgImageUrl.trim() && (
+                <ImageNotice value={bgImageUrl}/>{bgImageUrl.trim() && (
                   <label className="ju-sb-field">
                     <span>ความเข้มแผ่นรองข้อความบนภาพ/GIF ({bgOverlayOpacity}%)</span>
                     <input
@@ -1449,11 +1461,11 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                 <HslControls name="สีรอง" color={secondaryColor} change={setSecondaryColor}/>
                 {/* เส้นกรอบ & สีฟุ้งเรืองแสง (ใช้ได้ทุกทรงกล่อง) */}
                 <div className="ju-sb-field">
-                  <span>🖼️ เส้นกรอบกล่อง (Border)</span>
+                  <span>🖼️ เส้นกรอบกล่อง · {BORDER_OPTIONS.length} แบบ</span>
                   <div className="ju-font-pills">
                     <button
                       type="button"
-                      className={`ju-font-pill ${borderWidth === 0 ? 'is-active' : ''}`}
+                      className={`ju-font-pill ${form101===1 || borderWidth === 0 ? 'is-active' : ''}`}
                       onClick={() => setBorderWidth(0)}
                     >
                       🚫 ไม่มีเส้นกรอบ
@@ -1462,9 +1474,9 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                       <button
                         key={b.id}
                         type="button"
-                        className={`ju-font-pill ${borderWidth > 0 && borderKind === b.id ? 'is-active' : ''}`}
+                        className={`ju-font-pill ${form101!==1 && borderWidth > 0 && borderKind === b.id ? 'is-active' : ''}`}
                         onClick={() => {
-                          setBorderKind(b.id);
+                          if(form101===1)setForm(0);setBorderKind(b.id);
                           if (borderWidth === 0) setBorderWidth(1.5);
                           if (b.id === 'glow' && glowSize === 0) setGlowSize(18);
                         }}
@@ -1560,7 +1572,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
           </div>
           <div className="ju-sb-form-grid" hidden={styleTab!==3}>
                 <div className="ju-sb-field">
-                  <span>แอนิเมชันดุ๊กดิ๊ก (ปลอดภัยบน Rubii)</span>
+                  <span>แอนิเมชันกล่อง · 15 แบบ</span>
                   <div className="ju-font-pills">
                     {MOTION_OPTIONS.map((m) => (
                       <button

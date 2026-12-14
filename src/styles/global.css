@@ -7495,3 +7495,14 @@ body[data-theme] .ju-master .jm-content .field{min-width:0;width:100%;box-sizing
  .ev98 .m81-edit>*{flex:none}
  .ev98 .m81-edit .field{scroll-margin-top:12px}
 }
+
+/* Status studio · touch controls */
+.ed-sticker .form101{width:65px;height:44px;display:flex;align-items:center;justify-content:center;gap:4px;padding:4px}
+.form101 i{background:linear-gradient(90deg,#ce85a5,#ae9ce1);border-radius:8px}
+.ed-sticker .drag77{min-height:44px;min-width:38px;-webkit-touch-callout:none}
+.ed-sticker .drag77.holding{cursor:grabbing;box-shadow:0 0 0 3px #cf8bb455}
+.ed-sticker .part77 input[type=range]{display:block;width:100%;min-height:32px;accent-color:#ad5681}
+.ed-sticker input[type=search]{width:100%;margin:6px 0 10px;font-size:16px}
+.ed-sticker .ju-sb-form-grid input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:#ad5681}
+.ed-sticker .ju-sb-shell-grid-resp{grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr))}
+.ed-sticker .ju-sb-shell-grid-resp .ju-sb-shell-card{overflow-wrap:anywhere;min-width:0}

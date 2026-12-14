@@ -22,13 +22,14 @@ assert.deepEqual(readPack(JSON.parse(JSON.stringify(joined))),joined);
 assert.throws(()=>readPack({...fixture,version:2}));
 assert.throws(()=>readPack({...fixture,regex_rules:[{}]}));
 for(const css of ['display:grid','position: absolute','dashed','border:dotted','var(--a)','calc(0)','clip-path','drop-shadow','data:image/svg+xml','<strong>','<script>','<em>','<b>','<summary><div>','@keyframes a{from{width:10%}to{width:10px}}','@keyframes a{0%{}}'])assert.throws(()=>combine('จู',all({...fixture,css})));
-for(const shell of shells){
- const result=api.generateVerifiedShellBundle({prefix:'zz',shell,boxTitle:'ทดสอบ',cornerEmoji:'✦',activeStickers:parts,
+for(const shell of shells)for(const batch of [parts.slice(0,35),parts.slice(35),parts]){
+ const result=api.generateVerifiedShellBundle({prefix:'zz',shell,boxTitle:'ทดสอบ',cornerEmoji:'✦',activeStickers:batch,
  surface:{id:'dark-glass',bg:'#151526',cardBg:'#182536',ink:'#ffffff',muted:'#ccccdd'},
  accentColor:'#993355',secondaryColor:'#447788',borderKind:'dotted',borderRadius:16,motionKind:'pulse',motionSpeed:2,
  fontPair:api.getFontPairPreset('sweet-coquette'),headingFontId:'mali',enableFooterGuardRegex:true,collapsible:true});
  const pack=api.buildRubiiStylePackV1({name:'ทดสอบ',intro:'',sample:result.testText,prompt:result.systemPrompt,css:result.globalCss,tags:result.tagDecorators.map(t=>({name:t.tagName,html:t.replacement})),regexRules:result.regexRules});
  const before=JSON.stringify(pack);
+ if(batch===parts){checkRubii(readPack(pack));assert.throws(()=>combine('เกินโควตา',all(pack)),/500/);continue}
  const combined=combine('ทดสอบ',all(pack)).pack;
  assert.equal(before,JSON.stringify(pack));
  assert.equal(combined.tags.length,pack.tags.length*order.length);
@@ -37,7 +38,7 @@ for(const shell of shells){
  assert(combined.css.lastIndexOf('@import')<combined.css.indexOf('.zz-init'));
  assert(!/script|display\s*:\s*grid|position\s*:\s*absolute|dashed|dotted|var\(|calc\(|clip-path|drop-shadow|data:image\/svg\+xml|<\/?(?:b|strong|em)\b/i.test(JSON.stringify(combined)));
 }
-console.log('PASS Vault · 5 slots, 5 shells, 35 parts, import, prefix collisions, CSS, rejected inputs');
+console.log('PASS Vault · 5 slots, 5 shells, 110 parts and 500-rule limit, import, prefix collisions, CSS, rejected inputs');
 const imported={...fixture,css:".xx-test{color:red}@font-face{font-family:'Ju';src:url('https://example.com/a.woff')}@import url('https://example.com/css?wght=400;700');"};
 const merged=combine('Ju',all(imported)).pack;
 assert(merged.css.startsWith('@import'));
