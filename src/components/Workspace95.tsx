@@ -66,7 +66,7 @@ export function Workspace95({scope,vault,go}:{scope:string;vault:Vault;go:(s:str
  }
  function toggle(k:string){
   const items=draft.items,first=!items.some(x=>pieces[x]?.slot==='summary');
-  const n=pieces[k]?.pack.intro.match(/^Memory Studio · ([4-8])$/);
+  const n=pieces[k]?.pack.intro.match(/^Memory Studio · ([1-8])$/);
   patch({items:items.includes(k)?items.filter(x=>x!==k):[...items,k],rounds:!id&&first&&n?+n[1]:draft.rounds});
  }
  const current=outfits[id];
@@ -92,7 +92,7 @@ export function Workspace95({scope,vault,go}:{scope:string;vault:Vault;go:(s:str
  {selected.some(x=>x.slot==='event')&&<label><input type="checkbox" checked={events} onChange={()=>{view('');enable(!events)}}/> จำลองเหตุการณ์ที่ผ่าน · อาจโหลดภาพ</label>}
  <label>ชื่อบอทหรือชุด<input maxLength={80} placeholder="เช่น คชา · คืนฝนตก" value={draft.name} onChange={e=>patch({name:e.target.value})}/></label>
  <div className="w95row"><b>เลือกแล้ว {draft.items.length} ชิ้น</b>
- <label>รอบสรุป <select value={draft.rounds} onChange={e=>{turn(1);patch({rounds:+e.target.value})}}>{[4,5,6,7,8].map(n=><option key={n}>{n}</option>)}</select></label></div>
+ <label>รอบสรุป <select value={draft.rounds} onChange={e=>{turn(1);patch({rounds:+e.target.value})}}>{[1,2,3,4,5,6,7,8].map(n=><option key={n}>{n}</option>)}</select></label></div>
  {draft.items.map((k,i)=><div key={k} className="w95row"><span>{pieces[k]?.pack.name||'ไม่พบชิ้นงาน'}</span>
  <button aria-label="เลื่อนขึ้น" disabled={!i} onClick={()=>{const items=draft.items.slice();items.splice(i,1);items.splice(i-1,0,k);patch({items})}}>↑</button>
  <button aria-label="ถอดชิ้นงาน" onClick={()=>toggle(k)}>×</button></div>)}

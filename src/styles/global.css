@@ -7519,3 +7519,15 @@ body[data-theme] .ju-master .jm-content .field{min-width:0;width:100%;box-sizing
 .jd-page .ed-sheet .duet-list button>span{flex-wrap:wrap}
 .jd-page .start102{gap:9px}
 @media(max-width:480px){.jd-page .ed-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.jd-page .ed-tabs button{min-height:34px}.jd-page .duet-list button>span i{font-size:11px;padding:4px}}
+
+/* Studio 103 */
+.fx91 .paper103{min-width:0;border:1px solid #c8709944;background:#fff9fd9e;border-radius:18px;padding:12px;overflow-wrap:anywhere}
+.fx91 .paper103 summary{cursor:pointer;font-weight:650;color:#763e63;min-height:32px;padding:5px}
+.fx91 .paper103[open]>*,.fx91 .paper103 label{display:block;margin:8px 0}
+.fx91 .paper103 .field{display:block;width:100%;min-width:0;max-width:100%;font-size:16px}
+.fx91 .paper103 .inks103{display:flex;gap:6px;text-align:center}
+.inks103 label{flex:1;min-width:0;font-size:13px}
+.fx91 .paper103 .fonts103{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:7px}
+.fx91 .fonts103 button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;white-space:normal;line-height:1.7;min-width:0;padding:9px 12px}
+.fx91 .fonts103 button[aria-pressed=true]{background:#ffe4f1;box-shadow:inset 0 0 0 2px #bf668f}
+.fx91 .m81-edit select{max-width:100%;min-width:0;text-overflow:ellipsis}

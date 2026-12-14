@@ -1,5 +1,6 @@
 import {makeRubiiPackId,type RubiiStylePackV1} from './rubiiStylePack';
 import {checkRubii,readPack} from './vaultPack';
+import {paint103,paper103,photo103} from './paper103';
 export const presets98=[
  ['🏆','ความสำเร็จ','คนแรกที่ไว้ใจ','ตัวละครเล่าความจริงด้วยตัวเอง','ตราดาวดวงแรก','ความไว้ใจเพิ่มขึ้นหนึ่งขั้น'],
  ['💌','จดหมายลับ','จดหมายที่ไม่ได้ส่ง','เปิดลิ้นชักโต๊ะเขียนหนังสือ','จดหมายฉบับแรก','วันนั้นฉันไปที่สถานีจริง ๆ'],
@@ -16,7 +17,7 @@ export const skins98=[['จดหมายกุหลาบ','#fff3f6','#733456
 export const gates98=['ตามเหตุการณ์','คะแนนถึงเกณฑ์','ตรงเลขรอบของชุด','ภายในกำหนด'];
 export function preset98(i:number){
  const [,kind,name,trigger,reward,body]=presets98[i];
- return {i,kind,name,trigger,reward,body,prefix:'ev'+(i+1),gate:i===7?3:0,limit:i===7?3:4,metric:'ความไว้ใจ',start:i===7?'ได้รับภารกิจ':'เข้าฉากที่เกี่ยวข้อง',cancel:'ภารกิจถูกยกเลิกโดยผู้มอบ',once:![4,8].includes(i),fold:[1,3,6,9].includes(i),skin:i%4,image:'',enabled:false};
+ return {i,kind,name,trigger,reward,body,prefix:'ev'+(i+1),gate:i===7?3:0,limit:i===7?3:4,metric:'ความไว้ใจ',start:i===7?'ได้รับภารกิจ':'เข้าฉากที่เกี่ยวข้อง',cancel:'ภารกิจถูกยกเลิกโดยผู้มอบ',once:![4,8].includes(i),fold:[1,3,6,9].includes(i),skin:-1,look:i%4,paper:paper103(i%4,true),image:'',enabled:false};
 }
 export type Event98=ReturnType<typeof preset98>;
 export const initial98={started:false,matched:false,cancelled:false,claimed:false,value:1};
@@ -40,15 +41,15 @@ export function event98(s:Event98):RubiiStylePackV1{
  for(const x of [s.name,s.reward,s.body,s.trigger,s.start,s.cancel,...(s.gate===1?[s.metric]:[])])
   if(!x.trim()||/[<>&|\[\]$"\r\n]/.test(x)||x.length>180)throw Error('กรอกข้อความธรรมดาให้ครบ ไม่ใส่แท็ก เครื่องหมายคั่น หรือขึ้นบรรทัดใหม่');
  if(s.image&&(!/^https:\/\/[a-z0-9.-]+\/[a-z0-9_./%~-]+$/i.test(s.image)||s.image.length>500))throw Error('ใช้ URL ภาพ HTTPS โดยตรง ไม่มีพารามิเตอร์');
- const [,bg,ink,accent]=skins98[s.skin];
+ const {bg,ink,accent}=s.paper;
  const mark=presets98[s.i][0];
  const gate=['',s.metric+' อย่างน้อย '+s.limit,'เลขรอบของชุดเท่ากับ '+s.limit,'ภายใน '+s.limit+' คำตอบตัวละครนับตั้งแต่เริ่ม โดยรอบเริ่มคือ 1'][s.gate];
  const tag=p+'_event';
  const sample='<'+tag+'>'+s.body.trim()+'</'+tag+'>';
  const title=mark+' '+s.name.trim();
- const inside='<span class="'+p+'-prize">'+s.reward+'</span><span class="'+p+'-text">$1</span>'+(s.image?'<img class="'+p+'-photo" src="'+s.image+'" alt="ภาพเหตุการณ์">':'');
+ const art=photo103(p,s.image);const inside=(s.paper.position===0?art:'')+'<span class="'+p+'-prize">'+s.reward+'</span><span class="'+p+'-text">$1</span>'+(s.paper.position===1?art:'');
  const html=s.fold?'<details class="'+p+'-box"><summary>'+title+' ▾</summary>'+inside+'</details>':'<span class="'+p+'-box"><span>'+title+'</span>'+inside+'</span>';
- const css=('.zz-init{display:none !important;}.zz-box br{display:none !important;}.zz-box p{margin:0 !important;padding:0 !important;display:inline !important;}.zz-ghost{display:none !important;}.zz-box{display:block !important;background:'+bg+' !important;color:'+ink+' !important;border:1px solid '+accent+'66;border-radius:20px;padding:14px 16px;margin:10px auto;box-shadow:0 5px 14px '+accent+'22;font-size:16px;font-weight:700;line-height:1.7;overflow-wrap:anywhere;}.zz-box summary{cursor:pointer;}.zz-prize{display:block;margin:8px 0 4px;color:'+accent+' !important;font-size:13px;letter-spacing:1px;}.zz-text{display:block;font-size:15px;font-weight:400;}.zz-photo{display:block;max-width:100%;height:auto;margin:9px auto;border-radius:14px;}').replaceAll('.zz-','.'+p+'-');
+ const css=paint103(p,s.paper,('.zz-init{display:none !important;}.zz-box br{display:none !important;}.zz-box p{margin:0 !important;padding:0 !important;display:inline !important;}.zz-ghost{display:none !important;}.zz-box{display:block !important;background:'+bg+' !important;color:'+ink+' !important;border:1px solid '+accent+'66;border-radius:20px;padding:14px 16px;margin:10px auto;box-shadow:0 5px 14px '+accent+'22;font-size:16px;font-weight:700;line-height:1.7;overflow-wrap:anywhere;}.zz-box summary{cursor:pointer;}.zz-prize{display:block;margin:8px 0 4px;color:'+accent+' !important;font-size:13px;letter-spacing:1px;}.zz-text{display:block;font-size:15px;font-weight:400;}.zz-photo{display:block;max-width:100%;height:auto;margin:9px auto;border-radius:14px;}').replaceAll('.zz-','.'+p+'-'));
  const prompt=['EVENT · '+s.kind+' · '+s.name,'การ์ดทางเลือก '+tag+' ตรวจจากเหตุการณ์จริงในรอบปัจจุบันเท่านั้น ห้ามสร้างเหตุการณ์หรือสวมบทผู้เล่นเพื่อให้ผ่าน',
  'เริ่มเมื่อ '+s.start+' หาก '+s.cancel+' ให้ยกเลิกและงดการ์ด การยกเลิกสำคัญกว่าเงื่อนไขสำเร็จ',
  'เมื่อเริ่มแล้ว ต้องเกิด '+s.trigger+(gate?' และ '+gate:'')+' จึงส่งการ์ด หากข้อมูลไม่พอ เป็นแค่ความคิด แผน หรือย้อนอดีต ให้งดทั้งบล็อก',

@@ -28,7 +28,7 @@ export function MyVault({vault,go,share,react}:{react:(msg:string,pose:'save'|'d
   function toggle(key:string){
     set(d=>{
       const item=pieces[key];
-      const n=item?.slot==='summary'&&item.pack.intro.match(/^Memory Studio · ([4-8])$/);
+      const n=item?.slot==='summary'&&item.pack.intro.match(/^Memory Studio · ([1-8])$/);
       const first=!id&&n&&!d.items.some(k=>pieces[k]?.slot==='summary');
       return {...d,rounds:first&&n?Number(n[1]):d.rounds,items:d.items.includes(key)?d.items.filter(k=>k!==key):[...d.items,key]};
     });
@@ -118,7 +118,7 @@ export function MyVault({vault,go,share,react}:{react:(msg:string,pose:'save'|'d
       <div className="jv-actions"><b>เลือกแล้ว {count} ชิ้น</b>
         {count>0&&<button className="btn-glass sm" onClick={()=>set({...draft,items:[]})}>ล้างที่เลือก</button>}</div>
       <div className="jv-chips">{draft.items.map((k,i)=><button key={k} onClick={()=>toggle(k)}>{i+1}. {pieces[k]?.pack.name||'ไม่พบชิ้นงาน'} ×</button>)}</div>
-      {draft.items.some(k=>pieces[k]?.slot==='summary')&&<label>สรุปทุก<select className="field" value={draft.rounds} onChange={e=>set({...draft,rounds:+e.target.value})}>{[4,5,6,7,8].map(x=><option value={x} key={x}>{x} รอบ</option>)}</select></label>}
+      {draft.items.some(k=>pieces[k]?.slot==='summary')&&<label>สรุปทุก<select className="field" value={draft.rounds} onChange={e=>set({...draft,rounds:+e.target.value})}>{[1,2,3,4,5,6,7,8].map(x=><option value={x} key={x}>{x} รอบ</option>)}</select></label>}
       {"pack" in result&&result.pack&&<Scene93 blocks={result.blocks} pack={result.pack} total={draft.rounds}/>}
       {count>0&&<MasterPrompt outfits={outfits} key={id} value={draft.master} change={master=>set({...draft,master})} report={'report' in result?result.report:undefined}/>}
       {'error' in result?<small>{result.error}</small>:<>

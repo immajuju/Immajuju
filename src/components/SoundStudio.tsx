@@ -1,7 +1,8 @@
+import {Fonts103} from './Paper103';
 import React,{useEffect,useMemo,useState} from 'react';
 import type {Vault} from '../lib/vault';
 import {downloadRubiiStylePackJson} from '../utils/rubiiStylePack';
-import {effects91,frequency91,sound91,soundFonts,start91,tones91,type Sound91} from '../utils/sound91';
+import {effects91,frequency91,sound91,start91,tones91,type Sound91} from '../utils/sound91';
 export function SoundStudio({scope,vault,go}:{scope:string;vault:Vault;go:(path:string)=>void}){
  const storage='immajuju.sound91.'+scope;
  const [s,set]=useState<Sound91>(()=>{
@@ -51,7 +52,7 @@ export function SoundStudio({scope,vault,go}:{scope:string;vault:Vault;go:(path:
  <h3>ใช้กับทั้งชุด</h3>
  <div className="m81-list">{tones91.map(([label,...colors],n)=><button key={label} className="btn-glass" onClick={()=>{patch({items:s.items.map((x,j)=>({...x,color:colors[j]}))});day(n===2);show(true)}}>{label}</button>)}</div>
  <label><input type="checkbox" checked={s.still} onChange={()=>patch({still:!s.still})}/> ปิดการเคลื่อนไหวทั้งชุด</label>
- <label>ฟอนต์<select className="field" value={s.font} onChange={e=>patch({font:e.target.value})}>{soundFonts.map(f=><option key={f.id} value={f.id}>{f.label}</option>)}</select></label>
+ <Fonts103 value={s.font} set={font=>patch({font})}/>
  <label>ชื่อผลงาน<input className="field" maxLength={60} value={s.name} onChange={e=>patch({name:e.target.value})}/></label>
  <label>Prefix<input className="field" value={s.prefix} maxLength={10} onChange={e=>patch({prefix:e.target.value})}/></label>
  <label>ความถี่ในพรอมต์<select className="field" value={s.frequency} onChange={e=>patch({frequency:+e.target.value})}>{frequency91.map((v,n)=><option key={v} value={n}>{v}</option>)}</select></label>

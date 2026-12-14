@@ -75,7 +75,7 @@ export function combine(name:string,pieces:Piece[],rounds=4,options?:Settings){
   const blocks:Block[]=[];
   requireValue(name.trim(),'ตั้งชื่อชุดประจำบอทก่อน');
   requireValue(pieces.length,'เลือกชิ้นงานอย่างน้อย 1 ชิ้น');
-  requireValue(Number.isInteger(rounds)&&rounds>=4&&rounds<=8,'เลือกรอบสรุป 4–8 รอบ');
+  requireValue(Number.isInteger(rounds)&&rounds>=1&&rounds<=8,'เลือกรอบสรุป 1–8 รอบ');
   const conflict=dialogConflict(pieces.map(p=>({...p,pack:readPack(p.pack)})));
   requireValue(!conflict,conflict);
   const imports=new Set<string>(),faces=new Set<string>(),used=new Set<string>(),classes=new Set<string>(),names=new Set<string>();
@@ -88,9 +88,11 @@ export function combine(name:string,pieces:Piece[],rounds=4,options?:Settings){
     if(mem){
       const key=mem[1];
       if(!p.prompt.startsWith('MEMORY · ทุก '+rounds+' รอบ'))changes.push(p.name+' → '+rounds+' รอบ');
-      const base=template92(key,Number(p.prompt.match(/ทุก (\d+) รอบ/)?.[1]),p.sample.includes('<'+key+'_bond>'),p.sample.includes('<'+key+'_thread>'));
+      const extra=['promise','remember','other'].filter(id=>p.sample.includes('<'+key+'_'+id+'>'));
+      const note=p.prompt.match(/\nแนวทางเพิ่มเติม\n([\s\S]*?)\nตัวอย่างสมุด /)?.[1]||'';
+      const base=template92(key,Number(p.prompt.match(/ทุก (\d+) รอบ/)?.[1]),p.sample.includes('<'+key+'_bond>'),p.sample.includes('<'+key+'_thread>'),true,extra,note);
       if(base.prompt===p.prompt&&base.sample===p.sample){
-        p={...p,...template92(key,rounds,p.sample.includes('<'+key+'_bond>'),p.sample.includes('<'+key+'_thread>'),!clock)};
+        p={...p,...template92(key,rounds,p.sample.includes('<'+key+'_bond>'),p.sample.includes('<'+key+'_thread>'),!clock,extra,note)};
         clock=true;
       }else throw Error('สมุดถูกแก้ภายนอก ตรวจรูปแบบก่อนใช้กับชุด');
     }
@@ -161,7 +163,7 @@ export function combine(name:string,pieces:Piece[],rounds=4,options?:Settings){
     if(p.prompt.trim()){
       let prompt=rewrite(p.prompt);
       for(const [a,b] of renames)prompt=prompt.replaceAll(' · '+a.toUpperCase()+'\n',' · '+b.toUpperCase()+'\n');
-      if(slot==='summary')prompt=prompt.replace(/ทุก\s*[4-8]\s*รอบ/g,'ทุก '+rounds+' รอบ');
+      if(slot==='summary'&&!mem)prompt=prompt.replace(/ทุก\s*[1-8]\s*รอบ/g,'ทุก '+rounds+' รอบ');
       prompts.push(prompt);
     }
     

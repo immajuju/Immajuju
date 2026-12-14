@@ -93,7 +93,7 @@ export function master(blocks:Block[],rounds:number,options:Settings,imagePrefix
    seen.add(line);return true;
  }).join('\n');
  if(content)lines.push('\n◆ '+labels[b.slot]+' · '+b.name+'\n'+content);
- if(b.slot==='summary'&&!b.prompt.startsWith('MEMORY · ')&&/รอบ 0[4-8]/.test(b.prompt)&&!b.prompt.includes('รอบ 0'+rounds))warn('ตรวจเลขรอบในคำสั่งภายนอกกับรอบของชุด');
+ if(b.slot==='summary'&&!b.prompt.startsWith('MEMORY · ')&&/รอบ 0[1-8]/.test(b.prompt)&&!b.prompt.includes('รอบ 0'+rounds))warn('ตรวจเลขรอบในคำสั่งภายนอกกับรอบของชุด');
  if(budget&&Array.from(b.prompt.matchAll(/ไม่เกิน (\d[\d,]*) อักขระ/g)).some(m=>Number(m[1].replaceAll(',',''))!==budget))warn('เพดานความยาวต่างจากชุด');
  }
  if(rank>=2&&fields.size)lines.push('\nตรวจรหัสตามตัวอย่าง\n'+[...fields].map(([k,n])=>k+'  '+n+' ช่อง ('+(n-1)+' ขีด |)').join('\n'));

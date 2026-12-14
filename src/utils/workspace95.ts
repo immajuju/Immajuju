@@ -14,7 +14,7 @@ export function clean95(x?:Look95):Look95{
  return {colors,font:fonts95.find(f=>f.id===x?.font)?.id||'',still:x?.still===true,locks:Array.isArray(x?.locks)?x.locks.filter(id=>typeof id==='string'):[]};
 }
 // Only change declaration values. Keep URLs, quoted content, selectors and font sources intact.
-const protected95=/@import\s+[^;]+;|@font-face\s*\{[^}]*\}|url\(\s*(?:"[^"]*"|'[^']*'|[^)]*)\s*\)|"[^"]*"|'[^']*'|\/\*[\s\S]*?\*\//gi;
+const protected95=/@import\s+(?:url\(\s*(?:"[^"]*"|'[^']*'|[^)]*)\s*\)|"[^"]*"|'[^']*')[^;{}]*;|@font-face\s*\{[^}]*\}|url\(\s*(?:"[^"]*"|'[^']*'|[^)]*)\s*\)|"[^"]*"|'[^']*'|\/\*[\s\S]*?\*\//gi;
 function map95(css:string,color:(key:string)=>string,still=false){
  const keep:string[]=[];
  const source=css.replace(protected95,m=>{keep.push(m);return '\u0001'+keep.length+'\u0002'});
