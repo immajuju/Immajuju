@@ -1,3 +1,4 @@
+import {style95,next95} from '../utils/workspace95';
 import {Scene93} from './Scene93';
 import {MasterPrompt} from './MasterPrompt';
 import {settings} from '../utils/masterPrompt';
@@ -39,7 +40,7 @@ export function MyVault({vault,go,share,react}:{react:(msg:string,pose:'save'|'d
     try{
       const selection=draft.items.map(key=>{
         if(!pieces[key])throw Error('มีชิ้นงานที่หาไม่พบ กรุณาถอดออกก่อน');
-        return pieces[key];
+        return style95(pieces[key],key,draft.look);
       });
       return combine(draft.name,selection,draft.rounds,settings(draft.master));
     }catch(e){return {error:(e as Error).message}}
@@ -59,6 +60,7 @@ export function MyVault({vault,go,share,react}:{react:(msg:string,pose:'save'|'d
     <header className="jv-head glass pearl">
       <div><small>MY VAULT　✦　IMMAJUJU</small><h1 className="cute"><PearlIcon name="vault"/> ตู้ของฉัน</h1></div>
       <button className="btn-glass sm" onClick={()=>go('#/sticker-box')}>🎀 เลือกตู้</button>
+      <button className="jelly sm" onClick={()=>go('#/vault/workspace')}>🎀 โต๊ะประจำบอท</button>
       <div className="jv-sync"><span>{status}</span>{status.includes('ล็อกอิน')?<button onClick={()=>go('#/login')}>เข้าสู่ระบบ</button>:<button onClick={tick}>ซิงก์อีกครั้ง</button>}</div>
     </header>
     <div className="jv-tabs">
@@ -95,7 +97,7 @@ export function MyVault({vault,go,share,react}:{react:(msg:string,pose:'save'|'d
               <button className="btn-glass sm" onClick={()=>run(()=>{const name=window.prompt('ชื่อชิ้นงาน',p.pack.name)?.trim();if(name){const pack={...p.pack,name};checkRubii(pack);save({...p,pack},key)}})}>เปลี่ยนชื่อ</button>
               <button className="btn-glass sm" onClick={()=>run(()=>{download(combine(p.pack.name,[{...p,slot:'status'}]).pack,p.pack.name);react('เก็บไฟล์แล้ว','save')})}>เก็บไฟล์</button>
               <button className="btn-glass sm" onClick={()=>run(()=>{
-                if(Object.values(outfits).some(o=>o.items.includes(key)))throw Error('ชิ้นนี้อยู่ในชุดประจำบอท ถอดออกจากชุดก่อนลบ');
+                if(Object.values(outfits).some(o=>o.items.includes(key)||o.history?.some(h=>h.recipe.items.includes(key))))throw Error('ชิ้นนี้อยู่ในชุดหรือประวัติรุ่น ล้างประวัติและถอดออกก่อนลบ');
                 if(confirm('ลบ '+p.pack.name+' จากตู้ของฉัน?')){save(null,key);if(draft.items.includes(key))toggle(key);react('ลบชิ้นงานแล้ว','delete')}
               })}>ลบ</button>
             </div>
@@ -123,7 +125,7 @@ export function MyVault({vault,go,share,react}:{react:(msg:string,pose:'save'|'d
       <div className="jv-actions">
         <button className="btn-glass" disabled={!count||!draft.name.trim()} onClick={()=>run(()=>{
           if(Object.entries(outfits).some(([k,o])=>k!==id&&o.name===draft.name.trim()))throw Error('มีชื่อนี้แล้ว ลองตั้งชื่ออื่น');
-          select(save({...draft,name:draft.name.trim()},id||undefined));react('บันทึกชุดแล้ว ♡','save');
+          select(save(next95(draft,outfits[id]),id||undefined));react('บันทึกชุดแล้ว ♡','save');
         })}>💾 บันทึกชุด</button>
         <button className="jelly" disabled={!('pack' in result)} onClick={()=>run(()=>{if('pack' in result){download(result.pack,draft.name);react('เก็บไฟล์ชุดแล้ว','save')}})}>ส่งออก .json</button>
         {id&&<button onClick={()=>run(()=>{if(confirm('ลบชุดนี้โดยเก็บชิ้นงานไว้?')){save(null,id);load('');react('ลบชุดแล้ว','delete')}})}>ลบชุด</button>}

@@ -7432,3 +7432,51 @@ body[data-theme] .ju-master .jm-content .field{min-width:0;width:100%;box-sizing
 .scene93 .jm-content,.scene93 small{min-width:0;overflow-wrap:anywhere}
 .scene93 .jv-actions button{min-height:42px}
 .scene93 .jv-preview,.mem92 .jv-preview{max-height:none;min-height:0;overflow:hidden}
+
+/* Bot Workspace */
+.desk95{position:fixed;inset:0;z-index:2147483000;height:100dvh;background:radial-gradient(ellipse at 8% 0,#ffdeeb,transparent 54%),radial-gradient(ellipse at 95% 90%,#ded8fe,transparent 60%),#fff8f5;color:#543854;display:flex;flex-direction:column;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-bottom));font-size:15px;line-height:1.55;isolation:isolate;overflow:hidden}
+.desk95 *{min-width:0;box-sizing:border-box;overflow-wrap:anywhere}
+.desk95 :is(button,input,select,textarea){font:inherit;color:#573750;background:#ffffffde;border:1px solid #b377a333;border-radius:14px;padding:7px 10px;max-width:100%;min-height:42px}
+.desk95 button{cursor:pointer;font-size:14px;font-weight:600}
+.desk95 button:disabled{opacity:.54}
+.desk95 button[aria-pressed=true],.desk95 .jelly{background:linear-gradient(120deg,#963f70,#774684);color:white;box-shadow:0 3px 10px #9955871f}
+.desk95 :focus-visible{outline:3px solid #a9558b;outline-offset:1px}
+.desk95 :is(input,select,textarea){font-size:16px}
+.desk95 input[type=checkbox]{min-height:0;width:20px;height:20px;vertical-align:middle;accent-color:#a93e75}
+.desk95 input[type=color]{padding:4px;width:66px}
+.desk95>header,.desk95>footer,.desk95 .w95row,.desk95 nav{display:flex;align-items:center;gap:6px;flex:none}
+.desk95>header,.desk95>footer,.w95body{width:min(100%,1180px);margin:0 auto}
+.desk95>header select,.desk95>footer small,.w95row>span,.w95row>b,.w95row>input[type=search]{flex:1}
+.desk95>footer small{max-height:54px;overflow:auto}
+.desk95 small{display:block;font-size:13px;line-height:1.5}
+.desk95>header button,.desk95>footer button{flex:none}
+.w95body{flex:1;min-height:0;display:flex;gap:12px}
+.w95body>aside,.w95body>section{flex:1;min-height:0;display:flex;flex-direction:column;background:#ffffff97;border:1px solid white;border-radius:24px;box-shadow:0 5px 18px #80558114;overflow:hidden}
+.w95body>aside{padding:10px;gap:8px}
+.w95body>aside .w95row{justify-content:space-between}
+.w95body>aside .jv-preview,.w95empty{flex:1;min-height:0;max-height:none;overflow:hidden}
+.w95body>aside .jv-preview iframe{height:100%;width:100%;display:block}
+.w95empty{display:flex;align-items:center;justify-content:center;text-align:center;border-radius:16px;background:#fff7fc;color:#784a6e;overflow:auto}
+.desk95 nav{padding:7px;gap:3px}
+.desk95 nav button{flex:1;padding:5px 1px;font-size:14px}
+.w95edit{flex:1;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:10px 14px 18px;scroll-padding:15px}
+.w95edit>*{flex:none}
+.w95edit>label>input:not([type=checkbox]),.w95edit>label>select,.w95edit .field{display:block;width:100%;margin-top:4px}
+.w95edit .w95row select{max-width:50%}
+.w95edit .w95row label select{max-width:70px}
+.w95edit .w95item{text-align:left;padding:10px 14px}
+.w95edit .ju-master,.w95edit details{color:#573750;background:#fff9fc;border-radius:15px;padding:10px}
+.w95edit summary{cursor:pointer;padding:6px}
+@media(max-width:800px){
+ .desk95,.w95body{gap:5px}
+ .w95body{flex-direction:column}
+ .w95body>aside{flex:none;height:min(34dvh,330px);max-height:45%;padding:5px 8px;gap:4px}
+ .w95body>aside[data-mini=true]{height:54px}
+ .desk95 nav button{font-size:13px}
+ .w95edit{padding:6px 10px 18px}
+ .desk95 .w95row button{padding:5px 8px}
+ .desk95[data-keyboard=true] .w95body>aside{height:54px}
+}
+@media(min-width:801px){.w95body>aside[data-mini=true]{flex:0 0 180px}.w95body>aside[data-mini=true] .w95row{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.desk95 *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.w95edit .w95item{flex:1}.w95edit .w95row>button:not(.w95item){flex:none}.w95edit .w95row>button:not(.w95item):first-child{flex:1}

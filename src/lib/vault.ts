@@ -52,8 +52,9 @@ export function useVault(uid:string|null){
   const tick=()=>retry(x=>x+1);
   const cache=useRef<Entries>({});
   function update(data:Entries){cache.current=data;show(data)}
-  function save(value:Value,id=makeRubiiPackId()){
+  function save(value:Value,id=makeRubiiPackId(),expected?:string){
     const all=mergeRows(cache.current,read(key));
+    if(expected!==undefined&&JSON.stringify(all[id]?.value)!==expected)throw Error('ชุดเปลี่ยนจากอีกหน้าต่าง กดบันทึกสำเนาเพื่อเก็บงานทั้งสอง');
     all[id]={at:Math.max(Date.now(),(all[id]?.at||0)+1),value};
     try{localStorage.setItem(key,JSON.stringify(all))}catch{throw Error('บันทึกไม่สำเร็จ พื้นที่เบราว์เซอร์เต็มหรือถูกปิดไว้')}
     update(all);tick();return id;

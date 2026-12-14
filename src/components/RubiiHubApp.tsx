@@ -1,7 +1,3 @@
-import {MemoryStudio} from './MemoryStudio';
-import {SoundStudio} from "./SoundStudio";
-import {Mind81} from "./Mind81";
-import {DialogStudio,StudioMenu} from './DialogStudio';
 import {displayText} from '../utils/dialogText';
 import {HubUpdate,StarField,newsTitle,rememberUpdate,unseen} from './HubUpdate';
 import {Conservatory,sections,PearlIcon,Mascot,type Reaction} from './Conservatory';
@@ -9,11 +5,9 @@ import {CreatorEditor} from './CreatorEditor';
 import {contactUrl} from '../lib/creatorMedia';
 import {vaultPost} from '../utils/vaultPost';
 import type {SharePiece} from './VaultShare';
-import { MyVault } from './MyVault';
 import { useVault } from '../lib/vault';
 import { checkRubii, readPack } from '../utils/vaultPack';
 import {EditDesk,LiveFrame} from './EditDesk';
-import { MakeMine } from './MakeMine';
 import { compileMine, mineProblem, resolveMine, type MineDraft } from '../utils/makeMine';
 import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import {
@@ -89,7 +83,6 @@ import {
   getFontPairPreset,
 } from '../utils/fontPairings';
 import { CardWizardModal } from './CardWizardModal';
-import { StickerBoxBuilder } from './StickerBoxBuilder';
 import {
   buildRubiiStylePackFromCodeEntry,
   downloadRubiiStylePackJson,
@@ -1420,6 +1413,15 @@ const LazyLiveCover = React.memo(function LazyLiveCover({
   );
 });
 
+const Mind81=React.lazy(()=>import('./Mind81').then(m=>({default:m.Mind81})));
+const MemoryStudio=React.lazy(()=>import('./MemoryStudio').then(m=>({default:m.MemoryStudio})));
+const SoundStudio=React.lazy(()=>import('./SoundStudio').then(m=>({default:m.SoundStudio})));
+const MyVault=React.lazy(()=>import('./MyVault').then(m=>({default:m.MyVault})));
+const MakeMine=React.lazy(()=>import('./MakeMine').then(m=>({default:m.MakeMine})));
+const StickerBoxBuilder=React.lazy(()=>import('./StickerBoxBuilder').then(m=>({default:m.StickerBoxBuilder})));
+const DialogStudio=React.lazy(()=>import('./DialogStudio').then(m=>({default:m.DialogStudio})));
+const StudioMenu=React.lazy(()=>import('./DialogStudio').then(m=>({default:m.StudioMenu})));
+const Workspace95=React.lazy(()=>import('./Workspace95').then(m=>({default:m.Workspace95})));
 export default function RubiiHubApp({
   initialUser = null,
   initialProfile = null,
@@ -8017,6 +8019,7 @@ export default function RubiiHubApp({
     if (p0 === 'code' && p1) return renderCodeDetailView(p1);
     if (p0 === 'submit') return renderSubmitView();
     if (p0 === 'doctor') return renderCodeDoctorView();
+    if (p0==='vault'&&p1==='workspace')return <Workspace95 key={authUserId||'guest'} scope={authUserId||'guest'} vault={vault} go={navigateTo}/>;
     if (p0 === 'vault') return <MyVault react={(text,pose)=>addToast(text,'ok',pose)} share={authUserId?shareVaultPiece:undefined} vault={vault} go={navigateTo}/>;
     if(p0==='sticker-box' && p1==='phone')return <Mind81 scope={authUserId||"guest"} mobile key={'phone-'+(authUserId||'guest')} vault={vault} go={navigateTo}/>;
     if(p0==='sticker-box' && p1==='social')return <Mind81 scope={authUserId||"guest"} feed key={'social-'+(authUserId||'guest')} vault={vault} go={navigateTo}/>;
@@ -8350,7 +8353,7 @@ export default function RubiiHubApp({
 
       {/* Main Content Container */}
       <main key={hash} className="wrap enter pc-page" tabIndex={-1}>
-        {renderMainRoute()}
+        <React.Suspense fallback={<p role="status">กำลังเปิดสตูดิโอ…</p>}>{renderMainRoute()}</React.Suspense>
       </main>
 
       {/* SECTION E — FOOTER (with ASSET 02 Little Black Goat, lace divider, Pinyon Script signature) */}

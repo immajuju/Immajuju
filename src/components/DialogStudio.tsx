@@ -23,6 +23,7 @@ export function StudioMenu({go}:{go:Go}){
     <button onClick={()=>go('#/sticker-box/sound')}><img src="/pearl/pearls.webp" alt=""/><span><small>SOUND FX</small><b>เสียงระหว่างบรรทัด</b>กระซิบ · หัวใจเต้น · เน้นคำ</span><i>›</i></button>
     <button onClick={()=>go('#/sticker-box/design')}><img src="/pearl/studio.webp" alt=""/><span><small>FOOTER STUDIO</small><b>แต่งท้ายฉาก</b>ทุกห้องในที่เดียว · พรีเซ็ตและร่างของฉัน</span><i>›</i></button>
   </div>
+  <button className="jelly" onClick={()=>go('#/vault/workspace')}>🎀 โต๊ะประจำบอท</button>
   <button className="btn-glass" onClick={()=>go('#/vault')}>👜 ตู้ของฉัน · เลือกชิ้นงานส่งออก</button>
   <details className="glass"><summary>ตู้ที่วางแผนไว้ · ยังไม่เปิดใช้งาน</summary>{planned.map(x=><p key={x}>{x}</p>)}</details>
  </section>

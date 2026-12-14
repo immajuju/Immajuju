@@ -1,7 +1,7 @@
 import {build} from 'esbuild';
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
-const modules=['utils/memory92','utils/scene93','utils/sound91','utils/assistant90','utils/studio89','utils/design88','utils/life87','utils/chat86','utils/money85','utils/social84','utils/phone83','utils/emotion82','utils/dialogText','utils/mind81','data/fonts','utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
+const modules=['utils/workspace95','utils/memory92','utils/scene93','utils/sound91','utils/assistant90','utils/studio89','utils/design88','utils/life87','utils/chat86','utils/money85','utils/social84','utils/phone83','utils/emotion82','utils/dialogText','utils/mind81','data/fonts','utils/profile79','utils/masterPrompt','data/stickerPartsCatalog','data/stickerBoxShells','utils/stickerRecipes','utils/stickerShellGenerator','utils/fontPairings','utils/vaultPack','utils/dialogProject','utils/dialogStudio','utils/rubiiStylePack'];
 const b=await build({stdin:{contents:modules.map(m=>"export * from './src/"+m+"'").join(';'),resolveDir:process.cwd()},platform:'node',format:'esm',bundle:true,write:false});
 const a=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
 const parts=a.INITIAL_VERIFIED_STICKERS;
@@ -363,3 +363,21 @@ const fields93=a.scene93([{name:'A',slot:'footer',sample:'<ft_box>[ft_row:a|b]</
 assert(fields93.inspect('<ft_box>[ft_row:a]</ft_box>').some(v=>v.includes('2 ช่อง')));
 assert(fields93.inspect('<ft_box>[ft_row:a|b]</ft_box><rs_book></rs_book>').length);
 if(process.argv.includes('--v94'))writeFileSync('../immajuju-v92-memory.json',JSON.stringify(m92,null,2));
+const theme95={...a.blank95(),font:'mali',still:true,colors:{'#fff1f6':'#123456'}};
+const edited95=a.style95(piece92,'key',theme95);
+assert(edited95.pack.css.includes('#123456'));
+assert(!piece92.pack.css.includes('#123456'));
+assert.equal(a.style95(piece92,'key',{...theme95,locks:['key']}),piece92);
+const still95=a.style95(fx94[0],'x',theme95);
+assert(!still95.pack.css.includes('animation:'));
+for(const font of a.fonts95){
+ const c=a.combine('Rose',[a.style95(piece92,'key',{...theme95,font:font.id}),still95],8,a.standard);
+ a.checkRubii(a.readPack(c.pack));
+ assert(c.pack.css.includes('#123456'));
+}
+let d95={name:'A',rounds:4,items:['key']};
+for(let i=1;i<=7;i++)d95=a.next95({...d95,name:'Test'+i},d95);
+assert.equal(d95.history.length,5);
+assert.equal(d95.history[0].recipe.name,'Test6');
+assert(!('history' in d95.history[0].recipe));
+console.log('PASS V95 themes, locked pieces, fonts, history',a.fonts95.length);

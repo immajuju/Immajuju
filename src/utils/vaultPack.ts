@@ -7,7 +7,8 @@ export const slots={status:'🎀 กล่องสถานะ',dialog:'💬 �
 export type Slot=keyof typeof slots;
 export const order=Object.keys(slots) as Slot[];
 export type Piece={slot:Slot;pack:Pack};
-export type Outfit={name:string;items:string[];rounds:number;master?:Settings};
+export type Recipe95={name:string;items:string[];rounds:number;master?:Settings;look?:import('./workspace95').Look95};
+export type Outfit=Recipe95&{history?:{at:number;recipe:Recipe95}[]};
 export const limit=1024*1024;
 function requireValue(ok:unknown,msg:string):asserts ok {if(!ok)throw Error(msg)}
 const badFormat='ต้องเป็นไฟล์ rubii-style-pack v1 ที่มีข้อมูลครบ';
