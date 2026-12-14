@@ -19,12 +19,12 @@ export function StudioMenu({go}:{go:Go}){
  return <section className="jd-menu">
   <header><small>IMMAJUJU　✧　STUDIO</small><h1 className="cute">ตู้สติ๊กเกอร์</h1><p>เลือกส่วนของแชตที่อยากแต่ง</p></header>
   <div className="jd-doors">
-    <button onClick={()=>go('#/sticker-box/header')}><img src="/pearl/stickers.webp" alt=""/><span><small>HEADER</small><b>กล่องสถานะ</b>บนสุดของการตอบกลับ</span><i>›</i></button>
-    <button onClick={()=>go('#/sticker-box/dialog')}><img src="/pearl/wing.webp" alt=""/><span><small>CHAR + USER + NPC</small><b>บทพูดอัตโนมัติ</b>ระหว่างการบรรยาย</span><i>›</i></button>
-    <button onClick={()=>go('#/sticker-box/sound')}><img src="/pearl/pearls.webp" alt=""/><span><small>SOUND FX</small><b>เสียงระหว่างบรรทัด</b>ระหว่างการบรรยาย</span><i>›</i></button>
-    <button onClick={()=>go('#/sticker-box/events')}><img src="/pearl/studio.webp" alt=""/><span><small>EVENT STUDIO</small><b>เหตุการณ์พิเศษ</b>แทรกระหว่างฉากพิเศษ</span><i>›</i></button>
-    <button onClick={()=>go('#/sticker-box/design')}><img src="/pearl/studio.webp" alt=""/><span><small>FOOTER STUDIO</small><b>กล่องท้ายฉาก</b>เพิ่มความสนุกท้ายฉาก</span><i>›</i></button>
-    <button onClick={()=>go('#/sticker-box/memory')}><img src="/pearl/stickers.webp" alt=""/><span><small>MEMORY</small><b>บันทึกท้ายฉาก</b>กล่องสรุปบันทึกเหตุการณ์</span><i>›</i></button>
+    <button onClick={()=>go('#/sticker-box/header')}><img src="/pearl/studio104/header.webp" width="336" height="336" decoding="async" alt=""/><span><small>HEADER</small><b>กล่องสถานะ</b>บนสุดของการตอบกลับ</span><i>›</i></button>
+    <button onClick={()=>go('#/sticker-box/dialog')}><img src="/pearl/studio104/dialog.webp" width="336" height="336" decoding="async" alt=""/><span><small>CHAR + USER + NPC</small><b>บทพูดอัตโนมัติ</b>ระหว่างการบรรยาย</span><i>›</i></button>
+    <button onClick={()=>go('#/sticker-box/sound')}><img src="/pearl/studio104/sound.webp" width="336" height="336" decoding="async" alt=""/><span><small>SOUND FX</small><b>เสียงระหว่างบรรทัด</b>ระหว่างการบรรยาย</span><i>›</i></button>
+    <button onClick={()=>go('#/sticker-box/events')}><img src="/pearl/studio104/events.webp" width="336" height="336" decoding="async" alt=""/><span><small>EVENT STUDIO</small><b>เหตุการณ์พิเศษ</b>แทรกระหว่างฉากพิเศษ</span><i>›</i></button>
+    <button onClick={()=>go('#/sticker-box/design')}><img src="/pearl/studio104/design.webp" width="336" height="336" decoding="async" alt=""/><span><small>FOOTER STUDIO</small><b>กล่องท้ายฉาก</b>เพิ่มความสนุกท้ายฉาก</span><i>›</i></button>
+    <button onClick={()=>go('#/sticker-box/memory')}><img src="/pearl/studio104/memory.webp" width="336" height="336" decoding="async" alt=""/><span><small>MEMORY</small><b>บันทึกท้ายฉาก</b>กล่องสรุปบันทึกเหตุการณ์</span><i>›</i></button>
   </div>
   <button className="jelly" onClick={()=>go('#/vault/workspace')}>🎀 โต๊ะประจำบอท</button>
   <button className="btn-glass" onClick={()=>go('#/vault')}>👜 ตู้ของฉัน · เลือกชิ้นงานส่งออก</button>
