@@ -1,3 +1,5 @@
+import {isFooter119} from '../utils/link119'
+import {copy120} from '../utils/release120'
 import {origin100} from '../utils/community100';
 import {style95,next95} from '../utils/workspace95';
 import {Scene93} from './Scene93';
@@ -52,7 +54,7 @@ export function MyVault({vault,go,share,react}:{react:(msg:string,pose:'save'|'d
       if(!/\.json$/i.test(file.name)||file.size>limit)throw Error('เลือก .json ขนาดไม่เกิน 1 MB');
       const pack=readPack(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));
       checkRubii(pack);
-      const target=pack.prompt.startsWith('EVENT · ')&&pack.tags.some(t=>t.name.endsWith('_event'))?'event':pack.prompt.startsWith('MEMORY · ทุก ')&&pack.tags.some(t=>t.name.endsWith('_book'))?'summary':slot;
+      const target=pack.prompt.startsWith('EVENT · ')&&pack.tags.some(t=>t.name.endsWith('_event'))?'event':pack.prompt.startsWith('MEMORY · ทุก ')&&pack.tags.some(t=>t.name.endsWith('_book'))?'summary':isFooter119(pack)?'footer':slot;
       save({slot:target,pack});react('เก็บเข้าตู้แล้ว ♡','save');searchFor('');say('เก็บ '+pack.name+' ใน '+slots[target]+' แล้ว');
     }catch(e){say(e instanceof SyntaxError?'อ่าน JSON ไม่ได้ ลองตรวจไฟล์อีกครั้ง':(e as Error).message)}
     finally{busy(false)}
@@ -95,8 +97,9 @@ export function MyVault({vault,go,share,react}:{react:(msg:string,pose:'save'|'d
             <details><summary>{p.pack.tags.length} แท็ก · {p.pack.regex_rules.length} Regex</summary><p>{p.pack.intro}</p><p>{p.pack.sample}</p></details>
             <div className="jv-actions">
               <button className="btn-glass sm" aria-pressed={draft.items.includes(key)} onClick={()=>toggle(key)}>{draft.items.includes(key)?'✓ เลือกแล้ว':'+ เลือกเข้าชุด'}</button>
+              {!origin100(p)&&<button className="btn-glass sm" onClick={()=>run(()=>{save(copy120(p,'สำเนา · '+p.pack.name));react('สร้างสำเนาแล้ว','save')})}>ทำสำเนาในตู้</button>}
               <button className="btn-glass sm" onClick={()=>run(()=>{const name=window.prompt('ชื่อชิ้นงาน',p.pack.name)?.trim();if(name){const pack={...p.pack,name};checkRubii(pack);save({...p,pack},key)}})}>เปลี่ยนชื่อ</button>
-              <button className="btn-glass sm" onClick={()=>run(()=>{download(combine(p.pack.name,[{...p,slot:'status'}]).pack,p.pack.name);react('เก็บไฟล์แล้ว','save')})}>เก็บไฟล์</button>
+              <button className="btn-glass sm" onClick={()=>run(()=>{download(p.pack,p.pack.name);react('เก็บไฟล์แล้ว','save')})}>เก็บไฟล์</button>
               <button className="btn-glass sm" onClick={()=>run(()=>{
                 if(Object.values(outfits).some(o=>o.items.includes(key)||o.history?.some(h=>h.recipe.items.includes(key))))throw Error('ชิ้นนี้อยู่ในชุดหรือประวัติรุ่น ล้างประวัติและถอดออกก่อนลบ');
                 if(confirm('ลบ '+p.pack.name+' จากตู้ของฉัน?')){save(null,key);if(draft.items.includes(key))toggle(key);react('ลบชิ้นงานแล้ว','delete')}

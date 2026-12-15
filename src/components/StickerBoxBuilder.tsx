@@ -1,3 +1,4 @@
+import {Link119} from './Link119'
 import {Studio118,Starter118} from './Studio118'
 import {blank116} from '../utils/rules116'
 import {radius101,forms,layouts,borders101,moves101,positions} from '../data/status101'
@@ -126,6 +127,8 @@ const MOTION_OPTIONS: Array<{ id: MotionKind; label: string }> = [
 ];
 
 export interface StickerBoxBuilderProps {
+  vault?:import('../lib/vault').Vault;
+  go?:(path:string)=>void;
   uid?:string|null;
   onVault:(pack:ReturnType<typeof buildRubiiStylePackV1>)=>void;
   openVault:()=>void;
@@ -134,7 +137,7 @@ export interface StickerBoxBuilderProps {
 }
 
 export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
-  uid,onBackHome,onVault,openVault,
+  vault,go,uid,onBackHome,onVault,openVault,
   onNotify,
 }) => {
   const [shellId, setShellId] = useState<VerifiedBoxShellId>('diary');
@@ -1848,6 +1851,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
           </div>
         </section>
         <section className="ju-sb-soft-panel">
+          <Link119 vault={vault} go={go} pack={generated.rubiiPack} code={snapshot} restore={restore} blocked={!!error109||!!error108||fontCount>8}/>
           <div className="jv-actions">
             <button type="button" className="jelly sm" disabled={!!error109||!!error108||fontCount>8} onClick={()=>onVault(generated.rubiiPack)}>💾 เก็บเข้าตู้ของฉัน</button>
             <button type="button" className="btn-glass sm" onClick={openVault}>เปิดตู้ →</button>

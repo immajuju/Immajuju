@@ -1,0 +1,323 @@
+{
+  "format": "rubii-style-pack",
+  "version": 1,
+  "name": "Rainy Evening",
+  "intro": "เวลาและสถานที่ · เสียงของเรา · เสียงระหว่างบรรทัด · คนแรกที่ไว้ใจ · Everyday Romance · สมุดท้ายฉาก",
+  "by": "immajuju",
+  "css": "@import url('https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&display=swap');\n@import url('https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap');\n@import url('https://fonts.googleapis.com/css2?family=Kodchasan:wght@400;600;700&display=swap');\n.jh-init{display:none !important;}.jh-box br{display:none !important;}.jh-box p{margin:0 !important;padding:0 !important;display:inline !important;}.jh-ghost{font-size:1px !important;color:transparent !important;}\n.jud-init{display:none !important;}.jud-box br{display:none !important;}.jud-box p{margin:0 !important;padding:0 !important;display:inline !important;}\n.vx-init{display:none !important;}.vx-box br{display:none !important;}.vx-box p{margin:0 !important;padding:0 !important;display:inline !important;}\n.ev1-init{display:none !important;}.ev1-box br{display:none !important;}.ev1-box p{margin:0 !important;padding:0 !important;display:inline !important;}\n.juj-init{display:none !important;}.juj-box br{display:none !important;}.juj-box p{margin:0 !important;padding:0 !important;display:inline !important;}\n.rs-init{display:none !important;}.rs-box br{display:none !important;}.rs-box p{margin:0 !important;padding:0 !important;display:inline !important;}\n.jh-box{padding:10px !important;border-radius:16px !important;background:#e3edf7 !important;color:#263954 !important;font-weight:600 !important;}\n\n\n\n.jud-ghost{font-size:1px !important;color:transparent !important;}\n.jud-box{display:inline !important;overflow-wrap:anywhere !important;}\n.jud-c.jud-box{display:flex !important;flex-direction:column !important;align-items:flex-start !important;max-width:100% !important;min-width:0 !important;margin:6px 0 !important;box-sizing:border-box !important;text-align:left !important;}\n.jud-c .jud-card{display:flex !important;flex-direction:column !important;min-width:0 !important;max-width:94% !important;box-sizing:border-box !important;overflow-wrap:anywhere !important;line-height:1.6 !important;padding:7px 14px !important;border:1px solid #e1649888 !important;border-radius:20px 20px 20px 5px !important;box-shadow:0 3px 9px #e1649822 !important;background:linear-gradient(115deg,#e164983a,transparent),#241e30 !important;}\n.jud-c .jud-speaker{font-family:'Anuphan', sans-serif !important;font-size:12px !important;font-weight:700 !important;font-style:normal !important;line-height:1.5 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere !important;color:#ffc8de !important;-webkit-text-fill-color:#ffc8de !important;align-self:flex-start !important;opacity:.86 !important;margin-bottom:1px !important;}\n.jud-c .jud-speaker{display:flex !important;align-items:center !important;vertical-align:middle !important;max-width:100% !important;gap:7px !important;min-width:0 !important;}.jud-c .jud-speaker .jud-id{min-width:0 !important;display:flex !important;flex-direction:column !important;overflow-wrap:anywhere !important;line-height:1.45 !important;}.jud-c .jud-speaker .jud-title{font-size:13px !important;color:#ffc8de !important;-webkit-text-fill-color:#ffc8de !important;}\n.jud-c .jud-line{display:block !important;min-width:0 !important;max-width:100% !important;overflow-wrap:anywhere !important;white-space:normal !important;font-family:'Anuphan', sans-serif !important;font-size:16px !important;font-weight:600 !important;font-style:normal !important;color:#ffc8de !important;-webkit-text-fill-color:#ffc8de !important;}\n.jud-u.jud-box{display:flex !important;flex-direction:column !important;align-items:flex-end !important;max-width:100% !important;min-width:0 !important;margin:6px 0 !important;box-sizing:border-box !important;text-align:left !important;}\n.jud-u .jud-card{display:flex !important;flex-direction:column !important;min-width:0 !important;max-width:94% !important;box-sizing:border-box !important;overflow-wrap:anywhere !important;line-height:1.6 !important;padding:7px 14px !important;border:1px solid #538bdf88 !important;border-radius:20px 20px 5px 20px !important;box-shadow:0 3px 9px #538bdf22 !important;background:linear-gradient(115deg,#538bdf3a,transparent),#241e30 !important;}\n.jud-u .jud-speaker{font-family:'Anuphan', sans-serif !important;font-size:12px !important;font-weight:700 !important;font-style:normal !important;line-height:1.5 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere !important;color:#c7e9ff !important;-webkit-text-fill-color:#c7e9ff !important;align-self:flex-end !important;opacity:.86 !important;margin-bottom:1px !important;}\n.jud-u .jud-speaker{display:flex !important;align-items:center !important;vertical-align:middle !important;max-width:100% !important;gap:7px !important;min-width:0 !important;}.jud-u .jud-speaker .jud-id{min-width:0 !important;display:flex !important;flex-direction:column !important;overflow-wrap:anywhere !important;line-height:1.45 !important;}.jud-u .jud-speaker .jud-title{font-size:13px !important;color:#c7e9ff !important;-webkit-text-fill-color:#c7e9ff !important;}\n.jud-u .jud-line{display:block !important;min-width:0 !important;max-width:100% !important;overflow-wrap:anywhere !important;white-space:normal !important;font-family:'Anuphan', sans-serif !important;font-size:16px !important;font-weight:600 !important;font-style:normal !important;color:#c7e9ff !important;-webkit-text-fill-color:#c7e9ff !important;}\n.vx-ghost{font-size:1px !important;color:transparent !important;}.vx-box{display:inline-block !important;vertical-align:baseline !important;max-width:100% !important;overflow-wrap:anywhere !important;line-height:1.65 !important;font-family:'Mali', cursive !important;}.vx-loud{color:#feb0bc !important;font-size:20px !important;font-weight:700 !important;letter-spacing:1px;text-shadow:0 1px 4px #feb0bc40;animation:vx-loud-fx 160ms ease-in-out 4 alternate;}@keyframes vx-loud-fx{from{transform:translateY(2px);opacity:.85;}to{transform:translateY(-2px);opacity:1;}}.vx-soft{color:#ffdaed !important;font-size:14px !important;font-weight:400;letter-spacing:1px;text-shadow:0 1px 4px #ffdaed40;animation:vx-soft-fx 950ms ease-in-out 4 alternate;}@keyframes vx-soft-fx{from{transform:translateY(1px);opacity:.85;}to{transform:translateY(-1px);opacity:1;}}.vx-beat{color:#ff95b7 !important;font-size:17px !important;font-weight:700;text-shadow:0 1px 4px #ff95b740;animation:vx-beat-fx 390ms ease-in-out 4 alternate;}@keyframes vx-beat-fx{from{transform:translateY(0px);opacity:.85;}to{transform:translateY(-2px);opacity:1;text-shadow:0 0 10px #ff95b7;}}.vx-shake{color:#ffca98 !important;font-size:16px !important;font-weight:600;text-shadow:0 1px 4px #ffca9840;animation:vx-shake-fx 90ms ease-in-out 8 alternate;}@keyframes vx-shake-fx{from{transform:translateX(-2px);opacity:.85;}to{transform:translateX(2px);opacity:1;}}.vx-echo{color:#badbff !important;font-size:16px !important;letter-spacing:2px;text-shadow:3px 0 2px #badbff77,7px 0 4px #badbff44;animation:vx-echo-fx 970ms ease-in-out 4 alternate;}@keyframes vx-echo-fx{from{transform:translateX(0px);opacity:.5;}to{transform:translateX(4px);opacity:1;}}.vx-mind{color:#dfc4ff !important;font-size:15px !important;font-style:italic;text-shadow:0 1px 4px #dfc4ff40;animation:vx-mind-fx 850ms ease-in-out 4 alternate;}@keyframes vx-mind-fx{from{transform:translateY(2px);opacity:.85;}to{transform:translateY(0px);opacity:1;}}.vx-glow{color:#ffe599 !important;font-size:17px !important;font-weight:700;text-shadow:0 0 9px #ffe599aa;animation:vx-glow-fx 620ms ease-in-out 4 alternate;}@keyframes vx-glow-fx{from{transform:translateY(0px);opacity:.85;}to{transform:translateY(-1px);opacity:1;}}\n.ev1-ghost{display:none !important;}.ev1-box{display:block !important;background:#fff1f6 !important;color:#702846 !important;border:1px solid #ad385f66;border-radius:20px;padding:14px 16px;margin:10px auto;box-shadow:0 5px 14px #ad385f22;font-size:16px;font-weight:700;line-height:1.7;overflow-wrap:anywhere;}.ev1-box summary{cursor:pointer;}.ev1-prize{display:block;margin:8px 0 4px;color:#ad385f !important;font-size:13px;letter-spacing:1px;}.ev1-text{display:block;font-size:15px;font-weight:400;}.ev1-photo{display:block;max-width:100%;height:auto;margin:9px auto;border-radius:14px;}.ev1-tick{font-family:'Mali', cursive !important;}.ev1-box,.ev1-box *{font-family:'Mali', cursive !important;}.ev1-box{font-family:'Mali', cursive !important;color:#702846 !important;background:linear-gradient(#fff1f6d9,#fff1f6d9) !important;line-height:1.7 !important;}.ev1-box{text-align:left;padding:14px;border-radius:16px;border:1px solid #ad385f;box-shadow:0 3px 12px #ad385f44;font-size:17px;}.ev1-box summary,.ev1-box > span:first-child,.ev1-prize,.ev1-label{color:#ad385f !important;}.ev1-text,.ev1-row,.ev1-prize{font-size:15px;}.ev1-row{border-top:1px solid #ad385f55;}.ev1-art{display:block;width:100%;height:160px;object-fit:cover;border-radius:16px;margin:8px auto;}\n\n.juj-box{display:flex !important;flex-direction:column !important;width:100% !important;max-width:520px !important;margin:12px auto !important;padding:13px 14px !important;box-sizing:border-box !important;border-radius:16px !important;background:linear-gradient(155deg, #fff7fb, #f4ebff) !important;border:1px solid #7046a0 !important;box-shadow:0 10px 24px -12px #7046a040 !important;color:#351b49 !important;-webkit-text-fill-color:#351b49 !important;font-family:'Kodchasan', sans-serif !important;}\n\n\n.juj-ghost{font-size:1px !important;line-height:1px !important;color:transparent !important;-webkit-text-fill-color:transparent !important;user-select:none !important;}\n.juj-head{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:8px !important;padding-bottom:8px !important;margin-bottom:9px !important;background:repeating-linear-gradient(90deg,#7046a066 0px 5px,transparent 5px 9px) bottom/100% 1.5px no-repeat !important;}\n.juj-title{font-size:13.5px !important;font-weight:800 !important;letter-spacing:0.02em !important;color:#7046a0 !important;-webkit-text-fill-color:#7046a0 !important;font-family:'Kodchasan', sans-serif !important;}\n.juj-corner{font-size:17px !important;line-height:1 !important;display:inline-block !important;}\n.juj-body{display:flex !important;flex-wrap:wrap !important;align-items:stretch !important;gap:7px !important;width:100% !important;box-sizing:border-box !important;}\n.juj-pill{display:inline-flex !important;align-items:center !important;gap:5px !important;width:fit-content !important;flex:0 0 auto !important;padding:4px 10px !important;border-radius:999px !important;font-size:11.5px !important;font-weight:700 !important;background:#7046a022 !important;border:1px solid #7046a055 !important;color:#351b49 !important;-webkit-text-fill-color:#351b49 !important;box-sizing:border-box !important;}\n.juj-em{display:inline-block !important;}\n.juj-row{flex:1 0 100% !important;width:100% !important;padding:8px 10px !important;border-radius:10px !important;background:rgba(255,255,255,0.82) !important;border:1px solid #38295235 !important;box-sizing:border-box !important;}\n.juj-lbl{display:block !important;font-size:11px !important;font-weight:700 !important;color:#73508e !important;-webkit-text-fill-color:#73508e !important;margin-bottom:2px !important;}\n.juj-val{display:block !important;font-size:13px !important;line-height:1.45 !important;color:#351b49 !important;-webkit-text-fill-color:#351b49 !important;}\n.juj-thought{flex:1 0 100% !important;width:100% !important;padding:9px 11px !important;border-radius:10px !important;background:rgba(255,255,255,0.82) !important;border-left:3px solid #7046a0 !important;border-top:1px solid #38295228 !important;border-right:1px solid #38295228 !important;border-bottom:1px solid #38295228 !important;box-sizing:border-box !important;}\n.juj-th-lbl{display:block !important;font-size:10.5px !important;font-weight:700 !important;letter-spacing:0.04em !important;color:#7046a0 !important;-webkit-text-fill-color:#7046a0 !important;margin-bottom:3px !important;}\n.juj-th-txt{display:block !important;font-size:13px !important;font-style:italic !important;line-height:1.5 !important;color:#351b49 !important;-webkit-text-fill-color:#351b49 !important;}\n.juj-stat{flex:1 0 100% !important;width:100% !important;padding:8px 10px !important;border-radius:10px !important;background:rgba(255,255,255,0.82) !important;border:1px solid #38295238 !important;box-sizing:border-box !important;}\n.juj-bar-head{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:6px !important;margin-bottom:5px !important;}\n.juj-pct{font-size:11.5px !important;font-weight:800 !important;color:#7046a0 !important;-webkit-text-fill-color:#7046a0 !important;}\n.juj-bar-bg{width:100% !important;height:8px !important;border-radius:999px !important;background:#3829522b !important;overflow:hidden !important;}\n.juj-bar-fill{height:100% !important;border-radius:999px !important;background:linear-gradient(90deg,#7046a0,#382952) !important;}\n.juj-box{overflow-wrap:anywhere !important;}\n.juj-box *{min-width:0 !important;max-width:100% !important;}\n.juj-device-outer{margin:7px auto !important;width:100% !important;min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere !important;}.juj-device-outer summary{cursor:pointer !important;list-style:none !important;}.juj-device-title{font-weight:700 !important;font-size:14px !important;}.juj-device{display:block !important;width:100% !important;max-width:358px !important;box-sizing:border-box !important;margin:8px auto !important;padding:9px !important;color:#16362e !important;-webkit-text-fill-color:#16362e !important;background:#e2f2df !important;border:3px solid #264638 !important;border-radius:19px !important;}.juj-device-top{display:block !important;text-align:center !important;font-size:11px !important;color:#346654 !important;line-height:1.3 !important;}.juj-device-bottom{display:block !important;text-align:center !important;font-weight:700 !important;font-size:12px !important;margin-top:5px !important;}.juj-device-screen{display:flex !important;flex-wrap:wrap !important;align-items:flex-start !important;justify-content:flex-start !important;gap:6px !important;min-width:0 !important;}.juj-device-status{display:flex !important;align-items:center !important;justify-content:space-between !important;flex:0 0 100% !important;box-sizing:border-box !important;font-weight:700 !important;font-size:12px !important;padding:6px 9px !important;background:#f7fff6 !important;border-radius:12px !important;}.juj-device-app{box-sizing:border-box !important;min-width:0 !important;flex:1 1 47% !important;max-width:100% !important;background:#f7fff6 !important;color:#16362e !important;-webkit-text-fill-color:#16362e !important;border-radius:12px !important;margin:0 !important;padding:7px !important;}.juj-device-app[open]{flex:1 0 100% !important;width:100% !important;}.juj-device-tap{display:flex !important;align-items:center !important;justify-content:center !important;flex-direction:column !important;gap:5px !important;text-align:center !important;min-height:40px !important;}.juj-device-app[open] > summary{flex-direction:row !important;justify-content:flex-start !important;}.juj-device-icon{display:inline-flex !important;justify-content:center !important;align-items:center !important;border-radius:12px !important;width:34px !important;height:34px !important;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;font-size:18px !important;font-weight:700 !important;}.juj-device-name{font-size:12px !important;font-weight:700 !important;overflow-wrap:anywhere !important;max-width:100% !important;}.juj-device-entry{display:flex !important;flex-direction:column !important;padding:8px 3px !important;border-top:1px solid #34665444 !important;gap:3px !important;line-height:1.5 !important;}.juj-device-who{font-size:12px !important;font-weight:700 !important;color:#346654 !important;-webkit-text-fill-color:#346654 !important;}.juj-device-msg{font-size:14px !important;}.juj-device-meta{font-size:11px !important;text-align:right !important;opacity:0.88 !important;}.juj-device-compact > span{flex-direction:row !important;align-items:center !important;flex-wrap:wrap !important;gap:7px !important;padding:5px !important;}.juj-device-compact .juj-device-msg{flex:1 1 80px !important;font-size:12px !important;}.juj-device-richcalendar-sheet{display:block !important;padding:7px !important;border-radius:14px !important;background:#eff3f7 !important;}.juj-device-richcalendar-row{display:block !important;overflow-wrap:anywhere !important;margin:4px 0 !important;padding:10px !important;border-radius:10px !important;background:#ffffff !important;}.juj-device-richcalendar-line{display:block !important;font-size:12px !important;line-height:1.55 !important;color:#25283b !important;-webkit-text-fill-color:#25283b !important;}.juj-device-richcalendar-head{display:block !important;cursor:pointer !important;font-size:13px !important;font-weight:700 !important;color:#a44939 !important;-webkit-text-fill-color:#a44939 !important;}.juj-device-richcalendar-balance{display:block !important;padding:12px !important;border-radius:12px !important;font-size:14px !important;line-height:1.8 !important;background:linear-gradient(125deg,#115545,#17405c) !important;color:#fff !important;-webkit-text-fill-color:#fff !important;}.juj-device-richnotes-sheet{display:block !important;padding:7px !important;border-radius:14px !important;background:#eff3f7 !important;}.juj-device-richnotes-row{display:block !important;overflow-wrap:anywhere !important;margin:4px 0 !important;padding:10px !important;border-radius:10px !important;background:#fffbe7 !important;}.juj-device-richnotes-line{display:block !important;font-size:12px !important;line-height:1.55 !important;color:#25283b !important;-webkit-text-fill-color:#25283b !important;}.juj-device-richnotes-head{display:block !important;cursor:pointer !important;font-size:13px !important;font-weight:700 !important;color:#976724 !important;-webkit-text-fill-color:#976724 !important;}.juj-device-richnotes-balance{display:block !important;padding:12px !important;border-radius:12px !important;font-size:14px !important;line-height:1.8 !important;background:linear-gradient(125deg,#115545,#17405c) !important;color:#fff !important;-webkit-text-fill-color:#fff !important;}.juj-device-richmusic-sheet{display:block !important;padding:7px !important;border-radius:14px !important;background:#eff3f7 !important;}.juj-device-richmusic-row{display:block !important;overflow-wrap:anywhere !important;margin:4px 0 !important;padding:10px !important;border-radius:10px !important;background:#ffffff !important;}.juj-device-richmusic-line{display:block !important;font-size:12px !important;line-height:1.55 !important;color:#25283b !important;-webkit-text-fill-color:#25283b !important;}.juj-device-richmusic-head{display:block !important;cursor:pointer !important;font-size:13px !important;font-weight:700 !important;color:#b83f59 !important;-webkit-text-fill-color:#b83f59 !important;}.juj-device-richmusic-balance{display:block !important;padding:12px !important;border-radius:12px !important;font-size:14px !important;line-height:1.8 !important;background:linear-gradient(125deg,#115545,#17405c) !important;color:#fff !important;-webkit-text-fill-color:#fff !important;}\n.juj-score109{display:block !important;width:100% !important;min-width:0 !important;box-sizing:border-box !important;padding:8px !important;overflow-wrap:anywhere !important;}.juj-score109-row{display:flex !important;align-items:center !important;gap:8px !important;}.juj-score109-body{display:block !important;flex:1 !important;min-width:0 !important;}.juj-score109-head{display:flex !important;justify-content:space-between !important;gap:6px !important;flex-wrap:wrap !important;font-weight:700 !important;}.juj-score109-note{display:block !important;font-size:12px !important;margin-top:4px !important;}.juj-score109-photo{width:58px !important;max-width:30% !important;height:auto !important;object-fit:contain !important;}\n@keyframes juj-outer115{from{box-shadow:none}to{box-shadow:0 0 9px currentColor}}.juj-box.juj-box{animation:juj-outer115 1.6s ease-in-out 0s infinite alternate !important;}\n@keyframes juj-show115{from{transform:translateY(6px)}to{transform:none}}.juj-box details[open] > :not(summary){animation:juj-show115 1.6s ease-in-out 0s 1 both !important;}\n.juj-part2.juj-part2.juj-part2{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere;width:50% !important;flex:0 0 50% !important;margin-left:0 !important;margin-right:0 !important;}\n.juj-part3.juj-part3.juj-part3{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere;width:50% !important;flex:0 0 50% !important;margin-left:0 !important;margin-right:0 !important;}\n.juj-part5.juj-part5.juj-part5{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere;}\n@keyframes juj-item115x2{from{transform:none}to{transform:translateY(-3px)}}.juj-part2.juj-part2.juj-part2.juj-part2.juj-part2{animation:juj-item115x2 1.6s ease-in-out 0s infinite alternate !important;}\n@keyframes juj-item115x5{from{background-position:-180px 0}to{background-position:240px 0}}.juj-part5.juj-part5.juj-part5.juj-part5.juj-part5 .juj-score109-body > span:nth-child(2) > span::after{content:\"\" !important;display:block !important;width:100% !important;height:100% !important;border-radius:inherit !important;background-image:linear-gradient(110deg,transparent,rgba(255,255,255,0.48),transparent) !important;background-size:150px 100% !important;background-repeat:no-repeat !important;animation:juj-item115x5 1.6s ease-in-out 0s infinite alternate !important;}\n.juj-group{flex:1 0 100%;width:100%;margin:4px 0;padding:6px;box-sizing:border-box;border:1px solid #7046a077;border-radius:12px}.juj-group summary{cursor:pointer;font-weight:700}.juj-fields{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0}\n.juj-line106{display:flex !important;flex-wrap:wrap !important;align-items:center;width:100% !important;box-sizing:border-box;min-width:0;gap:4px 0 !important;flex:0 0 100%;margin:3px 0;}\n.juj-box .juj-row,.juj-box .juj-stat,.juj-box .juj-thought,.juj-box .juj-mind,.juj-box .juj-pill,.juj-box .juj-mrow,.juj-box .juj-chip,.juj-box .juj-chip-hi{background:#7046a012 !important;}.juj-box .juj-val,.juj-box .juj-th-txt,.juj-box .juj-mind-txt,.juj-box .juj-mval,.juj-box .juj-pill,.juj-box .juj-row,.juj-box .juj-stat,.juj-box .juj-mrow,.juj-box .juj-brand,.juj-box .juj-loc,.juj-box .juj-chip,.juj-box .juj-chip-hi{color:#382952 !important;-webkit-text-fill-color:#382952 !important;}.juj-box .juj-lbl,.juj-box .juj-mlbl,.juj-box .juj-th-lbl,.juj-box .juj-title,.juj-box .juj-pct{color:#7046a0 !important;-webkit-text-fill-color:#7046a0 !important;}\n.juj-box.juj-box{background:#f3efff !important;color:#382952 !important;-webkit-text-fill-color:#382952 !important;}\n.juj-box.juj-box{border-radius:24px 24px 4px 4px !important;border:2px solid #7046a0 !important;border-top:6px solid #7046a0 !important;}\n.rs-ghost{display:none !important;}.rs-box{display:block;}.rs-box,.rs-tick{color:#702846 !important;background:#fff1f6 !important;border-radius:18px;padding:12px 16px;margin:8px 0;line-height:1.7;overflow-wrap:anywhere;}.rs-tick{display:inline-block;font-size:12px;padding:3px 10px;}.rs-row{display:block;padding:6px 0;border-top:1px solid #70284633;font-size:14px;}.rs-box summary{cursor:pointer;font-weight:700;padding:5px;}.rs-tick{font-family:'Mali', cursive !important;}.rs-box,.rs-box *{font-family:'Mali', cursive !important;}.rs-box{font-family:'Mali', cursive !important;color:#702846 !important;background:linear-gradient(#fff1f6d9,#fff1f6d9) !important;line-height:1.7 !important;}.rs-box{text-align:left;padding:14px;border-radius:16px;border:1px solid #ad385f;box-shadow:0 3px 12px #ad385f44;font-size:17px;}.rs-box summary,.rs-box > span:first-child,.rs-prize,.rs-label{color:#ad385f !important;}.rs-text,.rs-row,.rs-prize{font-size:15px;}.rs-row{border-top:1px solid #ad385f55;}.rs-art{display:block;width:100%;height:160px;object-fit:cover;border-radius:16px;margin:8px auto;}",
+  "tags": [
+    {
+      "id": "doFVVBKRHeTHZ1AuV0IIF",
+      "name": "jh_scene",
+      "target": "character",
+      "html": "<div class=\"jh-box\">◷　$1</div>"
+    },
+    {
+      "id": "di2b-7a6c-uxhXT4VtL4d",
+      "name": "vx_loud",
+      "target": "character",
+      "html": "<span class=\"vx-box vx-loud\">$1</span>"
+    },
+    {
+      "id": "ZXed49Jx1oekAvLK6wbft",
+      "name": "vx_soft",
+      "target": "character",
+      "html": "<span class=\"vx-box vx-soft\">$1</span>"
+    },
+    {
+      "id": "UU0_XyjKvoxUqdhbS2Y_p",
+      "name": "vx_beat",
+      "target": "character",
+      "html": "<span class=\"vx-box vx-beat\">$1</span>"
+    },
+    {
+      "id": "t9sW6eJzNRyoc0KwHyOuA",
+      "name": "vx_shake",
+      "target": "character",
+      "html": "<span class=\"vx-box vx-shake\">$1</span>"
+    },
+    {
+      "id": "lEU1_4-YYoTwmsCmlbb7n",
+      "name": "vx_echo",
+      "target": "character",
+      "html": "<span class=\"vx-box vx-echo\">$1</span>"
+    },
+    {
+      "id": "mEI9HIOn42aLBOBN_7e5p",
+      "name": "vx_mind",
+      "target": "character",
+      "html": "<span class=\"vx-box vx-mind\">$1</span>"
+    },
+    {
+      "id": "AZXgoizhNo3NsTaNKUZHK",
+      "name": "vx_glow",
+      "target": "character",
+      "html": "<span class=\"vx-box vx-glow\">$1</span>"
+    },
+    {
+      "id": "rnv7vBPCehiJpJW4U_4tq",
+      "name": "ev1_event",
+      "target": "character",
+      "html": "<span class=\"ev1-box\"><span>🏆 คนแรกที่ไว้ใจ</span><span class=\"ev1-prize\">ตราดาวดวงแรก</span><span class=\"ev1-text\">$1</span></span>"
+    },
+    {
+      "id": "0Xz2PG0dVWQXVuF71QTuX",
+      "name": "juj_box",
+      "target": "character",
+      "html": "<div class=\"juj-box\"><div class=\"juj-head\"><span class=\"juj-title\">Everyday Romance</span><span class=\"juj-corner\">🌷</span></div><div class=\"juj-body\">$1</div></div>"
+    },
+    {
+      "id": "dZtsNXN8Wub74_dM6mKjc",
+      "name": "juj_time",
+      "target": "character",
+      "html": "<span class=\"juj-pill\"><span class=\"juj-em\">🕒</span> $1</span>"
+    },
+    {
+      "id": "ennFQ8hpXzN6QCNySNT1N",
+      "name": "juj_loc",
+      "target": "character",
+      "html": "<div class=\"juj-row\"><div class=\"juj-lbl\">📍 สถานที่</div><div class=\"juj-val\">$1</div></div>"
+    },
+    {
+      "id": "scC3OV7Yw9PMPsI8o6t8r",
+      "name": "juj_mindfeel",
+      "target": "character",
+      "html": "<div class=\"juj-part2 juj-row\"><div class=\"juj-lbl\">♡ ความรู้สึกตอนนี้</div><div class=\"juj-val\">$1</div></div>"
+    },
+    {
+      "id": "Cy5zogaUg151jWkMhpB2l",
+      "name": "juj_mindneed",
+      "target": "character",
+      "html": "<div class=\"juj-part3 juj-row\"><div class=\"juj-lbl\">♡ ความต้องการ</div><div class=\"juj-val\">$1</div></div>"
+    },
+    {
+      "id": "Vh-kmd2Fp3oUi9-tunvU2",
+      "name": "juj_mindinner",
+      "target": "character",
+      "html": "<div class=\"juj-row\"><div class=\"juj-lbl\">♡ ความคิดจริง</div><div class=\"juj-val\">$1</div></div>"
+    },
+    {
+      "id": "DPgDJ0Z7cDZUjd3rgJhq3",
+      "name": "juj_mindrecall",
+      "target": "character",
+      "html": "<div class=\"juj-row\"><div class=\"juj-lbl\">♡ ความทรงจำที่ถูกกระตุ้น</div><div class=\"juj-val\">$1</div></div>"
+    },
+    {
+      "id": "U6PyTbT03x5wf9vooq6Ee",
+      "name": "juj_minddiary",
+      "target": "character",
+      "html": "<div class=\"juj-row\"><div class=\"juj-lbl\">♡ บันทึกหลังฉาก</div><div class=\"juj-val\">$1</div></div>"
+    },
+    {
+      "id": "Kf2DwDluiNmQSo4MLfRUh",
+      "name": "juj_device",
+      "target": "character",
+      "html": "<details open class=\"juj-device-outer\"><summary><span class=\"juj-device-title\">📱 โทรศัพท์ส่วนตัว</span> ▾</summary><div class=\"juj-device\"><span class=\"juj-device-top\">●</span><div class=\"juj-device-screen\">$1</div><span class=\"juj-device-bottom\">◁　○　□</span></div></details>"
+    },
+    {
+      "id": "4yMW_fRx4-n2eZKK2oukA",
+      "name": "juj_devicecalendarapp",
+      "target": "character",
+      "html": "<details class=\"juj-device-app\"><summary class=\"juj-device-tap\"><span class=\"juj-device-icon\" style=\"background:#a44939 !important;\">▦</span><span class=\"juj-device-name\">Calendar</span></summary><div class=\"juj-device-richcalendar-sheet\">$1</div></details>"
+    },
+    {
+      "id": "iargpCFzbICKMcnmTSiGJ",
+      "name": "juj_devicenotesapp",
+      "target": "character",
+      "html": "<details class=\"juj-device-app\"><summary class=\"juj-device-tap\"><span class=\"juj-device-icon\" style=\"background:#976724 !important;\">✎</span><span class=\"juj-device-name\">Notes</span></summary><div class=\"juj-device-richnotes-sheet\">$1</div></details>"
+    },
+    {
+      "id": "uIQP1bksJ1bd7sZRX3dxE",
+      "name": "juj_devicemusicapp",
+      "target": "character",
+      "html": "<details class=\"juj-device-app\"><summary class=\"juj-device-tap\"><span class=\"juj-device-icon\" style=\"background:#b83f59 !important;\">♫</span><span class=\"juj-device-name\">Music</span></summary><div class=\"juj-device-richmusic-sheet\">$1</div></details>"
+    },
+    {
+      "id": "r2VF5TVaWaQmpWoV6VUP4",
+      "name": "juj_group1",
+      "target": "character",
+      "html": "<details class=\"juj-group\"><summary>ความทรงจำ</summary><div class=\"juj-fields\">$1</div></details>"
+    },
+    {
+      "id": "F-xh51I2LWIJfNmG3jaxW",
+      "name": "juj_group2",
+      "target": "character",
+      "html": "<details class=\"juj-group\"><summary>ชีวิตประจำวัน</summary><div class=\"juj-fields\">$1</div></details>"
+    },
+    {
+      "id": "9uw4XY0zUCtIBKkqlG-U2",
+      "name": "juj_line106",
+      "target": "character",
+      "html": "<div class=\"juj-line106\">$1</div>"
+    },
+    {
+      "id": "xNlCIEcztqp15FTCQhRt-",
+      "name": "rs_turn",
+      "target": "character",
+      "html": "<span class=\"rs-tick\">รอบ $1</span>"
+    },
+    {
+      "id": "OZp1NHkNbhPYYM5PMkJJC",
+      "name": "rs_book",
+      "target": "character",
+      "html": "<details class=\"rs-box\"><summary>✧ บันทึกท้ายฉาก ▾</summary>$1</details>"
+    },
+    {
+      "id": "XIJgXoM12-jwLSDd0mJft",
+      "name": "rs_line",
+      "target": "character",
+      "html": "<span class=\"rs-row rs-entry0\">$1</span>"
+    },
+    {
+      "id": "VfVcRRUf3q9orSGywAuQ-",
+      "name": "rs_bond",
+      "target": "character",
+      "html": "<span class=\"rs-row rs-entry1\"><span class=\"rs-label\">♡ พัฒนาการความสัมพันธ์</span> · $1</span>"
+    },
+    {
+      "id": "RgtDAv5vjkc6PUNby7cjz",
+      "name": "rs_thread",
+      "target": "character",
+      "html": "<span class=\"rs-row rs-entry2\"><span class=\"rs-label\">◇ ปมค้างคา</span> · $1</span>"
+    }
+  ],
+  "regex_rules": [
+    {
+      "id": "D3NMu3eng9aKCqia8OoDP",
+      "name": "jud-char",
+      "expression": "/(“(?!\\s*”)[^“”<>\\r\\n]+”|「(?!\\s*」)[^「」<>\\r\\n]+」)(?![^<>]*>)/g",
+      "replacement": "<span class=\"jud-box jud-c\"><span class=\"jud-card\"><span class=\"jud-speaker\"><span class=\"jud-id\"><span class=\"jud-title\">Char</span></span></span><span class=\"jud-line\">$1</span></span></span>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "z_RWvbGsCpNeSSR_tu-BH",
+      "name": "jud-user",
+      "expression": "/(“(?!\\s*”)[^“”<>\\r\\n]+”|「(?!\\s*」)[^「」<>\\r\\n]+」)(?![^<>]*>)/g",
+      "replacement": "<span class=\"jud-box jud-u\"><span class=\"jud-card\"><span class=\"jud-speaker\"><span class=\"jud-id\"><span class=\"jud-title\">User</span></span></span><span class=\"jud-line\">$1</span></span></span>",
+      "enabled": true,
+      "scope": "display",
+      "target": "user"
+    },
+    {
+      "id": "wOiVav9Bz7vR3yt-8_p9p",
+      "name": "juj-bar-0",
+      "expression": "/\\[juj_bar:([0-9]|1[0-9])\\|(0|\\+(?:[1-5])|-(?:[1-3]))\\|([^|\\[\\]<>\\r\\n]+)\\]/g",
+      "replacement": "<span class=\"juj-part5 juj-score109\"><span class=\"juj-score109-row\"><span class=\"juj-score109-body\"><span class=\"juj-score109-head\"><span class=\"juj-lbl\">💗 ความสัมพันธ์</span><span>$1%</span></span><span style=\"display:block !important;height:8px !important;border-radius:12px !important;background:#7046a026 !important;margin-top:5px !important;\"><span style=\"display:block !important;height:8px !important;border-radius:12px !important;background:linear-gradient(90deg,#7046a088,#7046a0) !important;width:$1% !important;\"></span></span><span class=\"juj-score109-note\">♡ คนแปลกหน้า</span><span class=\"juj-score109-note\">$2 · $3</span></span></span></span>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "VDZhzLgV0TsAv8LUFJfbw",
+      "name": "juj-bar-1",
+      "expression": "/\\[juj_bar:(2[0-9]|3[0-9])\\|(0|\\+(?:[1-5])|-(?:[1-3]))\\|([^|\\[\\]<>\\r\\n]+)\\]/g",
+      "replacement": "<span class=\"juj-part5 juj-score109\"><span class=\"juj-score109-row\"><span class=\"juj-score109-body\"><span class=\"juj-score109-head\"><span class=\"juj-lbl\">💗 ความสัมพันธ์</span><span>$1%</span></span><span style=\"display:block !important;height:8px !important;border-radius:12px !important;background:#7046a026 !important;margin-top:5px !important;\"><span style=\"display:block !important;height:8px !important;border-radius:12px !important;background:linear-gradient(90deg,#7046a088,#7046a0) !important;width:$1% !important;\"></span></span><span class=\"juj-score109-note\">♡ คนรู้จัก</span><span class=\"juj-score109-note\">$2 · $3</span></span></span></span>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "e2WVjV8hzIaTwH08060Oz",
+      "name": "juj-bar-2",
+      "expression": "/\\[juj_bar:(4[0-9]|5[0-9])\\|(0|\\+(?:[1-5])|-(?:[1-3]))\\|([^|\\[\\]<>\\r\\n]+)\\]/g",
+      "replacement": "<span class=\"juj-part5 juj-score109\"><span class=\"juj-score109-row\"><span class=\"juj-score109-body\"><span class=\"juj-score109-head\"><span class=\"juj-lbl\">💗 ความสัมพันธ์</span><span>$1%</span></span><span style=\"display:block !important;height:8px !important;border-radius:12px !important;background:#7046a026 !important;margin-top:5px !important;\"><span style=\"display:block !important;height:8px !important;border-radius:12px !important;background:linear-gradient(90deg,#7046a088,#7046a0) !important;width:$1% !important;\"></span></span><span class=\"juj-score109-note\">♡ เริ่มสนิท</span><span class=\"juj-score109-note\">$2 · $3</span></span></span></span>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "1kx6I6xhGtGOc652f6Ih3",
+      "name": "juj-bar-3",
+      "expression": "/\\[juj_bar:(6[0-9]|7[0-9])\\|(0|\\+(?:[1-5])|-(?:[1-3]))\\|([^|\\[\\]<>\\r\\n]+)\\]/g",
+      "replacement": "<span class=\"juj-part5 juj-score109\"><span class=\"juj-score109-row\"><span class=\"juj-score109-body\"><span class=\"juj-score109-head\"><span class=\"juj-lbl\">💗 ความสัมพันธ์</span><span>$1%</span></span><span style=\"display:block !important;height:8px !important;border-radius:12px !important;background:#7046a026 !important;margin-top:5px !important;\"><span style=\"display:block !important;height:8px !important;border-radius:12px !important;background:linear-gradient(90deg,#7046a088,#7046a0) !important;width:$1% !important;\"></span></span><span class=\"juj-score109-note\">♡ คนสำคัญ</span><span class=\"juj-score109-note\">$2 · $3</span></span></span></span>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "adSaP2Fh6wnUrD6IoCwlN",
+      "name": "juj-bar-4",
+      "expression": "/\\[juj_bar:(8[0-9]|9[0-9]|100)\\|(0|\\+(?:[1-5])|-(?:[1-3]))\\|([^|\\[\\]<>\\r\\n]+)\\]/g",
+      "replacement": "<span class=\"juj-part5 juj-score109\"><span class=\"juj-score109-row\"><span class=\"juj-score109-body\"><span class=\"juj-score109-head\"><span class=\"juj-lbl\">💗 ความสัมพันธ์</span><span>$1%</span></span><span style=\"display:block !important;height:8px !important;border-radius:12px !important;background:#7046a026 !important;margin-top:5px !important;\"><span style=\"display:block !important;height:8px !important;border-radius:12px !important;background:linear-gradient(90deg,#7046a088,#7046a0) !important;width:$1% !important;\"></span></span><span class=\"juj-score109-note\">♡ ผูกพันลึกซึ้ง</span><span class=\"juj-score109-note\">$2 · $3</span></span></span></span>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "x9klJMSdNOZYa_YyQU0co",
+      "name": "juj-device-status",
+      "expression": "/\\[juj_devicestatus:((?:[01][0-9]|2[0-3]):[0-5][0-9])\\|(100|[1-9]?[0-9])\\|([^|\\[\\]<>\\r\\n]+)\\]/g",
+      "replacement": "<span class=\"juj-device-status\"><span>$1</span><span>$3　▰ $2%</span></span>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "78n4LlbeMa1Q_4lE8DFuy",
+      "name": "juj-device-calendar1",
+      "expression": "/\\[juj_devicecalendar1:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"juj-device-richcalendar-row\"><span class=\"juj-device-richcalendar-head\">▦ $1</span><span class=\"juj-device-richcalendar-line\">$2</span><span class=\"juj-device-richcalendar-line\">⌖ $3</span><span class=\"juj-device-richcalendar-line\">เตือนก่อน $4</span></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "eHmwEEU2AjcLZ_eKdKvOu",
+      "name": "juj-device-calendar2",
+      "expression": "/\\[juj_devicecalendar2:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"juj-device-richcalendar-row\"><span class=\"juj-device-richcalendar-head\">✦ $1</span><span class=\"juj-device-richcalendar-line\">$2</span></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "0X3w_CKk7aHHyUK95LXZ4",
+      "name": "juj-device-notes1",
+      "expression": "/\\[juj_devicenotes1:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"juj-device-richnotes-row\"><span class=\"juj-device-richnotes-head\">$1</span><span class=\"juj-device-richnotes-line\">$2</span><span class=\"juj-device-richnotes-line\">$3</span></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "K9Ag1DdTSBjY4o3xmyh9Q",
+      "name": "juj-device-notes2",
+      "expression": "/\\[juj_devicenotes2:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"juj-device-richnotes-row\"><span class=\"juj-device-richnotes-head\">☐ $1</span><span class=\"juj-device-richnotes-line\">$2 · $3</span></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "y1pIoc59dU-anJnUrdYFo",
+      "name": "juj-device-notes3",
+      "expression": "/\\[juj_devicenotes3:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<details class=\"juj-device-richnotes-row\"><summary class=\"juj-device-richnotes-head\">♡ $1 ▾</summary><span class=\"juj-device-richnotes-line\">$2</span></details>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "WoeNcAEo_jqV0O6yWwofD",
+      "name": "juj-device-music1",
+      "expression": "/\\[juj_devicemusic1:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"juj-device-richmusic-row\"><span class=\"juj-device-richmusic-head\">♫ $1</span><span class=\"juj-device-richmusic-line\">$2</span><span class=\"juj-device-richmusic-line\">▂▅▃▇▂　$4</span><span class=\"juj-device-richmusic-line\">$3</span></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "q69gcmbNb0ZFfF9rTkW6K",
+      "name": "juj-device-music2",
+      "expression": "/\\[juj_devicemusic2:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"juj-device-richmusic-row\"><span class=\"juj-device-richmusic-head\">♥ $1</span><span class=\"juj-device-richmusic-line\">$2</span></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    }
+  ],
+  "sample": "<jh_scene>21:45 น. · หน้าร้านขนมปัง</jh_scene>\n\n{{char}} · เขาเงยหน้าขึ้น “ยังไม่นอนอีกเหรอ”\n{{user}} · ฉันวางแก้วลง 「ก็รอเธออยู่ไง」\n\nเสียงหนึ่งดังข้ามชานชาลา <vx_loud>ห้ามไปประตูนั้น!</vx_loud>\nเขาลดเสียงจนแทบกลืนไปกับฝน <vx_soft>ขออีกนาทีเดียว</vx_soft>\nเงียบจนได้ยินเสียงในอก <vx_beat>ตึก ตึก</vx_beat>\nปลายนิ้วขยับไม่เป็นจังหวะ <vx_shake>กะ… ก็เปล่า</vx_shake>\nคำสุดท้ายยังค้างในอุโมงค์ <vx_echo>เจอกันใหม่…</vx_echo>\nเขาก้มมองตั๋วในมือ <vx_mind>อีกนิดเดียวก็จะพูดแล้ว</vx_mind>\nสายตาหยุดที่คำเดียวบนป้าย <vx_glow>เที่ยวสุดท้าย</vx_glow>\n\n<ev1_event>ความไว้ใจเพิ่มขึ้นหนึ่งขั้น</ev1_event>\n\n<juj_box>\n<juj_time>21:45 น.</juj_time>\n<juj_loc>หน้าร้านขนมปัง</juj_loc>\n<juj_line106>\n<juj_mindfeel>โล่งใจที่เห็นเธอกลับมาอย่างปลอดภัย</juj_mindfeel>\n<juj_mindneed>อยากนั่งเงียบ ๆ ข้างกันอีกสักพัก</juj_mindneed>\n</juj_line106>\n<juj_mindinner>จำได้ว่าเธอชอบชิ้นที่มีอัลมอนด์</juj_mindinner>\n[juj_bar:40|0|ค่าเริ่มต้น]\n<juj_group1>\n<juj_mindrecall>คืนแรกที่แบ่งขนมกันใต้ร่มคันเดียว</juj_mindrecall>\n<juj_minddiary>วันนี้ฝนตกนานผิดปกติ หรือเพราะเรานับทุกนาทีที่รอ</juj_minddiary>\n</juj_group1>\n<juj_group2>\n<juj_device>[juj_devicestatus:21:45|78|5G]<juj_devicecalendarapp>[juj_devicecalendar1:พรุ่งนี้ 10:00|ประชุมงาน|สตูดิโอ|15 นาที][juj_devicecalendar2:24 ธ.ค.|วันครบรอบ]</juj_devicecalendarapp><juj_devicenotesapp>[juj_devicenotes1:ของฝาก|อย่าลืมซื้อกาแฟ|วันนี้ 18:20][juj_devicenotes2:คืนร่ม|ยังไม่เสร็จ|พรุ่งนี้][juj_devicenotes3:15 ธ.ค.|วันนี้เขายิ้มให้ด้วย]</juj_devicenotesapp><juj_devicemusicapp>[juj_devicemusic1:Late Rain|Night Station|เล่นอยู่|1:23 / 3:42][juj_devicemusic2:After Midnight|Sea Glass]</juj_devicemusicapp></juj_device>\n</juj_group2>\n</juj_box>\n\n<rs_turn>04</rs_turn>\n<rs_book><rs_line>01 · เจอตั๋วรถไฟในกระเป๋า</rs_line><rs_line>02 · ชาเดินกลับมาที่ชานชาลา</rs_line><rs_line>03 · ทั้งคู่หลบฝนใต้หลังคา</rs_line><rs_line>04 · ชาขอโทษเรื่องเมื่อวาน</rs_line><rs_bond>เริ่มรับฟังกันมากขึ้น</rs_bond><rs_thread>ยังไม่รู้ว่าใครซื้อตั๋ว</rs_thread></rs_book>",
+  "prompt": "MASTER UI · Balanced\nลำดับทุกครั้ง  กล่องสถานะ → บทบรรยายและบทพูด → การ์ดเมื่อผ่านเท่านั้น → ท้ายฉาก\nเมื่อครบ 4 รอบ  กล่องสถานะ → บทบรรยายและบทพูด → การ์ดเมื่อผ่านเท่านั้น → ท้ายฉาก → สรุป\nนับคำตอบตัวละครจากรอบล่าสุดหลังสรุป เริ่ม 01 ถ้าไม่มีประวัติ นับรวมคำตอบนี้ เมื่อครบให้สรุปเฉพาะ 4 รอบล่าสุดแล้วเริ่ม 01 ในครั้งถัดไป ห้ามสร้างแท็กเลขรอบเพิ่ม\nส่งตัวนับที่กำหนดหลังท้ายฉากทุกครั้ง แม้ไม่มีการ์ดท้ายฉาก เมื่อครบให้ต่อด้วยสมุดที่เลือกตามลำดับ คำสั่งตำแหน่งรวมนี้มีผลเหนือคำสั่งท้ายสุดของชิ้นเดี่ยว\nเว้นบรรทัดว่างหนึ่งบรรทัดระหว่างบล็อก ใช้เฉพาะรูปแบบที่กำหนด ไม่เขียนโค้ดหรือกรอบ Markdown เอง ไม่พูดหรือกระทำแทนผู้เล่น\nรักษาบุคลิกและขอบเขตความรู้ของแต่ละคน ใช้ตัวอย่างเพื่อดูรูปแบบเท่านั้น ปรับเนื้อหาตามฉาก\nส่งแท็กบังคับครบตามลำดับแม้ข้อมูลไม่เปลี่ยน ใช้ค่าล่าสุดที่ยืนยันได้หรือค่าเริ่มต้นที่กำหนด ห้ามเขียนว่าเหมือนเดิมแทนค่า ส่งส่วนมีเงื่อนไขเฉพาะเมื่อเข้าเงื่อนไข\nปิดเฉพาะแท็กคู่ รหัสในวงเล็บเหลี่ยมไม่มีแท็กปิด ห้ามเติมตัวคั่น | หรือขึ้นบรรทัดใหม่ภายในค่า ใช้ URL ดิบที่กำหนด ห้ามแต่งลิงก์เอง\n\n◆ กล่องสถานะ · เวลาและสถานที่\nเริ่มฉากด้วย <jh_scene>เวลา · สถานที่</jh_scene> เวลาและสถานที่ตรงกับท้ายฉาก\n\n◆ บทบรรยายและบทพูด · เสียงของเรา\n[บทบรรยายและบทพูด] ใช้ภายในเนื้อเรื่องเท่านั้น แยกจากการ์ดและช่องข้อมูลทุกชนิด\nรักษาบุคลิกและเหตุการณ์เดิม ห้ามแต่งคำพูด ความคิด การตัดสินใจ หรือการกระทำแทน {{user}} กฎฝั่งผู้เล่นใช้แสดงข้อความของผู้เล่นเองเท่านั้น\nเมื่อ {{char}} พูด ให้ครอบด้วย “…” เสมอ ไม่เติมชื่อหน้าประโยค รองรับ 「…」 เป็นบทพูดอีกแบบ แต่ให้ใช้ “…” เป็นหลัก\nใช้เฉพาะประเภทที่เกิดในฉาก ห้ามบังคับให้ครบทุกแบบ ห้ามใช้เครื่องหมายคำพูดตรง ห้ามซ้อนคู่หรือขึ้นบรรทัดใหม่กลางคู่ ไม่พิมพ์ HTML หรือ CSS เอง\nตัวอย่างแยกกรณี เปลี่ยนเนื้อหาตามฉากทุกครั้ง\nเขาเงยหน้า “รออยู่เหรอ”\nก่อนส่ง ตรวจผู้พูด เครื่องหมายเปิดปิด และแยกคำบรรยายออกจากคำพูดให้ครบ ไม่พิมพ์รายการตรวจนี้\n\n◆ บทบรรยายและบทพูด · เสียงระหว่างบรรทัด\nเสียงและน้ำหนักคำในบทบรรยายของ {{char}} · 1–2 จุดต่อเทิร์น\nเลือกใช้ตามอารมณ์จริง ครอบวลีสั้นหนึ่งวลีด้วยแท็กคู่ที่กำหนด เปิดและปิดชื่อเดียวกันในบรรทัดเดียว ห้ามซ้อนแท็ก ห้ามใส่ในช่องข้อมูล การ์ด หรือรหัสอื่น ไม่สวมบทผู้เล่น\nถ้ามีกฎบทพูด ใช้เครื่องหมายบทพูดเดิมกับประโยคสนทนาเสมอ วางเอฟเฟกต์แยกในคำบรรยาย เช่น เสียงที่หลุดออกมา ห้ามแทรกแท็กในคู่คำพูดหรือซ้ำเนื้อหาเดิม ไม่ใช้ดอกจันเน้นคำ\nตัวอย่างแยกตามจังหวะ ห้ามพิมพ์ทุกตัวอย่างต่อกัน\nตะโกนหรือเน้นเสียงหนัก → <vx_loud>ห้ามไปประตูนั้น!</vx_loud>\nเสียงกระซิบหรือพึมพำ → <vx_soft>ขออีกนาทีเดียว</vx_soft>\nเสียงหัวใจเมื่อประหม่า → <vx_beat>ตึก ตึก</vx_beat>\nเสียงขาดห้วงหรือตกใจ → <vx_shake>กะ… ก็เปล่า</vx_shake>\nเสียงไกลหรือค่อย ๆ จาง → <vx_echo>เจอกันใหม่…</vx_echo>\nเสียงในใจที่คนอื่นไม่ได้ยิน → <vx_mind>อีกนิดเดียวก็จะพูดแล้ว</vx_mind>\nคำสำคัญในบทบรรยาย → <vx_glow>เที่ยวสุดท้าย</vx_glow>\n\n◆ เหตุการณ์เฉพาะเมื่อผ่าน · คนแรกที่ไว้ใจ\nEVENT · ความสำเร็จ · คนแรกที่ไว้ใจ\nการ์ดทางเลือก ev1_event ตรวจจากเหตุการณ์จริงในรอบปัจจุบันเท่านั้น ห้ามสร้างเหตุการณ์หรือสวมบทผู้เล่นเพื่อให้ผ่าน\nเริ่มเมื่อ เข้าฉากที่เกี่ยวข้อง หาก ภารกิจถูกยกเลิกโดยผู้มอบ ให้ยกเลิกและงดการ์ด การยกเลิกสำคัญกว่าเงื่อนไขสำเร็จ\nเมื่อเริ่มแล้ว ต้องเกิด ตัวละครเล่าความจริงด้วยตัวเอง จึงส่งการ์ด หากข้อมูลไม่พอ เป็นแค่ความคิด แผน หรือย้อนอดีต ให้งดทั้งบล็อก\nส่งครั้งเดียวต่อเรื่อง ตรวจคำตอบตัวละครที่เก็บไว้ หากพบ ev1_event แล้วห้ามให้ซ้ำ การย้อนเล่าหรือแก้คำตอบเดิมไม่เพิ่มรางวัล\nเมื่อผ่าน ให้แสดง ตราดาวดวงแรก หลังบทบรรยาย ก่อนท้ายฉากและสรุป ใช้บรรทัดเดียวตามนี้ ห้ามคัดลอกไปไว้ในกล่องอื่น\n<ev1_event>ความไว้ใจเพิ่มขึ้นหนึ่งขั้น</ev1_event>\n\n◆ ท้ายฉาก · Everyday Romance\nการ์ดสติ๊กเกอร์มาตรฐาน · JUJ\n1. หลังบทบรรยายและเหตุการณ์ ก่อนตัวนับและสมุด\n2. วิธีเขียนข้อมูลและข้อบังคับ\n- <juj_time>...</juj_time> : เวลาปัจจุบันในฉาก (เช่น 23:42 น.)\n- <juj_loc>...</juj_loc> : สถานที่ปัจจุบันสั้นๆ (<= 30 ตัวอักษร)\n- <juj_mindfeel>...</juj_mindfeel> : สรุปอารมณ์หลักและสาเหตุในฉากเดียวกัน\n- <juj_mindneed>...</juj_mindneed> : บอกสิ่งที่ต้องการตอนนี้โดยไม่บังคับใคร\n- <juj_mindinner>...</juj_mindinner> : เสียงในใจบุคคลที่หนึ่ง ให้ต่างจากท่าทีภายนอก\n💗 ความสัมพันธ์ · [juj_bar:คะแนน|ผลต่าง|เหตุผล] เริ่ม 40 ช่วง 0–100 เป็นจำนวนเต็ม ไม่เติม % ไม่เติมศูนย์นำหน้า · อ้างคะแนนล่าสุดของเกจนี้ในคำตอบก่อนหน้า ถ้าไม่มีจึงใช้ค่าเริ่มต้น · เพิ่มไม่เกิน 5 เมื่อเปิดใจหรือใช้เวลาด้วยกัน ลดไม่เกิน 3 เมื่อทำลายความเชื่อใจ ต่อรอบ นับเหตุจริงครั้งเดียว ไม่มีเหตุให้คงค่าฐาน · 0 ขึ้นไป คนแปลกหน้า / 20 ขึ้นไป คนรู้จัก / 40 ขึ้นไป เริ่มสนิท / 60 ขึ้นไป คนสำคัญ / 80 ขึ้นไป ผูกพันลึกซึ้ง · ผลต่างคือคะแนนใหม่ลบค่าฐานหลังจำกัดช่วงแล้ว ใช้ +N หรือ -N หรือ 0 อธิบายเหตุสั้น ๆ ห้ามใส่ | หรือวงเล็บเหลี่ยมในเหตุผล\n- <juj_mindrecall>...</juj_mindrecall> : อิงอดีตที่เกิดขึ้นแล้ว ระบุตัวกระตุ้น ถ้าไม่มีใช้ ยังไม่มี\n- <juj_minddiary>...</juj_minddiary> : ไดอารี่ส่วนตัว 1–2 ประโยค เก็บเหตุการณ์ที่กระทบใจ\nโทรศัพท์จำลองของ โทรศัพท์ส่วนตัว · อิงเฉพาะประวัติในเรื่อง คงข้อมูลล่าสุดเมื่อไม่มีเหตุ ผู้อ่านดูได้แต่บุคคลอื่นในเรื่องไม่รู้ข้อมูลส่วนตัวโดยอัตโนมัติ ไม่เชื่อมแอปจริง\nคงแท็ก juj_device และรหัสภายในตามลำดับ แม้พับไว้ ใช้ตัวอย่างเมื่อเริ่มเท่านั้น ห้ามใส่ | [ ] < > & หรือขึ้นบรรทัดในค่า ใช้ — เมื่อไม่มีข้อมูล\njuj_devicestatus · เวลาตรงกับฉาก HH:MM | แบตเตอรี่ 0–100 ไม่เติม % | เครือข่าย\nคงแท็ก juj_devicecalendarapp ครอบ Calendar · ยึดนัดที่เกิดขึ้นจริงในเรื่อง \njuj_devicecalendar1 · ▦ นัดหมาย · วันเวลา|นัด|สถานที่|เตือนก่อน\njuj_devicecalendar2 · ✦ วันสำคัญ · วัน|เหตุการณ์\nคงแท็ก juj_devicenotesapp ครอบ Notes · คงโน้ตเดิมจนมีการแก้ไข \njuj_devicenotes1 · ✎ โน้ต · หัวข้อ|เนื้อหา|แก้ไขเมื่อ\njuj_devicenotes2 · ☐ สิ่งที่ต้องทำ · งาน|สถานะ|กำหนด\njuj_devicenotes3 · ♡ ไดอารี่ · วันที่|ข้อความ\nคงแท็ก juj_devicemusicapp ครอบ Music · เปลี่ยนเมื่อเล่นเพลงใหม่ หยุดหรือพักเพลง \njuj_devicemusic1 · ♫ กำลังฟัง · เพลง|ศิลปิน|สถานะ|ตำแหน่งเพลง\njuj_devicemusic2 · ♥ เพลงโปรด · เพลง|ศิลปิน\n- คงแถว <juj_line106> และปิดแต่ละแถวตามตัวอย่าง ห้ามรวมแถวข้ามหมวด\n- คงหมวด <juj_group1> ของ ความทรงจำ ตามตัวอย่าง\n- คงหมวด <juj_group2> ของ ชีวิตประจำวัน ตามตัวอย่าง\nBalanced · กระชับ หนึ่งประโยคต่อช่องข้อความ\n- juj_loc · สถานที่ · เปลี่ยนเฉพาะเมื่อย้ายสถานที่ ·  คงชนิดข้อมูล จำนวนช่องและขอบเขตเดิมเสมอ\n- juj_mindrecall · ความทรงจำที่ถูกกระตุ้น · เปลี่ยนเฉพาะเมื่อเกิดเหตุจริง ·  คงชนิดข้อมูล จำนวนช่องและขอบเขตเดิมเสมอ\n- juj_minddiary · บันทึกหลังฉาก · ปรับเมื่อวันที่เปลี่ยน ·  คงชนิดข้อมูล จำนวนช่องและขอบเขตเดิมเสมอ\n\n3. รูปแบบจริงที่ต้องส่งทุกครั้ง (ห้ามเปลี่ยนชื่อแท็ก)\n<juj_box>\n<juj_time>21:45 น.</juj_time>\n<juj_loc>หน้าร้านขนมปัง</juj_loc>\n<juj_line106>\n<juj_mindfeel>โล่งใจที่เห็นเธอกลับมาอย่างปลอดภัย</juj_mindfeel>\n<juj_mindneed>อยากนั่งเงียบ ๆ ข้างกันอีกสักพัก</juj_mindneed>\n</juj_line106>\n<juj_mindinner>จำได้ว่าเธอชอบชิ้นที่มีอัลมอนด์</juj_mindinner>\n[juj_bar:40|0|ค่าเริ่มต้น]\n<juj_group1>\n<juj_mindrecall>คืนแรกที่แบ่งขนมกันใต้ร่มคันเดียว</juj_mindrecall>\n<juj_minddiary>วันนี้ฝนตกนานผิดปกติ หรือเพราะเรานับทุกนาทีที่รอ</juj_minddiary>\n</juj_group1>\n<juj_group2>\n<juj_device>[juj_devicestatus:21:45|78|5G]<juj_devicecalendarapp>[juj_devicecalendar1:พรุ่งนี้ 10:00|ประชุมงาน|สตูดิโอ|15 นาที][juj_devicecalendar2:24 ธ.ค.|วันครบรอบ]</juj_devicecalendarapp><juj_devicenotesapp>[juj_devicenotes1:ของฝาก|อย่าลืมซื้อกาแฟ|วันนี้ 18:20][juj_devicenotes2:คืนร่ม|ยังไม่เสร็จ|พรุ่งนี้][juj_devicenotes3:15 ธ.ค.|วันนี้เขายิ้มให้ด้วย]</juj_devicenotesapp><juj_devicemusicapp>[juj_devicemusic1:Late Rain|Night Station|เล่นอยู่|1:23 / 3:42][juj_devicemusic2:After Midnight|Sea Glass]</juj_devicemusicapp></juj_device>\n</juj_group2>\n</juj_box>\n\n4. กฎเหล็ก\n- ห้ามพิมพ์โค้ด HTML เช่น <div> หรือ <span> ออกมาเอง ให้ใช้เฉพาะแท็กตกแต่งและรหัสสั้นข้างต้นเท่านั้น\n- ปิดแท็กทุกอันให้ครบทุกครั้งเพื่อไม่ให้กล่องสถานะเพี้ยน\n\n◆ สรุป · สมุดท้ายฉาก\nMEMORY · ทุก 4 รอบ\nหลังบทบรรยายและท้ายฉาก (ถ้ามี) ส่ง <rs_turn>01</rs_turn> ทุกคำตอบ เปลี่ยนเลขตามรอบล่าสุดของตัวละคร เริ่ม 01 เมื่อไม่มีประวัติ เพิ่มทีละหนึ่งจนถึง 04 แล้วเริ่ม 01 ใหม่ แก้คำตอบเดิมใช้เลขเดิม ห้ามนับข้อความผู้เล่น ถ้ามีเลขรอบในท้ายฉากให้ใช้เลขเดียวกัน\nเฉพาะรอบ 04 วางสมุดต่อจากตัวนับในส่วนสรุปท้ายสุด บรรทัดเดียวตามตัวอย่าง เรียง 4 เหตุการณ์ล่าสุดรวมรอบนี้ หนึ่งบรรทัดข้อมูลต่อรอบ ใช้เลขสองหลักและวลีสั้น ห้ามแต่งเรื่องหรือพูดแทนผู้เล่น ข้อมูลขาดให้เขียน ไม่ทราบ\nระบุความสัมพันธ์ที่เปลี่ยนจากหลักฐานในฉาก\nระบุปมค้างจริง หากคลี่คลายแล้วเขียน ไม่มี\nแนวทางเพิ่มเติม\nสรุปสั้น ๆ ตามเหตุการณ์จริง รักษาลำดับเวลาและมุมมองของตัวละคร แยกข้อเท็จจริงออกจากการคาดเดา ถ้าไม่มีหลักฐานให้เขียน ไม่มี\nตัวอย่างสมุด <rs_book><rs_line>01 · เจอตั๋วรถไฟในกระเป๋า</rs_line><rs_line>02 · ชาเดินกลับมาที่ชานชาลา</rs_line><rs_line>03 · ทั้งคู่หลบฝนใต้หลังคา</rs_line><rs_line>04 · ชาขอโทษเรื่องเมื่อวาน</rs_line><rs_bond>เริ่มรับฟังกันมากขึ้น</rs_bond><rs_thread>ยังไม่รู้ว่าใครซื้อตั๋ว</rs_thread></rs_book>\nใช้เวลาและสถานที่เดียวกันในหัวฉาก โทรศัพท์ และท้ายฉาก ให้ข้อมูลเหตุการณ์ตรงกับเกจและสมุด บันทึกเฉพาะสิ่งที่เกิดขึ้นจริง"
+}

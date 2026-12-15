@@ -2,7 +2,7 @@ import {build} from 'esbuild';
 import assert from 'node:assert/strict';
 const bundle=await build({stdin:{contents:`export * from './src/utils/projectShelf';export * from './src/lib/projectSync';export * from './src/utils/dialogProject';`,resolveDir:process.cwd()},format:'esm',platform:'node',bundle:true,write:false});
 const {syncProjects,entry,readShelf,mergeShelf,encode,fresh,inspect,backup}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
-const p=fresh();p.cast.on=true;p.cast.people[0].aliases='พี่ชา';
+const p=fresh();p.cast.on=true;p.cast.people=[structuredClone(p.cast.guest)];p.cast.people[0].v.speaker='ชา';p.cast.people[0].aliases='พี่ชา';
 const x=entry('ร่าง','ทดสอบ','เพื่อน',encode(p)),k=x.rev;
 const base={[k]:x},trash={[k]:{...x,trash:true,rev:'T'.repeat(21)}};
 assert.deepEqual(inspect(readShelf(JSON.parse(JSON.stringify(base)))[k]),p);

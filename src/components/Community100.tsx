@@ -1,3 +1,4 @@
+import {review120} from '../utils/release120'
 import React,{useEffect,useState,useMemo} from 'react';
 import {supabaseBrowser} from '../lib/supabase-browser';
 import type {Vault} from '../lib/vault';
@@ -141,12 +142,13 @@ function Publish100({uid,base,from,revision,go,vault}:{uid:string|null;base:Piec
   return {pack:public100({...piece,pack:{...piece.pack,name:name.trim(),prompt,sample}}),error:''};
  }catch(e){return {pack:undefined,error:message(e)}}},[base,look,name,prompt,sample]);
  const {pack,error}=result;
+ const review=pack?review120({...base,pack}):null;
  const ref=React.useRef<HTMLElement>(null);
  useEffect(()=>{if(from)ref.current?.scrollIntoView({block:'start'})},[]);
  useEffect(()=>{confirm(false);tell('')},[pack,guide,testing,remix]);
  async function publish(){
   const db=supabaseBrowser();
-  if(!db||!uid||!pack||!ok||busy)return;
+  if(!db||!uid||!pack||!ok||busy||review?.errors.length)return;
   wait(true);tell('');
   try{
    const r=await db.rpc('juju_publish100',{p_pack:pack,p_title:name.trim(),p_guide:guide.trim(),p_testing:testing,p_slot:base.slot,p_remix:remix,p_source:revision?from?.source_id:from?.id||null,p_previous:revision?from?.id:null});
@@ -157,6 +159,7 @@ function Publish100({uid,base,from,revision,go,vault}:{uid:string|null;base:Piec
  return <article ref={ref} className="glass compose100">
  <h2>{revision?'เผยแพร่เป็นรุ่นใหม่':from?'แต่งสำเนา · เครดิต '+from.author_name:'เผยแพร่ต้นฉบับ'}</h2>
  <section>{pack?<VaultPreview pack={pack}/>:<p role="alert">{error}</p>}</section>
+ {review&&<div className="stats118">ตรวจไฟล์ · {Math.ceil(review.bytes/1000)} KB / 600 KB{[...review.errors,...review.notes].map(x=><p key={x}>{x}</p>)}</div>}
  <fieldset disabled={busy}>
  <label>ชื่อผลงาน<input maxLength={90} value={name} onChange={e=>title(e.target.value)}/></label>
  <details><summary>ปรับสี ฟอนต์ และการเคลื่อนไหว</summary>
@@ -174,7 +177,7 @@ function Publish100({uid,base,from,revision,go,vault}:{uid:string|null;base:Piec
  <label><input type="checkbox" checked={remix} onChange={()=>allow(!remix)}/> อนุญาต Remix พร้อมสายเครดิต</label>
  <label><input type="checkbox" checked={ok} onChange={()=>confirm(!ok)}/> ตรวจข้อมูลแล้วและมีสิทธิ์เผยแพร่เนื้อหานี้</label>
  <div>{from&&pack&&<button onClick={()=>{try{vault.save({slot:base.slot,pack});tell('เก็บสำเนาในตู้แล้ว')}catch(e){tell(message(e))}}}>เก็บสำเนาส่วนตัว</button>}
- {uid?<button className="jelly" disabled={!ok||!pack||busy||name.length>90} onClick={publish}>{busy?'กำลังเผยแพร่…':'ยืนยันเผยแพร่สาธารณะ'}</button>:<a href="#/login">เข้าสู่ระบบเพื่อเผยแพร่</a>}</div>
+ {uid?<button className="jelly" disabled={!ok||!pack||busy||name.length>90||!!review?.errors.length} onClick={publish}>{busy?'กำลังเผยแพร่…':'ยืนยันเผยแพร่สาธารณะ'}</button>:<a href="#/login">เข้าสู่ระบบเพื่อเผยแพร่</a>}</div>
  <small role="status">{msg}</small>
  </fieldset></article>
 }

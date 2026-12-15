@@ -62,7 +62,7 @@ export function master(blocks:Block[],rounds:number,options:Settings,imagePrefix
   lines.push('\n◆ '+labels.event+' · '+b.name+'\n'+b.prompt.trim());
   continue;
  }
- const src=b.sample.split('\n\n')[0];
+ const src=(b.slot==='footer'?b.sample.match(/<([a-z]\w*_box)>[\s\S]*?<\/\1>/i)?.[0]:undefined)??b.sample.split('\n\n')[0];
  const text=b.prompt+'\n'+b.sample;
  const warn=(s:string)=>warnings.add(b.name+' · '+s);
  if(!b.prompt.trim())warn('ยังไม่มีคำสั่งต้นฉบับ ตรวจรูปแบบกับผู้สร้าง');

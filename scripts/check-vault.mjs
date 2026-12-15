@@ -22,7 +22,7 @@ assert.deepEqual(readPack(JSON.parse(JSON.stringify(joined))),joined);
 assert.throws(()=>readPack({...fixture,version:2}));
 assert.throws(()=>readPack({...fixture,regex_rules:[{}]}));
 for(const css of ['display:grid','position: absolute','dashed','border:dotted','var(--a)','calc(0)','clip-path','drop-shadow','data:image/svg+xml','<strong>','<script>','<em>','<b>','<summary><div>','@keyframes a{from{width:10%}to{width:10px}}','@keyframes a{0%{}}'])assert.throws(()=>combine('จู',all({...fixture,css})));
-for(const shell of shells)for(const batch of [parts.slice(0,35),parts.slice(35),parts]){
+for(const shell of shells)for(const batch of [parts.slice(0,35),parts.slice(35,90),parts.slice(90),parts]){
  const result=api.generateVerifiedShellBundle({prefix:'zz',shell,boxTitle:'ทดสอบ',cornerEmoji:'✦',activeStickers:batch,
  surface:{id:'dark-glass',bg:'#151526',cardBg:'#182536',ink:'#ffffff',muted:'#ccccdd'},
  accentColor:'#993355',secondaryColor:'#447788',borderKind:'dotted',borderRadius:16,motionKind:'pulse',motionSpeed:2,

@@ -8,8 +8,8 @@ const result = await build({configFile:false,logLevel:'silent',build:{write:fals
 }]});
 const api = await import('data:text/javascript;base64,'+Buffer.from(result[0].output[0].code).toString('base64'));
 const {VERIFIED_BOX_SHELLS:shells, INITIAL_VERIFIED_STICKERS:parts,BG_PATTERN_THEMES:patterns,FONTS:fonts,STICKER_LOOKS:looks}=api;
-assert.equal(parts.length,35);
-assert.equal(new Set(parts.map(s=>s.shortKey)).size,35);
+assert.equal(parts.length,161);
+assert.equal(new Set(parts.map(s=>s.shortKey)).size,161);
 for(const [,id,,,,h,b] of looks) assert(api.getBgPatternById(id)&&api.getFontById(h)&&api.getFontById(b),id);
 let count=0;
 const forbidden=/position\s*:\s*absolute|display\s*:\s*(?:inline-)?grid|\b(?:dashed|dotted)\b|var\s*\(|calc\s*\(|clip-path|drop-shadow|data:image\/svg\+xml|<\/?(?:b|strong|em)\b|script/i;

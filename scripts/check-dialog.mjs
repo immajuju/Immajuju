@@ -58,7 +58,7 @@ const s=api.generateVerifiedShellBundle({prefix:'dns',shell:api.VERIFIED_BOX_SHE
 const sticker=api.buildRubiiStylePackV1({name:'กล่อง',intro:'',sample:s.testText,prompt:s.systemPrompt,css:s.globalCss,tags:s.tagDecorators.map(t=>({name:t.tagName,html:t.replacement})),regexRules:s.regexRules});
 const together=combine('ทดสอบ',[{slot:'status',pack:sticker},{slot:'dialog',pack:defaults}]).pack;
 assert(together.prompt.includes(sticker.prompt)&&together.prompt.includes(defaults.prompt));
-assert.equal(together.regex_rules.filter(r=>r.scope==='display').length,2);
+assert.equal(together.regex_rules.filter(r=>r.scope==='display').length,2+sticker.regex_rules.filter(r=>r.scope==='display').length);
 checkRubii(readPack(together));
 console.log('PASS Dialog',count,'combinations, targets, quote pairs, guard rules, vault + sticker export');
 
@@ -87,8 +87,8 @@ console.log('PASS four frames, badges, V68 patterns, single-target merge and sta
 const distinct=new Set();
 for(const [i,target] of api.speakers.entries()){
  const options=api.choicesFor(target);
- assert.equal(options.length,50);
- assert.equal(options.filter(p=>p.frame==='inline').length,25);
+ assert.equal(options.length,200);
+ assert.equal(options.filter(p=>p.frame==='inline').length,100);
  for(const p of options){
    assert(FONTS.some(f=>f.id===p.style.font),p.style.font);
    assert(p.colors.length>=1&&p.colors.length<=4);
@@ -110,7 +110,7 @@ for(const [i,target] of api.speakers.entries()){
    }
  }
 }
-assert.equal(distinct.size,100);
+assert.equal(distinct.size,400);
 assert.equal(api.motions.length,10);
 for(let n=1;n<=4;n++){
  const extra=['#ff9834','#cc51b1','#a6feff'].slice(0,n-1);
@@ -134,7 +134,7 @@ const example=makeDialog(samplePair,'แสงเหนือ · ชากับ
 assert.equal(example.error,'');
 checkRubii(readPack(combine('ทดสอบ',[{slot:'status',pack:sticker},{slot:'dialog',pack:example.pack}]).pack));
 if(process.argv.includes('--sample'))writeFileSync('../immajuju-v70-sample.json',JSON.stringify(example.pack,null,2));
-console.log('PASS V70 • 100 presets with/without names, decorations, 1–4 colors, 10 animations, export and merge');
+console.log('PASS V70 • 400 presets with/without names, decorations, 1–4 colors, 10 animations, export and merge');
 assert.equal(api.duets.length,20);
 for(let i=0;i<20;i++){
  const pair=api.dressPair(initialPair,i);
@@ -263,10 +263,11 @@ checkRubii(readPack(moodSample.pack));
 if(process.argv.includes('--v73'))writeFileSync('../immajuju-v73-sample.json',JSON.stringify(moodSample.pack,null,2));
 console.log('PASS V73 • endings, disabled mode, mixed messages, 45 motion/frame combinations × 8 channels, vault');
 {
+ const castFixture=()=>['ชา','นนท์','จ๋าย'].map((n,i)=>api.actor(n,i));
  const cast=api.newCast(),scene=api.newScene();
  assert(api.makeScene(scene,'test',cast).pack.prompt.includes('ห้ามแต่งคำพูด'));
  cast.on=true;
- const [a,b]=cast.people;
+ cast.people=castFixture();const [a,b]=cast.people;
  a.aliases='พี่ชา, ชา(1), ชา+, A/B';
  b.v.speaker='ชาช่า';
  a.v.emotions=cast.guest.v.emotions={enabled:true,items:api.defaultFeelings()};
@@ -276,19 +277,19 @@ console.log('PASS V73 • endings, disabled mode, mixed messages, 45 motion/fram
  assert.equal(error,'');
  const apply=(s,target='character',p=pack)=>p.regex_rules.filter(x=>x.target===target).reduce((s,r)=>s.replace(re(r),r.replacement),s);
  for(const n of ['ชา','พี่ชา','ชา(1)','ชา+','A/B']){
-  const out=apply(n+': “หยุด!!!”');
+  const out=apply('<npc_dialog>'+n+': หยุด!!!</npc_dialog>');
   assert(out.includes('jud-npc0 mood!!!')&&out.includes('a.gif')&&out.includes('>ชา<'),out);
  }
- const input='ชา: “มึงจะไปไหน”\nชาช่า： “ปล่อยเขาไปเถอะ”\nจ๋าย: “หวงก็บอกว่าหวงดิครับ”\nคนขับรถ: “กลับไหม?”\n“รอด้วย”';
+ const input='<npc_dialog>ชา: มึงจะไปไหน</npc_dialog>\n<npc_dialog>ชาช่า： ปล่อยเขาไปเถอะ</npc_dialog>\n<npc_dialog>จ๋าย: หวงก็บอกว่าหวงดิครับ</npc_dialog>\n<npc_dialog>คนขับรถ: กลับไหม?</npc_dialog>\n“รอด้วย”';
  for(const p of [pack,combine('ทดสอบ',[{slot:'dialog',pack}]).pack]){
   const out=apply(input,'character',p);
   assert.equal((out.match(/class="jud-box /g)||[]).length,5,out);
-  assert(out.includes('jud-npc1')&&out.includes('jud-npcguest mood?')&&out.includes('>คนขับรถ<'));
+  assert(out.includes('jud-npc1')&&out.includes('jud-npcguest mood?')&&out.includes('คนขับรถ: กลับไหม?'));
   assert(!apply(input,'user',p).includes('jud-npc'));
   assert(p.prompt.includes('พี่ชา'));
  }
  b.aliases='ชา';assert.match(build().error,/ซ้ำ/);
- const sample=api.newCast();sample.on=true;
+ const sample=api.newCast();sample.on=true;sample.people=castFixture();
  sample.people[0].aliases='พี่ชา, ชาช่า';
  sample.people[1].v.font='mali';
  sample.people[2].v.emotions={enabled:true,items:api.defaultFeelings()};
@@ -300,7 +301,7 @@ console.log('PASS V73 • endings, disabled mode, mixed messages, 45 motion/fram
 {
  const p=api.fresh();
  p.name='สามคนในร้านกาแฟ';
- p.cast.on=true;
+ p.cast.on=true;p.cast.people=["ชา","นนท์","จ๋าย"].map((n,i)=>api.actor(n,i));
  p.cast.people[0].aliases='พี่ชา, ชาช่า';
  p.cast.people[1].v.font='mali';
  p.cast.people[2].v.emotions={enabled:true,items:api.defaultFeelings()};

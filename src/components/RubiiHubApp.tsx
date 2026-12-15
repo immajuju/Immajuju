@@ -1,3 +1,4 @@
+import {isFooter119} from '../utils/link119'
 import {displayText} from '../utils/dialogText';
 import {HubUpdate,StarField,newsTitle,rememberUpdate,unseen} from './HubUpdate';
 import {Conservatory,sections,PearlIcon,Mascot,type Reaction} from './Conservatory';
@@ -8042,10 +8043,10 @@ export default function RubiiHubApp({
       }catch(e){addToast((e as Error).message,'err')}
     }}/>;
     if (p0 === 'sticker-box' && p1!=='header') return <StudioMenu go={navigateTo}/>;
-    if (p0 === 'sticker-box') return <StickerBoxBuilder key={authUserId||"guest"} uid={authUserId} onVault={pack=>{
+    if (p0 === 'sticker-box') return <StickerBoxBuilder vault={vault} go={navigateTo} key={authUserId||"guest"} uid={authUserId} onVault={pack=>{
       try{
         checkRubii(readPack(pack));
-        vault.save({slot:'status',pack});
+        vault.save({slot:isFooter119(pack)?'footer':'status',pack});
         addToast('เก็บสติ๊กเกอร์เข้าตู้แล้ว ♡','ok','sticker-save');
       }catch(e){addToast((e as Error).message,'err')}
     }} openVault={()=>navigateTo('#/vault')} onBackHome={() => navigateTo('#/sticker-box')} onNotify={(msg,tone)=>addToast(msg,tone,tone==='ok'&&/คัดลอก|ดาวน์โหลด/.test(msg)?'save':undefined)} />;

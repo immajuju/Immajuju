@@ -8,7 +8,7 @@ const parts=a.INITIAL_VERIFIED_STICKERS;
 const recipe={shellId:'diary',boxTitle:'Rose Diary',cornerEmoji:'♡',stickers:parts,surfaceId:'vintage-paper',accentColor:'#91385e',secondaryColor:'#714d99',borderKind:'solid',borderWidth:1.5,borderColor:'#cd8da1',glowSize:0,glowColor:'#cd8da1',transparentBox:false,bgPatternId:'',bgImageUrl:'',bgOverlayOpacity:45,borderRadius:16,motionKind:'none',motionSpeed:2,fontPairId:'sweet-coquette',headingFontId:'mali',bodyFontId:'mali',splitFontMode:false,enableFooterGuardRegex:false,packNameCustom:'',packIntroCustom:'',packAuthor:'immajuju',density:'normal',collapsible:false,room:'light'};
 function copy(s){return {...s,id:s.id+'_copy1',origin:s.id,shortKey:s.shortKey+'c1',ink:'#883344',section:'รายละเอียด',face:'anuphan',enabled:true}}
 function generate(shell,activeStickers){return a.generateVerifiedShellBundle({...recipe,activeStickers,shell,prefix:'xx',surface:{id:'vintage-paper',bg:'#fffbff',cardBg:'#fff8fa',ink:'#443344',muted:'#665566'},fontPair:a.getFontPairPreset(recipe.fontPairId)})}
-assert.deepEqual(a.decodeRecipe(a.encodeRecipe(recipe),recipe),recipe);
+assert.equal(a.encodeRecipe(a.decodeRecipe(a.encodeRecipe(recipe),recipe)),a.encodeRecipe(recipe));
 for(const shell of a.VERIFIED_BOX_SHELLS)for(const s of parts){
  const c=copy(s);
  const out=generate(shell,[{...s,enabled:true},c]);

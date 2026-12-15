@@ -12,12 +12,12 @@ const card=a.getVerifiedBoxShell('card')
 const forms=[...a.VERIFIED_BOX_SHELLS,...a.forms.map(()=>card)]
 const borders=['solid','dotted','double','glow',...a.borders101.map(x=>x.id)]
 const motions=['none','float','pulse','jelly','flicker',...a.moves101.map(x=>x.id)]
-assert.deepEqual([forms.length,parts.length,a.BG_PATTERN_THEMES.length,borders.length,motions.length],[50,110,170,24,16])
+assert.deepEqual([forms.length,parts.length,a.BG_PATTERN_THEMES.length,borders.length,motions.length],[50,161,170,24,16])
 for(const list of [parts,a.BG_PATTERN_THEMES])assert.equal(new Set(list.map(s=>s.id)).size,list.length)
 let n=0
 for(const [j,shell] of forms.entries()){
  const form101=Math.max(0,j-4)
- for(let i=0;i<110;i++){
+ for(let i=0;i<parts.length;i++){
   const opts={form101,showTitle:i%2===0,showCorner:i%4<2,collapsible:i%3===0,bgPatternId:a.BG_PATTERN_THEMES[n%170].id,borderKind:borders[n%24],motionKind:motions[n%16],shellId:shell.id}
   const item={...parts[i],enabled:true,place:i%7,inset:2,gapY:3,clear:i%5===0,still:false}
   const o=generate(shell,[item],opts)
@@ -40,5 +40,5 @@ for(const [j,shell] of forms.entries()){
 }
 const old=a.encodeRecipe({...recipe,stickers:parts.slice(0,35)})
 const upgraded=a.decodeRecipe(old,{...recipe,form101:1,showTitle:false,showCorner:false})
-assert.equal(upgraded.stickers.length,110);assert.equal(upgraded.form101,0);assert(upgraded.showTitle)
+assert.equal(upgraded.stickers.length,161);assert.equal(upgraded.form101,0);assert(upgraded.showTitle)
 console.log('PASS V101',n,'exports and 1200 recipe checks + legacy upgrade')
