@@ -18,6 +18,7 @@ import {full83,off83} from '../utils/phone83';
 import {Emotion82} from './Emotion82';
 import {empty82} from '../utils/emotion82';
 import React,{useMemo,useState} from 'react';
+import {Album108} from './Album108'
 import {mind,rooms,start81,palettes,type Mind} from '../utils/mind81';
 import {mindFonts as FONTS} from '../utils/mind81';
 import type {Vault} from '../lib/vault';
@@ -66,7 +67,7 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  function apply(next:Recipe88){commit(next);focusOn(-1)}
  function travel(forward:boolean){simulate('');write(h=>travel89(h,forward));focusOn(-1);tell('')}
  const sectionNames=['เกจอารมณ์','มือถือ','ความคิด'];
- const enabled=[life.enabled.some(Boolean),chat.enabled.some(Boolean),wallet.enabled,social.enabled.some(Boolean),phone.ids.length>0,board.gauges.length>0,s.keys.length>0];
+ const enabled=[life.enabled.some(Boolean),chat.enabled.some(Boolean),wallet.enabled,social.enabled.some(Boolean),phone.ids.length>0,board.gauges.length>0,s.keys.length>0||!!s.book108?.albums.some(b=>b.on)];
  const result=useMemo(()=>{try{return {...mind(...recipe),error:''}}catch(e){return {pack:undefined,html:'',error:(e as Error).message}}},[s,board,phone,social,wallet,chat,life,design]);
  const {pack,html}=result;
  const notes=useMemo(()=>pack?review90(recipe,pack,vault.outfits[id]?.master):[],[pack,id,vault.outfits]);
@@ -80,12 +81,12 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
    return text.replaceAll('<details>','<details open>');
   }
   if(!pack||active<0)return s.fold?html.replace('<details>','<details open>'):html;
-  if(active>=15)return mind({...s,keys:active===17?s.keys:[],fold:false},active===15?board:empty82,active===16?phone:off83,off84,off85,off86,off87,design).html.replace('<details>','<details open>');
-  if(active>=8)return mind({...s,keys:[],fold:false},empty82,off83,off84,off85,off86,{...life,enabled:life.enabled.map((_,i)=>i===active-8)},design).html.replace('<details>','<details open>');
-  if(active>=5)return mind({...s,keys:[],fold:false},empty82,off83,off84,off85,{...chat,enabled:chat.enabled.map((_,i)=>i===active-5)},off87,design).html.replace('<details>','<details open>');
-  if(active===4)return mind({...s,keys:[],fold:false},empty82,off83,off84,wallet,off86,off87,design).html.replace('<details>','<details open>');
+  if(active>=15)return mind({...s,book108:active===17?s.book108:undefined,keys:active===17?s.keys:[],fold:false},active===15?board:empty82,active===16?phone:off83,off84,off85,off86,off87,design).html.replace('<details>','<details open>');
+  if(active>=8)return mind({...s,book108:undefined,keys:[],fold:false},empty82,off83,off84,off85,off86,{...life,enabled:life.enabled.map((_,i)=>i===active-8)},design).html.replace('<details>','<details open>');
+  if(active>=5)return mind({...s,book108:undefined,keys:[],fold:false},empty82,off83,off84,off85,{...chat,enabled:chat.enabled.map((_,i)=>i===active-5)},off87,design).html.replace('<details>','<details open>');
+  if(active===4)return mind({...s,book108:undefined,keys:[],fold:false},empty82,off83,off84,wallet,off86,off87,design).html.replace('<details>','<details open>');
   const isolated={...social,enabled:social.enabled.map((_,i)=>i===active)};
-  return mind({...s,keys:[],fold:false},empty82,off83,isolated,off85,off86,off87,design).html.replace('<details>','<details open>');
+  return mind({...s,book108:undefined,keys:[],fold:false},empty82,off83,isolated,off85,off86,off87,design).html.replace('<details>','<details open>');
  },[pack,active,s,social,html,wallet,chat,life,design,board,phone,trial,tab]);
  const doc=pack?'<style>'+pack.css+'</style><style>body{margin:10px;background:'+(dark?'#292437':'#f6eaf1')+'}</style>'+preview:'';
  const input=(key:'title'|'person'|'tone'|'photo'|'prefix',label:string,maxLength=45)=><label>{label}<input className="field" maxLength={maxLength} value={s[key]} onChange={e=>patch({[key]:e.target.value})}/></label>;
@@ -118,7 +119,8 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  {(tab===4||tab===2)&&phone.ids.some(x=>x==='unsent'&&s.keys.includes('draft')||x==='journal'&&s.keys.includes('diary'))&&<small>มีหัวข้อคล้ายกันในห้องลับและมือถือ ลองปิดหัวข้อซ้ำเพื่อย่อข้อความ</small>}
  {tab===3&&<Emotion82 b={board} change={v=>{replace(1,v);focusOn(15)}} images={images}/>}
  {tab===2&&<>
- <h2>แอบดูอะไรหลังจบฉากดี?</h2>
+ <Album108 ruleCount={pack?.regex_rules.length} book={s.book108} owner={s.person} prefix={s.prefix} targets={rooms.filter(([k])=>s.keys.includes(k)).map(([k,v])=>[k,v])} images={images} set={book108=>patch({book108})}/>
+ <h2>ความคิดและความรู้สึก · {s.keys.length} / {rooms.length}</h2>
  <small>เลือกหัวข้อที่อยากอ่าน พรีวิวกางไว้ให้แต่ง แตะชื่อกล่องเพื่อพับ</small>
  <div className="m81-list">{rooms.map(([key,label])=><button className="btn-glass" key={key} aria-pressed={s.keys.includes(key)} onClick={()=>patch({keys:s.keys.includes(key)?s.keys.filter(k=>k!==key):[...s.keys,key]})}>{s.keys.includes(key)?'✓ ':'＋ '}{label}</button>)}</div>
  </>}
@@ -128,7 +130,7 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  <details open><summary>เจ้าของห้อง · ชื่อและภาพ</summary>
  <label>เลือกชุดเพื่อใช้ชื่อและน้ำเสียง (เปลี่ยนชุดจะล้างรูปจิบิและโซเชียล)<select className="field" value={id} onChange={e=>{
  const key=e.target.value;const p=settings(vault.outfits[key]?.master).profile;
- commit([{...s,person:p?.name||'',tone:p?.tone||'',photo:''},{...board,photos:empty82.photos},phone,{...social,photos:off84.photos,labels:off84.labels},wallet,chat,life,design],key)
+ commit([{...s,book108:s.book108&&{...s.book108,albums:s.book108.albums.map(b=>({...b,on:b.name===p?.name}))},person:p?.name||'',tone:p?.tone||'',photo:''},{...board,photos:empty82.photos},phone,{...social,photos:off84.photos,labels:off84.labels},wallet,chat,life,design],key)
  }}><option value="">กำหนดเอง</option>{Object.entries(vault.outfits).map(([k,o])=><option key={k} value={k}>{o.name}</option>)}</select></label>
  {input('person','ชื่อตัวละคร · เว้นว่างเพื่อใช้ {{char}}',400)}{input('tone','น้ำเสียงในใจ',400)}
  {!!images.length&&<select className="field" aria-label="รูปจากคลัง" value={s.photo} onChange={e=>patch({photo:e.target.value})}><option value="">เลือกรูปจากคลัง</option>{images.map((a,i)=><option key={i} value={a.url}>{a.label}</option>)}</select>}

@@ -1,3 +1,4 @@
+import {album108,type Book} from './album108'
 import {finish107,hide107,ruleKey107,validate107} from './look107'
 import {base88,paint88,themes,type Design} from './design88';
 import {life87,off87,type Life87} from './life87';
@@ -13,23 +14,18 @@ import {checkRubii,readPack} from './vaultPack';
 import {validImage} from './assets80';
 
 export const mindFonts=FONTS.filter(f=>{const css=generateFontCss(f);return !/script/i.test(css.headCss+css.bodyFontFamily)});
-export const rooms=[
- ['mask','ท่าทีที่แสดงออก','สิ่งที่มองเห็นได้จริงในฉาก','เหลือบมองนาฬิกาแล้วทำเป็นหันไปดูฝน'],
- ['inner','ความคิดจริง','เสียงในใจบุคคลที่หนึ่ง ให้ต่างจากท่าทีภายนอก','บอกว่าไม่รอ แต่จำเสียงลิฟต์ได้ทุกชั้นแล้ว'],
- ['tell','พิรุธเล็ก ๆ','ท่าทางที่เผลอหลุดโดยไม่รู้ตัว','หมุนแหวนวงเดิมเป็นรอบที่สิบ'],
- ['draft','ข้อความที่ไม่ได้ส่ง','ประโยคที่อยากบอกแต่ยังไม่ได้ส่ง ห้ามถือว่าส่งจริง','ฝนตกหนัก ให้ไปรับไหม'],
- ['wish','อยากให้เกิดขึ้น','ความหวังลับ ห้ามกำหนดการกระทำของผู้เล่น','อยากให้ประตูเปิดก่อนกาแฟจะเย็น'],
- ['secret','ความลับ','ข้อเท็จจริงที่ปิดไว้ อิงเรื่องเดิม ถ้าไม่มีก็ใช้ ยังไม่มี','แอบอุ่นกาแฟแก้วที่สองไปแล้วสามครั้ง'],
- ['diary','บันทึกหลังฉาก','ไดอารี่ส่วนตัว 1–2 ประโยค เก็บเหตุการณ์ที่กระทบใจ','วันนี้ฝนตกนานผิดปกติ หรือเพราะเรานับทุกนาทีที่รอ']
-];
+import {rooms} from '../data/thoughts108'
+export {rooms}
+
 export const palettes=themes;
 export const start81={title:'ห้องลับในใจ',person:'',tone:'',photo:'',prefix:'jumi',font:'mali',palette:0,fold:true,keys:['mask','inner','tell','draft']};
-export type Mind=typeof start81;
+export type Mind=typeof start81 & {book108?:Book};
 export function mind(s:Mind,board:Board=empty82,phone:Phone83=off83,social:Social84=off84,wallet:Wallet85=off85,chat:Chat86=off86,life:Life87=off87,design:Design=base88){
  const p=s.prefix;
  if(!/^[a-z][a-z0-9]{1,9}$/.test(p))throw Error('Prefix ใช้ a–z ขึ้นต้น ตามด้วยตัวอักษรเล็กหรือตัวเลข รวม 2–10 ตัว');
  if(!s.title.trim()||/[<>$|&"\[\]\r\n]/.test(s.title+s.person+s.tone))throw Error('ใส่ชื่อและข้อความธรรมดาโดยไม่มีเครื่องหมายพิเศษ');
  if(s.photo&&!validImage(s.photo))throw Error('ตรวจ URL รูป ใช้ HTTPS แบบลิงก์ดิบ');
+ const album=album108(s.book108,p)
  const parts=rooms.filter(([id])=>s.keys.includes(id));
  const tone=(i:number)=>design.styles[i]?.accent||palettes[s.palette][2];
  const hidden=life87(p,life,tone(0));
@@ -37,11 +33,11 @@ export function mind(s:Mind,board:Board=empty82,phone:Phone83=off83,social:Socia
  const cash=money85(p,wallet,tone(2));
  const feed=social84(p,social,tone(3));
  const mobile=phone83(p,phone,tone(4));
- if(!parts.length&&!board.gauges.length&&!mobile.sample&&!feed.sample&&!cash.sample&&!inbox.sample&&!hidden.sample)throw Error('เลือกอย่างน้อยหนึ่งหัวข้อ');
+ if(!album.sample&&!parts.length&&!board.gauges.length&&!mobile.sample&&!feed.sample&&!cash.sample&&!inbox.sample&&!hidden.sample)throw Error('เลือกอย่างน้อยหนึ่งหัวข้อ');
  const [,bg,accent,ink]=palettes[s.palette];
  const gauges=emotion82(p,board,tone(5));
  const groups=[hidden,inbox,cash,feed,mobile,gauges,{sample:'',prompt:''}];
- const enabled=groups.map((g,i)=>i===6?parts.length:g.sample.length).flatMap((n,i)=>n?[i]:[]);
+ const enabled=groups.map((g,i)=>i===6?parts.length||album.sample.length:g.sample.length).flatMap((n,i)=>n?[i]:[]);
  const extra=paint88(design,p,enabled,accent);
  const look=design.look107||{}
  validate107(look)
@@ -59,7 +55,9 @@ export function mind(s:Mind,board:Board=empty82,phone:Phone83=off83,social:Socia
  ...parts.map(([id,label])=>tag(id,'<div class="'+p+'-row">'+(id==='secret'?'<details><summary class="'+p+'-sum">🔒 '+label+' ▾</summary>$1</details>':'<span class="'+p+'-label">'+label+'</span>$1')+'</div>'))];
  if(cash.panel)tags.push(tag('bank',cash.panel));
  for(const [id,panel] of inbox.panels)tags.push(tag(id,panel));
- groups[6]={sample:parts.map(([id,,,v])=>wrap(id,v)).join(''),prompt:parts.map(([id,,rule])=>p+'_'+id+' · '+rule).join('\n')};
+ const anchor=parts.find(x=>x[0]===s.book108?.anchor)||parts.find(x=>x[0]==='inner')||parts[0]
+ if(album.sample&&anchor)tags.splice(1,0,tag('pair108','<div class="'+p+'-pair108">$1</div>'))
+ groups[6]={sample:!anchor?album.sample:parts.map(([id,,,v])=>album.sample&&id===anchor[0]?wrap('pair108',album.sample+wrap(id,v)):wrap(id,v)).join(''),prompt:parts.map(([id,,rule])=>p+'_'+id+' · '+rule).join('\n')};
  const sample=wrap('box',design.order.map(i=>groups[i].sample).join(''));
  const decorate=(value:string,i:number)=>design.styles[i]?value.replace('class="'+p+'-', 'class="'+p+'-paint'+i+' '+p+'-'):value;
  for(const t of tags.slice(1)){
@@ -72,8 +70,8 @@ export function mind(s:Mind,board:Board=empty82,phone:Phone83=off83,social:Socia
  const prompt=['ท้ายฉากของ '+(s.person||'{{char}}')+' หลังบทบรรยายทุกเทิร์น ก่อนส่วนสรุปถ้ามี',
  'ส่งหนึ่งบรรทัดต่อเนื่องตามตัวอย่าง ครบทุกแท็กตามลำดับ ปิดทุกคู่ ห้ามใส่แท็กหรือเครื่องหมายคำพูดในค่า เขียนสั้นช่องละหนึ่งวลี เว้นแต่ระบุไว้',
  'เขียนจากสิ่งที่ตัวละครรับรู้เท่านั้น ผู้เล่นอ่านได้แต่คนในเรื่องไม่ได้ยินความคิดนี้ ห้ามสวมบทผู้เล่น ปรับตามเหตุการณ์จริง ห้ามคัดลอกตัวอย่าง',
- s.tone?'น้ำเสียง '+s.tone:'',...design.order.map(i=>groups[i].prompt),sample].filter(Boolean).join('\n');
- const pack:RubiiStylePackV1={format:'rubii-style-pack',version:1,name:s.title+(s.person?' · '+s.person:''),by:'immajuju',intro:hidden.sample?'Footer · Secret Life Room':inbox.sample?'Footer · Secret Chat Room':cash.sample?'Footer · Money Room':feed.sample?'Footer · Social Room':mobile.sample?'Footer · Phone Room':'Footer · Mind Room',tags,css:css+gauges.css+mobile.css+feed.css+cash.css+inbox.css+hidden.css+extra,sample,prompt,regex_rules:[...gauges.rules,...mobile.rules,...feed.rules,...cash.rules,...inbox.rules,...hidden.rules]};
+ album.prompt,s.tone?'น้ำเสียง '+s.tone:'',...design.order.map(i=>groups[i].prompt),sample].filter(Boolean).join('\n');
+ const pack:RubiiStylePackV1={format:'rubii-style-pack',version:1,name:s.title+(s.person?' · '+s.person:''),by:'immajuju',intro:hidden.sample?'Footer · Secret Life Room':inbox.sample?'Footer · Secret Chat Room':cash.sample?'Footer · Money Room':feed.sample?'Footer · Social Room':mobile.sample?'Footer · Phone Room':'Footer · Mind Room',tags,css:css+gauges.css+mobile.css+feed.css+cash.css+inbox.css+hidden.css+extra+album.css,sample,prompt,regex_rules:[...album.rules,...gauges.rules,...mobile.rules,...feed.rules,...cash.rules,...inbox.rules,...hidden.rules]};
  const classes=new Map<string,string>()
  function finish(key:string,html:string){
   const a=items[key]

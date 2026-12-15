@@ -1,0 +1,164 @@
+{
+  "format": "rubii-style-pack",
+  "version": 1,
+  "name": "หลังฝนหยุด · ภูผา",
+  "by": "immajuju",
+  "intro": "V108 · ทดสอบอารมณ์ด้วยภาพตัวอย่าง · Twemoji © Twitter and other contributors · https://github.com/twitter/twemoji · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+  "tags": [
+    {
+      "id": "41d58Pn6RS_HLH4cCOS5_",
+      "target": "character",
+      "name": "gls_box",
+      "html": "<div class=\"gls-box\"><span class=\"gls-head\">♡ หลังฝนหยุด · ภูผา</span>$1</div>"
+    },
+    {
+      "id": "GJDdzvVrpD7EBjY6agO9L",
+      "target": "character",
+      "name": "gls_pair108",
+      "html": "<div class=\"gls-pair108\">$1</div>"
+    },
+    {
+      "id": "qSM1ud7gwHeTwNuNa8JJJ",
+      "target": "character",
+      "name": "gls_inner",
+      "html": "<div class=\"gls-row\"><span class=\"gls-label\">ความคิดจริง</span>$1</div>"
+    },
+    {
+      "id": "012f75KxOXVyPuIpqIUSZ",
+      "target": "character",
+      "name": "gls_feel",
+      "html": "<div class=\"gls-row\"><span class=\"gls-label\">ความรู้สึกตอนนี้</span>$1</div>"
+    },
+    {
+      "id": "FeI4vGIqsHyIVfpbSzcAw",
+      "target": "character",
+      "name": "gls_need",
+      "html": "<div class=\"gls-row\"><span class=\"gls-label\">ความต้องการ</span>$1</div>"
+    },
+    {
+      "id": "RIDbPFndG-q8RQKjBuiwW",
+      "target": "character",
+      "name": "gls_versus",
+      "html": "<div class=\"gls-row\"><span class=\"gls-label\">พูดไป กับ อยากพูด</span>$1</div>"
+    },
+    {
+      "id": "aFq-Q7Uy5xPV2KaJye6_i",
+      "target": "character",
+      "name": "gls_almost",
+      "html": "<div class=\"gls-row\"><span class=\"gls-label\">เกือบหลุดปาก</span>$1</div>"
+    }
+  ],
+  "css": "@import url('https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap');\n.gls-init{display:none !important;}.gls-box br{display:none !important;}.gls-box p{margin:0 !important;padding:0 !important;display:inline !important;}.gls-ghost{font-size:1px !important;color:transparent !important;}.gls-box{padding:13px !important;margin:10px auto !important;background:#fff4f7 !important;color:#45263a !important;font-family:'Mali', cursive !important;font-size:14px !important;line-height:1.65 !important;border:1px solid #93395944 !important;border-radius:21px !important;overflow-wrap:anywhere !important;}.gls-sum{list-style:none !important;cursor:pointer !important;}.gls-sum::-webkit-details-marker{display:none !important;}.gls-head{display:flex !important;align-items:center !important;gap:9px !important;color:#933959 !important;font-weight:700 !important;}.gls-pic{width:44px !important;height:44px !important;object-fit:cover !important;border-radius:50% !important;}.gls-row{padding:8px 11px !important;border-radius:13px !important;margin-top:8px !important;background:#93395910 !important;}.gls-label{display:block !important;color:#933959 !important;font-size:12px !important;font-weight:700 !important;}.gls-chibi{display:inline-flex !important;flex-direction:column !important;align-items:center !important;vertical-align:middle !important;width:84px !important;max-width:100% !important;flex:0 1 84px !important;font-size:11px !important;text-align:center !important;overflow-wrap:anywhere !important;}.gls-chibi img{display:block !important;width:100% !important;max-width:100% !important;height:auto !important;object-fit:contain !important;}.gls-pair108{display:flex !important;flex-direction:row !important;flex-wrap:wrap !important;align-items:center !important;justify-content:center !important;gap:6px !important;width:100% !important;box-sizing:border-box !important;}.gls-pair108 > :last-child{min-width:0 !important;flex:1 1 120px !important;}",
+  "sample": "<gls_box><gls_pair108>[gls_chibi:jealous]<gls_inner>บอกว่าไม่รอ แต่จำเสียงลิฟต์ได้ทุกชั้นแล้ว</gls_inner></gls_pair108><gls_feel>โล่งใจที่เห็นเธอกลับมาอย่างปลอดภัย</gls_feel><gls_need>อยากนั่งเงียบ ๆ ข้างกันอีกสักพัก</gls_need><gls_versus>พูดว่า ทางผ่านเอง • อยากพูดว่า ตั้งใจมารับ</gls_versus><gls_almost>คิดถึงจนแทบไม่ได้หลับ</gls_almost></gls_box>",
+  "prompt": "ท้ายฉากของ ภูผา หลังบทบรรยายทุกเทิร์น ก่อนส่วนสรุปถ้ามี\nส่งหนึ่งบรรทัดต่อเนื่องตามตัวอย่าง ครบทุกแท็กตามลำดับ ปิดทุกคู่ ห้ามใส่แท็กหรือเครื่องหมายคำพูดในค่า เขียนสั้นช่องละหนึ่งวลี เว้นแต่ระบุไว้\nเขียนจากสิ่งที่ตัวละครรับรู้เท่านั้น ผู้เล่นอ่านได้แต่คนในเรื่องไม่ได้ยินความคิดนี้ ห้ามสวมบทผู้เล่น ปรับตามเหตุการณ์จริง ห้ามคัดลอกตัวอย่าง\nภูผา · ใช้ [gls_chibi:ค่า] หนึ่งครั้งต่อคำตอบ เลือกค่าเดียวตามอารมณ์ปัจจุบันของเจ้าของภาพ ห้ามเดา URL หรือใช้ Markdown ถ้าไม่ชัดใช้ neutral ตัวเลือก ปกติ=neutral / ดีใจ=happy / โกรธ=angry / เศร้า=sad / งอน=sulky / ตกใจ=shocked / สงสัย=confused / เขิน=shy / รัก=love / หึง=jealous / หงุดหงิด=annoyed / ปรารถนา=desire\ngls_inner · เสียงในใจบุคคลที่หนึ่ง ให้ต่างจากท่าทีภายนอก\ngls_feel · สรุปอารมณ์หลักและสาเหตุในฉากเดียวกัน\ngls_need · บอกสิ่งที่ต้องการตอนนี้โดยไม่บังคับใคร\ngls_versus · ยกคำพูดจริงเทียบเสียงในใจ ถ้าเงียบให้ระบุว่าเงียบ\ngls_almost · คำที่เกือบพูดแต่ไม่มีใครได้ยิน\n<gls_box><gls_pair108>[gls_chibi:jealous]<gls_inner>บอกว่าไม่รอ แต่จำเสียงลิฟต์ได้ทุกชั้นแล้ว</gls_inner></gls_pair108><gls_feel>โล่งใจที่เห็นเธอกลับมาอย่างปลอดภัย</gls_feel><gls_need>อยากนั่งเงียบ ๆ ข้างกันอีกสักพัก</gls_need><gls_versus>พูดว่า ทางผ่านเอง • อยากพูดว่า ตั้งใจมารับ</gls_versus><gls_almost>คิดถึงจนแทบไม่ได้หลับ</gls_almost></gls_box>",
+  "regex_rules": [
+    {
+      "id": "-qbJmBHxJ1KgbFNamypo4",
+      "name": "gls-chibi-neutral",
+      "enabled": true,
+      "scope": "display",
+      "target": "character",
+      "expression": "/\\[gls_chibi:neutral\\]/g",
+      "replacement": "<span class=\"gls-chibi\"><img src=\"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f610.png\" alt=\"ภูผา · ปกติ\"><span>ภูผา · ปกติ</span></span>"
+    },
+    {
+      "id": "MkLt7uyGhnYgxqC4IJGuS",
+      "name": "gls-chibi-happy",
+      "enabled": true,
+      "scope": "display",
+      "target": "character",
+      "expression": "/\\[gls_chibi:happy\\]/g",
+      "replacement": "<span class=\"gls-chibi\"><img src=\"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f604.png\" alt=\"ภูผา · ดีใจ\"><span>ภูผา · ดีใจ</span></span>"
+    },
+    {
+      "id": "TIif3w9VVmi9naNupcSwI",
+      "name": "gls-chibi-angry",
+      "enabled": true,
+      "scope": "display",
+      "target": "character",
+      "expression": "/\\[gls_chibi:angry\\]/g",
+      "replacement": "<span class=\"gls-chibi\"><img src=\"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f620.png\" alt=\"ภูผา · โกรธ\"><span>ภูผา · โกรธ</span></span>"
+    },
+    {
+      "id": "ZPnhLEUUjbMt2JCvEuPdl",
+      "name": "gls-chibi-sad",
+      "enabled": true,
+      "scope": "display",
+      "target": "character",
+      "expression": "/\\[gls_chibi:sad\\]/g",
+      "replacement": "<span class=\"gls-chibi\"><img src=\"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f622.png\" alt=\"ภูผา · เศร้า\"><span>ภูผา · เศร้า</span></span>"
+    },
+    {
+      "id": "o7IUvxQcQi0NSNCcWHwRz",
+      "name": "gls-chibi-sulky",
+      "enabled": true,
+      "scope": "display",
+      "target": "character",
+      "expression": "/\\[gls_chibi:sulky\\]/g",
+      "replacement": "<span class=\"gls-chibi\"><img src=\"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f624.png\" alt=\"ภูผา · งอน\"><span>ภูผา · งอน</span></span>"
+    },
+    {
+      "id": "-5ptrDn9v5LS9J9dHI_4J",
+      "name": "gls-chibi-shocked",
+      "enabled": true,
+      "scope": "display",
+      "target": "character",
+      "expression": "/\\[gls_chibi:shocked\\]/g",
+      "replacement": "<span class=\"gls-chibi\"><img src=\"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f632.png\" alt=\"ภูผา · ตกใจ\"><span>ภูผา · ตกใจ</span></span>"
+    },
+    {
+      "id": "h0pBSWV35hWVyzeKgWfok",
+      "name": "gls-chibi-confused",
+      "enabled": true,
+      "scope": "display",
+      "target": "character",
+      "expression": "/\\[gls_chibi:confused\\]/g",
+      "replacement": "<span class=\"gls-chibi\"><img src=\"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f615.png\" alt=\"ภูผา · สงสัย\"><span>ภูผา · สงสัย</span></span>"
+    },
+    {
+      "id": "d6Xj4F7wBmYKy1xg4Qvek",
+      "name": "gls-chibi-shy",
+      "enabled": true,
+      "scope": "display",
+      "target": "character",
+      "expression": "/\\[gls_chibi:shy\\]/g",
+      "replacement": "<span class=\"gls-chibi\"><img src=\"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f633.png\" alt=\"ภูผา · เขิน\"><span>ภูผา · เขิน</span></span>"
+    },
+    {
+      "id": "OUeDo3bzI_tPEey6z6lTQ",
+      "name": "gls-chibi-love",
+      "enabled": true,
+      "scope": "display",
+      "target": "character",
+      "expression": "/\\[gls_chibi:love\\]/g",
+      "replacement": "<span class=\"gls-chibi\"><img src=\"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f60d.png\" alt=\"ภูผา · รัก\"><span>ภูผา · รัก</span></span>"
+    },
+    {
+      "id": "kqbF0FK-S-UKxZIyYnZTD",
+      "name": "gls-chibi-jealous",
+      "enabled": true,
+      "scope": "display",
+      "target": "character",
+      "expression": "/\\[gls_chibi:jealous\\]/g",
+      "replacement": "<span class=\"gls-chibi\"><img src=\"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f612.png\" alt=\"ภูผา · หึง\"><span>ภูผา · หึง</span></span>"
+    },
+    {
+      "id": "vm_NJg5EmO2Akw1l2kZWf",
+      "name": "gls-chibi-annoyed",
+      "enabled": true,
+      "scope": "display",
+      "target": "character",
+      "expression": "/\\[gls_chibi:annoyed\\]/g",
+      "replacement": "<span class=\"gls-chibi\"><img src=\"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f644.png\" alt=\"ภูผา · หงุดหงิด\"><span>ภูผา · หงุดหงิด</span></span>"
+    },
+    {
+      "id": "Am93Lzn62rQS8fzkKjbU2",
+      "name": "gls-chibi-desire",
+      "enabled": true,
+      "scope": "display",
+      "target": "character",
+      "expression": "/\\[gls_chibi:desire\\]/g",
+      "replacement": "<span class=\"gls-chibi\"><img src=\"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f60f.png\" alt=\"ภูผา · ปรารถนา\"><span>ภูผา · ปรารถนา</span></span>"
+    }
+  ]
+}

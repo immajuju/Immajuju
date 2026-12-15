@@ -1,5 +1,6 @@
 import {borders101,stroke101,moves101,frames101,layout101} from '../data/status101';
 import type { FontPairPreset } from './fontPairings';
+import {album108,type Book} from './album108'
 import {finish107,frame107,hide107,validate107,type Look} from './look107'
 import {themes as colors107} from './design88'
 import { generateFontCss } from '../data/fonts';
@@ -26,7 +27,7 @@ export type MotionKind = `move${number}` | 'none' | 'float' | 'jelly' | 'pulse' 
 export interface ShellGenInput {
   shell: VerifiedBoxShellMeta;
   prefix: string;
-  look107?:Look; form101?:number; showTitle?:boolean; showCorner?:boolean;
+  book108?:Book; look107?:Look; form101?:number; showTitle?:boolean; showCorner?:boolean;
   boxTitle: string;
   cornerEmoji: string;
   activeStickers: StickerPartConfig[];
@@ -841,16 +842,31 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     tagDecorators.push({id:'line106',tagName:lineTag,title:'แถวอิสระ',replacement:'<div class="'+p+'-line106">$1</div>'});
     specialCssLines.push('.'+p+'-line106{display:flex !important;flex-wrap:wrap !important;align-items:center;width:100% !important;box-sizing:border-box;min-width:0;gap:4px 0 !important;flex:0 0 100%;margin:3px 0;}');
   }
+  const album=album108(input.book108,p)
+  const anchor=activeStickers.find(s=>s.id===input.book108?.anchor)||activeStickers.find(s=>s.id==='mindinner'||s.kind==='thought')||activeStickers[0]
+  const pairTag=p+'_pair108',node=fold&&shell.id==='ios-glass'&&summaryItems.includes(anchor)?'span':'div'
+  const pairHtml='<'+node+' class="'+p+'-pair108">$1</'+node+'>'
+  if(album.sample&&anchor){
+    tagDecorators.push({id:'pair108',tagName:pairTag,title:'จิบิและข้อมูล',replacement:pairHtml})
+    specialCssLines.push(album.css)
+    if(anchor.span106){
+      const width=anchor.span106+'%'
+      const cls='.'+p+'-part'+activeStickers.indexOf(anchor)
+      specialCssLines.push('.'+p+'-pair108{width:'+width+' !important;flex:0 0 '+width+' !important;}.'+p+'-pair108 > '+cls.repeat(3)+'{width:auto !important;flex:1 1 90px !important;}')
+    }
+    regexRules.unshift(...album.rules.map(r=>({...r,purpose:'จิบิตามอารมณ์ · '+r.name})))
+  }
   function grouped(items:StickerPartConfig[],render:(s:StickerPartConfig)=>string,html=false){
     const wrap=(name:string,template:string,body:string)=>html?template.replace('$1',()=>body):'<'+name+'>\n'+body+'\n</'+name+'>';
     const sep=html?'':'\n';
+    const paired=(s:StickerPartConfig)=>s===anchor&&album.sample?wrap(pairTag,pairHtml,(html?album.html:album.sample)+render(s)):render(s)
     const out:string[]=[];
     for(let i=0;i<items.length;){
       const section=items[i].section?.trim()||'',d=section&&sectionTags.get(section);
       const chunk:string[]=[];
       do{
-        const first=items[i++],row=[render(first)];
-        while(first.line106&&i<items.length&&items[i].line106===first.line106&&(items[i].section?.trim()||'')===section)row.push(render(items[i++]));
+        const first=items[i++],row=[paired(first)];
+        while(first.line106&&i<items.length&&items[i].line106===first.line106&&(items[i].section?.trim()||'')===section)row.push(paired(items[i++]));
         chunk.push(first.line106||first.span106?wrap(lineTag,'<div class="'+p+'-line106">$1</div>',row.join(sep)):row[0]);
       }while(i<items.length&&(items[i].section?.trim()||'')===section);
       if(d)out.push(wrap(d.tagName,d.replacement,chunk.join(sep)));else out.push(...chunk);
@@ -921,6 +937,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
 
   if(activeStickers.some(x=>x.line106||x.span106))promptRuleLines.push('- คงแถว <'+lineTag+'> และปิดแต่ละแถวตามตัวอย่าง ห้ามรวมแถวข้ามหมวด');
   for(const d of sectionTags.values())promptRuleLines.push('- คงหมวด <'+d.tagName+'> ของ '+d.title+' ตามตัวอย่าง');
+  if(album.sample)promptRuleLines.push(album.prompt,'- คงแท็ก '+pairTag+' รอบจิบิและข้อมูลตามตัวอย่าง')
   const rawSampleBlock = `<${boxTagName}>\n${sampleLines.join('\n')}\n</${boxTagName}>`;
 
   const systemPrompt = `${shell.name.toUpperCase()} · ${p.toUpperCase()}

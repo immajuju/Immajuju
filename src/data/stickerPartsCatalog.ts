@@ -1,5 +1,5 @@
 export type StickerPartCategory =
-  | 'clear' | 'jiggle' | 'scene' | 'heart' | 'game'
+  | 'mind108' | 'clear' | 'jiggle' | 'scene' | 'heart' | 'game'
   | 'basic'
   | 'lifestyle'
   | 'romance'
@@ -7,6 +7,7 @@ export type StickerPartCategory =
   | 'roleplay';
 
 export type StickerPartId =
+  | `mind${string}`
   | `pearl${number}`
   // Basic (8 — v48)
   | 'date'
@@ -55,7 +56,7 @@ export interface StickerPartConfig {
   id: StickerPartId;
   shortKey: string;
   category: StickerPartCategory;
-  verifiedBatch: 'V101' | 'v48' | 'SP1' | 'SP2' | 'SP3' | 'SP4' | 'SP5';
+  verifiedBatch: 'V108' | 'V101' | 'v48' | 'SP1' | 'SP2' | 'SP3' | 'SP4' | 'SP5';
   defaultLabel: string;
   defaultEmoji: string;
   sampleValue: string;
@@ -79,6 +80,7 @@ export const STICKER_CATEGORIES: Array<{
   label: string;
 }> = [
   { id: 'all', icon: '✨', label: 'ทั้งหมด' },
+  {id:'mind108',icon:'🫧',label:'ใจและความคิด'},
   {id:'clear',icon:'🫧',label:'ใส'}, {id:'jiggle',icon:'🍮',label:'ดุ๊กดิ๊ก'}, {id:'scene',icon:'🌙',label:'บรรยากาศ'}, {id:'heart',icon:'💌',label:'อ่านใจ'}, {id:'game',icon:'🎮',label:'ผจญภัย'},
   { id: 'basic', icon: '📅', label: 'พื้นฐาน' },
   { id: 'lifestyle', icon: '🎀', label: 'น่ารัก & ไลฟ์สไตล์' },
@@ -650,4 +652,10 @@ for(const category of Object.keys(collections101) as Array<keyof typeof collecti
   const base=INITIAL_VERIFIED_STICKERS.find(s=>s.kind==='block')!
   INITIAL_VERIFIED_STICKERS.push({...base,id,shortKey:id,category,label,emoji,defaultEmoji:emoji,defaultLabel:label,sampleValue,enabled:false,verifiedBatch:'V101',clear:category==='clear',dance:category==='jiggle'?i:undefined,promptRule:'ระบุ'+label+'ตามเหตุการณ์ปัจจุบันแบบสั้น ถ้าไม่มีให้ตอบว่าไม่มี'})
  })
+}
+
+import {rooms as thoughts108} from './thoughts108'
+for(const [key,label,promptRule,sampleValue] of thoughts108){
+ const id=`mind${key}` as const
+ INITIAL_VERIFIED_STICKERS.push({id,shortKey:id,category:'mind108',label,defaultLabel:label,emoji:'♡',defaultEmoji:'♡',kind:'block',verifiedBatch:'V108',enabled:false,promptRule,sampleValue})
 }

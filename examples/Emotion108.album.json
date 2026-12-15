@@ -1,0 +1,92 @@
+{
+  "format": "immajuju-albums108",
+  "book": {
+    "albums": [
+      {
+        "name": "ภูผา",
+        "key": "chibi",
+        "on": true,
+        "rows": [
+          {
+            "code": "neutral",
+            "label": "ปกติ",
+            "url": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f610.png",
+            "on": true
+          },
+          {
+            "code": "happy",
+            "label": "ดีใจ",
+            "url": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f604.png",
+            "on": true
+          },
+          {
+            "code": "angry",
+            "label": "โกรธ",
+            "url": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f620.png",
+            "on": true
+          },
+          {
+            "code": "sad",
+            "label": "เศร้า",
+            "url": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f622.png",
+            "on": true
+          },
+          {
+            "code": "sulky",
+            "label": "งอน",
+            "url": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f624.png",
+            "on": true
+          },
+          {
+            "code": "shocked",
+            "label": "ตกใจ",
+            "url": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f632.png",
+            "on": true
+          },
+          {
+            "code": "confused",
+            "label": "สงสัย",
+            "url": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f615.png",
+            "on": true
+          },
+          {
+            "code": "shy",
+            "label": "เขิน",
+            "url": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f633.png",
+            "on": true
+          },
+          {
+            "code": "love",
+            "label": "รัก",
+            "url": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f60d.png",
+            "on": true
+          },
+          {
+            "code": "jealous",
+            "label": "หึง",
+            "url": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f612.png",
+            "on": true
+          },
+          {
+            "code": "annoyed",
+            "label": "หงุดหงิด",
+            "url": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f644.png",
+            "on": true
+          },
+          {
+            "code": "desire",
+            "label": "ปรารถนา",
+            "url": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f60f.png",
+            "on": true
+          }
+        ],
+        "preview": "jealous",
+        "size": 84,
+        "mode": "short",
+        "side": "left",
+        "caption": true
+      }
+    ]
+  },
+  "credit": "Twemoji © Twitter and other contributors · https://github.com/twitter/twemoji · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+}
