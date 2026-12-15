@@ -1,0 +1,321 @@
+{
+  "format": "immajuju-phone111",
+  "device": {
+    "skin": 0,
+    "title": "วันฝนพรำ",
+    "carrier": "5G",
+    "time": "21:45",
+    "battery": "78",
+    "wall": "",
+    "cols": 2,
+    "fold": true,
+    "open": true,
+    "live": false,
+    "apps": [
+      {
+        "id": "bank",
+        "title": "Banking",
+        "icon": "฿",
+        "open": true,
+        "rows": [
+          [
+            "บัญชีส่วนตัว",
+            "24,820 บาท",
+            "กาแฟ −180 บาท"
+          ]
+        ],
+        "policy": 0,
+        "note": "",
+        "compact": false,
+        "daily113": {
+          "enabled": true,
+          "theme": 0,
+          "items": [
+            {
+              "kind": "credit",
+              "values": [
+                "ค่าจ้าง",
+                "1500",
+                "วันนี้ 12:30"
+              ],
+              "fold": false
+            },
+            {
+              "kind": "debit",
+              "values": [
+                "กาแฟเย็น",
+                "85.50",
+                "วันนี้ 17:30"
+              ],
+              "fold": false
+            }
+          ],
+          "account": "บัญชีส่วนตัว",
+          "opening": "24000"
+        }
+      },
+      {
+        "id": "search",
+        "title": "Google",
+        "icon": "G",
+        "open": false,
+        "rows": [
+          [
+            "คาเฟ่เปิดดึก",
+            "ร้านใกล้สถานี",
+            "21:35"
+          ]
+        ],
+        "policy": 0,
+        "note": "",
+        "compact": false,
+        "daily113": {
+          "enabled": true,
+          "theme": 0,
+          "items": [
+            {
+              "kind": "query",
+              "values": [
+                "ร้านดอกไม้เปิดดึก",
+                "ร้านปลายฝน · 800 ม.",
+                "21:40"
+              ],
+              "fold": false
+            },
+            {
+              "kind": "history",
+              "values": [
+                "ความหมายของลิลลี่",
+                "20:15"
+              ],
+              "fold": false
+            }
+          ],
+          "account": "บัญชีส่วนตัว",
+          "opening": "24000"
+        }
+      },
+      {
+        "id": "notes",
+        "title": "Notes",
+        "icon": "✎",
+        "open": false,
+        "rows": [
+          [
+            "พรุ่งนี้",
+            "เอาร่มไปคืน",
+            "ปักหมุด"
+          ]
+        ],
+        "policy": 0,
+        "note": "",
+        "compact": false,
+        "daily113": {
+          "enabled": true,
+          "theme": 0,
+          "items": [
+            {
+              "kind": "memo",
+              "values": [
+                "ของฝาก",
+                "อย่าลืมซื้อกาแฟ",
+                "วันนี้ 18:20"
+              ],
+              "fold": false
+            },
+            {
+              "kind": "todo",
+              "values": [
+                "คืนร่ม",
+                "ยังไม่เสร็จ",
+                "พรุ่งนี้"
+              ],
+              "fold": false
+            },
+            {
+              "kind": "diary",
+              "values": [
+                "15 ธ.ค.",
+                "วันนี้เขายิ้มให้ด้วย"
+              ],
+              "fold": true
+            }
+          ],
+          "account": "บัญชีส่วนตัว",
+          "opening": "24000"
+        }
+      },
+      {
+        "id": "music",
+        "title": "Music",
+        "icon": "♫",
+        "open": false,
+        "rows": [
+          [
+            "Late Rain",
+            "Night Station",
+            "เล่นอยู่"
+          ]
+        ],
+        "policy": 0,
+        "note": "",
+        "compact": false,
+        "daily113": {
+          "enabled": true,
+          "theme": 0,
+          "items": [
+            {
+              "kind": "playing",
+              "values": [
+                "Late Rain",
+                "Night Station",
+                "เล่นอยู่",
+                "1:23 / 3:42"
+              ],
+              "fold": false
+            },
+            {
+              "kind": "favorite",
+              "values": [
+                "After Midnight",
+                "Sea Glass"
+              ],
+              "fold": false
+            }
+          ],
+          "account": "บัญชีส่วนตัว",
+          "opening": "24000"
+        }
+      },
+      {
+        "id": "calendar",
+        "title": "Calendar",
+        "icon": "▦",
+        "open": false,
+        "rows": [
+          [
+            "พรุ่งนี้ 10:00",
+            "ประชุมงาน",
+            "สตูดิโอ"
+          ]
+        ],
+        "policy": 0,
+        "note": "",
+        "compact": false,
+        "daily113": {
+          "enabled": true,
+          "theme": 0,
+          "items": [
+            {
+              "kind": "event",
+              "values": [
+                "พรุ่งนี้ 10:00",
+                "ประชุมงาน",
+                "สตูดิโอ",
+                "15 นาที"
+              ],
+              "fold": false
+            },
+            {
+              "kind": "date",
+              "values": [
+                "24 ธ.ค.",
+                "วันครบรอบ"
+              ],
+              "fold": false
+            }
+          ],
+          "account": "บัญชีส่วนตัว",
+          "opening": "24000"
+        }
+      },
+      {
+        "id": "shop",
+        "title": "Shopping",
+        "icon": "🛍",
+        "open": false,
+        "rows": [
+          [
+            "แก้วกาแฟคู่",
+            "1 ชุด · 480 บาท",
+            "ในตะกร้า"
+          ]
+        ],
+        "policy": 0,
+        "note": "",
+        "compact": false,
+        "daily113": {
+          "enabled": true,
+          "theme": 0,
+          "items": [
+            {
+              "kind": "cart",
+              "values": [
+                "แก้วลายแมว",
+                "2",
+                "240"
+              ],
+              "fold": false
+            },
+            {
+              "kind": "order",
+              "values": [
+                "ร่มใส",
+                "199",
+                "จัดส่งแล้ว",
+                "14 ธ.ค."
+              ],
+              "fold": false
+            }
+          ],
+          "account": "บัญชีส่วนตัว",
+          "opening": "24000"
+        }
+      },
+      {
+        "id": "notice",
+        "title": "Notification",
+        "icon": "🔔",
+        "open": false,
+        "rows": [
+          [
+            "ปฏิทิน",
+            "พรุ่งนี้มีประชุม",
+            "21:30"
+          ]
+        ],
+        "policy": 0,
+        "note": "",
+        "compact": false,
+        "daily113": {
+          "enabled": true,
+          "theme": 0,
+          "items": [
+            {
+              "kind": "alert",
+              "values": [
+                "Calendar",
+                "พรุ่งนี้มีประชุม",
+                "21:30",
+                "ยังไม่อ่าน"
+              ],
+              "fold": false
+            },
+            {
+              "kind": "reply",
+              "values": [
+                "LINE",
+                "ถึงบ้านหรือยัง",
+                "ยิ้มแล้วเก็บมือถือ",
+                "21:42"
+              ],
+              "fold": false
+            }
+          ],
+          "account": "บัญชีส่วนตัว",
+          "opening": "24000"
+        }
+      }
+    ]
+  }
+}

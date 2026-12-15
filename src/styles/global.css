@@ -7611,3 +7611,4 @@ body[data-theme] .ju-master .jm-content .field{min-width:0;width:100%;box-sizing
 .social112 fieldset{padding:8px;background:#fff}
 .social112 small{line-height:1.55}
 .social112 button:disabled{opacity:.48}
+.daily113{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);margin:10px 0}.daily113 fieldset{min-width:0}.daily113 .ledger113{padding:14px;border-radius:14px;background:linear-gradient(120deg,#115545,#17405c);color:white;overflow-wrap:anywhere;line-height:1.8}

@@ -1,3 +1,5 @@
+import {DailyEditor113} from './Daily113'
+import {kinds113,start113} from '../utils/daily113'
 import {choices112,start112} from '../utils/social112'
 import {SocialEditor112} from './Social112'
 import React,{useState} from 'react'
@@ -64,6 +66,11 @@ export function Phone111({device:d,on,set,toggle,prefix,id='device'}:{device:Dev
   patch({apps:next.map(x=>choices112[x.id]?{...x,social112:{...(x.social112||start112(x)),enabled:true}}:x)})
   pick('line')
  }}>เปิดชุดโซเชียล V112 ทั้ง 4 แอป</button>
+ <button type="button" onClick={()=>{
+  const next=[...d.apps,...Object.keys(kinds113).filter(id=>!d.apps.some(x=>x.id===id)).map(app111)]
+  patch({apps:next.map(x=>kinds113[x.id]?{...x,daily113:{...(x.daily113||start113(x.id)),enabled:true}}:x)})
+  pick('bank')
+ }}>เปิดชุดชีวิตประจำวัน V113 ทั้ง 7 แอป</button>
  <div className="apps111">{apps111.map(([key,label,icon,color])=><button type="button" key={key} aria-pressed={a?.id===key} onClick={()=>install([key])}><span style={{background:color}}>{icon}</span>{d.apps.some(x=>x.id===key)?'✓ ':'＋ '}{label}</button>)}</div></details>
  {a&&def?<><small>ลำดับแอปในเครื่อง · ลากหรือใช้ลูกศร</small>
  <div className="order111">{d.apps.map((x,j)=><button type="button" draggable key={x.id} aria-pressed={a===x} onDragStart={e=>{hold(x.id);e.dataTransfer.setData('text/plain',x.id)}} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();move(d.apps.findIndex(t=>t.id===drag),j);hold('')}} onDragEnd={()=>hold('')} onClick={()=>pick(x.id)}>{j+1} {x.title}</button>)}</div>
@@ -73,7 +80,8 @@ export function Phone111({device:d,on,set,toggle,prefix,id='device'}:{device:Dev
  <label><input type="checkbox" checked={a.open} onChange={e=>edit({open:e.target.checked})}/> เปิดแอปเริ่มต้น</label>　
  <label><input type="checkbox" checked={a.compact} onChange={e=>edit({compact:e.target.checked})}/> แบบกระชับ</label>
  {choices112[a.id]&&<SocialEditor112 key={a.id} app={a} edit={edit}/>}
- {!a.social112?.enabled&&<>{a.rows.map((row,i)=><fieldset key={i}><legend>รายการ {i+1}</legend>{row.map((value,j)=><label key={j}>{def[j+4]}<input type="text" maxLength={160} value={value} onChange={e=>edit({rows:a.rows.map((r,k)=>k!==i?r:r.map((v,l)=>l===j?e.target.value:v))})}/></label>)}
+ {kinds113[a.id]&&<DailyEditor113 app={a} edit={edit}/>}
+ {!a.daily113?.enabled&&!a.social112?.enabled&&<>{a.rows.map((row,i)=><fieldset key={i}><legend>รายการ {i+1}</legend>{row.map((value,j)=><label key={j}>{def[j+4]}<input type="text" maxLength={160} value={value} onChange={e=>edit({rows:a.rows.map((r,k)=>k!==i?r:r.map((v,l)=>l===j?e.target.value:v))})}/></label>)}
  {a.rows.length>1&&<button type="button" onClick={()=>edit({rows:a.rows.filter((_,k)=>k!==i)})}>ลบรายการ</button>}</fieldset>)}
  <button type="button" disabled={a.rows.length>=3} onClick={()=>edit({rows:[...a.rows,['—','—','—']]})}>＋ เพิ่มรายการ ({a.rows.length}/3)</button>
  </>}
