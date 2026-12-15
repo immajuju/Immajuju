@@ -1,3 +1,5 @@
+import {motion115} from './motion115'
+import {validate116,instruction116,style116,lengths116,type Studio116} from './rules116'
 import {borders101,stroke101,moves101,frames101,layout101} from '../data/status101';
 import type { FontPairPreset } from './fontPairings';
 import {build111} from './device111'
@@ -30,7 +32,7 @@ export type MotionKind = `move${number}` | 'none' | 'float' | 'jelly' | 'pulse' 
 export interface ShellGenInput {
   shell: VerifiedBoxShellMeta;
   prefix: string;
-  book108?:Book; look107?:Look; form101?:number; showTitle?:boolean; showCorner?:boolean;
+  studio116?:Studio116; book108?:Book; look107?:Look; form101?:number; showTitle?:boolean; showCorner?:boolean;
   boxTitle: string;
   cornerEmoji: string;
   activeStickers: StickerPartConfig[];
@@ -814,6 +816,13 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   );
   // Alias the local face and URL without changing the linked font file.
   const sectionTags=new Map<string,GeneratedTagDecorator>();
+  const studio=input.studio116
+  if(studio)validate116(studio)
+  const fx=studio&&!studio.paused?studio.fx:{}
+  if(fx.box)specialCssLines.push(motion115('.'+p+'-box.'+p+'-box',p+'-outer115',fx.box))
+  if(fx.open)specialCssLines.push(motion115('.'+p+'-box details[open] > :not(summary)',p+'-show115',fx.open,false,true))
+  if(input.book108&&fx.album115)specialCssLines.push(motion115('.'+p+'-pair108 img',p+'-chibi115',fx.album115))
+  if(studio?.paused)specialCssLines.push('.'+p+'-box.'+p+'-box,.'+p+'-box.'+p+'-box *{animation-play-state:paused !important;}')
   for(const [i,s] of activeStickers.entries()){
     const section=s.section?.trim();
     if(section&&!sectionTags.has(section)){
@@ -829,7 +838,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
       sectionTags.set(section,d);tagDecorators.push(d);
     }
     const finish=finishes["s:"+s.id]
-    if(!finish&&!s.span106&&!s.line106&&!s.face&&!s.ink&&!s.clear&&!s.place&&!s.gapY&&!s.inset&&s.dance===undefined&&!free)continue;
+    if(!fx[s.id]&&!fx["detail:"+s.id]&&!finish&&!s.span106&&!s.line106&&!s.face&&!s.ink&&!s.clear&&!s.place&&!s.gapY&&!s.inset&&s.dance===undefined&&!free)continue;
     const cls=p+'-part'+i;
     const attach=(html:string)=>html.replace('class="','class="'+cls+' ');
     const dec=tagDecorators.find(d=>d.id===s.id);
@@ -857,6 +866,13 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     specialCssLines.push(sel+'{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere;'+reset+size+margin+offset+anim+'}');
 
   }
+    // New effects follow the legacy motion rules.
+  activeStickers.forEach((s,i)=>{
+   const sel=('.'+p+'-part'+i).repeat(5)
+   const target=s.meter109&&fx[s.id]?.id===6?sel+' .'+p+'-score109-body > span:nth-child(2) > span':sel
+   if(fx[s.id])specialCssLines.push(motion115(target,p+'-item115x'+i,fx[s.id]))
+   if(fx['detail:'+s.id])specialCssLines.push(motion115(sel,p+'-detail115x'+i,fx['detail:'+s.id],true))
+  })
   if(sectionTags.size)specialCssLines.push('.'+p+'-group{flex:1 0 100%;width:100%;margin:4px 0;padding:6px;box-sizing:border-box;border:1px solid '+accentColor+'77;border-radius:12px}.'+p+'-group summary{cursor:pointer;font-weight:700}.'+p+'-fields{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0}');
   const lineTag=p+'_line106';
   if(activeStickers.some(x=>x.line106||x.span106)){
@@ -964,9 +980,16 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   for(const d of sectionTags.values())promptRuleLines.push('- คงหมวด <'+d.tagName+'> ของ '+d.title+' ตามตัวอย่าง');
   if(activeStickers.some(s=>s.info110))promptRuleLines.push(continuity110)
   if(album.sample)promptRuleLines.push(album.prompt,'- คงแท็ก '+pairTag+' รอบจิบิและข้อมูลตามตัวอย่าง')
+  if(studio){
+    promptRuleLines.push(lengths116[studio.length]+' · '+style116[studio.length])
+    for(const s of activeStickers){
+      const rule=studio.rules[s.id]
+      if(rule)promptRuleLines.push('- '+tagNameOf(s)+' · '+s.label+' · '+instruction116(rule))
+    }
+  }
   const rawSampleBlock = `<${boxTagName}>\n${sampleLines.join('\n')}\n</${boxTagName}>`;
 
-  const systemPrompt = `${shell.name.toUpperCase()} · ${p.toUpperCase()}
+  let systemPrompt = `${shell.name.toUpperCase()} · ${p.toUpperCase()}
 1. ลำดับการตอบกลับ
 - ส่งกล่องสถานะ <${boxTagName}>...</${boxTagName}> ไว้บนสุดของทุกข้อความตัวละครเสมอ
 - เว้นบรรทัดว่าง 1 บรรทัดหลังปิดแท็ก </${boxTagName}> แล้วจึงเขียนเนื้อเรื่องตามปกติ
@@ -981,8 +1004,12 @@ ${rawSampleBlock}
 - ห้ามพิมพ์โค้ด HTML เช่น <div> หรือ <span> ออกมาเอง ให้ใช้เฉพาะแท็กตกแต่งและรหัสสั้นข้างต้นเท่านั้น
 - ปิดแท็กทุกอันให้ครบทุกครั้งเพื่อไม่ให้กล่องสถานะเพี้ยน`;
 
-  const testText = `${rawSampleBlock}\n\n“ยืนนิ่งทำไมตรงนั้นล่ะครับ... เข้ามาใกล้ๆ สิ เดี๋ยวเปียกฝนหมดนะ”`;
+  let testText = `${rawSampleBlock}\n\n“ยืนนิ่งทำไมตรงนั้นล่ะครับ... เข้ามาใกล้ๆ สิ เดี๋ยวเปียกฝนหมดนะ”`;
 
+  if(studio?.footer){
+    systemPrompt=systemPrompt.replace(/1\. ลำดับการตอบกลับ[\s\S]*?2\. วิธีเขียนข้อมูล/,()=> '1. ลำดับการตอบกลับ\nเขียนเนื้อเรื่องก่อน จากนั้นเว้นบรรทัดแล้วส่งกล่อง <'+boxTagName+'>...</'+boxTagName+'> หนึ่งชุด หากมีสมุดสรุปให้วางสมุดหลังกล่อง\n\n2. วิธีเขียนข้อมูล')
+    testText='“คืนนี้จะไปต่อกันไหม”\n\n'+rawSampleBlock
+  }
   // Live Preview rendering using exact same Tag Decorators + Regex expansion!
   const renderStickerContent = (s: StickerPartConfig): string => {
     const sp = specialMap.get(s.id);

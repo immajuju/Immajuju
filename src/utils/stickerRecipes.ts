@@ -1,3 +1,4 @@
+import {blank116,validate116} from './rules116'
 import {check110,entry110} from './search110'
 import {validate111} from './device111'
 import {validate109} from './gauge109'
@@ -43,6 +44,7 @@ export function decodeRecipe<T extends Config>(code:string, template:T):T {
   const raw = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(binary,c=>c.charCodeAt(0))));
   const result:Record<string,unknown> = {};
   for (const [key,example] of Object.entries(template)) {
+    if(key==='studio116'){validate116(raw[key]??blank116());result[key]=raw[key]??blank116();continue}
     if(key==='book108'){checkBook(raw[key]??blank108);result[key]=raw[key]??blank108;continue}
     if(key==='look107'){validate107(raw[key]??{});result[key]=raw[key]??{};continue}
     if (key==='stickers') {result.stickers=null;continue}

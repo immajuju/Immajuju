@@ -1,0 +1,239 @@
+{
+  "format": "rubii-style-pack",
+  "version": 1,
+  "name": "Coquette Diary",
+  "intro": "Twemoji © Twitter and other contributors · https://github.com/twitter/twemoji · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+  "by": "immajuju",
+  "sample": "“คืนนี้จะไปต่อกันไหม”\n\n<juc_box>\n<juc_time>21:45 น.</juc_time>\n<juc_loc>โต๊ะเขียนจดหมาย</juc_loc>\n<juc_line106>\n<juc_mindfeel>โล่งใจที่เห็นเธอกลับมาอย่างปลอดภัย</juc_mindfeel>\n<juc_mindneed>อยากนั่งเงียบ ๆ ข้างกันอีกสักพัก</juc_mindneed>\n</juc_line106>\n<juc_pair108>\n[juc_chibi:neutral]<juc_minddiary>เก็บกลีบกุหลาบไว้ระหว่างหน้าที่เราพบกัน</juc_minddiary>\n</juc_pair108>\n[juc_bar:40|0|ค่าเริ่มต้น]\n<juc_group1>\n<juc_minddraft>ขอยืมวันอาทิตย์ของเธอได้ไหม</juc_minddraft>\n<juc_letter>จงจำไว้ว่าประตูห้องนี้เปิดต้อนรับเจ้าเสมอ ไม่ว่าจะคืนนี้หรือคืนไหนก็ตาม</juc_letter>\n</juc_group1>\n<juc_group2>\n[juc_peek21:กล่องผูกโบ|1|กระเป๋าสะพาย|ยังไม่ได้ให้|เริ่มฉาก]\n[juc_peek24:จดหมายที่ไม่ได้ส่ง|1|ลิ้นชักโต๊ะทำงาน|ซ่อนไว้ใต้สมุด|เริ่มฉาก]\n<juc_device>[juc_devicestatus:21:45|78|5G]<juc_devicenotesapp>[juc_devicenotes1:ของฝาก|อย่าลืมซื้อกาแฟ|วันนี้ 18:20][juc_devicenotes2:คืนร่ม|ยังไม่เสร็จ|พรุ่งนี้][juc_devicenotes3:15 ธ.ค.|วันนี้เขายิ้มให้ด้วย]</juc_devicenotesapp><juc_devicegalleryapp>[juc_devicegallery1:รายการโปรด|ร่มสีครีมข้างหน้าต่าง|วันนี้]</juc_devicegalleryapp></juc_device>\n</juc_group2>\n</juc_box>",
+  "prompt": "การ์ดสติ๊กเกอร์มาตรฐาน · JUC\n1. ลำดับการตอบกลับ\nเขียนเนื้อเรื่องก่อน จากนั้นเว้นบรรทัดแล้วส่งกล่อง <juc_box>...</juc_box> หนึ่งชุด หากมีสมุดสรุปให้วางสมุดหลังกล่อง\n\n2. วิธีเขียนข้อมูลและข้อบังคับ\n- <juc_time>...</juc_time> : เวลาปัจจุบันในฉาก (เช่น 23:42 น.)\n- <juc_loc>...</juc_loc> : สถานที่ปัจจุบันสั้นๆ (<= 30 ตัวอักษร)\n- <juc_mindfeel>...</juc_mindfeel> : สรุปอารมณ์หลักและสาเหตุในฉากเดียวกัน\n- <juc_mindneed>...</juc_mindneed> : บอกสิ่งที่ต้องการตอนนี้โดยไม่บังคับใคร\n- <juc_minddiary>...</juc_minddiary> : ไดอารี่ส่วนตัว 1–2 ประโยค เก็บเหตุการณ์ที่กระทบใจ\n💗 ความสัมพันธ์ · [juc_bar:คะแนน|ผลต่าง|เหตุผล] เริ่ม 40 ช่วง 0–100 เป็นจำนวนเต็ม ไม่เติม % ไม่เติมศูนย์นำหน้า · อ้างคะแนนล่าสุดของเกจนี้ในคำตอบก่อนหน้า ถ้าไม่มีจึงใช้ค่าเริ่มต้น · เพิ่มไม่เกิน 5 เมื่อเปิดใจหรือใช้เวลาด้วยกัน ลดไม่เกิน 3 เมื่อทำลายความเชื่อใจ ต่อรอบ นับเหตุจริงครั้งเดียว ไม่มีเหตุให้คงค่าฐาน · 0 ขึ้นไป คนแปลกหน้า / 20 ขึ้นไป คนรู้จัก / 40 ขึ้นไป เริ่มสนิท / 60 ขึ้นไป คนสำคัญ / 80 ขึ้นไป ผูกพันลึกซึ้ง · ผลต่างคือคะแนนใหม่ลบค่าฐานหลังจำกัดช่วงแล้ว ใช้ +N หรือ -N หรือ 0 อธิบายเหตุสั้น ๆ ห้ามใส่ | หรือวงเล็บเหลี่ยมในเหตุผล\n- <juc_minddraft>...</juc_minddraft> : ประโยคที่อยากบอกแต่ยังไม่ได้ส่ง ห้ามถือว่าส่งจริง\n- <juc_letter>...</juc_letter> : ข้อความสั้นๆ ในจดหมายหรือคำสาบานแนวแฟนตาซี/โกธิก\nของขวัญ · [juc_peek21:รายละเอียด|จำนวน|ตำแหน่ง|สภาพ|เหตุล่าสุด] · คงเดิมจนมีเหตุ · จำนวน 0–9999 ห้ามติดลบ ย้ายที่ให้แก้ตำแหน่งเดิม ห้ามเพิ่มของซ้ำ ของหมดส่ง 0 คงชื่อไว้ · ความลับสำหรับผู้อ่าน ห้ามผู้อื่นรับรู้จนพบหลักฐาน\nลิ้นชัก · [juc_peek24:รายละเอียด|จำนวน|ตำแหน่ง|สภาพ|เหตุล่าสุด] · คงเดิมจนมีเหตุ · จำนวน 0–9999 ห้ามติดลบ ย้ายที่ให้แก้ตำแหน่งเดิม ห้ามเพิ่มของซ้ำ ของหมดส่ง 0 คงชื่อไว้ · ของในห้องหรือรถไม่ติดตัวจนกว่าจะหยิบจริง · ความลับสำหรับผู้อ่าน ห้ามผู้อื่นรับรู้จนพบหลักฐาน\nโทรศัพท์จำลองของ โทรศัพท์ส่วนตัว · อิงเฉพาะประวัติในเรื่อง คงข้อมูลล่าสุดเมื่อไม่มีเหตุ ผู้อ่านดูได้แต่บุคคลอื่นในเรื่องไม่รู้ข้อมูลส่วนตัวโดยอัตโนมัติ ไม่เชื่อมแอปจริง\nคงแท็ก juc_device และรหัสภายในตามลำดับ แม้พับไว้ ใช้ตัวอย่างเมื่อเริ่มเท่านั้น ห้ามใส่ | [ ] < > & หรือขึ้นบรรทัดในค่า ใช้ — เมื่อไม่มีข้อมูล\njuc_devicestatus · เวลาตรงกับฉาก HH:MM | แบตเตอรี่ 0–100 ไม่เติม % | เครือข่าย\nคงแท็ก juc_devicenotesapp ครอบ Notes · คงโน้ตเดิมจนมีการแก้ไข \njuc_devicenotes1 · ✎ โน้ต · หัวข้อ|เนื้อหา|แก้ไขเมื่อ\njuc_devicenotes2 · ☐ สิ่งที่ต้องทำ · งาน|สถานะ|กำหนด\njuc_devicenotes3 · ♡ ไดอารี่ · วันที่|ข้อความ\nคงแท็ก juc_devicegalleryapp ครอบ Gallery ตามตัวอย่าง · เพิ่มเมื่อมีการถ่ายหรือบันทึกภาพ  รูปผูกไว้แล้ว ไม่ส่ง URL ใช้ตัวเลขจำนวนเต็ม 0–999999999 ไม่ใส่จุลภาคสำหรับยอด\njuc_devicegallery1 · ภาพในอัลบั้ม · ชื่ออัลบั้ม | คำบรรยายภาพ | วันที่หรือเวลา\n- คงแถว <juc_line106> และปิดแต่ละแถวตามตัวอย่าง ห้ามรวมแถวข้ามหมวด\n- คงหมวด <juc_group1> ของ จดหมายที่ซ่อน ตามตัวอย่าง\n- คงหมวด <juc_group2> ของ ลิ้นชัก ตามตัวอย่าง\nค้นตัว · ใช้ตัวอย่างเป็นค่าแรก จากนั้นอ่านค่าล่าสุดของรหัสเดิม ส่งทุกรหัสครั้งเดียวแม้หมวดพับอยู่ ไม่แต่งเหตุเอง ไม่เปลี่ยนชุดหรือย้ายของเอง หากไม่เปลี่ยนให้คงข้อมูลและใส่ คงเดิม ในเหตุล่าสุด ถ้าเปลี่ยนให้บอกเหตุจริงสั้น ๆ ห้ามมี | หรือวงเล็บเหลี่ยมในค่า\nอารมณ์ · ใช้ [juc_chibi:ค่า] หนึ่งครั้งต่อคำตอบ เลือกค่าเดียวตามอารมณ์ปัจจุบันของเจ้าของภาพ ห้ามเดา URL หรือใช้ Markdown ถ้าไม่ชัดใช้ neutral ตัวเลือก ปกติ=neutral / ดีใจ=happy / เขิน=shy\n- คงแท็ก juc_pair108 รอบจิบิและข้อมูลตามตัวอย่าง\nBalanced · กระชับ หนึ่งประโยคต่อช่องข้อความ\n- juc_loc · สถานที่ · เปลี่ยนเฉพาะเมื่อย้ายสถานที่ ·  คงชนิดข้อมูล จำนวนช่องและขอบเขตเดิมเสมอ\n- juc_minddiary · บันทึกหลังฉาก · ปรับเมื่อวันที่เปลี่ยน ·  คงชนิดข้อมูล จำนวนช่องและขอบเขตเดิมเสมอ\n\n3. รูปแบบจริงที่ต้องส่งทุกครั้ง (ห้ามเปลี่ยนชื่อแท็ก)\n<juc_box>\n<juc_time>21:45 น.</juc_time>\n<juc_loc>โต๊ะเขียนจดหมาย</juc_loc>\n<juc_line106>\n<juc_mindfeel>โล่งใจที่เห็นเธอกลับมาอย่างปลอดภัย</juc_mindfeel>\n<juc_mindneed>อยากนั่งเงียบ ๆ ข้างกันอีกสักพัก</juc_mindneed>\n</juc_line106>\n<juc_pair108>\n[juc_chibi:neutral]<juc_minddiary>เก็บกลีบกุหลาบไว้ระหว่างหน้าที่เราพบกัน</juc_minddiary>\n</juc_pair108>\n[juc_bar:40|0|ค่าเริ่มต้น]\n<juc_group1>\n<juc_minddraft>ขอยืมวันอาทิตย์ของเธอได้ไหม</juc_minddraft>\n<juc_letter>จงจำไว้ว่าประตูห้องนี้เปิดต้อนรับเจ้าเสมอ ไม่ว่าจะคืนนี้หรือคืนไหนก็ตาม</juc_letter>\n</juc_group1>\n<juc_group2>\n[juc_peek21:กล่องผูกโบ|1|กระเป๋าสะพาย|ยังไม่ได้ให้|เริ่มฉาก]\n[juc_peek24:จดหมายที่ไม่ได้ส่ง|1|ลิ้นชักโต๊ะทำงาน|ซ่อนไว้ใต้สมุด|เริ่มฉาก]\n<juc_device>[juc_devicestatus:21:45|78|5G]<juc_devicenotesapp>[juc_devicenotes1:ของฝาก|อย่าลืมซื้อกาแฟ|วันนี้ 18:20][juc_devicenotes2:คืนร่ม|ยังไม่เสร็จ|พรุ่งนี้][juc_devicenotes3:15 ธ.ค.|วันนี้เขายิ้มให้ด้วย]</juc_devicenotesapp><juc_devicegalleryapp>[juc_devicegallery1:รายการโปรด|ร่มสีครีมข้างหน้าต่าง|วันนี้]</juc_devicegalleryapp></juc_device>\n</juc_group2>\n</juc_box>\n\n4. กฎเหล็ก\n- ห้ามพิมพ์โค้ด HTML เช่น <div> หรือ <span> ออกมาเอง ให้ใช้เฉพาะแท็กตกแต่งและรหัสสั้นข้างต้นเท่านั้น\n- ปิดแท็กทุกอันให้ครบทุกครั้งเพื่อไม่ให้กล่องสถานะเพี้ยน",
+  "tags": [
+    {
+      "id": "n3OATPAZST4pVLyjHmad5",
+      "name": "juc_box",
+      "html": "<div class=\"juc-box\"><div class=\"juc-head\"><span class=\"juc-title\">Coquette Diary</span><span class=\"juc-corner\">🎀</span></div><div class=\"juc-body\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "-wI08towmPrZpHjXv7a1_",
+      "name": "juc_time",
+      "html": "<span class=\"juc-pill\"><span class=\"juc-em\">🕒</span> $1</span>",
+      "target": "character"
+    },
+    {
+      "id": "UzH9aYrWNYUsnQPJhHYAT",
+      "name": "juc_loc",
+      "html": "<div class=\"juc-row\"><div class=\"juc-lbl\">📍 สถานที่</div><div class=\"juc-val\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "b2ZRZyR2p7BzKSQmRFbA4",
+      "name": "juc_mindfeel",
+      "html": "<div class=\"juc-part2 juc-row\"><div class=\"juc-lbl\">♡ ความรู้สึกตอนนี้</div><div class=\"juc-val\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "nkh3__gEXq4hdjZtp67Eo",
+      "name": "juc_mindneed",
+      "html": "<div class=\"juc-part3 juc-row\"><div class=\"juc-lbl\">♡ ความต้องการ</div><div class=\"juc-val\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "tDTkGM7khmj9SX7RW1Rne",
+      "name": "juc_minddiary",
+      "html": "<div class=\"juc-row\"><div class=\"juc-lbl\">♡ บันทึกหลังฉาก</div><div class=\"juc-val\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "-Rn3rbNzDBugtt1-B3hZx",
+      "name": "juc_minddraft",
+      "html": "<div class=\"juc-row\"><div class=\"juc-lbl\">♡ ข้อความที่ไม่ได้ส่ง</div><div class=\"juc-val\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "KGPypugKyNrvmEbSay4iF",
+      "name": "juc_letter",
+      "html": "<div class=\"juc-let\"><div class=\"juc-let-top\"><span class=\"juc-let-lbl\">🕯️ SEALED LETTER</span><span class=\"juc-let-seal\">Wax Seal</span></div><div class=\"juc-let-txt\">“$1”</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "ptxSFUZLFYPjLGZWNz2k0",
+      "name": "juc_device",
+      "html": "<details open class=\"juc-device-outer\"><summary><span class=\"juc-device-title\">📱 โทรศัพท์ส่วนตัว</span> ▾</summary><div class=\"juc-device\"><span class=\"juc-device-top\">୨୧</span><div class=\"juc-device-screen\">$1</div><span class=\"juc-device-bottom\">♡</span></div></details>",
+      "target": "character"
+    },
+    {
+      "id": "GkskDmjmliPW2qE0Bkc0q",
+      "name": "juc_devicenotesapp",
+      "html": "<details class=\"juc-device-app\"><summary class=\"juc-device-tap\"><span class=\"juc-device-icon\" style=\"background:#976724 !important;\">✎</span><span class=\"juc-device-name\">Notes</span></summary><div class=\"juc-device-richnotes-sheet\">$1</div></details>",
+      "target": "character"
+    },
+    {
+      "id": "D7JwTdSNZnFWrMb9ZHxPs",
+      "name": "juc_devicegalleryapp",
+      "html": "<details class=\"juc-device-app\"><summary class=\"juc-device-tap\"><span class=\"juc-device-icon\" style=\"background:#8461ac !important;\">▧</span><span class=\"juc-device-name\">Gallery</span></summary><div class=\"juc-device-richgallery-album\">$1</div></details>",
+      "target": "character"
+    },
+    {
+      "id": "ljGPQYBso1nWb3Y4STYed",
+      "name": "juc_group1",
+      "html": "<details class=\"juc-group\"><summary>จดหมายที่ซ่อน</summary><div class=\"juc-fields\">$1</div></details>",
+      "target": "character"
+    },
+    {
+      "id": "2xJDy6F60zcSdQfXGu1N-",
+      "name": "juc_group2",
+      "html": "<details class=\"juc-group\"><summary>ลิ้นชัก</summary><div class=\"juc-fields\">$1</div></details>",
+      "target": "character"
+    },
+    {
+      "id": "bDR69D43prIjO3zY_BWx8",
+      "name": "juc_line106",
+      "html": "<div class=\"juc-line106\">$1</div>",
+      "target": "character"
+    },
+    {
+      "id": "5971MwXNYDcOp2dBuqIYt",
+      "name": "juc_pair108",
+      "html": "<div class=\"juc-pair108\">$1</div>",
+      "target": "character"
+    }
+  ],
+  "css": "@import url('https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap');\n.juc-init{display:none !important;}\n.juc-box{display:flex !important;flex-direction:column !important;width:100% !important;max-width:520px !important;margin:12px auto !important;padding:13px 14px !important;box-sizing:border-box !important;border-radius:16px !important;background:linear-gradient(155deg, #fff7fb, #f4ebff) !important;border:1px solid #933959 !important;box-shadow:0 10px 24px -12px #93395940 !important;color:#351b49 !important;-webkit-text-fill-color:#351b49 !important;font-family:'Mali', cursive !important;}\n.juc-box br{display:none !important;}\n.juc-box p{margin:0 !important;padding:0 !important;display:inline !important;}\n.juc-ghost{font-size:1px !important;line-height:1px !important;color:transparent !important;-webkit-text-fill-color:transparent !important;user-select:none !important;}\n.juc-head{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:8px !important;padding-bottom:8px !important;margin-bottom:9px !important;background:repeating-linear-gradient(90deg,#93395966 0px 5px,transparent 5px 9px) bottom/100% 1.5px no-repeat !important;}\n.juc-title{font-size:13.5px !important;font-weight:800 !important;letter-spacing:0.02em !important;color:#933959 !important;-webkit-text-fill-color:#933959 !important;font-family:'Mali', cursive !important;}\n.juc-corner{font-size:17px !important;line-height:1 !important;display:inline-block !important;}\n.juc-body{display:flex !important;flex-wrap:wrap !important;align-items:stretch !important;gap:7px !important;width:100% !important;box-sizing:border-box !important;}\n.juc-pill{display:inline-flex !important;align-items:center !important;gap:5px !important;width:fit-content !important;flex:0 0 auto !important;padding:4px 10px !important;border-radius:999px !important;font-size:11.5px !important;font-weight:700 !important;background:#93395922 !important;border:1px solid #93395955 !important;color:#351b49 !important;-webkit-text-fill-color:#351b49 !important;box-sizing:border-box !important;}\n.juc-em{display:inline-block !important;}\n.juc-row{flex:1 0 100% !important;width:100% !important;padding:8px 10px !important;border-radius:10px !important;background:rgba(255,255,255,0.82) !important;border:1px solid #45263a35 !important;box-sizing:border-box !important;}\n.juc-lbl{display:block !important;font-size:11px !important;font-weight:700 !important;color:#73508e !important;-webkit-text-fill-color:#73508e !important;margin-bottom:2px !important;}\n.juc-val{display:block !important;font-size:13px !important;line-height:1.45 !important;color:#351b49 !important;-webkit-text-fill-color:#351b49 !important;}\n.juc-thought{flex:1 0 100% !important;width:100% !important;padding:9px 11px !important;border-radius:10px !important;background:rgba(255,255,255,0.82) !important;border-left:3px solid #933959 !important;border-top:1px solid #45263a28 !important;border-right:1px solid #45263a28 !important;border-bottom:1px solid #45263a28 !important;box-sizing:border-box !important;}\n.juc-th-lbl{display:block !important;font-size:10.5px !important;font-weight:700 !important;letter-spacing:0.04em !important;color:#933959 !important;-webkit-text-fill-color:#933959 !important;margin-bottom:3px !important;}\n.juc-th-txt{display:block !important;font-size:13px !important;font-style:italic !important;line-height:1.5 !important;color:#351b49 !important;-webkit-text-fill-color:#351b49 !important;}\n.juc-stat{flex:1 0 100% !important;width:100% !important;padding:8px 10px !important;border-radius:10px !important;background:rgba(255,255,255,0.82) !important;border:1px solid #45263a38 !important;box-sizing:border-box !important;}\n.juc-bar-head{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:6px !important;margin-bottom:5px !important;}\n.juc-pct{font-size:11.5px !important;font-weight:800 !important;color:#933959 !important;-webkit-text-fill-color:#933959 !important;}\n.juc-bar-bg{width:100% !important;height:8px !important;border-radius:999px !important;background:#45263a2b !important;overflow:hidden !important;}\n.juc-bar-fill{height:100% !important;border-radius:999px !important;background:linear-gradient(90deg,#933959,#45263a) !important;}\n.juc-box{overflow-wrap:anywhere !important;}\n.juc-box *{min-width:0 !important;max-width:100% !important;}\n.juc-let{display:flex !important;flex-direction:column !important;gap:5px !important;flex:1 0 100% !important;width:100% !important;padding:10px 12px !important;border-radius:11px !important;background:linear-gradient(180deg,#23171d 0%,#1a1116 100%) !important;border:1px solid #9f6b7c !important;box-sizing:border-box !important;}\n.juc-let-top{display:flex !important;align-items:center !important;justify-content:space-between !important;width:100% !important;}\n.juc-let-lbl{font-family:'Mali', cursive !important;font-size:11px !important;font-weight:600 !important;letter-spacing:0.8px !important;color:#e5b3c4 !important;-webkit-text-fill-color:#e5b3c4 !important;}\n.juc-let-seal{font-size:10px !important;font-weight:600 !important;padding:1px 7px !important;border-radius:999px !important;background:#881337 !important;color:#ffe4e6 !important;-webkit-text-fill-color:#ffe4e6 !important;}\n.juc-let-txt{font-size:12.5px !important;font-style:italic !important;line-height:1.5 !important;color:#fce7f3 !important;-webkit-text-fill-color:#fce7f3 !important;}\n.juc-peek110{box-sizing:border-box !important;width:100% !important;min-width:0 !important;overflow-wrap:anywhere !important;margin:4px 0 !important;padding:9px !important;border-radius:12px !important;background:#93395910 !important;border:1px solid #93395930 !important;}.juc-peek110-flat{background:transparent !important;border:none !important;padding:3px !important;}.juc-peek110 summary{cursor:pointer !important;}.juc-peek110 .juc-lbl{font-size:12px !important;color:#933959 !important;font-weight:700 !important;}.juc-peek110-main{display:block !important;font-size:14px !important;font-weight:600 !important;}.juc-peek110-sub,.juc-peek110-why{display:block !important;font-size:12px !important;}.juc-peek110-why{opacity:0.82 !important;}\n.juc-device-outer{margin:7px auto !important;width:100% !important;min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere !important;}.juc-device-outer summary{cursor:pointer !important;list-style:none !important;}.juc-device-title{font-weight:700 !important;font-size:14px !important;}.juc-device{display:block !important;width:100% !important;max-width:358px !important;box-sizing:border-box !important;margin:8px auto !important;padding:9px !important;color:#5a3044 !important;-webkit-text-fill-color:#5a3044 !important;background:#ffe7ef !important;border:4px double #d18ca6 !important;border-radius:24px !important;}.juc-device-top{display:block !important;text-align:center !important;font-size:11px !important;color:#a43f6a !important;line-height:1.3 !important;}.juc-device-bottom{display:block !important;text-align:center !important;font-weight:700 !important;font-size:12px !important;margin-top:5px !important;}.juc-device-screen{display:flex !important;flex-wrap:wrap !important;align-items:flex-start !important;justify-content:flex-start !important;gap:6px !important;min-width:0 !important;}.juc-device-status{display:flex !important;align-items:center !important;justify-content:space-between !important;flex:0 0 100% !important;box-sizing:border-box !important;font-weight:700 !important;font-size:12px !important;padding:6px 9px !important;background:#fff9fa !important;border-radius:18px !important;}.juc-device-app{box-sizing:border-box !important;min-width:0 !important;flex:1 1 47% !important;max-width:100% !important;background:#fff9fa !important;color:#5a3044 !important;-webkit-text-fill-color:#5a3044 !important;border-radius:18px !important;margin:0 !important;padding:7px !important;}.juc-device-app[open]{flex:1 0 100% !important;width:100% !important;}.juc-device-tap{display:flex !important;align-items:center !important;justify-content:center !important;flex-direction:column !important;gap:5px !important;text-align:center !important;min-height:40px !important;}.juc-device-app[open] > summary{flex-direction:row !important;justify-content:flex-start !important;}.juc-device-icon{display:inline-flex !important;justify-content:center !important;align-items:center !important;border-radius:18px !important;width:34px !important;height:34px !important;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;font-size:18px !important;font-weight:700 !important;}.juc-device-name{font-size:12px !important;font-weight:700 !important;overflow-wrap:anywhere !important;max-width:100% !important;}.juc-device-entry{display:flex !important;flex-direction:column !important;padding:8px 3px !important;border-top:1px solid #a43f6a44 !important;gap:3px !important;line-height:1.5 !important;}.juc-device-who{font-size:12px !important;font-weight:700 !important;color:#a43f6a !important;-webkit-text-fill-color:#a43f6a !important;}.juc-device-msg{font-size:14px !important;}.juc-device-meta{font-size:11px !important;text-align:right !important;opacity:0.88 !important;}.juc-device-compact > span{flex-direction:row !important;align-items:center !important;flex-wrap:wrap !important;gap:7px !important;padding:5px !important;}.juc-device-compact .juc-device-msg{flex:1 1 80px !important;font-size:12px !important;}.juc-device-richnotes-sheet{display:block !important;padding:7px !important;border-radius:14px !important;background:#eff3f7 !important;}.juc-device-richnotes-row{display:block !important;overflow-wrap:anywhere !important;margin:4px 0 !important;padding:10px !important;border-radius:10px !important;background:#fffbe7 !important;}.juc-device-richnotes-line{display:block !important;font-size:12px !important;line-height:1.55 !important;color:#25283b !important;-webkit-text-fill-color:#25283b !important;}.juc-device-richnotes-head{display:block !important;cursor:pointer !important;font-size:13px !important;font-weight:700 !important;color:#976724 !important;-webkit-text-fill-color:#976724 !important;}.juc-device-richnotes-balance{display:block !important;padding:12px !important;border-radius:12px !important;font-size:14px !important;line-height:1.8 !important;background:linear-gradient(125deg,#115545,#17405c) !important;color:#fff !important;-webkit-text-fill-color:#fff !important;}.juc-device-richgallery-summary{display:flex !important;align-items:center !important;gap:7px !important;min-width:0 !important;list-style:none !important;cursor:pointer !important;}.juc-device-richgallery-owner{font-size:12px !important;font-weight:700 !important;color:#8f3568 !important;-webkit-text-fill-color:#8f3568 !important;overflow-wrap:anywhere !important;}.juc-device-richgallery-muted{display:block !important;opacity:0.8 !important;font-size:11px !important;margin-left:auto !important;}.juc-device-richgallery-caption{display:block !important;margin:7px 0 !important;}.juc-device-richgallery-image{display:block !important;width:100% !important;height:auto !important;object-fit:contain !important;margin:7px auto !important;border-radius:10px !important;}.juc-device-richgallery-album{display:flex !important;flex-wrap:wrap !important;gap:5px !important;}.juc-device-richgallery-tile{display:block !important;box-sizing:border-box !important;width:100% !important;min-width:0 !important;overflow-wrap:anywhere !important;margin:5px 0 !important;padding:10px !important;border-radius:14px !important;line-height:1.5 !important;font-size:13px !important;background:#ffffff !important;color:#272538 !important;-webkit-text-fill-color:#272538 !important;flex:1 1 45% !important;width:46% !important;margin:0 !important;}.juc-device-richgallery-tile > summary{flex-direction:column !important;align-items:stretch !important;}.juc-device-richgallery-tile[open]{flex:0 0 100% !important;width:100% !important;}.juc-device-richgallery-tile[open] > summary > img{display:none !important;}.juc-device-richgallery-tile[open] > summary > .juc-device-richgallery-locked{display:none !important;}.juc-device-richgallery-locked{display:block !important;text-align:center !important;padding:15px 0 !important;background:#8f356814 !important;border-radius:9px !important;}\n.juc-score109{display:block !important;width:100% !important;min-width:0 !important;box-sizing:border-box !important;padding:8px !important;overflow-wrap:anywhere !important;}.juc-score109-row{display:flex !important;align-items:center !important;gap:8px !important;}.juc-score109-body{display:block !important;flex:1 !important;min-width:0 !important;}.juc-score109-head{display:flex !important;justify-content:space-between !important;gap:6px !important;flex-wrap:wrap !important;font-weight:700 !important;}.juc-score109-note{display:block !important;font-size:12px !important;margin-top:4px !important;}.juc-score109-photo{width:58px !important;max-width:30% !important;height:auto !important;object-fit:contain !important;}\n@keyframes juc-outer115{from{box-shadow:none}to{box-shadow:0 0 9px currentColor}}.juc-box.juc-box{animation:juc-outer115 1.6s ease-in-out 0s infinite alternate !important;}\n@keyframes juc-show115{from{transform:translateY(6px)}to{transform:none}}.juc-box details[open] > :not(summary){animation:juc-show115 1.6s ease-in-out 0s 1 both !important;}\n.juc-part2.juc-part2.juc-part2{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere;width:50% !important;flex:0 0 50% !important;margin-left:0 !important;margin-right:0 !important;}\n.juc-part3.juc-part3.juc-part3{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere;width:50% !important;flex:0 0 50% !important;margin-left:0 !important;margin-right:0 !important;}\n.juc-part5.juc-part5.juc-part5{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere;}\n@keyframes juc-item115x2{from{transform:none}to{transform:scale(1.06)}}.juc-part2.juc-part2.juc-part2.juc-part2.juc-part2{animation:juc-item115x2 1.6s ease-in-out 0s infinite alternate !important;}\n@keyframes juc-item115x5{from{background-position:-180px 0}to{background-position:240px 0}}.juc-part5.juc-part5.juc-part5.juc-part5.juc-part5 .juc-score109-body > span:nth-child(2) > span::after{content:\"\" !important;display:block !important;width:100% !important;height:100% !important;border-radius:inherit !important;background-image:linear-gradient(110deg,transparent,rgba(255,255,255,0.48),transparent) !important;background-size:150px 100% !important;background-repeat:no-repeat !important;animation:juc-item115x5 1.6s ease-in-out 0s infinite alternate !important;}\n.juc-group{flex:1 0 100%;width:100%;margin:4px 0;padding:6px;box-sizing:border-box;border:1px solid #93395977;border-radius:12px}.juc-group summary{cursor:pointer;font-weight:700}.juc-fields{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0}\n.juc-line106{display:flex !important;flex-wrap:wrap !important;align-items:center;width:100% !important;box-sizing:border-box;min-width:0;gap:4px 0 !important;flex:0 0 100%;margin:3px 0;}\n.juc-chibi{display:inline-flex !important;flex-direction:column !important;align-items:center !important;vertical-align:middle !important;width:84px !important;max-width:100% !important;flex:0 1 84px !important;font-size:11px !important;text-align:center !important;overflow-wrap:anywhere !important;}.juc-chibi img{display:block !important;width:100% !important;max-width:100% !important;height:auto !important;object-fit:contain !important;}.juc-pair108{display:flex !important;flex-direction:row !important;flex-wrap:wrap !important;align-items:center !important;justify-content:center !important;gap:6px !important;width:100% !important;box-sizing:border-box !important;}.juc-pair108 > :last-child{min-width:0 !important;flex:1 1 120px !important;}\n.juc-box .juc-row,.juc-box .juc-stat,.juc-box .juc-thought,.juc-box .juc-mind,.juc-box .juc-pill,.juc-box .juc-mrow,.juc-box .juc-chip,.juc-box .juc-chip-hi{background:#93395912 !important;}.juc-box .juc-val,.juc-box .juc-th-txt,.juc-box .juc-mind-txt,.juc-box .juc-mval,.juc-box .juc-pill,.juc-box .juc-row,.juc-box .juc-stat,.juc-box .juc-mrow,.juc-box .juc-brand,.juc-box .juc-loc,.juc-box .juc-chip,.juc-box .juc-chip-hi{color:#45263a !important;-webkit-text-fill-color:#45263a !important;}.juc-box .juc-lbl,.juc-box .juc-mlbl,.juc-box .juc-th-lbl,.juc-box .juc-title,.juc-box .juc-pct{color:#933959 !important;-webkit-text-fill-color:#933959 !important;}\n.juc-box.juc-box{background:#fff4f7 !important;color:#45263a !important;-webkit-text-fill-color:#45263a !important;}\n.juc-box.juc-box{border-radius:9px !important;border:2px solid #933959 !important;border-top:6px solid #933959 !important;}",
+  "regex_rules": [
+    {
+      "id": "ax-9En9603MIkA6JY2fz2",
+      "name": "juc-chibi-neutral",
+      "expression": "/\\[juc_chibi:neutral\\]/g",
+      "replacement": "<span class=\"juc-chibi\"><img src=\"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f431.png\" alt=\"อารมณ์ · ปกติ\"><span>อารมณ์ · ปกติ</span></span>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "oQpHH3cHBnxh_uGgSi7U1",
+      "name": "juc-chibi-happy",
+      "expression": "/\\[juc_chibi:happy\\]/g",
+      "replacement": "<span class=\"juc-chibi\"><img src=\"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f63a.png\" alt=\"อารมณ์ · ดีใจ\"><span>อารมณ์ · ดีใจ</span></span>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "sVpjmTg0YscpsazzSz6l8",
+      "name": "juc-chibi-shy",
+      "expression": "/\\[juc_chibi:shy\\]/g",
+      "replacement": "<span class=\"juc-chibi\"><img src=\"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f63b.png\" alt=\"อารมณ์ · เขิน\"><span>อารมณ์ · เขิน</span></span>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "1KYLSGz5GSVrRNzult4WZ",
+      "name": "juc-bar-0",
+      "expression": "/\\[juc_bar:([0-9]|1[0-9])\\|(0|\\+(?:[1-5])|-(?:[1-3]))\\|([^|\\[\\]<>\\r\\n]+)\\]/g",
+      "replacement": "<span class=\"juc-part5 juc-score109\"><span class=\"juc-score109-row\"><span class=\"juc-score109-body\"><span class=\"juc-score109-head\"><span class=\"juc-lbl\">💗 ความสัมพันธ์</span><span>$1%</span></span><span style=\"display:block !important;height:8px !important;border-radius:12px !important;background:#93395926 !important;margin-top:5px !important;\"><span style=\"display:block !important;height:8px !important;border-radius:12px !important;background:linear-gradient(90deg,#93395988,#933959) !important;width:$1% !important;\"></span></span><span class=\"juc-score109-note\">♡ คนแปลกหน้า</span><span class=\"juc-score109-note\">$2 · $3</span></span></span></span>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "a2H9T_Exew0pQmueTTxwe",
+      "name": "juc-bar-1",
+      "expression": "/\\[juc_bar:(2[0-9]|3[0-9])\\|(0|\\+(?:[1-5])|-(?:[1-3]))\\|([^|\\[\\]<>\\r\\n]+)\\]/g",
+      "replacement": "<span class=\"juc-part5 juc-score109\"><span class=\"juc-score109-row\"><span class=\"juc-score109-body\"><span class=\"juc-score109-head\"><span class=\"juc-lbl\">💗 ความสัมพันธ์</span><span>$1%</span></span><span style=\"display:block !important;height:8px !important;border-radius:12px !important;background:#93395926 !important;margin-top:5px !important;\"><span style=\"display:block !important;height:8px !important;border-radius:12px !important;background:linear-gradient(90deg,#93395988,#933959) !important;width:$1% !important;\"></span></span><span class=\"juc-score109-note\">♡ คนรู้จัก</span><span class=\"juc-score109-note\">$2 · $3</span></span></span></span>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "SZzL6N5UnGQ_1JfDDTLQf",
+      "name": "juc-bar-2",
+      "expression": "/\\[juc_bar:(4[0-9]|5[0-9])\\|(0|\\+(?:[1-5])|-(?:[1-3]))\\|([^|\\[\\]<>\\r\\n]+)\\]/g",
+      "replacement": "<span class=\"juc-part5 juc-score109\"><span class=\"juc-score109-row\"><span class=\"juc-score109-body\"><span class=\"juc-score109-head\"><span class=\"juc-lbl\">💗 ความสัมพันธ์</span><span>$1%</span></span><span style=\"display:block !important;height:8px !important;border-radius:12px !important;background:#93395926 !important;margin-top:5px !important;\"><span style=\"display:block !important;height:8px !important;border-radius:12px !important;background:linear-gradient(90deg,#93395988,#933959) !important;width:$1% !important;\"></span></span><span class=\"juc-score109-note\">♡ เริ่มสนิท</span><span class=\"juc-score109-note\">$2 · $3</span></span></span></span>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "1uknsut6p45CG9mpxLCzx",
+      "name": "juc-bar-3",
+      "expression": "/\\[juc_bar:(6[0-9]|7[0-9])\\|(0|\\+(?:[1-5])|-(?:[1-3]))\\|([^|\\[\\]<>\\r\\n]+)\\]/g",
+      "replacement": "<span class=\"juc-part5 juc-score109\"><span class=\"juc-score109-row\"><span class=\"juc-score109-body\"><span class=\"juc-score109-head\"><span class=\"juc-lbl\">💗 ความสัมพันธ์</span><span>$1%</span></span><span style=\"display:block !important;height:8px !important;border-radius:12px !important;background:#93395926 !important;margin-top:5px !important;\"><span style=\"display:block !important;height:8px !important;border-radius:12px !important;background:linear-gradient(90deg,#93395988,#933959) !important;width:$1% !important;\"></span></span><span class=\"juc-score109-note\">♡ คนสำคัญ</span><span class=\"juc-score109-note\">$2 · $3</span></span></span></span>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "iXwO1KsQtQsq0VDPzMQxz",
+      "name": "juc-bar-4",
+      "expression": "/\\[juc_bar:(8[0-9]|9[0-9]|100)\\|(0|\\+(?:[1-5])|-(?:[1-3]))\\|([^|\\[\\]<>\\r\\n]+)\\]/g",
+      "replacement": "<span class=\"juc-part5 juc-score109\"><span class=\"juc-score109-row\"><span class=\"juc-score109-body\"><span class=\"juc-score109-head\"><span class=\"juc-lbl\">💗 ความสัมพันธ์</span><span>$1%</span></span><span style=\"display:block !important;height:8px !important;border-radius:12px !important;background:#93395926 !important;margin-top:5px !important;\"><span style=\"display:block !important;height:8px !important;border-radius:12px !important;background:linear-gradient(90deg,#93395988,#933959) !important;width:$1% !important;\"></span></span><span class=\"juc-score109-note\">♡ ผูกพันลึกซึ้ง</span><span class=\"juc-score109-note\">$2 · $3</span></span></span></span>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "63aGcDheqd6z44iO61Uu_",
+      "name": "juc-peek21",
+      "expression": "/\\[juc_peek21:([^|\\[\\]<>$&\\r\\n]+)\\|(0|[1-9][0-9]{0,3})\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"juc-peek110\"><span class=\"juc-lbl\">🔒 🎁 ของขวัญ</span><span class=\"juc-peek110-main\">$1　× $2</span><span class=\"juc-peek110-sub\">⌖ $3 · $4</span><span class=\"juc-peek110-why\">↳ $5</span></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "5PGCykLYRaqJCfCV0Uasd",
+      "name": "juc-peek24",
+      "expression": "/\\[juc_peek24:([^|\\[\\]<>$&\\r\\n]+)\\|(0|[1-9][0-9]{0,3})\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"juc-peek110\"><span class=\"juc-lbl\">🔒 🗄 ลิ้นชัก</span><span class=\"juc-peek110-main\">$1　× $2</span><span class=\"juc-peek110-sub\">⌖ $3 · $4</span><span class=\"juc-peek110-why\">↳ $5</span></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "OUQSrAfYIvT5FJ6jtLE_a",
+      "name": "juc-device-status",
+      "expression": "/\\[juc_devicestatus:((?:[01][0-9]|2[0-3]):[0-5][0-9])\\|(100|[1-9]?[0-9])\\|([^|\\[\\]<>\\r\\n]+)\\]/g",
+      "replacement": "<span class=\"juc-device-status\"><span>$1</span><span>$3　▰ $2%</span></span>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "cU2qrXKwFLKumuQ2vaLPY",
+      "name": "juc-device-notes1",
+      "expression": "/\\[juc_devicenotes1:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"juc-device-richnotes-row\"><span class=\"juc-device-richnotes-head\">$1</span><span class=\"juc-device-richnotes-line\">$2</span><span class=\"juc-device-richnotes-line\">$3</span></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "0rjC_pe6dPJc_OlCmXkYD",
+      "name": "juc-device-notes2",
+      "expression": "/\\[juc_devicenotes2:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"juc-device-richnotes-row\"><span class=\"juc-device-richnotes-head\">☐ $1</span><span class=\"juc-device-richnotes-line\">$2 · $3</span></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "PFKq5zGSait-pz3ms9JIF",
+      "name": "juc-device-notes3",
+      "expression": "/\\[juc_devicenotes3:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<details class=\"juc-device-richnotes-row\"><summary class=\"juc-device-richnotes-head\">♡ $1 ▾</summary><span class=\"juc-device-richnotes-line\">$2</span></details>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "SkGzOhwFB_rajN8srNwYa",
+      "name": "juc-device-gallery1",
+      "expression": "/\\[juc_devicegallery1:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<details class=\"juc-device-richgallery-tile\"><summary class=\"juc-device-richgallery-summary\"><span class=\"juc-device-richgallery-owner\">$1</span><span class=\"juc-device-richgallery-locked\">▧</span><span class=\"juc-device-richgallery-muted\">เปิดดู ▾</span></summary><span class=\"juc-device-richgallery-caption\">$2</span><span class=\"juc-device-richgallery-muted\">$3</span></details>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    }
+  ]
+}

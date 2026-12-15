@@ -7612,3 +7612,12 @@ body[data-theme] .ju-master .jm-content .field{min-width:0;width:100%;box-sizing
 .social112 small{line-height:1.55}
 .social112 button:disabled{opacity:.48}
 .daily113{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);margin:10px 0}.daily113 fieldset{min-width:0}.daily113 .ledger113{padding:14px;border-radius:14px;background:linear-gradient(120deg,#115545,#17405c);color:white;overflow-wrap:anywhere;line-height:1.8}
+.lab118{min-width:0;padding:14px;margin:10px 0;border:1px solid #b782a34d;border-radius:18px;overflow-wrap:anywhere}
+.lab118 summary{cursor:pointer;font-weight:650;padding:8px 0}
+.lab118 details{border-top:1px solid #b782a344;margin-top:10px}
+.lab118 label,.lab118 small{display:block;margin:9px 0;font-size:13px;line-height:1.6}
+.lab118 :is(select,textarea,input:not([type=checkbox])){display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:8px;border-radius:10px;font:inherit;color:inherit;background:transparent;border:1px solid #aa87a577;accent-color:#95557a}
+.lab118 button,.stats118{padding:10px;border:1px solid #aa87a566;border-radius:12px;background:#cd93ac19;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.kits118{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr));gap:6px}
+.kits118 button[aria-pressed=true]{color:white;background:#834464}
+.lab118 [role=alert]{color:#b64253}.lab118 pre{white-space:pre-wrap;overflow-wrap:anywhere}.lab118 button:disabled{opacity:.45}

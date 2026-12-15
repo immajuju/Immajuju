@@ -1,0 +1,182 @@
+{
+  "format": "rubii-style-pack",
+  "version": 1,
+  "name": "Billionaire Lifestyle",
+  "intro": "ชุดแท็กตกแต่ง & CSS โดย immajuju",
+  "by": "immajuju",
+  "sample": "“คืนนี้จะไปต่อกันไหม”\n\n<jug_box>\n<jug_time>21:45 น.</jug_time>\n<jug_loc>เพนต์เฮาส์ · ถนนวิทยุ</jug_loc>\n<jug_rel>คนโปรด</jug_rel>\n[jug_bar:30|0|ค่าเริ่มต้น]\n<jug_group1>\n[jug_peek6:นาฬิกาแพลทินัม|ข้อมือซ้าย|มีรอยขีดเล็ก ๆ|เริ่มฉาก]\n[jug_peek18:กระเป๋าหนังสลักชื่อ|1|กระเป๋าด้านใน|มีรูปเก่าเก็บอยู่|เริ่มฉาก]\n[jug_peek28:กุญแจรถคันใหม่|1|เบาะหลัง|เตรียมไว้สำหรับเดินทาง|เริ่มฉาก]\n</jug_group1>\n<jug_group2>\n<jug_device>[jug_devicestatus:21:45|78|5G]<jug_devicebankapp>[jug_devicebank1:Private · 709|3800000000|3812455000.00|12500000.00|45000.00][jug_devicebank2:เงินปันผล|12500000|11:15][jug_devicebank3:ช่อกุหลาบ|45000|18:30]</jug_devicebankapp><jug_deviceshopapp>[jug_deviceshop1:แก้วลายแมว|2|240][jug_deviceshop2:ร่มใส|199|จัดส่งแล้ว|14 ธ.ค.]</jug_deviceshopapp><jug_devicecalendarapp>[jug_devicecalendar1:พรุ่งนี้ 10:00|ประชุมงาน|สตูดิโอ|15 นาที][jug_devicecalendar2:24 ธ.ค.|วันครบรอบ]</jug_devicecalendarapp></jug_device>\n</jug_group2>\n</jug_box>",
+  "prompt": "การ์ดสติ๊กเกอร์มาตรฐาน · JUG\n1. ลำดับการตอบกลับ\nเขียนเนื้อเรื่องก่อน จากนั้นเว้นบรรทัดแล้วส่งกล่อง <jug_box>...</jug_box> หนึ่งชุด หากมีสมุดสรุปให้วางสมุดหลังกล่อง\n\n2. วิธีเขียนข้อมูลและข้อบังคับ\n- <jug_time>...</jug_time> : เวลาปัจจุบันในฉาก (เช่น 23:42 น.)\n- <jug_loc>...</jug_loc> : สถานที่ปัจจุบันสั้นๆ (<= 30 ตัวอักษร)\n- <jug_rel>...</jug_rel> : สถานะความสัมพันธ์ปัจจุบันและเลเวลสั้นๆ\n💗 ความเอ็นดู · [jug_bar:คะแนน|ผลต่าง|เหตุผล] เริ่ม 30 ช่วง 0–100 เป็นจำนวนเต็ม ไม่เติม % ไม่เติมศูนย์นำหน้า · อ้างคะแนนล่าสุดของเกจนี้ในคำตอบก่อนหน้า ถ้าไม่มีจึงใช้ค่าเริ่มต้น · เพิ่มไม่เกิน 5 เมื่อมีช่วงเวลาดีด้วยกัน ลดไม่เกิน 3 เมื่อผิดสัญญา ต่อรอบ นับเหตุจริงครั้งเดียว ไม่มีเหตุให้คงค่าฐาน · ผลต่างคือคะแนนใหม่ลบค่าฐานหลังจำกัดช่วงแล้ว ใช้ +N หรือ -N หรือ 0 อธิบายเหตุสั้น ๆ ห้ามใส่ | หรือวงเล็บเหลี่ยมในเหตุผล\nนาฬิกา · [jug_peek6:รายละเอียด|ตำแหน่ง|สภาพ|เหตุล่าสุด] · คงเดิมจนมีเหตุ · เปลี่ยนเมื่อสวม ถอด หรือเปลี่ยนชุดจริงเท่านั้น\nกระเป๋าสตางค์ · [jug_peek18:รายละเอียด|จำนวน|ตำแหน่ง|สภาพ|เหตุล่าสุด] · คงเดิมจนมีเหตุ · จำนวน 0–9999 ห้ามติดลบ ย้ายที่ให้แก้ตำแหน่งเดิม ห้ามเพิ่มของซ้ำ ของหมดส่ง 0 คงชื่อไว้\nในรถ · [jug_peek28:รายละเอียด|จำนวน|ตำแหน่ง|สภาพ|เหตุล่าสุด] · คงเดิมจนมีเหตุ · จำนวน 0–9999 ห้ามติดลบ ย้ายที่ให้แก้ตำแหน่งเดิม ห้ามเพิ่มของซ้ำ ของหมดส่ง 0 คงชื่อไว้ · ของในห้องหรือรถไม่ติดตัวจนกว่าจะหยิบจริง\nโทรศัพท์จำลองของ โทรศัพท์ส่วนตัว · อิงเฉพาะประวัติในเรื่อง คงข้อมูลล่าสุดเมื่อไม่มีเหตุ ผู้อ่านดูได้แต่บุคคลอื่นในเรื่องไม่รู้ข้อมูลส่วนตัวโดยอัตโนมัติ ไม่เชื่อมแอปจริง\nคงแท็ก jug_device และรหัสภายในตามลำดับ แม้พับไว้ ใช้ตัวอย่างเมื่อเริ่มเท่านั้น ห้ามใส่ | [ ] < > & หรือขึ้นบรรทัดในค่า ใช้ — เมื่อไม่มีข้อมูล\njug_devicestatus · เวลาตรงกับฉาก HH:MM | แบตเตอรี่ 0–100 ไม่เติม % | เครือข่าย\nคงแท็ก jug_devicebankapp ครอบ Banking · คงยอดจนเกิดธุรกรรมในเรื่องจริง ห้ามหักรายการเดิมซ้ำ  เงินใช้เลข 0–999999999999.99 ไม่ใส่จุลภาคหรือหน่วย จำนวนสินค้า 1–9999 ถ้าไม่มีธุรกรรมใช้ 0\njug_devicebank1 · บัญชีสมมติ | ยกมา | คงเหลือ | รวมรับ | รวมจ่าย · รวมเฉพาะรายการที่แสดง คงเหลือ = ยกมา + รับ − จ่าย ห้ามซ้ำรายการเดิม เมื่อเลื่อนรายการเก่าออกให้รวมยอดนั้นในยอดยกมา ห้ามติดลบ\njug_devicebank2 · ＋ รายรับ · รายการ|จำนวนเงิน|วันเวลา\njug_devicebank3 · − รายจ่าย · รายการ|จำนวนเงิน|วันเวลา\nคงแท็ก jug_deviceshopapp ครอบ Shopping · ห้ามถือว่าของในตะกร้าชำระแล้ว  เงินใช้เลข 0–999999999999.99 ไม่ใส่จุลภาคหรือหน่วย จำนวนสินค้า 1–9999 ถ้าไม่มีธุรกรรมใช้ 0\njug_deviceshop1 · 🛒 ตะกร้า · สินค้า|จำนวน|ราคาต่อชิ้น\njug_deviceshop2 · ▣ ประวัติคำสั่งซื้อ · สินค้า|ยอดชำระ|สถานะ|วันที่\nคงแท็ก jug_devicecalendarapp ครอบ Calendar · ยึดนัดที่เกิดขึ้นจริงในเรื่อง \njug_devicecalendar1 · ▦ นัดหมาย · วันเวลา|นัด|สถานที่|เตือนก่อน\njug_devicecalendar2 · ✦ วันสำคัญ · วัน|เหตุการณ์\n- คงหมวด <jug_group1> ของ ทรัพย์สิน ตามตัวอย่าง\n- คงหมวด <jug_group2> ของ บัญชีส่วนตัว ตามตัวอย่าง\nค้นตัว · ใช้ตัวอย่างเป็นค่าแรก จากนั้นอ่านค่าล่าสุดของรหัสเดิม ส่งทุกรหัสครั้งเดียวแม้หมวดพับอยู่ ไม่แต่งเหตุเอง ไม่เปลี่ยนชุดหรือย้ายของเอง หากไม่เปลี่ยนให้คงข้อมูลและใส่ คงเดิม ในเหตุล่าสุด ถ้าเปลี่ยนให้บอกเหตุจริงสั้น ๆ ห้ามมี | หรือวงเล็บเหลี่ยมในค่า\nBalanced · กระชับ หนึ่งประโยคต่อช่องข้อความ\n- jug_loc · สถานที่ · เปลี่ยนเฉพาะเมื่อย้ายสถานที่ ·  คงชนิดข้อมูล จำนวนช่องและขอบเขตเดิมเสมอ\n\n3. รูปแบบจริงที่ต้องส่งทุกครั้ง (ห้ามเปลี่ยนชื่อแท็ก)\n<jug_box>\n<jug_time>21:45 น.</jug_time>\n<jug_loc>เพนต์เฮาส์ · ถนนวิทยุ</jug_loc>\n<jug_rel>คนโปรด</jug_rel>\n[jug_bar:30|0|ค่าเริ่มต้น]\n<jug_group1>\n[jug_peek6:นาฬิกาแพลทินัม|ข้อมือซ้าย|มีรอยขีดเล็ก ๆ|เริ่มฉาก]\n[jug_peek18:กระเป๋าหนังสลักชื่อ|1|กระเป๋าด้านใน|มีรูปเก่าเก็บอยู่|เริ่มฉาก]\n[jug_peek28:กุญแจรถคันใหม่|1|เบาะหลัง|เตรียมไว้สำหรับเดินทาง|เริ่มฉาก]\n</jug_group1>\n<jug_group2>\n<jug_device>[jug_devicestatus:21:45|78|5G]<jug_devicebankapp>[jug_devicebank1:Private · 709|3800000000|3812455000.00|12500000.00|45000.00][jug_devicebank2:เงินปันผล|12500000|11:15][jug_devicebank3:ช่อกุหลาบ|45000|18:30]</jug_devicebankapp><jug_deviceshopapp>[jug_deviceshop1:แก้วลายแมว|2|240][jug_deviceshop2:ร่มใส|199|จัดส่งแล้ว|14 ธ.ค.]</jug_deviceshopapp><jug_devicecalendarapp>[jug_devicecalendar1:พรุ่งนี้ 10:00|ประชุมงาน|สตูดิโอ|15 นาที][jug_devicecalendar2:24 ธ.ค.|วันครบรอบ]</jug_devicecalendarapp></jug_device>\n</jug_group2>\n</jug_box>\n\n4. กฎเหล็ก\n- ห้ามพิมพ์โค้ด HTML เช่น <div> หรือ <span> ออกมาเอง ให้ใช้เฉพาะแท็กตกแต่งและรหัสสั้นข้างต้นเท่านั้น\n- ปิดแท็กทุกอันให้ครบทุกครั้งเพื่อไม่ให้กล่องสถานะเพี้ยน",
+  "tags": [
+    {
+      "id": "I_RULdz8F1UYD6eNFKntn",
+      "name": "jug_box",
+      "html": "<div class=\"jug-box\"><div class=\"jug-head\"><span class=\"jug-title\">Billionaire Lifestyle</span><span class=\"jug-corner\">💳</span></div><div class=\"jug-body\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "F2WT02DeVOxMhyYPkyTD3",
+      "name": "jug_time",
+      "html": "<span class=\"jug-pill\"><span class=\"jug-em\">🕒</span> $1</span>",
+      "target": "character"
+    },
+    {
+      "id": "bg6TLcvBMQbmt39YGYoDZ",
+      "name": "jug_loc",
+      "html": "<div class=\"jug-row\"><div class=\"jug-lbl\">📍 สถานที่</div><div class=\"jug-val\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "Pg4DdpzcKYiPkkxVWCbuT",
+      "name": "jug_rel",
+      "html": "<div class=\"jug-part2 jug-rel\"><span class=\"jug-rel-lbl\">💌 สถานะความสัมพันธ์</span><span class=\"jug-rel-val\">$1</span></div>",
+      "target": "character"
+    },
+    {
+      "id": "COt9F7Sr0wpJOKYbpuFLO",
+      "name": "jug_device",
+      "html": "<details open class=\"jug-device-outer\"><summary><span class=\"jug-device-title\">📱 โทรศัพท์ส่วนตัว</span> ▾</summary><div class=\"jug-device\"><span class=\"jug-device-top\">◆</span><div class=\"jug-device-screen\">$1</div><span class=\"jug-device-bottom\">◇</span></div></details>",
+      "target": "character"
+    },
+    {
+      "id": "CFiCJRhNpC6N12QY0GX_2",
+      "name": "jug_devicebankapp",
+      "html": "<details class=\"jug-device-app\"><summary class=\"jug-device-tap\"><span class=\"jug-device-icon\" style=\"background:#227260 !important;\">฿</span><span class=\"jug-device-name\">Banking</span></summary><div class=\"jug-device-richbank-sheet\">$1</div></details>",
+      "target": "character"
+    },
+    {
+      "id": "AceFzatN_N3M60KtYjKz_",
+      "name": "jug_deviceshopapp",
+      "html": "<details class=\"jug-device-app\"><summary class=\"jug-device-tap\"><span class=\"jug-device-icon\" style=\"background:#b75d2f !important;\">🛍</span><span class=\"jug-device-name\">Shopping</span></summary><div class=\"jug-device-richshop-sheet\">$1</div></details>",
+      "target": "character"
+    },
+    {
+      "id": "doLLP4UKhkw9MGx9YEQ1Z",
+      "name": "jug_devicecalendarapp",
+      "html": "<details class=\"jug-device-app\"><summary class=\"jug-device-tap\"><span class=\"jug-device-icon\" style=\"background:#a44939 !important;\">▦</span><span class=\"jug-device-name\">Calendar</span></summary><div class=\"jug-device-richcalendar-sheet\">$1</div></details>",
+      "target": "character"
+    },
+    {
+      "id": "OH6Rr5nhC-uAgkDBvLhdO",
+      "name": "jug_group1",
+      "html": "<details class=\"jug-group\"><summary>ทรัพย์สิน</summary><div class=\"jug-fields\">$1</div></details>",
+      "target": "character"
+    },
+    {
+      "id": "6t8iVpJh-uFHTYBo5lsPn",
+      "name": "jug_group2",
+      "html": "<details class=\"jug-group\"><summary>บัญชีส่วนตัว</summary><div class=\"jug-fields\">$1</div></details>",
+      "target": "character"
+    }
+  ],
+  "css": "@import url('https://fonts.googleapis.com/css2?family=Trirong:wght@400;600&display=swap');\n.jug-init{display:none !important;}\n.jug-box{display:flex !important;flex-direction:column !important;width:100% !important;max-width:520px !important;margin:12px auto !important;padding:13px 14px !important;box-sizing:border-box !important;border-radius:16px !important;background:linear-gradient(155deg, #fff7fb, #f4ebff) !important;border:1px solid #795722 !important;box-shadow:0 10px 24px -12px #79572240 !important;color:#351b49 !important;-webkit-text-fill-color:#351b49 !important;font-family:'Trirong', serif !important;}\n.jug-box br{display:none !important;}\n.jug-box p{margin:0 !important;padding:0 !important;display:inline !important;}\n.jug-ghost{font-size:1px !important;line-height:1px !important;color:transparent !important;-webkit-text-fill-color:transparent !important;user-select:none !important;}\n.jug-head{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:8px !important;padding-bottom:8px !important;margin-bottom:9px !important;background:repeating-linear-gradient(90deg,#79572266 0px 5px,transparent 5px 9px) bottom/100% 1.5px no-repeat !important;}\n.jug-title{font-size:13.5px !important;font-weight:800 !important;letter-spacing:0.02em !important;color:#795722 !important;-webkit-text-fill-color:#795722 !important;font-family:'Trirong', serif !important;}\n.jug-corner{font-size:17px !important;line-height:1 !important;display:inline-block !important;}\n.jug-body{display:flex !important;flex-wrap:wrap !important;align-items:stretch !important;gap:7px !important;width:100% !important;box-sizing:border-box !important;}\n.jug-pill{display:inline-flex !important;align-items:center !important;gap:5px !important;width:fit-content !important;flex:0 0 auto !important;padding:4px 10px !important;border-radius:999px !important;font-size:11.5px !important;font-weight:700 !important;background:#79572222 !important;border:1px solid #79572255 !important;color:#351b49 !important;-webkit-text-fill-color:#351b49 !important;box-sizing:border-box !important;}\n.jug-em{display:inline-block !important;}\n.jug-row{flex:1 0 100% !important;width:100% !important;padding:8px 10px !important;border-radius:10px !important;background:rgba(255,255,255,0.82) !important;border:1px solid #392b2335 !important;box-sizing:border-box !important;}\n.jug-lbl{display:block !important;font-size:11px !important;font-weight:700 !important;color:#73508e !important;-webkit-text-fill-color:#73508e !important;margin-bottom:2px !important;}\n.jug-val{display:block !important;font-size:13px !important;line-height:1.45 !important;color:#351b49 !important;-webkit-text-fill-color:#351b49 !important;}\n.jug-thought{flex:1 0 100% !important;width:100% !important;padding:9px 11px !important;border-radius:10px !important;background:rgba(255,255,255,0.82) !important;border-left:3px solid #795722 !important;border-top:1px solid #392b2328 !important;border-right:1px solid #392b2328 !important;border-bottom:1px solid #392b2328 !important;box-sizing:border-box !important;}\n.jug-th-lbl{display:block !important;font-size:10.5px !important;font-weight:700 !important;letter-spacing:0.04em !important;color:#795722 !important;-webkit-text-fill-color:#795722 !important;margin-bottom:3px !important;}\n.jug-th-txt{display:block !important;font-size:13px !important;font-style:italic !important;line-height:1.5 !important;color:#351b49 !important;-webkit-text-fill-color:#351b49 !important;}\n.jug-stat{flex:1 0 100% !important;width:100% !important;padding:8px 10px !important;border-radius:10px !important;background:rgba(255,255,255,0.82) !important;border:1px solid #392b2338 !important;box-sizing:border-box !important;}\n.jug-bar-head{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:6px !important;margin-bottom:5px !important;}\n.jug-pct{font-size:11.5px !important;font-weight:800 !important;color:#795722 !important;-webkit-text-fill-color:#795722 !important;}\n.jug-bar-bg{width:100% !important;height:8px !important;border-radius:999px !important;background:#392b232b !important;overflow:hidden !important;}\n.jug-bar-fill{height:100% !important;border-radius:999px !important;background:linear-gradient(90deg,#795722,#392b23) !important;}\n.jug-box{overflow-wrap:anywhere !important;}\n.jug-box *{min-width:0 !important;max-width:100% !important;}\n.jug-rel{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:8px !important;flex:1 0 100% !important;width:100% !important;padding:8px 11px !important;border-radius:12px !important;background:linear-gradient(90deg,#79572224,#392b231e) !important;border:1px solid #79572266 !important;box-sizing:border-box !important;}\n.jug-rel-lbl{font-size:11.5px !important;font-weight:600 !important;color:#795722 !important;-webkit-text-fill-color:#795722 !important;white-space:nowrap !important;}\n.jug-rel-val{font-size:12.5px !important;font-weight:600 !important;color:#3d281c !important;-webkit-text-fill-color:#3d281c !important;text-align:right !important;}\n.jug-peek110{box-sizing:border-box !important;width:100% !important;min-width:0 !important;overflow-wrap:anywhere !important;margin:4px 0 !important;padding:9px !important;border-radius:12px !important;background:#79572210 !important;border:1px solid #79572230 !important;}.jug-peek110-flat{background:transparent !important;border:none !important;padding:3px !important;}.jug-peek110 summary{cursor:pointer !important;}.jug-peek110 .jug-lbl{font-size:12px !important;color:#795722 !important;font-weight:700 !important;}.jug-peek110-main{display:block !important;font-size:14px !important;font-weight:600 !important;}.jug-peek110-sub,.jug-peek110-why{display:block !important;font-size:12px !important;}.jug-peek110-why{opacity:0.82 !important;}\n.jug-device-outer{margin:7px auto !important;width:100% !important;min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere !important;}.jug-device-outer summary{cursor:pointer !important;list-style:none !important;}.jug-device-title{font-weight:700 !important;font-size:14px !important;}.jug-device{display:block !important;width:100% !important;max-width:358px !important;box-sizing:border-box !important;margin:8px auto !important;padding:9px !important;color:#fff1d0 !important;-webkit-text-fill-color:#fff1d0 !important;background:#211d18 !important;border:4px double #c8a15a !important;border-radius:15px !important;box-shadow:inset 0 0 15px #d0a45133 !important;}.jug-device-top{display:block !important;text-align:center !important;font-size:11px !important;color:#e6c385 !important;line-height:1.3 !important;}.jug-device-bottom{display:block !important;text-align:center !important;font-weight:700 !important;font-size:12px !important;margin-top:5px !important;}.jug-device-screen{display:flex !important;flex-wrap:wrap !important;align-items:flex-start !important;justify-content:flex-start !important;gap:6px !important;min-width:0 !important;}.jug-device-status{display:flex !important;align-items:center !important;justify-content:space-between !important;flex:0 0 100% !important;box-sizing:border-box !important;font-weight:700 !important;font-size:12px !important;padding:6px 9px !important;background:#352d22 !important;border-radius:12px !important;}.jug-device-app{box-sizing:border-box !important;min-width:0 !important;flex:1 1 47% !important;max-width:100% !important;background:#352d22 !important;color:#fff1d0 !important;-webkit-text-fill-color:#fff1d0 !important;border-radius:12px !important;margin:0 !important;padding:7px !important;}.jug-device-app[open]{flex:1 0 100% !important;width:100% !important;}.jug-device-tap{display:flex !important;align-items:center !important;justify-content:center !important;flex-direction:column !important;gap:5px !important;text-align:center !important;min-height:40px !important;}.jug-device-app[open] > summary{flex-direction:row !important;justify-content:flex-start !important;}.jug-device-icon{display:inline-flex !important;justify-content:center !important;align-items:center !important;border-radius:12px !important;width:34px !important;height:34px !important;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;font-size:18px !important;font-weight:700 !important;}.jug-device-name{font-size:12px !important;font-weight:700 !important;overflow-wrap:anywhere !important;max-width:100% !important;}.jug-device-entry{display:flex !important;flex-direction:column !important;padding:8px 3px !important;border-top:1px solid #e6c38544 !important;gap:3px !important;line-height:1.5 !important;}.jug-device-who{font-size:12px !important;font-weight:700 !important;color:#e6c385 !important;-webkit-text-fill-color:#e6c385 !important;}.jug-device-msg{font-size:14px !important;}.jug-device-meta{font-size:11px !important;text-align:right !important;opacity:0.88 !important;}.jug-device-compact > span{flex-direction:row !important;align-items:center !important;flex-wrap:wrap !important;gap:7px !important;padding:5px !important;}.jug-device-compact .jug-device-msg{flex:1 1 80px !important;font-size:12px !important;}.jug-device-richbank-sheet{display:block !important;padding:7px !important;border-radius:14px !important;background:#eff3f7 !important;}.jug-device-richbank-row{display:block !important;overflow-wrap:anywhere !important;margin:4px 0 !important;padding:10px !important;border-radius:10px !important;background:#ffffff !important;}.jug-device-richbank-line{display:block !important;font-size:12px !important;line-height:1.55 !important;color:#25283b !important;-webkit-text-fill-color:#25283b !important;}.jug-device-richbank-head{display:block !important;cursor:pointer !important;font-size:13px !important;font-weight:700 !important;color:#227260 !important;-webkit-text-fill-color:#227260 !important;}.jug-device-richbank-balance{display:block !important;padding:12px !important;border-radius:12px !important;font-size:14px !important;line-height:1.8 !important;background:linear-gradient(125deg,#115545,#17405c) !important;color:#fff !important;-webkit-text-fill-color:#fff !important;}.jug-device-richshop-sheet{display:block !important;padding:7px !important;border-radius:14px !important;background:#eff3f7 !important;}.jug-device-richshop-row{display:block !important;overflow-wrap:anywhere !important;margin:4px 0 !important;padding:10px !important;border-radius:10px !important;background:#ffffff !important;}.jug-device-richshop-line{display:block !important;font-size:12px !important;line-height:1.55 !important;color:#25283b !important;-webkit-text-fill-color:#25283b !important;}.jug-device-richshop-head{display:block !important;cursor:pointer !important;font-size:13px !important;font-weight:700 !important;color:#b75d2f !important;-webkit-text-fill-color:#b75d2f !important;}.jug-device-richshop-balance{display:block !important;padding:12px !important;border-radius:12px !important;font-size:14px !important;line-height:1.8 !important;background:linear-gradient(125deg,#115545,#17405c) !important;color:#fff !important;-webkit-text-fill-color:#fff !important;}.jug-device-richcalendar-sheet{display:block !important;padding:7px !important;border-radius:14px !important;background:#eff3f7 !important;}.jug-device-richcalendar-row{display:block !important;overflow-wrap:anywhere !important;margin:4px 0 !important;padding:10px !important;border-radius:10px !important;background:#ffffff !important;}.jug-device-richcalendar-line{display:block !important;font-size:12px !important;line-height:1.55 !important;color:#25283b !important;-webkit-text-fill-color:#25283b !important;}.jug-device-richcalendar-head{display:block !important;cursor:pointer !important;font-size:13px !important;font-weight:700 !important;color:#a44939 !important;-webkit-text-fill-color:#a44939 !important;}.jug-device-richcalendar-balance{display:block !important;padding:12px !important;border-radius:12px !important;font-size:14px !important;line-height:1.8 !important;background:linear-gradient(125deg,#115545,#17405c) !important;color:#fff !important;-webkit-text-fill-color:#fff !important;}\n.jug-score109{display:block !important;width:100% !important;min-width:0 !important;box-sizing:border-box !important;padding:8px !important;overflow-wrap:anywhere !important;}.jug-score109-row{display:flex !important;align-items:center !important;gap:8px !important;}.jug-score109-body{display:block !important;flex:1 !important;min-width:0 !important;}.jug-score109-head{display:flex !important;justify-content:space-between !important;gap:6px !important;flex-wrap:wrap !important;font-weight:700 !important;}.jug-score109-note{display:block !important;font-size:12px !important;margin-top:4px !important;}.jug-score109-photo{width:58px !important;max-width:30% !important;height:auto !important;object-fit:contain !important;}\n@keyframes jug-outer115{from{box-shadow:none}to{box-shadow:0 0 9px currentColor}}.jug-box.jug-box{animation:jug-outer115 1.6s ease-in-out 0s infinite alternate !important;}\n@keyframes jug-show115{from{transform:translateY(6px)}to{transform:none}}.jug-box details[open] > :not(summary){animation:jug-show115 1.6s ease-in-out 0s 1 both !important;}\n.jug-part2.jug-part2.jug-part2{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere;}\n.jug-part3.jug-part3.jug-part3{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere;}\n@keyframes jug-item115x2{from{box-shadow:none}to{box-shadow:0 0 9px currentColor}}.jug-part2.jug-part2.jug-part2.jug-part2.jug-part2{animation:jug-item115x2 1.6s ease-in-out 0s infinite alternate !important;}\n@keyframes jug-item115x3{from{background-position:-180px 0}to{background-position:240px 0}}.jug-part3.jug-part3.jug-part3.jug-part3.jug-part3 .jug-score109-body > span:nth-child(2) > span::after{content:\"\" !important;display:block !important;width:100% !important;height:100% !important;border-radius:inherit !important;background-image:linear-gradient(110deg,transparent,rgba(255,255,255,0.48),transparent) !important;background-size:150px 100% !important;background-repeat:no-repeat !important;animation:jug-item115x3 1.6s ease-in-out 0s infinite alternate !important;}\n.jug-group{flex:1 0 100%;width:100%;margin:4px 0;padding:6px;box-sizing:border-box;border:1px solid #79572277;border-radius:12px}.jug-group summary{cursor:pointer;font-weight:700}.jug-fields{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0}\n.jug-box .jug-row,.jug-box .jug-stat,.jug-box .jug-thought,.jug-box .jug-mind,.jug-box .jug-pill,.jug-box .jug-mrow,.jug-box .jug-chip,.jug-box .jug-chip-hi{background:#79572212 !important;}.jug-box .jug-val,.jug-box .jug-th-txt,.jug-box .jug-mind-txt,.jug-box .jug-mval,.jug-box .jug-pill,.jug-box .jug-row,.jug-box .jug-stat,.jug-box .jug-mrow,.jug-box .jug-brand,.jug-box .jug-loc,.jug-box .jug-chip,.jug-box .jug-chip-hi{color:#392b23 !important;-webkit-text-fill-color:#392b23 !important;}.jug-box .jug-lbl,.jug-box .jug-mlbl,.jug-box .jug-th-lbl,.jug-box .jug-title,.jug-box .jug-pct{color:#795722 !important;-webkit-text-fill-color:#795722 !important;}\n.jug-box.jug-box{background:#fff8e9 !important;color:#392b23 !important;-webkit-text-fill-color:#392b23 !important;}\n.jug-box.jug-box{border-radius:24px !important;border:1px solid #795722 !important;border-left:6px solid #795722 !important;}",
+  "regex_rules": [
+    {
+      "id": "DD4YzwZGiDl8H8E85sx_U",
+      "name": "jug-bar-0",
+      "expression": "/\\[jug_bar:([0-9]|1[0-9]|2[0-9]|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|100)\\|(0|\\+(?:[1-5])|-(?:[1-3]))\\|([^|\\[\\]<>\\r\\n]+)\\]/g",
+      "replacement": "<span class=\"jug-part3 jug-score109\"><span class=\"jug-score109-row\"><span class=\"jug-score109-body\"><span class=\"jug-score109-head\"><span class=\"jug-lbl\">💗 ความเอ็นดู</span><span>$1%</span></span><span style=\"display:block !important;height:8px !important;border-radius:12px !important;background:#79572226 !important;margin-top:5px !important;\"><span style=\"display:block !important;height:8px !important;border-radius:12px !important;background:linear-gradient(90deg,#79572288,#795722) !important;width:$1% !important;\"></span></span><span class=\"jug-score109-note\">$2 · $3</span></span></span></span>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "QbbqYx_w_ozSv6y5aXABa",
+      "name": "jug-peek6",
+      "expression": "/\\[jug_peek6:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"jug-peek110\"><span class=\"jug-lbl\">⌚ นาฬิกา</span><span class=\"jug-peek110-main\">$1</span><span class=\"jug-peek110-sub\">⌖ $2 · $3</span><span class=\"jug-peek110-why\">↳ $4</span></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "RNmd4wH2corTs6A1dmV87",
+      "name": "jug-peek18",
+      "expression": "/\\[jug_peek18:([^|\\[\\]<>$&\\r\\n]+)\\|(0|[1-9][0-9]{0,3})\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"jug-peek110\"><span class=\"jug-lbl\">🪪 กระเป๋าสตางค์</span><span class=\"jug-peek110-main\">$1　× $2</span><span class=\"jug-peek110-sub\">⌖ $3 · $4</span><span class=\"jug-peek110-why\">↳ $5</span></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "8U-nXxt6cm5hB5Ox6TzoT",
+      "name": "jug-peek28",
+      "expression": "/\\[jug_peek28:([^|\\[\\]<>$&\\r\\n]+)\\|(0|[1-9][0-9]{0,3})\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"jug-peek110\"><span class=\"jug-lbl\">🚗 ในรถ</span><span class=\"jug-peek110-main\">$1　× $2</span><span class=\"jug-peek110-sub\">⌖ $3 · $4</span><span class=\"jug-peek110-why\">↳ $5</span></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "f7WDV_b7MwjVlneufwFkS",
+      "name": "jug-device-status",
+      "expression": "/\\[jug_devicestatus:((?:[01][0-9]|2[0-3]):[0-5][0-9])\\|(100|[1-9]?[0-9])\\|([^|\\[\\]<>\\r\\n]+)\\]/g",
+      "replacement": "<span class=\"jug-device-status\"><span>$1</span><span>$3　▰ $2%</span></span>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "1L1wKuMydCnuaLJjtelRo",
+      "name": "jug-device-bank1",
+      "expression": "/\\[jug_devicebank1:([^|\\[\\]<>$&\\r\\n]+)\\|((?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,2})?)\\|((?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,2})?)\\|((?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,2})?)\\|((?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,2})?)\\]/g",
+      "replacement": "<div class=\"jug-device-richbank-balance\">$1 · จำลอง<br>คงเหลือ ฿$3<br>ยกมา $2<br>รับ $4　จ่าย $5</div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "kXNhLhskBov1AujShRiGj",
+      "name": "jug-device-bank2",
+      "expression": "/\\[jug_devicebank2:([^|\\[\\]<>$&\\r\\n]+)\\|((?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,2})?)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"jug-device-richbank-row\"><span class=\"jug-device-richbank-head\">＋ ฿$2</span><span class=\"jug-device-richbank-line\">$1</span><span class=\"jug-device-richbank-line\">$3</span></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "BZEpq8x6iIgJ1oJ_QYfhJ",
+      "name": "jug-device-bank3",
+      "expression": "/\\[jug_devicebank3:([^|\\[\\]<>$&\\r\\n]+)\\|((?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,2})?)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"jug-device-richbank-row\"><span class=\"jug-device-richbank-head\">− ฿$2</span><span class=\"jug-device-richbank-line\">$1</span><span class=\"jug-device-richbank-line\">$3</span></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "LUdJBiT0w1vOy-oJlAqlo",
+      "name": "jug-device-shop1",
+      "expression": "/\\[jug_deviceshop1:([^|\\[\\]<>$&\\r\\n]+)\\|([1-9][0-9]{0,3})\\|((?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,2})?)\\]/g",
+      "replacement": "<div class=\"jug-device-richshop-row\"><span class=\"jug-device-richshop-head\">$1</span><span class=\"jug-device-richshop-line\">$2 ชิ้น × ฿$3</span></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "S90uX5ysaHJS4hxWa6mJi",
+      "name": "jug-device-shop2",
+      "expression": "/\\[jug_deviceshop2:([^|\\[\\]<>$&\\r\\n]+)\\|((?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,2})?)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"jug-device-richshop-row\"><span class=\"jug-device-richshop-head\">▣ $1</span><span class=\"jug-device-richshop-line\">฿$2 · $3</span><span class=\"jug-device-richshop-line\">$4</span></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "-7RxpPOD5hGIqGY0HozcI",
+      "name": "jug-device-calendar1",
+      "expression": "/\\[jug_devicecalendar1:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"jug-device-richcalendar-row\"><span class=\"jug-device-richcalendar-head\">▦ $1</span><span class=\"jug-device-richcalendar-line\">$2</span><span class=\"jug-device-richcalendar-line\">⌖ $3</span><span class=\"jug-device-richcalendar-line\">เตือนก่อน $4</span></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "qKJUZYeWsGuqL4jUgv8gS",
+      "name": "jug-device-calendar2",
+      "expression": "/\\[jug_devicecalendar2:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"jug-device-richcalendar-row\"><span class=\"jug-device-richcalendar-head\">✦ $1</span><span class=\"jug-device-richcalendar-line\">$2</span></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    }
+  ]
+}

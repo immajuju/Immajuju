@@ -1,3 +1,5 @@
+import {Studio118,Starter118} from './Studio118'
+import {blank116} from '../utils/rules116'
 import {radius101,forms,layouts,borders101,moves101,positions} from '../data/status101'
 import {MeterEditor109,Presets109} from './Gauge109'
 import {validate109,integer109,defaults109,type Gauge109} from '../utils/gauge109'
@@ -207,7 +209,8 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   const [family,showFamily]=useState(-1)
   const [look107,setLook107]=useState<Look>({})
   const [book108,setBook108]=useState<Book>(blank108)
-  const recipe = {book108,look107,form101,showTitle,showCorner,shellId, boxTitle, cornerEmoji, stickers, surfaceId, accentColor, secondaryColor, borderKind, borderWidth, borderColor, glowSize, glowColor, transparentBox, bgPatternId, bgImageUrl, bgOverlayOpacity, borderRadius, motionKind, motionSpeed, fontPairId, headingFontId, bodyFontId, splitFontMode, enableFooterGuardRegex, packNameCustom, packIntroCustom, packAuthor, density, collapsible, room};
+  const [studio116,setStudio116]=useState(blank116)
+  const recipe = {studio116,book108,look107,form101,showTitle,showCorner,shellId, boxTitle, cornerEmoji, stickers, surfaceId, accentColor, secondaryColor, borderKind, borderWidth, borderColor, glowSize, glowColor, transparentBox, bgPatternId, bgImageUrl, bgOverlayOpacity, borderRadius, motionKind, motionSpeed, fontPairId, headingFontId, bodyFontId, splitFontMode, enableFooterGuardRegex, packNameCustom, packIntroCustom, packAuthor, density, collapsible, room};
 
   const [before,pin]=useState(''),[compare,toggle]=useState(false);
   let snapshot='';
@@ -215,7 +218,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   function restore(code:string) {
     try {
       const r = decodeRecipe(code.trim(),recipe);
-      toggle(false);setBook108(r.book108);setLook107(r.look107);setShellId(r.shellId);setForm(r.form101);titleOn(r.showTitle);cornerOn(r.showCorner);
+      toggle(false);setStudio116(r.studio116);setBook108(r.book108);setLook107(r.look107);setShellId(r.shellId);setForm(r.form101);titleOn(r.showTitle);cornerOn(r.showCorner);
       setBoxTitle(r.boxTitle);
       setCornerEmoji(r.cornerEmoji);
       setStickers(r.stickers);
@@ -494,12 +497,24 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
    const id=(origin+'_copy'+n) as StickerPartId;
    const copy={...st,origin,id,shortKey:base.shortKey+'c'+n,hidden:false,label:st.label+' '+(n+1)};
    const i=stickers.indexOf(st)+1;
+   setStudio116(v=>{
+    const fx={...v.fx},rules={...v.rules}
+    for(const prefix of ['','detail:'])if(fx[prefix+st.id])fx[prefix+id]=fx[prefix+st.id]
+    if(rules[st.id])rules[id]=rules[st.id]
+    return {...v,fx,rules}
+   })
    setStickers([...stickers.slice(0,i),copy,...stickers.slice(i)]);setExpandedStickerId(id);setMovedId(id)
   }
   const toggleSticker = (id: StickerPartId) => {
     const item=stickers.find(x=>x.id===id);
     if(item?.enabled&&!item.hidden&&activeStickers.filter(x=>!x.hidden).length<=1)return onNotify('ต้องเหลืออย่างน้อย 1 ชิ้นที่แสดง','err');
-    if(item?.origin&&item.enabled){setStickers(stickers.filter(x=>x.id!==id));setExpandedStickerId(null);return}
+    if(item?.origin&&item.enabled){
+      setStudio116(v=>{
+       const fx={...v.fx},rules={...v.rules}
+       delete fx[id];delete fx['detail:'+id];delete rules[id]
+       return {...v,fx,rules}
+      })
+      setStickers(stickers.filter(x=>x.id!==id));setExpandedStickerId(null);return}
     setMovedId(null);
     setStickers((prev) => {
       const enabledCount = prev.filter((s) => s.enabled).length;
@@ -522,7 +537,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
 
   const resetDefaultStickers = () => {
     setMovedId(null);
-    setStickers(INITIAL_VERIFIED_STICKERS);
+    setStudio116(blank116());setStickers(INITIAL_VERIFIED_STICKERS);
     setStickerCategory('all');
     setExpandedStickerId(null);
     onNotify('🔄 รีเซ็ตกลับเป็น 5 สติ๊กเกอร์พื้นฐานแล้ว', 'info');
@@ -623,7 +638,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   const generated = useMemo(() => {
     const bundle = generateVerifiedShellBundle({
       shell,
-      prefix: stylePrefix,book108:error108?undefined:book108,look107,form101,showTitle,showCorner,
+      prefix: stylePrefix,studio116,book108:error108?undefined:book108,look107,form101,showTitle,showCorner,
       density, collapsible, room,
       boxTitle,
       cornerEmoji,
@@ -692,7 +707,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     };
   }, [
     shell,
-    stylePrefix, book108,error108,look107,form101,showTitle,showCorner,density, collapsible, room,
+    stylePrefix, studio116,book108,error108,look107,form101,showTitle,showCorner,density, collapsible, room,
     boxTitle,
     cornerEmoji,
     activeStickers,
@@ -727,7 +742,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     if (!target) return '';
     return generateVerifiedShellBundle({
       shell,
-      prefix: stylePrefix,book108:error108?undefined:book108,look107,form101,showTitle,showCorner,
+      prefix: stylePrefix,studio116,book108:error108?undefined:book108,look107,form101,showTitle,showCorner,
       density, collapsible, room,
       boxTitle,
       cornerEmoji,
@@ -751,7 +766,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     catalogPreviewId,
     stickers,
     shell,
-    stylePrefix, book108,error108,look107,form101,showTitle,showCorner,density, collapsible, room,
+    stylePrefix, studio116,book108,error108,look107,form101,showTitle,showCorner,density, collapsible, room,
     boxTitle,
     cornerEmoji,
     surface,
@@ -825,6 +840,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
           });
         }} focusId={tool===2?(movedId ?? (addStickerOpen?catalogPreviewId:expandedStickerId)):null} key={shellId} doc={compare?before:generated.previewSrcDoc}/>}>
           <section className="ju-sb-soft-panel ju-studio">
+            <Starter118 restore={restore} snapshot={snapshot}/>
             <div className="ju-tools">
               <h2 className="cute ju-sb-sec-title">แต่งลุคในแตะเดียว</h2>
               <button type="button" className="jelly sm" onClick={shuffleLook}>🎲 สุ่มลุคเข้าคู่</button>
@@ -1088,6 +1104,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
         </div>
           {/* 2. ACTIVE STICKERS + ADD STICKER PICKER */}
           <section className="ju-sb-soft-panel">
+            <Studio118 studio={studio116} update={setStudio116} items={activeStickers} pack={generated.rubiiPack}/>
             {stickers.filter(st=>st.device111).map(st=><Phone111 key={st.id} device={{...st.device111!,title:st.label}} on={st.enabled&&!st.hidden} prefix={stylePrefix} id={st.shortKey}
              set={device=>patchItem(st,{label:device.title,device111:device})}
              toggle={v=>{if(!v&&activeStickers.filter(x=>!x.hidden).length<=1)return onNotify('เหลือชิ้นที่แสดงอย่างน้อยหนึ่งชิ้น','err');patchItem(st,{enabled:v,hidden:false})}}/>)}
