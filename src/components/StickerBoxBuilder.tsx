@@ -1,4 +1,7 @@
 import {radius101,forms,layouts,borders101,moves101,positions} from '../data/status101'
+import {Look107} from './Look107'
+import type {Look} from '../utils/look107'
+import {themes as colors107} from '../utils/design88'
 import {Layout106} from './Layout106'
 import {Grip,ImageNotice} from './StatusTools101'
 import {BoxDesk} from './BoxDesk';
@@ -193,7 +196,8 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   },[]);
   const [form101,setForm]=useState(0), [showTitle,titleOn]=useState(true), [showCorner,cornerOn]=useState(true)
   const [family,showFamily]=useState(-1)
-  const recipe = {form101,showTitle,showCorner,shellId, boxTitle, cornerEmoji, stickers, surfaceId, accentColor, secondaryColor, borderKind, borderWidth, borderColor, glowSize, glowColor, transparentBox, bgPatternId, bgImageUrl, bgOverlayOpacity, borderRadius, motionKind, motionSpeed, fontPairId, headingFontId, bodyFontId, splitFontMode, enableFooterGuardRegex, packNameCustom, packIntroCustom, packAuthor, density, collapsible, room};
+  const [look107,setLook107]=useState<Look>({})
+  const recipe = {look107,form101,showTitle,showCorner,shellId, boxTitle, cornerEmoji, stickers, surfaceId, accentColor, secondaryColor, borderKind, borderWidth, borderColor, glowSize, glowColor, transparentBox, bgPatternId, bgImageUrl, bgOverlayOpacity, borderRadius, motionKind, motionSpeed, fontPairId, headingFontId, bodyFontId, splitFontMode, enableFooterGuardRegex, packNameCustom, packIntroCustom, packAuthor, density, collapsible, room};
 
   const [before,pin]=useState(''),[compare,toggle]=useState(false);
   let snapshot='';
@@ -201,7 +205,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   function restore(code:string) {
     try {
       const r = decodeRecipe(code.trim(),recipe);
-      toggle(false);setShellId(r.shellId);setForm(r.form101);titleOn(r.showTitle);cornerOn(r.showCorner);
+      toggle(false);setLook107(r.look107);setShellId(r.shellId);setForm(r.form101);titleOn(r.showTitle);cornerOn(r.showCorner);
       setBoxTitle(r.boxTitle);
       setCornerEmoji(r.cornerEmoji);
       setStickers(r.stickers);
@@ -254,7 +258,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     } catch { onNotify('ตรวจลิงก์รูปและความยาวข้อความก่อนบันทึกสูตร','err'); }
   }
   function applyLook([,id,a,b,c,h,font]:typeof STICKER_LOOKS[number]) {
-    if(form101===1)setForm(0);setTransparentBox(false); setBgImageUrl(''); setBgPatternId(id);
+    setLook107(v=>({...v,theme:undefined}));if(form101===1)setForm(0);setTransparentBox(false); setBgImageUrl(''); setBgPatternId(id);
     setAccentColor(a); setSecondaryColor(b); setBorderColor(c); setGlowColor(c);
     setBorderWidth(1.5); setBorderKind('solid'); setGlowSize(0);
     setSurfaceId(getBgPatternById(id)?.tone==='light'?'pastel-cream':'dark-glass');
@@ -265,7 +269,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     const shells=VERIFIED_BOX_SHELLS.filter(x=>x.id!==shellId);
     const looks=STICKER_LOOKS.filter(x=>x[1]!==bgPatternId);
     const next = shells[Math.floor(Math.random()*shells.length)];
-    setShellId(next.id);setForm(0);
+    setLook107(v=>({items:v.items}));setShellId(next.id);setForm(0);
     if (boxTitle === shell.defaultTitle) setBoxTitle(next.defaultTitle);
     if (cornerEmoji === shell.defaultCorner) setCornerEmoji(next.defaultCorner);
     applyLook(looks[Math.floor(Math.random()*looks.length)]);
@@ -287,7 +291,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     if(k.seconds)setMotionSpeed(k.seconds);
     if(k.radius!=null)setBorderRadius(k.radius);
     if(k.glow!=null)setGlowSize(k.glow);
-    if(k.artwork){if(form101===1)setForm(0);setBgImageUrl(k.artwork);setTransparentBox(false);setBgPatternId('')}
+    if(k.artwork){setLook107(v=>({...v,theme:undefined}));if(form101===1)setForm(0);setBgImageUrl(k.artwork);setTransparentBox(false);setBgPatternId('')}
     onNotify('ใช้ธีมกับตู้สติ๊กเกอร์แล้ว','ok');
   }
 
@@ -438,7 +442,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       : `${shell.code}${borderObj.code}`;
 
   const selectBoxShell = (nextId: VerifiedBoxShellId,form=0) => {
-    setForm(form);titleOn(form!==1);cornerOn(form!==1);
+    setLook107(v=>({items:v.items}));setForm(form);titleOn(form!==1);cornerOn(form!==1);
     if(form){setBorderRadius(16);setBgImageUrl('');setBgPatternId('');setTransparentBox(false);setBorderWidth(1.5);setGlowSize(0)}
     const meta = getVerifiedBoxShell(nextId);
     setShellId(nextId);
@@ -556,11 +560,11 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     });
   };
 
-  const fontCount=generateFontCss(headingFontId,splitFontMode?bodyFontId:headingFontId,activeStickers.filter(s=>!s.hidden&&s.face).map(s=>s.face!)).ruleCount;
+  const fontCount=generateFontCss(headingFontId,splitFontMode?bodyFontId:headingFontId,activeStickers.filter(s=>!s.hidden).flatMap(s=>[s.face,look107.items?.["s:"+s.id]?.font,look107.items?.["g:"+s.section?.trim()]?.font].filter(Boolean) as string[])).ruleCount;
   const generated = useMemo(() => {
     const bundle = generateVerifiedShellBundle({
       shell,
-      prefix: stylePrefix,form101,showTitle,showCorner,
+      prefix: stylePrefix,look107,form101,showTitle,showCorner,
       density, collapsible, room,
       boxTitle,
       cornerEmoji,
@@ -629,7 +633,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     };
   }, [
     shell,
-    stylePrefix, form101,showTitle,showCorner,density, collapsible, room,
+    stylePrefix, look107,form101,showTitle,showCorner,density, collapsible, room,
     boxTitle,
     cornerEmoji,
     activeStickers,
@@ -664,7 +668,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     if (!target) return '';
     return generateVerifiedShellBundle({
       shell,
-      prefix: stylePrefix,form101,showTitle,showCorner,
+      prefix: stylePrefix,look107,form101,showTitle,showCorner,
       density, collapsible, room,
       boxTitle,
       cornerEmoji,
@@ -688,7 +692,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     catalogPreviewId,
     stickers,
     shell,
-    stylePrefix, form101,showTitle,showCorner,density, collapsible, room,
+    stylePrefix, look107,form101,showTitle,showCorner,density, collapsible, room,
     boxTitle,
     cornerEmoji,
     surface,
@@ -1023,7 +1027,13 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
         </div>
           {/* 2. ACTIVE STICKERS + ADD STICKER PICKER */}
           <section className="ju-sb-soft-panel">
-            <Layout106 items={stickers} set={setStickers} glass={()=>{setForm(0);setShellId('ios-glass');setCornerEmoji('✧');setCollapsible(false);setTransparentBox(true);setBgImageUrl('');setBgPatternId('');setAccentColor('#d2eaff');setBorderColor('#c4dbef');setSecondaryColor('#eee7ff');setRoom('dark')}}/>
+            <details><summary>🎨 V107 · ธีม ทรงกล่อง และแต่งรายชิ้น</summary>
+            <button type="button" className="btn-glass" onClick={()=>setLook107(v=>({items:v.items}))}>กลับไปใช้พื้นหลังและกรอบของกล่อง</button>
+            <Look107 look={look107} update={setLook107} shape={look107.shape} theme={look107.theme}
+             targets={[...Array.from(new Set(activeStickers.map(s=>s.section?.trim()).filter(Boolean))).map(n=>['g:'+n,'หมวด · '+n] as [string,string]),...activeStickers.filter(s=>!s.hidden).map(s=>['s:'+s.id,s.emoji+' '+s.label] as [string,string])]}
+             choose={n=>{const t=colors107[n];setLook107({...look107,theme:n,shape:t[5]});setAccentColor(t[2]);setBorderColor(t[2]);setHeadingFontId(t[4]);setBodyFontId(t[4]);setSplitFontMode(false);setTransparentBox(false);setForm(0)}}
+             frame={shape=>{setForm(0);setLook107({...look107,shape})}}/></details>
+            <Layout106 onRename={(a,b)=>setLook107(v=>{const items={...v.items};if(items['g:'+a])items['g:'+b]=items['g:'+a];delete items['g:'+a];return {...v,items}})} items={stickers} set={setStickers} glass={()=>{setLook107({});setForm(0);setShellId('ios-glass');setCornerEmoji('✧');setCollapsible(false);setTransparentBox(true);setBgImageUrl('');setBgPatternId('');setAccentColor('#d2eaff');setBorderColor('#c4dbef');setSecondaryColor('#eee7ff');setRoom('dark')}}/>
             <div className="ju-sb-panel-head ed-parts-head">
               <div>
                 <h2 className="cute ju-sb-sec-title" style={{ margin: 0 }}>
@@ -1258,7 +1268,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                       type="button"
                       className={`ju-font-pill ${form101!==1 && !transparentBox && !bgImageUrl.trim() && !bgPatternId ? 'is-active' : ''}`}
                       onClick={() => {
-                        if(form101===1)setForm(0);setTransparentBox(false);
+                        setLook107(v=>({...v,theme:undefined}));if(form101===1)setForm(0);setTransparentBox(false);
                         setBgPatternId('');
                         setBgImageUrl('');
                       }}
@@ -1270,7 +1280,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                       className={`ju-font-pill ${transparentBox ? 'is-active' : ''}`}
                       onClick={() => {
                         setBgImageUrl('');
-                        if(form101===1)setForm(0);setTransparentBox((v) => {
+                        setLook107(v=>({...v,theme:undefined}));if(form101===1)setForm(0);setTransparentBox((v) => {
                           if (!v) setBgPatternId('');
                           return !v;
                         });
@@ -1342,7 +1352,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                               className={`ju-sb-pattern-card ${isSelected ? 'is-active' : ''}`}
                               onClick={() => {
                                 setBgPatternId(pat.id);
-                                if(form101===1)setForm(0);setTransparentBox(false);
+                                setLook107(v=>({...v,theme:undefined}));if(form101===1)setForm(0);setTransparentBox(false);
                                 setBgImageUrl('');
                                 onNotify(`✨ เปลี่ยนพื้นหลังเป็น "${pat.name}" แล้ว!`, 'ok');
                               }}
@@ -1390,7 +1400,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                           key={t.id}
                           type="button"
                           className={`ju-font-pill ${surfaceId === t.id ? 'is-active' : ''}`}
-                          onClick={() => {if(form101===1)setForm(0);setSurfaceId(t.id)}}
+                          onClick={() => {setLook107(v=>({...v,theme:undefined}));if(form101===1)setForm(0);setSurfaceId(t.id)}}
                         >
                           {t.label}
                         </button>
@@ -1406,7 +1416,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                       className="field sm"
                       style={{ flex: 1, minWidth: 0 }}
                       value={bgImageUrl}
-                      onChange={(e) => {if(form101===1&&e.target.value)setForm(0);setBgImageUrl(e.target.value); if(e.target.value) setTransparentBox(false);}}
+                      onChange={(e) => {setLook107(v=>({...v,theme:undefined}));if(form101===1&&e.target.value)setForm(0);setBgImageUrl(e.target.value); if(e.target.value) setTransparentBox(false);}}
                       placeholder="วางลิงก์ https://... (.gif / .png / .jpg / .webp)"
                     />
                     {bgImageUrl && (
@@ -1478,7 +1488,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                         type="button"
                         className={`ju-font-pill ${form101!==1 && borderWidth > 0 && borderKind === b.id ? 'is-active' : ''}`}
                         onClick={() => {
-                          if(form101===1)setForm(0);setBorderKind(b.id);
+                          setLook107(v=>({...v,theme:undefined}));if(form101===1)setForm(0);setBorderKind(b.id);
                           if (borderWidth === 0) setBorderWidth(1.5);
                           if (b.id === 'glow' && glowSize === 0) setGlowSize(18);
                         }}

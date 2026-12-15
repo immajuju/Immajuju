@@ -1,3 +1,6 @@
+import {Look107} from './Look107'
+import {ruleKey107} from '../utils/look107'
+import {rooms} from '../utils/mind81'
 import React,{useState} from 'react';
 import {themes,categories,layouts,motions,base88,type Paint,type Design} from '../utils/design88';
 import {mind,mindFonts} from '../utils/mind81';
@@ -8,12 +11,21 @@ function read(key:string):Saved[]{
  if(!Array.isArray(rows))throw Error('อ่านสูตรไม่ได้');
  return rows;
 }
-export function DesignPanel({recipe,scope,enabled,change,restore,ready,initial}:{recipe:Recipe88;scope:string;enabled:boolean[];change:(v:Design,theme?:number)=>void;restore:(r:Recipe88)=>void;ready:boolean;initial:boolean}){
+export function DesignPanel({pack,recipe,scope,enabled,change,restore,ready,initial}:{pack?:ReturnType<typeof mind>['pack'];recipe:Recipe88;scope:string;enabled:boolean[];change:(v:Design,theme?:number)=>void;restore:(r:Recipe88)=>void;ready:boolean;initial:boolean}){
  const [s,,,,,,,d]=recipe;
  const [selected,pick]=useState(-1),[name,title]=useState(''),[msg,tell]=useState('');
  const key='immajuju.footer88.'+scope;
  const [saved,show]=useState<Saved[]>(()=>{try{return read(key)}catch{return []}});
  const order=d.order.filter(n=>enabled[n]),i=enabled[selected]?selected:order[0];
+ const targets:[string,string][]=[]
+ for(const tag of pack?.tags.slice(1)||[]){
+  const k=tag.name.slice(s.prefix.length+1)
+  targets.push(['t:'+k,rooms.find(x=>x[0]===k)?.[1]||tag.html.match(/<summary[^>]*>([^<]+)/)?.[1]||k])
+ }
+ for(const r of pack?.regex_rules||[]){
+  const k=ruleKey107(r.name)
+  if(!targets.some(x=>x[0]===k))targets.push([k,r.replacement.replace(/<[^>]+>/g,' ').replace(/\$\d+/g,'').trim().slice(0,30)||k.slice(2)])
+ }
  const [,bg,accent,ink]=themes[s.palette];
  const paint=d.styles[i]||{bg,accent,ink,font:'',border:1,shadow:0};
  const patch=(v:Partial<Design>)=>change({...d,...v});
@@ -37,8 +49,7 @@ export function DesignPanel({recipe,scope,enabled,change,restore,ready,initial}:
  return <details className="design88" open={initial}>
  <summary>🎀 แต่ง Footer · ธีมและสูตรของฉัน</summary>
  <small>เลือกธีมเพื่อเปลี่ยนสี ฟอนต์ โครงและการเคลื่อนไหว สีที่ตั้งแยกหมวดยังคงเดิม</small>
- <div className="d88-themes">{themes.map(([label,bg,color],n)=><button key={label} style={{background:bg,color}} aria-pressed={s.palette===n} onClick={()=>change({...d,layout:themes[n][5],motion:themes[n][6]},n)}>{label}</button>)}</div>
- <label>โครงกล่อง<select className="field" value={d.layout} onChange={e=>patch({layout:+e.target.value})}>{layouts.map((x,n)=><option key={x} value={n}>{x}</option>)}</select></label>
+ <Look107 targets={targets} look={d.look107||{}} update={look107=>patch({look107})} theme={s.palette} shape={d.layout} choose={n=>change(d,n)} frame={layout=>patch({layout})}/>
  <label>ตอนเปิดกล่อง<select className="field" value={d.motion} onChange={e=>patch({motion:+e.target.value})}>{motions.map((x,n)=><option key={x} value={n}>{x}</option>)}</select></label>
  <h3>เรียงหมวดที่เปิดใช้</h3>
  <small>ลากที่ ⠿ หรือใช้ลูกศร แตะชื่อเพื่อแต่งแยกหมวด</small>

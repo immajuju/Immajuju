@@ -1,3 +1,4 @@
+import {finish107,hide107,ruleKey107,validate107} from './look107'
 import {base88,paint88,themes,type Design} from './design88';
 import {life87,off87,type Life87} from './life87';
 import {chat86,off86,type Chat86} from './chat86';
@@ -42,7 +43,11 @@ export function mind(s:Mind,board:Board=empty82,phone:Phone83=off83,social:Socia
  const groups=[hidden,inbox,cash,feed,mobile,gauges,{sample:'',prompt:''}];
  const enabled=groups.map((g,i)=>i===6?parts.length:g.sample.length).flatMap((n,i)=>n?[i]:[]);
  const extra=paint88(design,p,enabled,accent);
- const f=generateFontCss(s.font,undefined,enabled.map(i=>design.styles[i]?.font).filter(Boolean));
+ const look=design.look107||{}
+ validate107(look)
+ const items=look.items||{}
+ const activeKeys=new Set([...parts.map(x=>'t:'+x[0]),...(cash.panel?['t:bank']:[]),...inbox.panels.map(([k])=>'t:'+k),...[hidden,inbox,cash,feed,mobile,gauges].flatMap(g=>g.rules.map(r=>ruleKey107(r.name)))])
+ const f=generateFontCss(s.font,undefined,[...enabled.map(i=>design.styles[i]?.font),...Array.from(activeKeys,k=>items[k]?.font)].filter(Boolean) as string[]);
  if(!f.isRubiiSafe)throw Error('เกิน 8 กฎฟอนต์ ลองใช้ฟอนต์ร่วมกัน');
  const css=f.headCss+'\n.'+p+'-init{display:none !important;}.'+p+'-box br{display:none !important;}.'+p+'-box p{margin:0 !important;padding:0 !important;display:inline !important;}.'+p+'-ghost{font-size:1px !important;color:transparent !important;}'+
  '.'+p+'-box{padding:13px !important;margin:10px auto !important;background:'+bg+' !important;color:'+ink+' !important;font-family:'+f.bodyFontFamily+';font-size:14px !important;line-height:1.65 !important;border:1px solid '+accent+'44 !important;border-radius:21px !important;overflow-wrap:anywhere !important;}'+
@@ -69,6 +74,19 @@ export function mind(s:Mind,board:Board=empty82,phone:Phone83=off83,social:Socia
  'เขียนจากสิ่งที่ตัวละครรับรู้เท่านั้น ผู้เล่นอ่านได้แต่คนในเรื่องไม่ได้ยินความคิดนี้ ห้ามสวมบทผู้เล่น ปรับตามเหตุการณ์จริง ห้ามคัดลอกตัวอย่าง',
  s.tone?'น้ำเสียง '+s.tone:'',...design.order.map(i=>groups[i].prompt),sample].filter(Boolean).join('\n');
  const pack:RubiiStylePackV1={format:'rubii-style-pack',version:1,name:s.title+(s.person?' · '+s.person:''),by:'immajuju',intro:hidden.sample?'Footer · Secret Life Room':inbox.sample?'Footer · Secret Chat Room':cash.sample?'Footer · Money Room':feed.sample?'Footer · Social Room':mobile.sample?'Footer · Phone Room':'Footer · Mind Room',tags,css:css+gauges.css+mobile.css+feed.css+cash.css+inbox.css+hidden.css+extra,sample,prompt,regex_rules:[...gauges.rules,...mobile.rules,...feed.rules,...cash.rules,...inbox.rules,...hidden.rules]};
+ const classes=new Map<string,string>()
+ function finish(key:string,html:string){
+  const a=items[key]
+  if(!a)return html
+  if(!classes.has(key)){
+   const cls=p+'-item'+classes.size,sel='.'+cls+'.'+cls+'.'+cls
+   classes.set(key,cls)
+   pack.css+=finish107(sel,a)+(a.hide?hide107(sel,p):'')
+  }
+  return html.replace('class="','class="'+classes.get(key)+' ')
+ }
+ for(const t of tags.slice(1))t.html=finish('t:'+t.name.slice(p.length+1),t.html)
+ for(const r of pack.regex_rules)r.replacement=finish(ruleKey107(r.name),r.replacement)
  checkRubii(readPack(pack));
  let html=sample;
  for(const t of tags)html=html.replace(new RegExp('<'+t.name+'>(.*?)</'+t.name+'>'),t.html);

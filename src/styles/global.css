@@ -7547,3 +7547,16 @@ body[data-theme] .ju-master .jm-content .field{min-width:0;width:100%;box-sizing
 .mem92 .looks106 button{background:#fff9fd;border:2px solid transparent;padding:6px;border-radius:16px;color:#66465e;font:inherit;font-size:12px}
 .mem92 .looks106 button[aria-pressed=true]{border-color:#bd5796}
 .mem92 .looks106 button span{display:block;padding:10px 6px;line-height:1.7;margin-bottom:6px}
+
+.look107{display:grid;gap:8px;min-width:0;grid-template-columns:minmax(0,1fr);padding:10px 0}
+.look107 details{padding:10px;background:#ffffff88;border:1px solid #ae8baf40;border-radius:15px;min-width:0}
+.look107 summary{cursor:pointer;font-weight:600;padding:6px}
+.look107 :is(select,button,input[placeholder]){background:#fff;color:#593f57;border:1px solid #d9c8d8;border-radius:11px;padding:7px;min-height:42px;cursor:pointer;font:inherit}
+.look107 :is(select,input[placeholder]){display:block;width:100%;margin:7px 0;box-sizing:border-box}
+.look107 .sw107,.look107 .fields107{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(112px,100%),1fr));gap:8px;padding:6px;font-size:13px}
+.look107 .sw107{max-height:32vh;overflow:auto;overscroll-behavior:contain}
+.look107 .sw107 button{display:grid;place-items:center;gap:5px;min-height:74px}
+.look107 i{width:60px;height:30px}
+.look107 [aria-pressed=true]{outline:2px solid #a05c91;outline-offset:1px}
+.look107 .fields107 input{display:block;width:100%;min-width:0;accent-color:#a05c91}
+.look107>button,.look107 details>button{display:block;margin-top:8px;font-size:13px}

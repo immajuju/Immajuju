@@ -1,0 +1,224 @@
+{
+  "format": "rubii-style-pack",
+  "version": 1,
+  "name": "Clear Glass Frost · V107",
+  "intro": "ตัวอย่างการแต่งรายชิ้นและหมวดพับ",
+  "by": "immajuju",
+  "sample": "<xx_box>\n<xx_sum>\n✦\n</xx_sum>\n<xx_panel>\n<xx_line106>\n<xx_day>ภูผา</xx_day>\n<xx_time>21:47</xx_time>\n</xx_line106>\n<xx_line106>\n<xx_loc>คาเฟ่ริมแม่น้ำ</xx_loc>\n</xx_line106>\n<xx_mind>ถ้าบอกไปตอนนี้... จะเร็วเกินไปไหมนะ</xx_mind>\n[xx_bar:คนสนิทที่เริ่มหวั่นไหว|72]\n<xx_line106>\n<xx_sec>ประหม่าปนดีใจ ใจเต้นแรงทุกครั้งที่สบตา</xx_sec>\n<xx_fit>อยากให้เวลาตรงนี้ช้าลงอีกนิด</xx_fit>\n</xx_line106>\n<xx_act>อีกฝ่ายจำได้ว่าเขาไม่กินผักชี แล้วเขี่ยออกให้</xx_act>\n<xx_group1>\n<xx_fitc1>เชิ้ตลินินสีขาวพับแขน · กางเกงสแล็กสีเทา · นาฬิกาสายเงิน</xx_fitc1>\n<xx_actc1>หมุนแก้วกาแฟไปมา แกล้งมองแม่น้ำเพื่อหลบตา</xx_actc1>\n<xx_inv>มือถือ · กระเป๋าสตางค์ · กุญแจรถ · ลูกอมมิ้นต์</xx_inv>\n</xx_group1>\n<xx_group2>\n[xx_tri:คิดวนซ้ำ|85|หัวใจ|78|เก็บอาการ|60]\n[xx_pulse:112|เต้นแรงผิดปกติ]\n</xx_group2>\n<xx_group3>\n[xx_phone:21:47|34]\n<xx_wallet>12,480.50 บาท · รับโอนจากแม่ 3,000 บาท</xx_wallet>\n[xx_notif:ต้นข้าว|อยู่ไหนแล้ว]\n[xx_social:@phupha|แม่น้ำวันนี้สวยเป็นพิเศษ · ❤ 128]\n<xx_fitc2>พระอาทิตย์ตกริมน้ำ · เค้ก · แมวส้มหน้าร้าน</xx_fitc2>\n<xx_fitc3>วิธีบอกชอบแบบไม่เขิน · คาเฟ่ริมแม่น้ำเปิดถึงกี่โมง</xx_fitc3>\n</xx_group3>\n<xx_group4>\n<xx_fitc4>บางวันก็แค่อยากนั่งเงียบ ๆ กับใครสักคน 🌙</xx_fitc4>\n<xx_fitc5>ถ้าชอบเพื่อนสนิท ควรบอกไหม</xx_fitc5>\n<xx_fitc6>ต้นข้าว  ภูผาหายไปไหน · บอส  ไปเดทแน่นอน 100%</xx_fitc6>\n<xx_fitc7>☕ บาริสต้า · สองคนนี้นั่งนานแต่คุยน้อยจัง</xx_fitc7>\n</xx_group4>\n<xx_fitc8>03</xx_fitc8>\n</xx_panel>\n</xx_box>\n\n“ยืนนิ่งทำไมตรงนั้นล่ะครับ... เข้ามาใกล้ๆ สิ เดี๋ยวเปียกฝนหมดนะ”",
+  "prompt": "กระจกใส IOS GLASS พับได้ · XX\n1. ลำดับการตอบกลับ\n- ส่งกล่องสถานะ <xx_box>...</xx_box> ไว้บนสุดของทุกข้อความตัวละครเสมอ\n- เว้นบรรทัดว่าง 1 บรรทัดหลังปิดแท็ก </xx_box> แล้วจึงเขียนเนื้อเรื่องตามปกติ\n\n2. วิธีเขียนข้อมูลและข้อบังคับ\n- <xx_day>...</xx_day> : ระบุข้อมูลตามหัวข้อ ชื่อ ให้ตรงกับฉากปัจจุบัน\n- <xx_time>...</xx_time> : เวลาปัจจุบันในฉาก (เช่น 23:42 น.)\n- <xx_loc>...</xx_loc> : สถานที่ปัจจุบันสั้นๆ (<= 30 ตัวอักษร)\n- <xx_mind>...</xx_mind> : ความคิดในใจลึกๆ ของตัวละคร 1 ประโยคสั้นๆ (ไม่ต้องใส่เครื่องหมายคำพูด)\n- [xx_bar:คนสนิทที่เริ่มหวั่นไหว|ตัวเลข] : หัวข้อ คนสนิทที่เริ่มหวั่นไหว · ตัวเลข 0-100 เท่านั้น (ไม่ต้องใส่เครื่องหมาย %)\n- <xx_sec>...</xx_sec> : ระบุข้อมูลตามหัวข้อ ความรู้สึก ให้ตรงกับฉากปัจจุบัน\n- <xx_fit>...</xx_fit> : ระบุข้อมูลตามหัวข้อ ความต้องการ ให้ตรงกับฉากปัจจุบัน\n- <xx_act>...</xx_act> : ระบุข้อมูลตามหัวข้อ ความสัมพันธ์ ▲ +6% ให้ตรงกับฉากปัจจุบัน\n- <xx_fitc1>...</xx_fitc1> : หัวข้อ ชุดที่ใส่ · ชุดหรือเครื่องแต่งกายปัจจุบันสั้นๆ\n- <xx_actc1>...</xx_actc1> : ระบุข้อมูลตามหัวข้อ ท่าทาง ให้ตรงกับฉากปัจจุบัน\n- <xx_inv>...</xx_inv> : หัวข้อ ติดตัว · ของที่พกติดตัว 2-3 อย่าง คั่นด้วย ·\n- [xx_tri:ชื่อ1|ค่า1|ชื่อ2|ค่า2|ชื่อ3|ค่า3] : หัวข้อ สภาพร่างกาย · รูปแบบ ชื่อ1|ค่า1|ชื่อ2|ค่า2|ชื่อ3|ค่า3 (ค่า 0-100 เท่านั้น)\n- [xx_pulse:BPM|อาการ] : หัวข้อ ชีพจร · รูปแบบ ตัวเลขBPM|อาการสั้นๆ (คั่นด้วย |)\n- [xx_phone:เครือข่าย|แบต%] : หัวข้อ มือถือ · รูปแบบ เครือข่ายหรือเมือง|แบต0-100 (คั่นด้วย |)\n- <xx_wallet>...</xx_wallet> : หัวข้อ ยอดเงิน · ยอดเงินหรือทรัพยากรที่มีอยู่ตอนนี้สั้นๆ\n- [xx_notif:ผู้ส่ง|ข้อความ] : หัวข้อ แชต · รูปแบบ ชื่อผู้ส่ง|ข้อความแจ้งเตือนสั้นๆ (คั่นด้วย |)\n- [xx_social:@ชื่อแอค|โพสต์] : หัวข้อ IG · รูปแบบ @ชื่อแอค|โพสต์สั้นๆ (คั่นด้วย |)\n- <xx_fitc2>...</xx_fitc2> : ระบุข้อมูลตามหัวข้อ แกลเลอรี ให้ตรงกับฉากปัจจุบัน\n- <xx_fitc3>...</xx_fitc3> : ระบุข้อมูลตามหัวข้อ ค้นหาล่าสุด ให้ตรงกับฉากปัจจุบัน\n- <xx_fitc4>...</xx_fitc4> : ระบุข้อมูลตามหัวข้อ ภูผา · 2 ชม. ให้ตรงกับฉากปัจจุบัน\n- <xx_fitc5>...</xx_fitc5> : ระบุข้อมูลตามหัวข้อ ถาม AI ให้ตรงกับฉากปัจจุบัน\n- <xx_fitc6>...</xx_fitc6> : ระบุข้อมูลตามหัวข้อ แก๊งค์ข้าวมันไก่ ให้ตรงกับฉากปัจจุบัน\n- <xx_fitc7>...</xx_fitc7> : ระบุข้อมูลตามหัวข้อ เรดาร์รอบตัว ให้ตรงกับฉากปัจจุบัน\n- <xx_fitc8>...</xx_fitc8> : ระบุข้อมูลตามหัวข้อ รอบ ให้ตรงกับฉากปัจจุบัน\n- คงแถว <xx_line106> และปิดแต่ละแถวตามตัวอย่าง ห้ามรวมแถวข้ามหมวด\n- คงหมวด <xx_group1> ของ 🔎 ค้นตัว ตามตัวอย่าง\n- คงหมวด <xx_group2> ของ 🫀 ร่างกาย ตามตัวอย่าง\n- คงหมวด <xx_group3> ของ 📱 โทรศัพท์ ตามตัวอย่าง\n- คงหมวด <xx_group4> ของ 🌐 โซเชียลและเรดาร์ ตามตัวอย่าง\n\n3. รูปแบบจริงที่ต้องส่งทุกครั้ง (ห้ามเปลี่ยนชื่อแท็ก)\n<xx_box>\n<xx_sum>\n✦\n</xx_sum>\n<xx_panel>\n<xx_line106>\n<xx_day>ภูผา</xx_day>\n<xx_time>21:47</xx_time>\n</xx_line106>\n<xx_line106>\n<xx_loc>คาเฟ่ริมแม่น้ำ</xx_loc>\n</xx_line106>\n<xx_mind>ถ้าบอกไปตอนนี้... จะเร็วเกินไปไหมนะ</xx_mind>\n[xx_bar:คนสนิทที่เริ่มหวั่นไหว|72]\n<xx_line106>\n<xx_sec>ประหม่าปนดีใจ ใจเต้นแรงทุกครั้งที่สบตา</xx_sec>\n<xx_fit>อยากให้เวลาตรงนี้ช้าลงอีกนิด</xx_fit>\n</xx_line106>\n<xx_act>อีกฝ่ายจำได้ว่าเขาไม่กินผักชี แล้วเขี่ยออกให้</xx_act>\n<xx_group1>\n<xx_fitc1>เชิ้ตลินินสีขาวพับแขน · กางเกงสแล็กสีเทา · นาฬิกาสายเงิน</xx_fitc1>\n<xx_actc1>หมุนแก้วกาแฟไปมา แกล้งมองแม่น้ำเพื่อหลบตา</xx_actc1>\n<xx_inv>มือถือ · กระเป๋าสตางค์ · กุญแจรถ · ลูกอมมิ้นต์</xx_inv>\n</xx_group1>\n<xx_group2>\n[xx_tri:คิดวนซ้ำ|85|หัวใจ|78|เก็บอาการ|60]\n[xx_pulse:112|เต้นแรงผิดปกติ]\n</xx_group2>\n<xx_group3>\n[xx_phone:21:47|34]\n<xx_wallet>12,480.50 บาท · รับโอนจากแม่ 3,000 บาท</xx_wallet>\n[xx_notif:ต้นข้าว|อยู่ไหนแล้ว]\n[xx_social:@phupha|แม่น้ำวันนี้สวยเป็นพิเศษ · ❤ 128]\n<xx_fitc2>พระอาทิตย์ตกริมน้ำ · เค้ก · แมวส้มหน้าร้าน</xx_fitc2>\n<xx_fitc3>วิธีบอกชอบแบบไม่เขิน · คาเฟ่ริมแม่น้ำเปิดถึงกี่โมง</xx_fitc3>\n</xx_group3>\n<xx_group4>\n<xx_fitc4>บางวันก็แค่อยากนั่งเงียบ ๆ กับใครสักคน 🌙</xx_fitc4>\n<xx_fitc5>ถ้าชอบเพื่อนสนิท ควรบอกไหม</xx_fitc5>\n<xx_fitc6>ต้นข้าว  ภูผาหายไปไหน · บอส  ไปเดทแน่นอน 100%</xx_fitc6>\n<xx_fitc7>☕ บาริสต้า · สองคนนี้นั่งนานแต่คุยน้อยจัง</xx_fitc7>\n</xx_group4>\n<xx_fitc8>03</xx_fitc8>\n</xx_panel>\n</xx_box>\n\n4. กฎเหล็ก\n- ห้ามพิมพ์โค้ด HTML เช่น <div> หรือ <span> ออกมาเอง ให้ใช้เฉพาะแท็กตกแต่งและรหัสสั้นข้างต้นเท่านั้น\n- ปิดแท็กทุกอันให้ครบทุกครั้งเพื่อไม่ให้กล่องสถานะเพี้ยน",
+  "tags": [
+    {
+      "id": "mJ0kzFvhFIDWCOgmUaYTa",
+      "name": "xx_box",
+      "html": "<div class=\"xx-box\"><div class=\"xx-bar\"><span class=\"xx-dots\">✧</span><span class=\"xx-brand\">Clear Glass Frost · ภูผา</span></div>$1</div>",
+      "target": "character"
+    },
+    {
+      "id": "d-4Z-cv0dskm81OC-qaxH",
+      "name": "xx_sum",
+      "html": "<div class=\"xx-sum\"><div class=\"xx-sum-in\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "78v_5_P_1qVQwQNpgAs_l",
+      "name": "xx_panel",
+      "html": "<div class=\"xx-panel\">$1</div>",
+      "target": "character"
+    },
+    {
+      "id": "EUUr986uRfUyLm7qpa5e1",
+      "name": "xx_day",
+      "html": "<span class=\"xx-part0 xx-chip\"><span class=\"xx-ic\">✧</span> $1</span>",
+      "target": "character"
+    },
+    {
+      "id": "Vgulg40Y3rofI--eo7ZXQ",
+      "name": "xx_time",
+      "html": "<span class=\"xx-part1 xx-chip xx-chip-hi\"><span class=\"xx-ic\">◷</span> $1</span>",
+      "target": "character"
+    },
+    {
+      "id": "zaNAFI7If2KVdmmlbsD76",
+      "name": "xx_loc",
+      "html": "<span class=\"xx-part2 xx-loc\">⌖ $1</span>",
+      "target": "character"
+    },
+    {
+      "id": "ZC2yZYrkuxgsp-Cq3ffEs",
+      "name": "xx_mind",
+      "html": "<div class=\"xx-mind\"><div class=\"xx-lbl\">♡ ความคิดในใจ</div><div class=\"xx-mind-txt\">“$1”</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "xdErU9ReQLCBOFtVaiGYd",
+      "name": "xx_sec",
+      "html": "<div class=\"xx-part5 xx-mind\"><div class=\"xx-lbl\">☁ ความรู้สึก</div><div class=\"xx-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "VEaIaGnIiLsDN20oH7S89",
+      "name": "xx_fit",
+      "html": "<div class=\"xx-part6 xx-mind\"><div class=\"xx-lbl\">✦ ความต้องการ</div><div class=\"xx-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "-wE2qm_GyYqKgP2NuoQ46",
+      "name": "xx_act",
+      "html": "<div class=\"xx-mind\"><div class=\"xx-lbl\">↗ ความสัมพันธ์ ▲ +6%</div><div class=\"xx-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "LPN2QXJ_EOf7N2uE5JrPj",
+      "name": "xx_fitc1",
+      "html": "<div class=\"xx-mind\"><div class=\"xx-lbl\">👔 ชุดที่ใส่</div><div class=\"xx-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "YRe0mp5CzSq_KMuGCIdEA",
+      "name": "xx_actc1",
+      "html": "<div class=\"xx-mind\"><div class=\"xx-lbl\">☕ ท่าทาง</div><div class=\"xx-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "at_fzJD21fsFRLwgw6xbu",
+      "name": "xx_fitc2",
+      "html": "<div class=\"xx-mind\"><div class=\"xx-lbl\">▧ แกลเลอรี</div><div class=\"xx-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "-Av9j_vcSJOm-XYpOJLa3",
+      "name": "xx_fitc3",
+      "html": "<div class=\"xx-mind\"><div class=\"xx-lbl\">⌕ ค้นหาล่าสุด</div><div class=\"xx-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "0vQwQHt_GZU1_yd3xsdZW",
+      "name": "xx_fitc4",
+      "html": "<div class=\"xx-mind\"><div class=\"xx-lbl\">ⓕ ภูผา · 2 ชม.</div><div class=\"xx-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "-XBL5SPc-mDtrhHt2vL0O",
+      "name": "xx_fitc5",
+      "html": "<div class=\"xx-mind\"><div class=\"xx-lbl\">✧ ถาม AI</div><div class=\"xx-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "xpyUQaynIjfOLAT5n60fY",
+      "name": "xx_fitc6",
+      "html": "<div class=\"xx-mind\"><div class=\"xx-lbl\">💬 แก๊งค์ข้าวมันไก่</div><div class=\"xx-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "HvWx7q43GlF2mCdaoNZYm",
+      "name": "xx_fitc7",
+      "html": "<div class=\"xx-mind\"><div class=\"xx-lbl\">◎ เรดาร์รอบตัว</div><div class=\"xx-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "ve2zwoV_RUh7cc2BKs7u1",
+      "name": "xx_fitc8",
+      "html": "<div class=\"xx-mind\"><div class=\"xx-lbl\">◷ รอบ</div><div class=\"xx-mind-txt\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "csM6o87HFV6DgbaJl1esN",
+      "name": "xx_inv",
+      "html": "<div class=\"xx-inv\"><div class=\"xx-inv-lbl\">👜 ติดตัว</div><div class=\"xx-inv-val\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "HPoaLfMocYeNhIic87wdK",
+      "name": "xx_wallet",
+      "html": "<div class=\"xx-wallet\"><span class=\"xx-w-lbl\">฿ ยอดเงิน</span><span class=\"xx-w-val\">$1</span></div>",
+      "target": "character"
+    },
+    {
+      "id": "nbzWdF3-kHPfxAHm2Kob0",
+      "name": "xx_group1",
+      "html": "<details class=\"xx-fold8 xx-group\"><summary>🔎 ค้นตัว</summary><div class=\"xx-fields\">$1</div></details>",
+      "target": "character"
+    },
+    {
+      "id": "mOj-EBk55ti9VGoqBUEHB",
+      "name": "xx_group2",
+      "html": "<details class=\"xx-group\"><summary>🫀 ร่างกาย</summary><div class=\"xx-fields\">$1</div></details>",
+      "target": "character"
+    },
+    {
+      "id": "JgoB4w9f1L6Uk25Tyox02",
+      "name": "xx_group3",
+      "html": "<details class=\"xx-group\"><summary>📱 โทรศัพท์</summary><div class=\"xx-fields\">$1</div></details>",
+      "target": "character"
+    },
+    {
+      "id": "16YZyXIhGRmVJvQWGiPeO",
+      "name": "xx_group4",
+      "html": "<details class=\"xx-group\"><summary>🌐 โซเชียลและเรดาร์</summary><div class=\"xx-fields\">$1</div></details>",
+      "target": "character"
+    },
+    {
+      "id": "69xM3AaXrEaZdcMsPCol6",
+      "name": "xx_line106",
+      "html": "<div class=\"xx-line106\">$1</div>",
+      "target": "character"
+    }
+  ],
+  "css": "@import url('https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap');\n.xx-init{display:none !important;}\n.xx-box{display:flex !important;flex-direction:column !important;width:100% !important;max-width:500px !important;margin:12px auto !important;padding:0 !important;box-sizing:border-box !important;font-family:'Mali', cursive !important;background:rgba(16,18,30,0.22) !important;backdrop-filter:blur(8px) !important;-webkit-backdrop-filter:blur(8px) !important;border:1.5px solid #1f5572 !important;border-radius:16px !important;overflow:hidden !important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.24),0 12px 28px rgba(0,0,0,0.48) !important;color:#f3f6ff !important;-webkit-text-fill-color:#f3f6ff !important;}\n.xx-box br{display:none !important;}\n.xx-box p{margin:0 !important;padding:0 !important;display:inline !important;}\n.xx-ghost{font-size:1px !important;line-height:1px !important;color:transparent !important;-webkit-text-fill-color:transparent !important;user-select:none !important;}\n.xx-bar{display:flex !important;align-items:center !important;justify-content:space-between !important;width:100% !important;padding:8px 14px !important;box-sizing:border-box !important;background:rgba(255,255,255,0.06) !important;border-bottom:1px solid rgba(255,255,255,0.1) !important;}\n.xx-dots{display:flex !important;align-items:center !important;gap:6px !important;width:fit-content !important;flex:0 0 auto !important;}\n.xx-d1,.xx-d2,.xx-d3{display:inline-block !important;width:9px !important;height:9px !important;border-radius:999px !important;font-size:1px !important;color:transparent !important;-webkit-text-fill-color:transparent !important;}\n.xx-d1{background:#ff5f57 !important;}.xx-d2{background:#febc2e !important;}.xx-d3{background:#28c840 !important;}\n.xx-brand{font-family:'Mali', cursive !important;font-size:10.5px !important;font-weight:700 !important;letter-spacing:1.4px !important;color:rgba(226,236,255,0.78) !important;-webkit-text-fill-color:rgba(226,236,255,0.78) !important;}\n.xx-det{width:100% !important;margin:0 !important;padding:0 !important;background:transparent !important;border:none !important;box-shadow:none !important;}\n.xx-sum{display:flex !important;flex-direction:column !important;width:100% !important;padding:12px 14px 10px 14px !important;box-sizing:border-box !important;cursor:pointer !important;list-style:none !important;background:transparent !important;border:none !important;}\n.xx-sum::-webkit-details-marker{display:none !important;}\n.xx-sum-in{display:flex !important;flex-direction:row !important;flex-wrap:wrap !important;align-items:center !important;gap:7px !important;width:100% !important;box-sizing:border-box !important;}\n.xx-chip{display:inline-flex !important;align-items:center !important;gap:5px !important;width:fit-content !important;flex:0 0 auto !important;padding:4px 10px !important;border-radius:999px !important;background:rgba(255,255,255,0.09) !important;border:1px solid rgba(255,255,255,0.16) !important;font-size:11.5px !important;font-weight:600 !important;color:#eef3ff !important;-webkit-text-fill-color:#eef3ff !important;}\n.xx-chip-hi{background:#1f557230 !important;border:1px solid #1f557275 !important;color:#e0e7ff !important;-webkit-text-fill-color:#e0e7ff !important;}\n.xx-ic,.xx-em{display:inline-block !important;}\n.xx-loc{flex:1 0 100% !important;width:100% !important;margin-top:2px !important;font-size:12.5px !important;color:rgba(226,236,255,0.88) !important;-webkit-text-fill-color:rgba(226,236,255,0.88) !important;}\n.xx-hint{width:100% !important;text-align:right !important;margin-top:6px !important;font-size:10.5px !important;color:#1f5572 !important;-webkit-text-fill-color:#1f5572 !important;}\n.xx-panel{display:flex !important;flex-direction:column !important;gap:8px !important;width:100% !important;padding:10px 14px 14px 14px !important;box-sizing:border-box !important;border-top:1px solid rgba(255,255,255,0.1) !important;}\n.xx-mind{width:100% !important;padding:9px 11px !important;border-radius:13px !important;background:rgba(255,255,255,0.07) !important;border:1px solid rgba(255,255,255,0.13) !important;box-sizing:border-box !important;}\n.xx-lbl{display:block !important;font-size:11px !important;font-weight:600 !important;color:#1f5572 !important;-webkit-text-fill-color:#1f5572 !important;margin-bottom:3px !important;}\n.xx-mind-txt{display:block !important;font-size:12.5px !important;line-height:1.5 !important;color:#f3f6ff !important;-webkit-text-fill-color:#f3f6ff !important;}\n.xx-stat{width:100% !important;padding:9px 11px !important;border-radius:13px !important;background:rgba(255,255,255,0.07) !important;border:1px solid rgba(255,255,255,0.13) !important;box-sizing:border-box !important;}\n.xx-bar-head{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:6px !important;margin-bottom:6px !important;}\n.xx-pct{font-size:12px !important;font-weight:700 !important;color:#1f5572 !important;-webkit-text-fill-color:#1f5572 !important;}\n.xx-bar-bg{width:100% !important;height:8px !important;border-radius:999px !important;background:rgba(255,255,255,0.12) !important;overflow:hidden !important;}\n.xx-bar-fill{height:100% !important;border-radius:999px !important;background:linear-gradient(90deg,#1f5572,#eee7ff) !important;}\n.xx-sum{cursor:default !important;}\n.xx-box{overflow-wrap:anywhere !important;}\n.xx-box *{min-width:0 !important;max-width:100% !important;}\n.xx-inv{flex:1 0 100% !important;width:100% !important;padding:8px 11px !important;border-radius:12px !important;background:rgba(255,255,255,0.82) !important;border:1px solid rgba(130,90,70,0.22) !important;box-sizing:border-box !important;}\n.xx-inv-lbl{display:block !important;font-size:10.5px !important;font-weight:700 !important;color:#7c5a46 !important;-webkit-text-fill-color:#7c5a46 !important;margin-bottom:2px !important;}\n.xx-inv-val{display:block !important;font-size:12.5px !important;line-height:1.45 !important;color:#3d281c !important;-webkit-text-fill-color:#3d281c !important;}\n.xx-tri{display:flex !important;flex-direction:row !important;align-items:stretch !important;justify-content:space-between !important;gap:6px !important;flex:1 0 100% !important;width:100% !important;box-sizing:border-box !important;}\n.xx-tcard{display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;width:32% !important;flex:1 1 31% !important;padding:8px 6px !important;border-radius:11px !important;background:rgba(255,255,255,0.82) !important;border:1px solid rgba(130,90,70,0.22) !important;box-sizing:border-box !important;text-align:center !important;}\n.xx-tlbl{font-size:10.5px !important;color:#7c5a46 !important;-webkit-text-fill-color:#7c5a46 !important;margin-bottom:2px !important;}\n.xx-tv1{font-family:'Mali', cursive !important;font-size:16px !important;font-weight:800 !important;color:#1f5572 !important;-webkit-text-fill-color:#1f5572 !important;}\n.xx-tv2{font-family:'Mali', cursive !important;font-size:16px !important;font-weight:800 !important;color:#eee7ff !important;-webkit-text-fill-color:#eee7ff !important;}\n.xx-tv3{font-family:'Mali', cursive !important;font-size:16px !important;font-weight:800 !important;color:#f59e0b !important;-webkit-text-fill-color:#f59e0b !important;}\n.xx-pulse{display:flex !important;flex-direction:row !important;align-items:center !important;gap:10px !important;flex:1 0 100% !important;width:100% !important;padding:8px 11px !important;border-radius:12px !important;background:#fff1f2 !important;border:1px solid #fda4af !important;box-sizing:border-box !important;}\n.xx-p-bpm{display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;width:54px !important;height:48px !important;flex:0 0 54px !important;border-radius:10px !important;background:#ffe4e6 !important;border:1px solid #fb7185 !important;box-sizing:border-box !important;}\n.xx-p-num{font-family:'Mali', cursive !important;font-size:18px !important;font-weight:700 !important;line-height:1 !important;color:#be123c !important;-webkit-text-fill-color:#be123c !important;}\n.xx-p-unit{font-family:'Mali', cursive !important;font-size:9px !important;font-weight:700 !important;color:#e11d48 !important;-webkit-text-fill-color:#e11d48 !important;}\n.xx-p-col{display:flex !important;flex-direction:column !important;flex:1 1 auto !important;gap:2px !important;}\n.xx-p-lbl{font-size:10.5px !important;font-weight:700 !important;color:#be123c !important;-webkit-text-fill-color:#be123c !important;}\n.xx-p-txt{font-size:12.5px !important;line-height:1.45 !important;color:#4c0519 !important;-webkit-text-fill-color:#4c0519 !important;}\n.xx-phone{display:flex !important;align-items:center !important;justify-content:space-between !important;flex:1 0 100% !important;width:100% !important;padding:6px 11px !important;border-radius:999px !important;background:rgba(255,255,255,0.82) !important;border:1px solid rgba(130,90,70,0.22) !important;box-sizing:border-box !important;}\n.xx-ph-l{font-family:'Mali', cursive !important;font-size:11px !important;font-weight:700 !important;color:#3d281c !important;-webkit-text-fill-color:#3d281c !important;}\n.xx-ph-r{font-family:'Mali', cursive !important;font-size:11px !important;font-weight:700 !important;color:#15803d !important;-webkit-text-fill-color:#15803d !important;}\n.xx-wallet{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:8px !important;flex:1 0 100% !important;width:100% !important;padding:8px 11px !important;border-radius:12px !important;background:#fefce8 !important;border:1px solid #fde047 !important;box-sizing:border-box !important;}\n.xx-w-lbl{font-size:11.5px !important;font-weight:600 !important;color:#a16207 !important;-webkit-text-fill-color:#a16207 !important;white-space:nowrap !important;}\n.xx-w-val{font-size:12px !important;font-weight:600 !important;color:#713f12 !important;-webkit-text-fill-color:#713f12 !important;text-align:right !important;}\n.xx-notif{display:flex !important;flex-direction:column !important;gap:3px !important;flex:1 0 100% !important;width:100% !important;padding:9px 11px !important;border-radius:14px !important;background:#f1f5f9 !important;border:1px solid #cbd5e1 !important;box-sizing:border-box !important;}\n.xx-n-top{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:6px !important;width:100% !important;}\n.xx-n-app{font-size:11px !important;font-weight:600 !important;color:#1d4ed8 !important;-webkit-text-fill-color:#1d4ed8 !important;}\n.xx-n-now{font-size:10px !important;color:#64748b !important;-webkit-text-fill-color:#64748b !important;white-space:nowrap !important;}\n.xx-n-msg{font-size:12.5px !important;line-height:1.45 !important;color:#0f172a !important;-webkit-text-fill-color:#0f172a !important;}\n.xx-soc{display:flex !important;flex-direction:column !important;gap:4px !important;flex:1 0 100% !important;width:100% !important;padding:9px 11px !important;border-radius:13px !important;background:rgba(255,255,255,0.82) !important;border:1px solid rgba(130,90,70,0.22) !important;box-sizing:border-box !important;}\n.xx-soc-top{display:flex !important;align-items:center !important;justify-content:space-between !important;width:100% !important;}\n.xx-soc-user{font-size:11.5px !important;font-weight:600 !important;color:#1d4ed8 !important;-webkit-text-fill-color:#1d4ed8 !important;}\n.xx-soc-tag{font-family:'Mali', cursive !important;font-size:9.5px !important;font-weight:700 !important;padding:1px 6px !important;border-radius:999px !important;background:#dbeafe !important;color:#1e40af !important;-webkit-text-fill-color:#1e40af !important;}\n.xx-soc-txt{font-size:12.5px !important;line-height:1.45 !important;color:#3d281c !important;-webkit-text-fill-color:#3d281c !important;}\n.xx-part0.xx-part0.xx-part0{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere;width:50% !important;flex:0 0 50% !important;margin-left:0 !important;margin-right:0 !important;}\n.xx-part1.xx-part1.xx-part1{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere;width:50% !important;flex:0 0 50% !important;margin-left:0 !important;margin-right:0 !important;}\n.xx-part2.xx-part2.xx-part2{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere;width:100% !important;flex:0 0 100% !important;margin-left:0 !important;margin-right:0 !important;}\n.xx-part5.xx-part5.xx-part5.xx-part5{background:#f9f5ff !important;border:1px solid #a799c8 !important;box-shadow:0 3px 8px #a799c855 !important;border-radius:14px !important;}.xx-part5.xx-part5.xx-part5.xx-part5,.xx-part5.xx-part5.xx-part5.xx-part5 *{color:#413052 !important;-webkit-text-fill-color:#413052 !important;}\n.xx-part5.xx-part5.xx-part5{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere;width:50% !important;flex:0 0 50% !important;margin-left:0 !important;margin-right:0 !important;}\n.xx-part6.xx-part6.xx-part6{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere;width:50% !important;flex:0 0 50% !important;margin-left:0 !important;margin-right:0 !important;}\n.xx-fold8.xx-fold8{background:#f1f8ff !important;border:2px solid #8cb9cf !important;border-radius:18px !important;}\n.xx-group{flex:1 0 100%;width:100%;margin:4px 0;padding:6px;box-sizing:border-box;border:1px solid #1f557277;border-radius:12px}.xx-group summary{cursor:pointer;font-weight:700}.xx-fields{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0}\n.xx-line106{display:flex !important;flex-wrap:wrap !important;align-items:center;width:100% !important;box-sizing:border-box;min-width:0;gap:4px 0 !important;flex:0 0 100%;margin:3px 0;}\n.xx-box .xx-row,.xx-box .xx-stat,.xx-box .xx-thought,.xx-box .xx-mind,.xx-box .xx-pill,.xx-box .xx-mrow,.xx-box .xx-chip,.xx-box .xx-chip-hi{background:#1f557212 !important;}.xx-box .xx-val,.xx-box .xx-th-txt,.xx-box .xx-mind-txt,.xx-box .xx-mval,.xx-box .xx-pill,.xx-box .xx-row,.xx-box .xx-stat,.xx-box .xx-mrow,.xx-box .xx-brand,.xx-box .xx-loc,.xx-box .xx-chip,.xx-box .xx-chip-hi{color:#1f2f38 !important;-webkit-text-fill-color:#1f2f38 !important;}.xx-box .xx-lbl,.xx-box .xx-mlbl,.xx-box .xx-th-lbl,.xx-box .xx-title,.xx-box .xx-pct{color:#1f5572 !important;-webkit-text-fill-color:#1f5572 !important;}\n.xx-box.xx-box{background:#f3f7f9 !important;color:#1f2f38 !important;-webkit-text-fill-color:#1f2f38 !important;}\n.xx-box.xx-box{border-radius:24px 4px 4px 24px !important;border:1px solid #1f5572 !important;box-shadow:3px 4px 0 #1f557266 !important;}",
+  "regex_rules": [
+    {
+      "id": "HrVblytpfyUCveeVhQJZd",
+      "name": "xx-bar",
+      "expression": "/\\[xx_bar:([^\\[\\]<>&|\\r\\n]+)\\|(\\d{1,3})\\]/g",
+      "replacement": "<div class=\"xx-stat\"><div class=\"xx-bar-head\"><span class=\"xx-lbl\">♡ $1</span><span class=\"xx-pct\">$2%</span></div><div class=\"xx-bar-bg\"><div class=\"xx-bar-fill\" style=\"width:$2%;\"><span class=\"xx-ghost\">·</span></div></div></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "Nzc-bF0exE1tifZ6isU36",
+      "name": "xx-tri",
+      "expression": "/\\[xx_tri:([^|\\[\\]<>\\r\\n]+)\\|(\\d{1,3})\\|([^|\\[\\]<>\\r\\n]+)\\|(\\d{1,3})\\|([^|\\[\\]<>\\r\\n]+)\\|(\\d{1,3})\\]/g",
+      "replacement": "<div class=\"xx-tri\"><div class=\"xx-tcard\"><div class=\"xx-tlbl\">$1</div><div class=\"xx-tv1\">$2%</div></div><div class=\"xx-tcard\"><div class=\"xx-tlbl\">$3</div><div class=\"xx-tv2\">$4%</div></div><div class=\"xx-tcard\"><div class=\"xx-tlbl\">$5</div><div class=\"xx-tv3\">$6%</div></div></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "QTYiqeFsSmcUUkW4IUW2a",
+      "name": "xx-pulse",
+      "expression": "/\\[xx_pulse:(\\d{2,3})\\|([^|\\[\\]<>\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"xx-pulse\"><div class=\"xx-p-bpm\"><span class=\"xx-p-num\">$1</span><span class=\"xx-p-unit\">BPM</span></div><div class=\"xx-p-col\"><div class=\"xx-p-lbl\">♥ ชีพจร</div><div class=\"xx-p-txt\">$2</div></div></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "qlnkW6qC2bQO0MRIvke2V",
+      "name": "xx-phone",
+      "expression": "/\\[xx_phone:([^|\\[\\]<>\\r\\n]+)\\|(\\d{1,3})\\]/g",
+      "replacement": "<div class=\"xx-phone\"><span class=\"xx-ph-l\">📶 $1</span><span class=\"xx-ph-r\">🔋 $2%</span></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "XvBlLNnH636NP4-0mBCtU",
+      "name": "xx-notif",
+      "expression": "/\\[xx_notif:([^|\\[\\]<>\\r\\n]+)\\|([^|\\[\\]<>\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"xx-notif\"><div class=\"xx-n-top\"><span class=\"xx-n-app\">💬 ข้อความเข้า · $1</span><span class=\"xx-n-now\">เมื่อสักครู่</span></div><div class=\"xx-n-msg\">$2</div></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    },
+    {
+      "id": "uygzj9KROmYiN3ZLYetDk",
+      "name": "xx-social",
+      "expression": "/\\[xx_social:([^|\\[\\]<>\\r\\n]+)\\|([^|\\[\\]<>\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"xx-soc\"><div class=\"xx-soc-top\"><span class=\"xx-soc-user\">📷 $1</span><span class=\"xx-soc-tag\">NOTE</span></div><div class=\"xx-soc-txt\">$2</div></div>",
+      "enabled": true,
+      "scope": "source",
+      "target": "character"
+    }
+  ]
+}

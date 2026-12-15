@@ -1,5 +1,7 @@
 import {borders101,stroke101,moves101,frames101,layout101} from '../data/status101';
 import type { FontPairPreset } from './fontPairings';
+import {finish107,frame107,hide107,validate107,type Look} from './look107'
+import {themes as colors107} from './design88'
 import { generateFontCss } from '../data/fonts';
 import { getBgPatternById } from '../data/bgPatternThemes';
 import type { VerifiedBoxShellMeta } from '../data/stickerBoxShells';
@@ -24,7 +26,7 @@ export type MotionKind = `move${number}` | 'none' | 'float' | 'jelly' | 'pulse' 
 export interface ShellGenInput {
   shell: VerifiedBoxShellMeta;
   prefix: string;
-  form101?:number; showTitle?:boolean; showCorner?:boolean;
+  look107?:Look; form101?:number; showTitle?:boolean; showCorner?:boolean;
   boxTitle: string;
   cornerEmoji: string;
   activeStickers: StickerPartConfig[];
@@ -120,6 +122,9 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   const fold = input.collapsible ?? shell.hasCollapsible;
   const boxTitle = input.showTitle===false?'':safeText(title).trim();
   const cornerEmoji = input.showCorner===false?'':safeText(corner).trim();
+  const look=input.look107||{}
+  validate107(look)
+  const finishes=look.items||{}
   const form=input.form101||0, free=form===1;
   const visible106 = selected.filter(s=>!s.hidden).map(s => ({...s, label:safeText(s.label), emoji:safeText(s.emoji), sampleValue:safeText(s.sampleValue)}));
   // Stable buckets keep each drawer and row intact at its first position.
@@ -257,7 +262,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
       : 'display:inline-block !important;';
 
   const customFontCss = headingFontId
-    ? generateFontCss(headingFontId, bodyFontId || headingFontId,activeStickers.map(s=>s.face||"").filter(Boolean))
+    ? generateFontCss(headingFontId, bodyFontId || headingFontId,[...activeStickers.map(s=>s.face||""),...activeStickers.flatMap(s=>[finishes["s:"+s.id]?.font||"",finishes["g:"+s.section?.trim()]?.font||""])].filter(Boolean))
     : null;
   const fontImport = customFontCss
     ? (customFontCss.headCss ? `${customFontCss.headCss}\n` : '')
@@ -277,7 +282,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   const specialMap = new Map<string, SpecialPartResult>();
   const specialCssLines: string[] = [];
   for (const s of specialStickers) {
-    const built = buildSpecialStickerPart({...s,id:s.origin||s.id}, p, accentColor, secondaryColor, headFontRule, isLightBox);
+    const built = buildSpecialStickerPart({...s,id:s.origin||s.id}, p, accentColor, secondaryColor, headFontRule, look.theme===undefined?isLightBox:parseInt(colors107[look.theme][1].slice(1,3),16)>128);
     if (built) {
       if(built.tagDecorator)built.tagDecorator.id=s.id;
       if(built.regexRule){
@@ -791,9 +796,17 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     if(section&&!sectionTags.has(section)){
       const key='group'+(sectionTags.size+1);
       const d={id:key,tagName:p+'_'+key,title:section,replacement:'<details '+(s.expanded106?'open ':'')+'class="'+p+'-group"><summary>'+escapeHtml(safeText(section))+'</summary><div class="'+p+'-fields">$1</div></details>'};
+      const finish=finishes['g:'+section]
+      if(finish){
+        const cls=p+'-fold'+i,sel='.'+cls+'.'+cls
+        d.replacement=d.replacement.replace('class="','class="'+cls+' ')
+        if(finish.hide)d.replacement=d.replacement.replace(/<summary>.*?<\/summary>/,'<summary>•••</summary>')
+        specialCssLines.push(finish107(sel,finish))
+      }
       sectionTags.set(section,d);tagDecorators.push(d);
     }
-    if(!s.span106&&!s.line106&&!s.face&&!s.ink&&!s.clear&&!s.place&&!s.gapY&&!s.inset&&s.dance===undefined&&!free)continue;
+    const finish=finishes["s:"+s.id]
+    if(!finish&&!s.span106&&!s.line106&&!s.face&&!s.ink&&!s.clear&&!s.place&&!s.gapY&&!s.inset&&s.dance===undefined&&!free)continue;
     const cls=p+'-part'+i;
     const attach=(html:string)=>html.replace('class="','class="'+cls+' ');
     const dec=tagDecorators.find(d=>d.id===s.id);
@@ -806,6 +819,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     const font=s.face?'font-family:'+generateFontCss(s.face).headingFontFamily+';':'';
     const sel='.'+cls+'.'+cls+'.'+cls;
     if(color||font)specialCssLines.push(sel+','+sel+' *{'+color+font+'}');
+    if(finish)specialCssLines.push(finish107(sel+'.'+cls,finish)+(finish.hide?hide107(sel,p):''))
     const place=s.place||0;
     const width=place===1?'100%':place===2?'46%':place?'fit-content':'';
     const margin=['','','','margin-right:auto !important;','margin-left:auto !important;margin-right:auto !important;','margin-left:auto !important;',''][place];
@@ -844,6 +858,14 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     return out;
   }
   if(form)specialCssLines.push(layout101(p,form,accentColor,borderRadius));
+  if(look.theme!==undefined){
+    const [,bg,accent,ink]=colors107[look.theme]
+    const box='.'+p+'-box'
+    const within=(names:string)=>names.split(' ').map(n=>box+' .'+p+'-'+n).join(',')
+    specialCssLines.push(within('row stat thought mind pill mrow chip chip-hi')+'{background:'+accent+'12 !important;}'+within('val th-txt mind-txt mval pill row stat mrow brand loc chip chip-hi')+'{color:'+ink+' !important;-webkit-text-fill-color:'+ink+' !important;}'+within('lbl mlbl th-lbl title pct')+'{color:'+accent+' !important;-webkit-text-fill-color:'+accent+' !important;}')
+    specialCssLines.push('.'+p+'-box.'+p+'-box{background:'+bg+' !important;color:'+ink+' !important;-webkit-text-fill-color:'+ink+' !important;}')
+  }
+  if(look.shape!==undefined)specialCssLines.push(frame107(p,look.shape,accentColor))
   const globalCss = [resize(baseCss), ...new Set(specialCssLines.map(resize)), motionKeyframes.trim()]
     .filter(Boolean)
     .join('\n')

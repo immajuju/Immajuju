@@ -107,7 +107,7 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  <nav className="icons89" aria-label="หมวด Footer">{tabs89.map((label,n)=><button key={label} aria-pressed={n===tab} onClick={()=>open(n)}>{label}</button>)}</nav>
  {tab===11&&(pack?<Assistant90 recipe={recipe} pack={pack} notes={notes} open={open} preview={simulate}/>:<p>{result.error}</p>)}
  {tab===0&&<Start89 open={open} preset={n=>{apply(preset89(n,s));tell('ใช้ชุด '+presets89[n].name+' แล้ว')}} blank={()=>{commit([start81,empty82,off83,off84,off85,off86,off87,base88],'');focusOn(-1)}}/>}
- {tab===9&&<DesignPanel initial scope={scope} recipe={recipe} ready={!!pack} enabled={enabled}
+ {tab===9&&<DesignPanel pack={pack} initial scope={scope} recipe={recipe} ready={!!pack} enabled={enabled}
  change={(next,n)=>{const r:Recipe88=[...recipe];r[7]=next;apply(n===undefined?r:theme89(r,n))}}
  restore={r=>{commit(r,'');focusOn(-1)}}/>}
  {tab===8&&<LifePanel initial value={life} change={(v,index)=>{focusOn(index<0?-1:index+8);replace(6,v)}}/>}
@@ -135,7 +135,7 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  {input('photo','URL รูปประจำห้อง · HTTPS',2048)}
  <small>รูปที่เลือกจะติดไปกับไฟล์เป็นลิงก์สาธารณะ</small></details>
  <details><summary>สี ฟอนต์ และ Prefix</summary>
- <div className="m81-list">{palettes.map(([title,bg,color],i)=><button key={title} style={{background:bg,color}} aria-pressed={s.palette===i} onClick={()=>patch({palette:i})}>{title}</button>)}</div>
+ <div className="m81-list" style={{maxHeight:"32vh",overflowY:"auto"}}>{palettes.map(([title,bg,color],i)=><button key={title} style={{background:bg,color}} aria-pressed={s.palette===i} onClick={()=>patch({palette:i})}>{title}</button>)}</div>
  <label>ฟอนต์<select className="field" value={s.font} onChange={e=>patch({font:e.target.value})}>{FONTS.map(f=><option key={f.id} value={f.id}>{f.label}</option>)}</select></label>
  {input('prefix','Prefix',10)}</details>
  </>}

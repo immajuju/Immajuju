@@ -1,7 +1,7 @@
 import React,{useState} from 'react'
 import type {StickerPartConfig as Part} from '../data/stickerPartsCatalog'
 
-export function Layout106({items,set,glass}:{items:Part[],set:(v:Part[])=>void,glass:()=>void}){
+export function Layout106({items,set,glass,onRename}:{onRename?:(a:string,b:string)=>void,items:Part[],set:(v:Part[])=>void,glass:()=>void}){
  const [name,rename]=useState(''),[target,choose]=useState(''),[selected,pick]=useState<string[]>([])
  const [source,select]=useState('outfit')
  function add(){
@@ -48,7 +48,7 @@ export function Layout106({items,set,glass}:{items:Part[],set:(v:Part[])=>void,g
  {names.map((n,i)=><fieldset key={n}><legend>{n} · {live.filter(x=>group(x)===n).length}</legend>
  <label><input type="checkbox" checked={!!live.find(x=>group(x)===n)?.expanded106} onChange={e=>update(x=>group(x)===n,{expanded106:e.target.checked})}/> กางเริ่มต้น</label>
  <button type="button" disabled={!i} onClick={()=>move(n,-1)}>↑</button><button type="button" disabled={i===names.length-1} onClick={()=>move(n,1)}>↓</button>
- <button type="button" onClick={()=>{const v=window.prompt('ชื่อหมวด',n)?.trim().slice(0,40);if(v&&!names.includes(v))update(x=>group(x)===n,{section:v})}}>เปลี่ยนชื่อ</button>
+ <button type="button" onClick={()=>{const v=window.prompt('ชื่อหมวด',n)?.trim().slice(0,40);if(v&&!names.includes(v)){onRename?.(n,v);update(x=>group(x)===n,{section:v})}}}>เปลี่ยนชื่อ</button>
  <button type="button" onClick={()=>update(x=>group(x)===n,{section:'',expanded106:false})}>แยกชิ้นออก</button></fieldset>)}
  </details>
 }

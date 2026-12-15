@@ -1,3 +1,4 @@
+import {validate107} from './look107'
 import {forms,borders101,moves101,positions} from '../data/status101';
 import { INITIAL_VERIFIED_STICKERS as catalog, type StickerPartConfig } from '../data/stickerPartsCatalog';
 import { VERIFIED_BOX_SHELLS } from '../data/stickerBoxShells';
@@ -38,6 +39,7 @@ export function decodeRecipe<T extends Config>(code:string, template:T):T {
   const raw = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(binary,c=>c.charCodeAt(0))));
   const result:Record<string,unknown> = {};
   for (const [key,example] of Object.entries(template)) {
+    if(key==='look107'){validate107(raw[key]??{});result[key]=raw[key]??{};continue}
     if (key==='stickers') {result.stickers=null;continue}
     const v=raw[key]===undefined?({form101:0,showTitle:true,showCorner:true} as Record<string,unknown>)[key]:raw[key];
     if(key==='form101')check(Number.isInteger(v)&&(!v||raw.shellId==='card'));
