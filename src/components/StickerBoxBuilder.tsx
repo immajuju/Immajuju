@@ -2,6 +2,8 @@ import {radius101,forms,layouts,borders101,moves101,positions} from '../data/sta
 import {MeterEditor109,Presets109} from './Gauge109'
 import {validate109,integer109,defaults109,type Gauge109} from '../utils/gauge109'
 import {rule as gaugeBase} from '../utils/profile79'
+import {Search110} from './Search110'
+import {check110,entry110,inventory110,type Entry110} from '../utils/search110'
 import {Album108} from './Album108'
 import {album108,blank108,type Book} from '../utils/album108'
 import {Look107} from './Look107'
@@ -576,6 +578,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     setExpandedStickerId(id);setMovedId(id)
   }
   function check109(st:StickerPartConfig){
+   if(st.info110){try{check110(entry110(st));return ''}catch(e){return (e as Error).message}}
    if(st.kind!=='bar')return ''
    try{
     if(!integer109(st.sampleValue))return st.label+' · ใส่คะแนน 0–100'
@@ -584,7 +587,34 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
    }catch(e){return (e as Error).message}
   }
   const error109=activeStickers.filter(x=>!x.hidden).map(check109).find(Boolean)
-  const safe109=(s:StickerPartConfig)=>check109(s)?{...s,meter109:undefined,sampleValue:'0'}:s
+  function safe109(s:StickerPartConfig){
+    if(!check109(s))return s
+    if(s.info110){
+      const base=inventory110.find(r=>r.id===(s.origin||s.id))!
+      return {...s,info110:base.info110,label:base.label,emoji:base.emoji,sampleValue:base.sampleValue,section:base.section}
+    }
+    return {...s,meter109:undefined,sampleValue:'0'}
+  }
+  const scans=activeStickers.filter(s=>s.info110&&!s.hidden)
+  function setScans(rows:Entry110[]){
+    if(!rows.length&&activeStickers.every(s=>s.hidden||s.info110))return onNotify('เหลือชิ้นที่แสดงไว้อย่างน้อยหนึ่งชิ้น','err')
+    const visible=new Set(scans.map(s=>s.id))
+    const updated=rows.map(r=>{
+      const key=r.id.split('_')[0] as StickerPartId
+      const original=stickers.find(t=>t.id===r.id)||stickers.find(t=>t.id===key)!
+      return {...original,...r,id:r.id as StickerPartId,origin:r.id===key?undefined:key,enabled:true,hidden:false}
+    })
+    let cursor=0
+    const next:StickerPartConfig[]=[]
+    for(const s of stickers){
+      if(!s.info110){next.push(s);continue}
+      if(visible.has(s.id)&&cursor<updated.length)next.push(updated[cursor++])
+      if(updated.some(x=>x.id===s.id))continue
+      if(!visible.has(s.id))next.push(s)
+      else if(!s.origin)next.push({...INITIAL_VERIFIED_STICKERS.find(t=>t.id===s.id)!,enabled:false})
+    }
+    setStickers([...next,...updated.slice(cursor)])
+  }
   const error108=useMemo(()=>{try{album108(book108,stylePrefix);return ''}catch(e){return (e as Error).message}},[book108,stylePrefix])
   const generated = useMemo(() => {
     const bundle = generateVerifiedShellBundle({
@@ -770,7 +800,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
        blocked={!!error109||!!error108||fontCount>8} colors={[accentColor,secondaryColor]} fonts={[headingFontId,splitFontMode?bodyFontId:headingFontId]}
        theme={(a,b,f)=>{setAccentColor(a);setSecondaryColor(b);setBorderColor(a);setHeadingFontId(f);setBodyFontId(f);setSplitFontMode(false)}}
        pin={()=>{pin(generated.previewSrcDoc);toggle(false);onNotify('จำภาพแล้ว · กดดูก่อนแต่งเพื่อเปรียบเทียบ','ok')}} compare={compare} hasBefore={!!before} toggle={()=>toggle(!compare)}/>
-      {error109&&<p role="alert">{error109} · แก้ข้อมูลเกจก่อนส่งออก</p>}
+      {error109&&<p role="alert">{error109} · แก้ข้อมูลก่อนส่งออก</p>}
       {error108&&<p role="alert">{error108} · พรีวิวพักการแสดงจิบิไว้ชั่วคราว</p>}
       {fontCount>8&&<p role="alert">ใช้ {fontCount}/8 กฎฟอนต์ กรุณาลดฟอนต์ก่อนส่งออก</p>}
       <EditDesk title="ตู้สติ๊กเกอร์" kind="sticker" active={tool} onTab={setTool}
@@ -1054,6 +1084,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
         </div>
           {/* 2. ACTIVE STICKERS + ADD STICKER PICKER */}
           <section className="ju-sb-soft-panel">
+            <Search110 prefix={stylePrefix} rows={scans.map(entry110)} set={setScans}/>
             <details className="alb108"><summary>♡ V109 · เกจและความสัมพันธ์</summary>
             <Presets109 add={add109}/>
             <button type="button" onClick={()=>add109({...gaugeBase('เกจใหม่'),detail:defaults109})}>＋ สร้างเกจเอง</button>

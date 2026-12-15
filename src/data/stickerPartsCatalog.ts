@@ -1,5 +1,5 @@
 export type StickerPartCategory =
-  | 'mind108' | 'clear' | 'jiggle' | 'scene' | 'heart' | 'game'
+  | 'peek110' | 'mind108' | 'clear' | 'jiggle' | 'scene' | 'heart' | 'game'
   | 'basic'
   | 'lifestyle'
   | 'romance'
@@ -7,6 +7,7 @@ export type StickerPartCategory =
   | 'roleplay';
 
 export type StickerPartId =
+  | `peek${string}`
   | `mind${string}`
   | `pearl${number}`
   // Basic (8 — v48)
@@ -51,13 +52,14 @@ export type StickerPartId =
   | 'promise';
 
 export interface StickerPartConfig {
+  info110?:import('../utils/search110').Info110;
   meter109?:import('../utils/gauge109').Gauge109;
   place?: number; gapY?:number; inset?:number; clear?:boolean; still?:boolean; dance?:number;
   origin?:StickerPartId; hidden?:boolean; ink?:string; face?:string; section?:string; line106?:number; span106?:number; expanded106?:boolean;
   id: StickerPartId;
   shortKey: string;
   category: StickerPartCategory;
-  verifiedBatch: 'V108' | 'V101' | 'v48' | 'SP1' | 'SP2' | 'SP3' | 'SP4' | 'SP5';
+  verifiedBatch: 'V110' | 'V108' | 'V101' | 'v48' | 'SP1' | 'SP2' | 'SP3' | 'SP4' | 'SP5';
   defaultLabel: string;
   defaultEmoji: string;
   sampleValue: string;
@@ -81,6 +83,7 @@ export const STICKER_CATEGORIES: Array<{
   label: string;
 }> = [
   { id: 'all', icon: '✨', label: 'ทั้งหมด' },
+  {id:'peek110',icon:'🔎',label:'ค้นตัว'},
   {id:'mind108',icon:'🫧',label:'ใจและความคิด'},
   {id:'clear',icon:'🫧',label:'ใส'}, {id:'jiggle',icon:'🍮',label:'ดุ๊กดิ๊ก'}, {id:'scene',icon:'🌙',label:'บรรยากาศ'}, {id:'heart',icon:'💌',label:'อ่านใจ'}, {id:'game',icon:'🎮',label:'ผจญภัย'},
   { id: 'basic', icon: '📅', label: 'พื้นฐาน' },
@@ -659,4 +662,9 @@ import {rooms as thoughts108} from './thoughts108'
 for(const [key,label,promptRule,sampleValue] of thoughts108){
  const id=`mind${key}` as const
  INITIAL_VERIFIED_STICKERS.push({id,shortKey:id,category:'mind108',label,defaultLabel:label,emoji:'♡',defaultEmoji:'♡',kind:'block',verifiedBatch:'V108',enabled:false,promptRule,sampleValue})
+}
+
+import {inventory110} from '../utils/search110'
+for(const r of inventory110){
+ INITIAL_VERIFIED_STICKERS.push({...r,id:r.id as StickerPartId,category:'peek110',verifiedBatch:'V110',enabled:false,defaultLabel:r.label,defaultEmoji:r.emoji,kind:'special_regex',promptRule:'รักษาความต่อเนื่องของรายการ',regexHint:'รายละเอียดและสถานะ'})
 }

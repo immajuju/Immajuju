@@ -1,0 +1,149 @@
+{
+  "format": "rubii-style-pack",
+  "version": 1,
+  "name": "คืนฝนตก · ภูผา",
+  "by": "immajuju",
+  "intro": "Footer · Secret Life Room",
+  "tags": [
+    {
+      "id": "HqKXkouQE3WtXCMupBh2i",
+      "target": "character",
+      "name": "gls_box",
+      "html": "<div class=\"gls-box\"><span class=\"gls-head\">♡ คืนฝนตก · ภูผา</span>$1</div>"
+    },
+    {
+      "id": "7f2WCMEYEZLvUR3ys0UT1",
+      "target": "character",
+      "name": "gls_inner",
+      "html": "<div class=\"gls-row\"><span class=\"gls-label\">ความคิดจริง</span>$1</div>"
+    },
+    {
+      "id": "RKW4RIauXpg76o27gacKy",
+      "target": "character",
+      "name": "gls_drawer1",
+      "html": "<details class=\"gls-row\"><summary class=\"gls-sum\">👕 เสื้อผ้า ▾</summary>$1</details>"
+    },
+    {
+      "id": "li8N5zzUt4yYeVn0f0_gw",
+      "target": "character",
+      "name": "gls_drawer2",
+      "html": "<details class=\"gls-row\"><summary class=\"gls-sum\">🪞 ร่างกายและท่าทาง ▾</summary>$1</details>"
+    },
+    {
+      "id": "3booxUCcD8Eap7nF0QCts",
+      "target": "character",
+      "name": "gls_drawer3",
+      "html": "<details class=\"gls-row\"><summary class=\"gls-sum\">🎒 ของติดตัว ▾</summary>$1</details>"
+    },
+    {
+      "id": "ClNtk_hZRh9bPCr7PPgWN",
+      "target": "character",
+      "name": "gls_drawer4",
+      "html": "<details class=\"gls-row\"><summary class=\"gls-sum\">🗝 พื้นที่ส่วนตัว ▾</summary>$1</details>"
+    }
+  ],
+  "css": "@import url('https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap');\n.gls-init{display:none !important;}.gls-box br{display:none !important;}.gls-box p{margin:0 !important;padding:0 !important;display:inline !important;}.gls-ghost{font-size:1px !important;color:transparent !important;}.gls-box{padding:13px !important;margin:10px auto !important;background:#fff4f7 !important;color:#45263a !important;font-family:'Mali', cursive !important;font-size:14px !important;line-height:1.65 !important;border:1px solid #93395944 !important;border-radius:21px !important;overflow-wrap:anywhere !important;}.gls-sum{list-style:none !important;cursor:pointer !important;}.gls-sum::-webkit-details-marker{display:none !important;}.gls-head{display:flex !important;align-items:center !important;gap:9px !important;color:#933959 !important;font-weight:700 !important;}.gls-pic{width:44px !important;height:44px !important;object-fit:cover !important;border-radius:50% !important;}.gls-row{padding:8px 11px !important;border-radius:13px !important;margin-top:8px !important;background:#93395910 !important;}.gls-label{display:block !important;color:#933959 !important;font-size:12px !important;font-weight:700 !important;}.gls-peek110{box-sizing:border-box !important;width:100% !important;min-width:0 !important;overflow-wrap:anywhere !important;margin:4px 0 !important;padding:9px !important;border-radius:12px !important;background:#93395910 !important;border:1px solid #93395930 !important;}.gls-peek110-flat{background:transparent !important;border:none !important;padding:3px !important;}.gls-peek110 summary{cursor:pointer !important;}.gls-peek110 .gls-lbl{font-size:12px !important;color:#933959 !important;font-weight:700 !important;}.gls-peek110-main{display:block !important;font-size:14px !important;font-weight:600 !important;}.gls-peek110-sub,.gls-peek110-why{display:block !important;font-size:12px !important;}.gls-peek110-why{opacity:0.82 !important;}",
+  "sample": "<gls_box><gls_drawer1>[gls_peek1:เชิ้ตสีขาว|สวมอยู่|พับแขนสองทบ|เริ่มฉาก][gls_peek2:แจ็กเก็ตหนัง|พาดไหล่|ยังไม่ได้รูดซิป|เริ่มฉาก][gls_peek3:สแล็กสีดำ|สวมอยู่|ปลายขาเปียกฝน|เริ่มฉาก]</gls_drawer1><gls_drawer2>[gls_peek8:ยืนพิงโต๊ะ|ข้างหน้าต่าง|ทิ้งน้ำหนักลงขาข้างหนึ่ง|เริ่มฉาก][gls_peek9:มองออกไปนอกร้าน|ปลายสายตา|เหลือบมาที่ประตูเป็นพัก ๆ|เริ่มฉาก][gls_peek11:กำหูถุงกระดาษ|มือขวา|ปลายนิ้วเย็น|เริ่มฉาก]</gls_drawer2><gls_drawer3>[gls_peek16:กุญแจห้อง|1|กระเป๋ากางเกงขวา|มีพวงกุญแจแมว|เริ่มฉาก][gls_peek19:ลูกอมมิ้นต์|3|ช่องซิปเล็ก|ห่อสีฟ้า|เริ่มฉาก][gls_peek20:กาแฟเย็น|2|ถุงในมือขวา|แก้วหนึ่งไม่ใส่น้ำตาล|เริ่มฉาก]</gls_drawer3><gls_drawer4>[gls_peek24:จดหมายที่ไม่ได้ส่ง|1|ลิ้นชักโต๊ะทำงาน|ซ่อนไว้ใต้สมุด|เริ่มฉาก][gls_peek29:ตั๋วหนังเก่า|2|กล่องใต้เตียง|เก็บไว้ตั้งแต่วันแรกที่เจอ|เริ่มฉาก]</gls_drawer4><gls_inner>บอกว่าไม่รอ แต่จำเสียงลิฟต์ได้ทุกชั้นแล้ว</gls_inner></gls_box>",
+  "prompt": "ท้ายฉากของ ภูผา หลังบทบรรยายทุกเทิร์น ก่อนส่วนสรุปถ้ามี\nส่งหนึ่งบรรทัดต่อเนื่องตามตัวอย่าง ครบทุกแท็กตามลำดับ ปิดทุกคู่ ห้ามใส่แท็กหรือเครื่องหมายคำพูดในค่า เขียนสั้นช่องละหนึ่งวลี เว้นแต่ระบุไว้\nเขียนจากสิ่งที่ตัวละครรับรู้เท่านั้น ผู้เล่นอ่านได้แต่คนในเรื่องไม่ได้ยินความคิดนี้ ห้ามสวมบทผู้เล่น ปรับตามเหตุการณ์จริง ห้ามคัดลอกตัวอย่าง\n\nค้นตัว · ใช้ตัวอย่างเป็นค่าแรก จากนั้นอ่านค่าล่าสุดของรหัสเดิม ส่งทุกรหัสครั้งเดียวแม้หมวดพับอยู่ ไม่แต่งเหตุเอง ไม่เปลี่ยนชุดหรือย้ายของเอง หากไม่เปลี่ยนให้คงข้อมูลและใส่ คงเดิม ในเหตุล่าสุด ถ้าเปลี่ยนให้บอกเหตุจริงสั้น ๆ ห้ามมี | หรือวงเล็บเหลี่ยมในค่า\nเสื้อท่อนบน · [gls_peek1:รายละเอียด|ตำแหน่ง|สภาพ|เหตุล่าสุด] · คงเดิมจนมีเหตุ · เปลี่ยนเมื่อสวม ถอด หรือเปลี่ยนชุดจริงเท่านั้น\nเสื้อคลุม · [gls_peek2:รายละเอียด|ตำแหน่ง|สภาพ|เหตุล่าสุด] · คงเดิมจนมีเหตุ · เปลี่ยนเมื่อสวม ถอด หรือเปลี่ยนชุดจริงเท่านั้น\nท่อนล่าง · [gls_peek3:รายละเอียด|ตำแหน่ง|สภาพ|เหตุล่าสุด] · คงเดิมจนมีเหตุ · เปลี่ยนเมื่อสวม ถอด หรือเปลี่ยนชุดจริงเท่านั้น\nคงแท็ก gls_drawer1 ครอบรายการในหมวด 👕 เสื้อผ้า\nท่าทาง · [gls_peek8:รายละเอียด|ตำแหน่ง|สภาพ|เหตุล่าสุด] · อัปเดตตามฉาก · บรรยายเฉพาะตัวละคร ไม่กำหนดท่าทีผู้เล่น\nสายตา · [gls_peek9:รายละเอียด|ตำแหน่ง|สภาพ|เหตุล่าสุด] · อัปเดตตามฉาก · บรรยายเฉพาะตัวละคร ไม่กำหนดท่าทีผู้เล่น\nมือ · [gls_peek11:รายละเอียด|ตำแหน่ง|สภาพ|เหตุล่าสุด] · อัปเดตตามฉาก · บรรยายเฉพาะตัวละคร ไม่กำหนดท่าทีผู้เล่น\nคงแท็ก gls_drawer2 ครอบรายการในหมวด 🪞 ร่างกายและท่าทาง\nกุญแจ · [gls_peek16:รายละเอียด|จำนวน|ตำแหน่ง|สภาพ|เหตุล่าสุด] · คงเดิมจนมีเหตุ · จำนวน 0–9999 ห้ามติดลบ ย้ายที่ให้แก้ตำแหน่งเดิม ห้ามเพิ่มของซ้ำ ของหมดส่ง 0 คงชื่อไว้\nของในกระเป๋า · [gls_peek19:รายละเอียด|จำนวน|ตำแหน่ง|สภาพ|เหตุล่าสุด] · คงเดิมจนมีเหตุ · จำนวน 0–9999 ห้ามติดลบ ย้ายที่ให้แก้ตำแหน่งเดิม ห้ามเพิ่มของซ้ำ ของหมดส่ง 0 คงชื่อไว้\nของในมือ · [gls_peek20:รายละเอียด|จำนวน|ตำแหน่ง|สภาพ|เหตุล่าสุด] · คงเดิมจนมีเหตุ · จำนวน 0–9999 ห้ามติดลบ ย้ายที่ให้แก้ตำแหน่งเดิม ห้ามเพิ่มของซ้ำ ของหมดส่ง 0 คงชื่อไว้\nคงแท็ก gls_drawer3 ครอบรายการในหมวด 🎒 ของติดตัว\nลิ้นชัก · [gls_peek24:รายละเอียด|จำนวน|ตำแหน่ง|สภาพ|เหตุล่าสุด] · คงเดิมจนมีเหตุ · จำนวน 0–9999 ห้ามติดลบ ย้ายที่ให้แก้ตำแหน่งเดิม ห้ามเพิ่มของซ้ำ ของหมดส่ง 0 คงชื่อไว้ · ของในห้องหรือรถไม่ติดตัวจนกว่าจะหยิบจริง · ความลับสำหรับผู้อ่าน ห้ามผู้อื่นรับรู้จนพบหลักฐาน\nกล่องความลับ · [gls_peek29:รายละเอียด|จำนวน|ตำแหน่ง|สภาพ|เหตุล่าสุด] · คงเดิมจนมีเหตุ · จำนวน 0–9999 ห้ามติดลบ ย้ายที่ให้แก้ตำแหน่งเดิม ห้ามเพิ่มของซ้ำ ของหมดส่ง 0 คงชื่อไว้ · ของในห้องหรือรถไม่ติดตัวจนกว่าจะหยิบจริง · ความลับสำหรับผู้อ่าน ห้ามผู้อื่นรับรู้จนพบหลักฐาน\nคงแท็ก gls_drawer4 ครอบรายการในหมวด 🗝 พื้นที่ส่วนตัว\ngls_inner · เสียงในใจบุคคลที่หนึ่ง ให้ต่างจากท่าทีภายนอก\n<gls_box><gls_drawer1>[gls_peek1:เชิ้ตสีขาว|สวมอยู่|พับแขนสองทบ|เริ่มฉาก][gls_peek2:แจ็กเก็ตหนัง|พาดไหล่|ยังไม่ได้รูดซิป|เริ่มฉาก][gls_peek3:สแล็กสีดำ|สวมอยู่|ปลายขาเปียกฝน|เริ่มฉาก]</gls_drawer1><gls_drawer2>[gls_peek8:ยืนพิงโต๊ะ|ข้างหน้าต่าง|ทิ้งน้ำหนักลงขาข้างหนึ่ง|เริ่มฉาก][gls_peek9:มองออกไปนอกร้าน|ปลายสายตา|เหลือบมาที่ประตูเป็นพัก ๆ|เริ่มฉาก][gls_peek11:กำหูถุงกระดาษ|มือขวา|ปลายนิ้วเย็น|เริ่มฉาก]</gls_drawer2><gls_drawer3>[gls_peek16:กุญแจห้อง|1|กระเป๋ากางเกงขวา|มีพวงกุญแจแมว|เริ่มฉาก][gls_peek19:ลูกอมมิ้นต์|3|ช่องซิปเล็ก|ห่อสีฟ้า|เริ่มฉาก][gls_peek20:กาแฟเย็น|2|ถุงในมือขวา|แก้วหนึ่งไม่ใส่น้ำตาล|เริ่มฉาก]</gls_drawer3><gls_drawer4>[gls_peek24:จดหมายที่ไม่ได้ส่ง|1|ลิ้นชักโต๊ะทำงาน|ซ่อนไว้ใต้สมุด|เริ่มฉาก][gls_peek29:ตั๋วหนังเก่า|2|กล่องใต้เตียง|เก็บไว้ตั้งแต่วันแรกที่เจอ|เริ่มฉาก]</gls_drawer4><gls_inner>บอกว่าไม่รอ แต่จำเสียงลิฟต์ได้ทุกชั้นแล้ว</gls_inner></gls_box>",
+  "regex_rules": [
+    {
+      "id": "JX5u7HFc-cOs0fCNz0Bu5",
+      "name": "gls-peek1",
+      "expression": "/\\[gls_peek1:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gls-peek110\"><span class=\"gls-lbl\">👔 เสื้อท่อนบน</span><span class=\"gls-peek110-main\">$1</span><span class=\"gls-peek110-sub\">⌖ $2 · $3</span><span class=\"gls-peek110-why\">↳ $4</span></div>",
+      "target": "character",
+      "scope": "display",
+      "enabled": true
+    },
+    {
+      "id": "pBmlNU7Z65tNG24Zi3fYo",
+      "name": "gls-peek2",
+      "expression": "/\\[gls_peek2:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gls-peek110\"><span class=\"gls-lbl\">🧥 เสื้อคลุม</span><span class=\"gls-peek110-main\">$1</span><span class=\"gls-peek110-sub\">⌖ $2 · $3</span><span class=\"gls-peek110-why\">↳ $4</span></div>",
+      "target": "character",
+      "scope": "display",
+      "enabled": true
+    },
+    {
+      "id": "NhcBx1r0W_5pRW0Xe6sB_",
+      "name": "gls-peek3",
+      "expression": "/\\[gls_peek3:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gls-peek110\"><span class=\"gls-lbl\">👖 ท่อนล่าง</span><span class=\"gls-peek110-main\">$1</span><span class=\"gls-peek110-sub\">⌖ $2 · $3</span><span class=\"gls-peek110-why\">↳ $4</span></div>",
+      "target": "character",
+      "scope": "display",
+      "enabled": true
+    },
+    {
+      "id": "_zRTH2-Bq9k3zmQymjNKW",
+      "name": "gls-peek8",
+      "expression": "/\\[gls_peek8:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gls-peek110\"><span class=\"gls-lbl\">🪑 ท่าทาง</span><span class=\"gls-peek110-main\">$1</span><span class=\"gls-peek110-sub\">⌖ $2 · $3</span><span class=\"gls-peek110-why\">↳ $4</span></div>",
+      "target": "character",
+      "scope": "display",
+      "enabled": true
+    },
+    {
+      "id": "KdwYbVaEtUosTxZqeI15L",
+      "name": "gls-peek9",
+      "expression": "/\\[gls_peek9:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gls-peek110\"><span class=\"gls-lbl\">👁 สายตา</span><span class=\"gls-peek110-main\">$1</span><span class=\"gls-peek110-sub\">⌖ $2 · $3</span><span class=\"gls-peek110-why\">↳ $4</span></div>",
+      "target": "character",
+      "scope": "display",
+      "enabled": true
+    },
+    {
+      "id": "1ENpUI_xsRdM_Wqg-JHsV",
+      "name": "gls-peek11",
+      "expression": "/\\[gls_peek11:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gls-peek110\"><span class=\"gls-lbl\">✋ มือ</span><span class=\"gls-peek110-main\">$1</span><span class=\"gls-peek110-sub\">⌖ $2 · $3</span><span class=\"gls-peek110-why\">↳ $4</span></div>",
+      "target": "character",
+      "scope": "display",
+      "enabled": true
+    },
+    {
+      "id": "Rj-77X5gfNaQdZU1tF_jl",
+      "name": "gls-peek16",
+      "expression": "/\\[gls_peek16:([^|\\[\\]<>$&\\r\\n]+)\\|(0|[1-9][0-9]{0,3})\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gls-peek110\"><span class=\"gls-lbl\">🔑 กุญแจ</span><span class=\"gls-peek110-main\">$1　× $2</span><span class=\"gls-peek110-sub\">⌖ $3 · $4</span><span class=\"gls-peek110-why\">↳ $5</span></div>",
+      "target": "character",
+      "scope": "display",
+      "enabled": true
+    },
+    {
+      "id": "7HvBZ_oExw8djJWtwfke-",
+      "name": "gls-peek19",
+      "expression": "/\\[gls_peek19:([^|\\[\\]<>$&\\r\\n]+)\\|(0|[1-9][0-9]{0,3})\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gls-peek110\"><span class=\"gls-lbl\">🍬 ของในกระเป๋า</span><span class=\"gls-peek110-main\">$1　× $2</span><span class=\"gls-peek110-sub\">⌖ $3 · $4</span><span class=\"gls-peek110-why\">↳ $5</span></div>",
+      "target": "character",
+      "scope": "display",
+      "enabled": true
+    },
+    {
+      "id": "wpSlT0vxAxBWtRnoRdujE",
+      "name": "gls-peek20",
+      "expression": "/\\[gls_peek20:([^|\\[\\]<>$&\\r\\n]+)\\|(0|[1-9][0-9]{0,3})\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gls-peek110\"><span class=\"gls-lbl\">☕ ของในมือ</span><span class=\"gls-peek110-main\">$1　× $2</span><span class=\"gls-peek110-sub\">⌖ $3 · $4</span><span class=\"gls-peek110-why\">↳ $5</span></div>",
+      "target": "character",
+      "scope": "display",
+      "enabled": true
+    },
+    {
+      "id": "OysRiRqwNEX1-HWZAcijt",
+      "name": "gls-peek24",
+      "expression": "/\\[gls_peek24:([^|\\[\\]<>$&\\r\\n]+)\\|(0|[1-9][0-9]{0,3})\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gls-peek110\"><span class=\"gls-lbl\">🔒 🗄 ลิ้นชัก</span><span class=\"gls-peek110-main\">$1　× $2</span><span class=\"gls-peek110-sub\">⌖ $3 · $4</span><span class=\"gls-peek110-why\">↳ $5</span></div>",
+      "target": "character",
+      "scope": "display",
+      "enabled": true
+    },
+    {
+      "id": "zpucFTAUoi1rurkMjEGKp",
+      "name": "gls-peek29",
+      "expression": "/\\[gls_peek29:([^|\\[\\]<>$&\\r\\n]+)\\|(0|[1-9][0-9]{0,3})\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gls-peek110\"><span class=\"gls-lbl\">🔒 🔐 กล่องความลับ</span><span class=\"gls-peek110-main\">$1　× $2</span><span class=\"gls-peek110-sub\">⌖ $3 · $4</span><span class=\"gls-peek110-why\">↳ $5</span></div>",
+      "target": "character",
+      "scope": "display",
+      "enabled": true
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import {borders101,stroke101,moves101,frames101,layout101} from '../data/status101';
 import type { FontPairPreset } from './fontPairings';
+import {build110,entry110,continuity110} from './search110'
 import {build109} from './gauge109'
 import {album108,type Book} from './album108'
 import {finish107,frame107,hide107,validate107,type Look} from './look107'
@@ -284,12 +285,12 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   const specialMap = new Map<string, SpecialPartResult>();
   const specialCssLines: string[] = [];
   for (const s of specialStickers) {
-    const built = buildSpecialStickerPart({...s,id:s.origin||s.id}, p, accentColor, secondaryColor, headFontRule, look.theme===undefined?isLightBox:parseInt(colors107[look.theme][1].slice(1,3),16)>128);
+    const built = s.info110?build110(entry110(s),p,accentColor):buildSpecialStickerPart({...s,id:s.origin||s.id}, p, accentColor, secondaryColor, headFontRule, look.theme===undefined?isLightBox:parseInt(colors107[look.theme][1].slice(1,3),16)>128);
     if (built) {
       if(built.tagDecorator)built.tagDecorator.id=s.id;
       if(built.regexRule){
        built.regexRule.id=s.id;
-       if(s.origin){
+       if(s.origin&&!s.info110){
         const token=p+'_'+s.shortKey+':';
         built.regexRule.name=p+'-'+s.shortKey;
         built.regexRule.expression=built.regexRule.expression.replace(p+'_'+s.shortKey.replace(/c\d+$/,'')+':',token);
@@ -937,6 +938,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     const rule=s.label&&s.label!==s.defaultLabel&&['block','inline','thought'].includes(s.kind)
       ?'ระบุข้อมูลตามหัวข้อ '+s.label+' ให้ตรงกับฉากปัจจุบัน'
       :(s.origin||s.label!==s.defaultLabel?'หัวข้อ '+s.label+' · ':'')+s.promptRule;
+    if(s.info110)return specialMap.get(s.id)!.regexRule!.purpose
     if(meters109.has(s.id))return meters109.get(s.id)!.prompt
     if (s.kind === 'bar') return `- [${p}_${s.shortKey}:${s.label}|ตัวเลข] : ${rule}`;
     if (s.kind === 'special_regex') {
@@ -947,6 +949,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
 
   if(activeStickers.some(x=>x.line106||x.span106))promptRuleLines.push('- คงแถว <'+lineTag+'> และปิดแต่ละแถวตามตัวอย่าง ห้ามรวมแถวข้ามหมวด');
   for(const d of sectionTags.values())promptRuleLines.push('- คงหมวด <'+d.tagName+'> ของ '+d.title+' ตามตัวอย่าง');
+  if(activeStickers.some(s=>s.info110))promptRuleLines.push(continuity110)
   if(album.sample)promptRuleLines.push(album.prompt,'- คงแท็ก '+pairTag+' รอบจิบิและข้อมูลตามตัวอย่าง')
   const rawSampleBlock = `<${boxTagName}>\n${sampleLines.join('\n')}\n</${boxTagName}>`;
 

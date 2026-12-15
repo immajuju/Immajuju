@@ -1,7 +1,7 @@
 import React,{useMemo,useState} from 'react';
 import type {Recipe88} from './Design88';
 import type {RubiiStylePackV1 as Pack} from '../utils/rubiiStylePack';
-import {compare109,inspect90,simulate90,turns90,type Event90,type review90} from '../utils/assistant90';
+import {compare110,compare109,inspect90,simulate90,turns90,type Event90,type review90} from '../utils/assistant90';
 import {tabs89} from '../utils/studio89';
 export function Assistant90({pack,recipe,notes,open,preview}:{pack:Pack;recipe:Recipe88;notes:ReturnType<typeof review90>;open:(i:number)=>void;preview:(s:string)=>void}){
  const [,board,,,wallet,,life]=recipe;
@@ -9,7 +9,7 @@ export function Assistant90({pack,recipe,notes,open,preview}:{pack:Pack;recipe:R
  const results=useMemo(()=>simulate90(recipe,pack,events),[pack,events]);
  const result=results[round];
  const [previous,putPrevious]=useState(''),[checkChange,check]=useState(false)
- const problems=useMemo(()=>[...inspect90(pack,source,compare?result.sample:''),...(checkChange?compare109(recipe,source,previous):[])],[recipe,pack,source,compare,result,checkChange,previous]);
+ const problems=useMemo(()=>[...inspect90(pack,source,compare?result.sample:''),...(checkChange?[...compare109(recipe,source,previous),...compare110(recipe,source,previous)]:[])],[recipe,pack,source,compare,result,checkChange,previous]);
  const day=life.enabled[4],days=life.enabled[5],gauge=board.gauges[board.primary];
  const fields:[Exclude<keyof Event90,'changes'>,string,boolean][]=[['money','เงินเข้า + / ออก −',wallet.enabled],['delta',(gauge?.title||'เกจหลัก')+' + / −',!!gauge],['days','ข้ามวัน',day||days],['count','เพิ่มในวันสุดท้าย',day]];
  const show=fields.some(x=>x[2]);
@@ -48,9 +48,9 @@ export function Assistant90({pack,recipe,notes,open,preview}:{pack:Pack;recipe:R
  <small>วางเฉพาะ Footer ดิบจากแท็กเปิดถึงแท็กปิด ไม่ต้องวางบทบรรยาย ข้อความตรวจในเครื่อง ไม่เก็บในร่าง</small>
  <textarea className="field" rows={5} maxLength={30000} aria-label="ข้อความจริง" value={source} onChange={e=>write(e.target.value)}/>
  <label><input type="checkbox" checked={compare} onChange={e=>toggle(e.target.checked)}/> เทียบตัวเลขกับรอบจำลอง {round+1}</label>
- {!!gauge&&<><label><input type="checkbox" checked={checkChange} onChange={e=>check(e.target.checked)}/> ตรวจเพดานและผลต่างเทียบกับรอบก่อน</label>
+ {(!!gauge||!!life.search110?.length)&&<><label><input type="checkbox" checked={checkChange} onChange={e=>check(e.target.checked)}/> เทียบคะแนนและข้อมูลค้นตัวกับรอบก่อน</label>
  {checkChange&&<label>ข้อความรอบก่อน · เว้นว่างเพื่อเทียบค่าเริ่มต้น<textarea className="field" rows={3} maxLength={30000} value={previous} onChange={e=>putPrevious(e.target.value)}/></label>}</>}
- <div role="status">{problems.length?problems.map((x,i)=><p key={i}>{x}</p>):'✓ ผ่านรายการตรวจโครงสร้าง'+(checkChange?'และผลต่าง':'')+(compare?'และตัวเลขที่เทียบ':'')}</div>
+ <div role="status">{problems.length?problems.map((x,i)=><p key={i}>{x}</p>):'✓ ผ่านรายการตรวจโครงสร้าง'+(checkChange?'และความต่อเนื่อง':'')+(compare?'และตัวเลขที่เทียบ':'')}</div>
  <button className="btn-glass" onClick={()=>write(result.sample)}>ลองด้วยตัวอย่างรอบ {round+1}</button>
  </details></div>
 }

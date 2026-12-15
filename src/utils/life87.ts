@@ -16,7 +16,7 @@ export const lifeSections=[
  {id:'hidden',title:'พฤติกรรมลับ',icon:'♡',fields:['สิ่งที่แอบทำ','เหตุผลที่ไม่บอก'],rule:'บันทึกพฤติกรรมลับของตัวละครที่สอดคล้องกับฉากและเหตุผลสั้น ๆ คงเดิมถ้าไม่มีเหตุใหม่ คนอื่นไม่รับรู้จนมีการเปิดเผยในเรื่อง',
  rows:[['อุ่นกาแฟอีกแก้วไว้','ไม่อยากให้รู้ว่านั่งรอ']]}
 ];
-export type Life87={enabled:boolean[];data:string[][][]};
+export type Life87={search110?:import("./search110").Entry110[];enabled:boolean[];data:string[][][]};
 export const off87:Life87={enabled:lifeSections.map(()=>false),data:lifeSections.map(x=>x.rows)};
 export const full87:Life87={...off87,enabled:lifeSections.map(()=>true)};
 export function advance87(count:number,left:number,days:number,events:number){

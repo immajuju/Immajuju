@@ -136,3 +136,26 @@ export function compare109(r:Recipe88,now:string,previous:string){
  })
  return issues
 }
+
+import {fields110,counted110} from './search110'
+export function compare110(recipe:Recipe88,now:string,previous:string){
+ const current=tokens(now),old=tokens(previous),issues:string[]=[]
+ if(!now.trim())return issues
+ for(const entry of recipe[6].search110||[]){
+  const key=recipe[0].prefix+'_'+entry.shortKey
+  const present=current.find(t=>t.key===key)?.values
+  if(!present)continue
+  const prior=old.filter(t=>t.key===key)
+  if(previous.trim()&&prior.length!==1){issues.push(entry.label+' · ตรวจรหัส '+key+' ในรอบก่อน');continue}
+  const before=previous.trim()?prior[0].values:fields110(entry)
+  if(before.length!==present.length){issues.push(entry.label+' · จำนวนช่องต่างจากรอบก่อน');continue}
+  const event=present.at(-1)?.trim()||''
+  const changed=present.slice(0,-1).some((v,i)=>v.trim()!==before[i].trim())
+  if(changed&&['','—','คงเดิม','ไม่มี','เริ่มฉาก','ไม่เปลี่ยน'].includes(event))issues.push(entry.label+' · ข้อมูลเปลี่ยนแต่ไม่มีเหตุล่าสุด')
+  if(counted110(entry)){
+   if(!/^(0|[1-9]\d{0,3})$/.test(before[1]))issues.push(entry.label+' · ตรวจจำนวนรอบก่อน')
+   else if(present[1]!==before[1]&&/^(ย้ายอย่างเดียว|ย้ายที่เท่านั้น)$/.test(event))issues.push(entry.label+' · ย้ายอย่างเดียวต้องคงจำนวนเดิม')
+  }
+ }
+ return issues
+}

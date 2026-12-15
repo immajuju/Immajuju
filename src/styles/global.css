@@ -7584,3 +7584,10 @@ body[data-theme] .ju-master .jm-content .field{min-width:0;width:100%;box-sizing
 .meter109 .step109,.meter109 .inputs109{display:grid;gap:6px;align-items:end;grid-template-columns:repeat(auto-fit,minmax(min(80px,100%),1fr))}
 .meter109 .step109{grid-template-columns:65px minmax(0,1fr) 40px;margin:6px 0}
 .meter109 [role=alert]{color:#922048}
+.search110 .pair110{display:grid;grid-template-columns:minmax(0,72px) minmax(0,1fr);gap:8px}
+.search110 input[type=number]{color:#50354b;padding:9px;background:white;border:1px solid #ecd7e3;border-radius:10px}
+.search110 .tools108 button{font-size:13px;overflow-wrap:anywhere;padding:6px}
+.search110 fieldset{margin:8px 0;min-inline-size:0}
+.search110 legend{max-width:100%}
+.search110 summary{overflow-wrap:anywhere}
+.search110 label{font-size:13px}

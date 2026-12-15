@@ -1,3 +1,4 @@
+import {build110,continuity110} from './search110'
 import {album108,type Book} from './album108'
 import {finish107,hide107,ruleKey107,validate107} from './look107'
 import {base88,paint88,themes,type Design} from './design88';
@@ -29,6 +30,39 @@ export function mind(s:Mind,board:Board=empty82,phone:Phone83=off83,social:Socia
  const parts=rooms.filter(([id])=>s.keys.includes(id));
  const tone=(i:number)=>design.styles[i]?.accent||palettes[s.palette][2];
  const hidden=life87(p,life,tone(0));
+ const drawers:{id:string,html:string}[]=[]
+ const entries=life.search110||[]
+ if(entries.length){
+  const groups=new Map<string,typeof entries>()
+  const keys=new Set<string>()
+  hidden.prompt+='\n'+continuity110
+  const css=new Set<string>()
+  for(const r of entries){
+   const section=r.section?.trim()||''
+   if(keys.has(r.shortKey))throw Error('รหัสค้นตัวซ้ำกัน')
+   keys.add(r.shortKey)
+   if(!groups.has(section))groups.set(section,[])
+   groups.get(section)!.push(r)
+  }
+  for(const [name,rows] of groups){
+   let body=''
+   for(const r of rows){
+    const built=build110(r,p,tone(0)),rx=built.regexRule!
+    body+=built.sampleLine
+    built.cssLines.forEach(line=>css.add(line))
+    hidden.rules.push({id:makeRubiiPackId(),name:rx.name,expression:rx.expression,replacement:rx.replacement,target:'character',scope:'display',enabled:true})
+    hidden.prompt+='\n'+rx.purpose
+   }
+   if(name){
+    const id='drawer'+(drawers.length+1)
+    drawers.push({id,html:'<details '+(rows[0].expanded106?'open ':'')+'class="'+p+'-row"><summary class="'+p+'-sum">'+name+' ▾</summary>$1</details>'})
+    hidden.prompt+='\nคงแท็ก '+p+'_'+id+' ครอบรายการในหมวด '+name
+    body='<'+p+'_'+id+'>'+body+'</'+p+'_'+id+'>'
+   }
+   hidden.sample+=body
+  }
+  hidden.css+=[...css].join('')
+ }
  const inbox=chat86(p,chat,tone(1),s.person);
  const cash=money85(p,wallet,tone(2));
  const feed=social84(p,social,tone(3));
@@ -53,6 +87,7 @@ export function mind(s:Mind,board:Board=empty82,phone:Phone83=off83,social:Socia
  const wrap=(id:string,v:string)=>'<'+p+'_'+id+'>'+v+'</'+p+'_'+id+'>';
  const tags=[tag('box','<div class="'+p+'-box">'+(s.fold?'<details><summary class="'+p+'-sum">'+head+'</summary>$1</details>':head+'$1')+'</div>'),
  ...parts.map(([id,label])=>tag(id,'<div class="'+p+'-row">'+(id==='secret'?'<details><summary class="'+p+'-sum">🔒 '+label+' ▾</summary>$1</details>':'<span class="'+p+'-label">'+label+'</span>$1')+'</div>'))];
+ for(const d of drawers)tags.push(tag(d.id,d.html))
  if(cash.panel)tags.push(tag('bank',cash.panel));
  for(const [id,panel] of inbox.panels)tags.push(tag(id,panel));
  const anchor=parts.find(x=>x[0]===s.book108?.anchor)||parts.find(x=>x[0]==='inner')||parts[0]
@@ -61,7 +96,7 @@ export function mind(s:Mind,board:Board=empty82,phone:Phone83=off83,social:Socia
  const sample=wrap('box',design.order.map(i=>groups[i].sample).join(''));
  const decorate=(value:string,i:number)=>design.styles[i]?value.replace('class="'+p+'-', 'class="'+p+'-paint'+i+' '+p+'-'):value;
  for(const t of tags.slice(1)){
-  const i=t.name===p+'_bank'?2:inbox.panels.some(([key])=>t.name===p+'_'+key)?1:6;
+  const i=t.name.startsWith(p+'_drawer')?0:t.name===p+'_bank'?2:inbox.panels.some(([key])=>t.name===p+'_'+key)?1:6;
   t.html=decorate(t.html,i);
  }
  for(const [i,g] of [hidden,inbox,cash,feed,mobile,gauges].entries()){

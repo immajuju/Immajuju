@@ -18,6 +18,7 @@ import {full83,off83} from '../utils/phone83';
 import {Emotion82} from './Emotion82';
 import {empty82} from '../utils/emotion82';
 import React,{useMemo,useState} from 'react';
+import {Search110} from './Search110'
 import {Album108} from './Album108'
 import {mind,rooms,start81,palettes,type Mind} from '../utils/mind81';
 import {mindFonts as FONTS} from '../utils/mind81';
@@ -67,12 +68,12 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  function apply(next:Recipe88){commit(next);focusOn(-1)}
  function travel(forward:boolean){simulate('');write(h=>travel89(h,forward));focusOn(-1);tell('')}
  const sectionNames=['เกจอารมณ์','มือถือ','ความคิด'];
- const enabled=[life.enabled.some(Boolean),chat.enabled.some(Boolean),wallet.enabled,social.enabled.some(Boolean),phone.ids.length>0,board.gauges.length>0,s.keys.length>0||!!s.book108?.albums.some(b=>b.on)];
+ const enabled=[!!life.search110?.length||life.enabled.some(Boolean),chat.enabled.some(Boolean),wallet.enabled,social.enabled.some(Boolean),phone.ids.length>0,board.gauges.length>0,s.keys.length>0||!!s.book108?.albums.some(b=>b.on)];
  const result=useMemo(()=>{try{return {...mind(...recipe),error:''}}catch(e){return {pack:undefined,html:'',error:(e as Error).message}}},[s,board,phone,social,wallet,chat,life,design]);
  const {pack,html}=result;
  const notes=useMemo(()=>pack?review90(recipe,pack,vault.outfits[id]?.master):[],[pack,id,vault.outfits]);
  const images=settings(vault.outfits[id]?.master).assets?.filter(a=>a.on)||[];
- const active=(focus>=15?enabled[[5,4,6][focus-15]]:focus>=8?life.enabled[focus-8]:focus>=5?chat.enabled[focus-5]:focus===4?wallet.enabled:social.enabled[focus])?focus:-1;
+ const active=(focus===18?life.search110?.length:focus>=15?enabled[[5,4,6][focus-15]]:focus>=8?life.enabled[focus-8]:focus>=5?chat.enabled[focus-5]:focus===4?wallet.enabled:social.enabled[focus])?focus:-1;
  const preview=useMemo(()=>{
   if(pack&&trial&&tab===11){
    let text=trial;
@@ -81,8 +82,9 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
    return text.replaceAll('<details>','<details open>');
   }
   if(!pack||active<0)return s.fold?html.replace('<details>','<details open>'):html;
+  if(active===18)return mind({...s,book108:undefined,keys:[],fold:false},empty82,off83,off84,off85,off86,{...off87,search110:life.search110},design).html
   if(active>=15)return mind({...s,book108:active===17?s.book108:undefined,keys:active===17?s.keys:[],fold:false},active===15?board:empty82,active===16?phone:off83,off84,off85,off86,off87,design).html.replace('<details>','<details open>');
-  if(active>=8)return mind({...s,book108:undefined,keys:[],fold:false},empty82,off83,off84,off85,off86,{...life,enabled:life.enabled.map((_,i)=>i===active-8)},design).html.replace('<details>','<details open>');
+  if(active>=8)return mind({...s,book108:undefined,keys:[],fold:false},empty82,off83,off84,off85,off86,{...life,search110:undefined,enabled:life.enabled.map((_,i)=>i===active-8)},design).html.replace('<details>','<details open>');
   if(active>=5)return mind({...s,book108:undefined,keys:[],fold:false},empty82,off83,off84,off85,{...chat,enabled:chat.enabled.map((_,i)=>i===active-5)},off87,design).html.replace('<details>','<details open>');
   if(active===4)return mind({...s,book108:undefined,keys:[],fold:false},empty82,off83,off84,wallet,off86,off87,design).html.replace('<details>','<details open>');
   const isolated={...social,enabled:social.enabled.map((_,i)=>i===active)};
@@ -98,7 +100,7 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  <button aria-label="สุ่มธีมเข้าคู่" onClick={()=>apply(theme89(recipe,(s.palette+1+Math.floor(Math.random()*(themes.length-1)))%themes.length))}>🎲 ธีม</button>
  <button className="btn-glass" aria-label="ขนาดพรีวิว" onClick={()=>resize((size+1)%3)}>{['ปกติ','ขยาย','ย่อ'][size]}</button><button className="btn-glass" onClick={()=>night(!dark)}>{dark?'☀ สว่าง':'☾ มืด'}</button></header>
  <div className="switch89"><select className="field focus84" aria-label="เลือกหมวด Footer" value={tab} onChange={e=>open(+e.target.value)}>{tabs89.map((label,n)=><option key={label} value={n}>{label}</option>)}</select><select className="field focus84" aria-label="เลือกส่วนพรีวิว" value={trial?-2:active} onChange={e=>{simulate('');focusOn(+e.target.value)}}>{trial&&<option value={-2}>รอบจำลอง</option>}
- <option value={-1}>พรีวิวทั้งหมด</option>{sectionNames.map((name,j)=>enabled[[5,4,6][j]]&&<option key={name} value={j+15}>{name}</option>)}{lifeSections.map(({title},j)=>life.enabled[j]&&<option key={title} value={j+8}>ดูเฉพาะ {title}</option>)}{chats86.map((name,j)=>chat.enabled[j]&&<option key={j} value={j+5}>ดูเฉพาะ {name}</option>)}{wallet.enabled&&<option value={4}>ดูเฉพาะบัญชี</option>}{sections84.map((x,i)=>social.enabled[i]&&<option key={i} value={i}>ดูเฉพาะ {x}</option>)}</select></div>
+ <option value={-1}>พรีวิวทั้งหมด</option>{sectionNames.map((name,j)=>enabled[[5,4,6][j]]&&<option key={name} value={j+15}>{name}</option>)}{!!life.search110?.length&&<option value={18}>ดูเฉพาะค้นตัว</option>}{lifeSections.map(({title},j)=>life.enabled[j]&&<option key={title} value={j+8}>ดูเฉพาะ {title}</option>)}{chats86.map((name,j)=>chat.enabled[j]&&<option key={j} value={j+5}>ดูเฉพาะ {name}</option>)}{wallet.enabled&&<option value={4}>ดูเฉพาะบัญชี</option>}{sections84.map((x,i)=>social.enabled[i]&&<option key={i} value={i}>ดูเฉพาะ {x}</option>)}</select></div>
  {pack?<iframe title="พรีวิวท้ายฉาก" sandbox="" referrerPolicy="no-referrer" srcDoc={doc}/>:<p role="alert">{result.error}</p>}
  <header><button className="btn-glass" disabled={!pack} onClick={()=>{if(pack)try{vault.save({slot:'footer',pack});tell('เก็บเข้าตู้แล้ว ♡')}catch(e){tell((e as Error).message)}}}>💾 เก็บเข้าตู้</button>
  <button className="btn-glass" aria-label="ตรวจ Footer" onClick={()=>open(11)}>ตรวจ{notes.length?' '+notes.length:'งาน'}</button>
@@ -111,6 +113,7 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  {tab===9&&<DesignPanel pack={pack} initial scope={scope} recipe={recipe} ready={!!pack} enabled={enabled}
  change={(next,n)=>{const r:Recipe88=[...recipe];r[7]=next;apply(n===undefined?r:theme89(r,n))}}
  restore={r=>{commit(r,'');focusOn(-1)}}/>}
+ {tab===8&&<Search110 prefix={s.prefix} rows={life.search110||[]} set={search110=>{focusOn(search110.length?18:-1);replace(6,{...life,search110})}}/>}
  {tab===8&&<LifePanel initial value={life} change={(v,index)=>{focusOn(index<0?-1:index+8);replace(6,v)}}/>}
  {tab===7&&<SecretPanel initial value={chat} change={(v,index)=>{if(index!==undefined)focusOn(index<0?-1:index+5);replace(5,v)}}/>}
  {tab===6&&<MoneyPanel initial value={wallet} change={v=>{focusOn(v.enabled?4:-1);replace(4,v)}}/>}
