@@ -6,7 +6,7 @@ export const apps83=[
  {id:'journal',icon:'☾',name:'ไดอารี่ล็อก',fields:['เวลา','บันทึก','ประโยคปิดท้าย'],example:['05:39','เมื่อกี้ได้ยินเสียงลิฟต์เลยเดินไปดูอีกแล้ว กลับมาเจอกาแฟเย็นหมดทั้งสองแก้ว','ถ้าไม่ได้รอ แล้วชงเผื่อใคร'],instruction:'มุมมองเจ้าของเครื่อง ใช้เสียงในใจ 1–2 ประโยคและประโยคทิ้งท้ายสั้น ๆ ไม่บรรยายความคิดผู้เล่น'},
  {id:'unsent',icon:'✉',name:'ข้อความค้างส่ง',fields:['ผู้รับ','เวลา','ร่างข้อความ'],example:['{{user}}','05:41','ถ้ายังไม่ได้ขึ้นรถ เดี๋ยวไปรับ'],instruction:'หนึ่งร่างถึงผู้รับที่สัมพันธ์กับฉาก ยาวไม่เกินสองประโยค ผู้รับยังไม่เห็น ห้ามใช้เป็นเหตุให้เกิดการตอบกลับ'}
 ];
-export type Phone83={ids:string[];live:boolean};
+export type Phone83={device?:import("./device111").Device111;show111?:boolean;ids:string[];live:boolean};
 export const off83:Phone83={ids:[],live:false};
 export const full83:Phone83={ids:apps83.map(x=>x.id),live:false};
 export function phone83(prefix:string,options:Phone83,accent:string){

@@ -87,8 +87,9 @@ export function StickerFrame({doc,focusId,onPick}:{doc:string;focusId:string|nul
       if(!d?.body)return;
       for(const node of d.querySelectorAll<HTMLElement>('[data-ju-part]')){
         node.style.cursor='pointer';
-        node.title='แตะเพื่อแก้ข้อความ';
+        node.title=node.dataset.juPart?.startsWith('device111')?'แตะไอคอนเพื่อเปิดแอป':'แตะเพื่อแก้ข้อความ';
         node.addEventListener('click',event=>{
+          if((event.target as Element)?.closest?.('summary')||node.dataset.juPart?.startsWith('device111'))return;
           event.preventDefault();
           frame.current?.dispatchEvent(new CustomEvent('edit-part',{bubbles:true}));
           pick.current(node.dataset.juPart!);
@@ -97,6 +98,7 @@ export function StickerFrame({doc,focusId,onPick}:{doc:string;focusId:string|nul
       const saved=state.current;
       const nodes=Array.from(d.querySelectorAll('details'));
       nodes.forEach((el,i)=>{
+        if(el.closest('[data-ju-part^="device111"]'))return;
         const key=i+'-'+el.className.split('-').pop();
         if(saved.open.has(key))el.open=saved.open.get(key)!;
         el.addEventListener('toggle',()=>saved.open.set(key,el.open));

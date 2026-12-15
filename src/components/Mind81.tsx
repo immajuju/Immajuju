@@ -18,6 +18,7 @@ import {full83,off83} from '../utils/phone83';
 import {Emotion82} from './Emotion82';
 import {empty82} from '../utils/emotion82';
 import React,{useMemo,useState} from 'react';
+import {Phone111,first111} from './Phone111'
 import {Search110} from './Search110'
 import {Album108} from './Album108'
 import {mind,rooms,start81,palettes,type Mind} from '../utils/mind81';
@@ -68,7 +69,7 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  function apply(next:Recipe88){commit(next);focusOn(-1)}
  function travel(forward:boolean){simulate('');write(h=>travel89(h,forward));focusOn(-1);tell('')}
  const sectionNames=['เกจอารมณ์','มือถือ','ความคิด'];
- const enabled=[!!life.search110?.length||life.enabled.some(Boolean),chat.enabled.some(Boolean),wallet.enabled,social.enabled.some(Boolean),phone.ids.length>0,board.gauges.length>0,s.keys.length>0||!!s.book108?.albums.some(b=>b.on)];
+ const enabled=[!!life.search110?.length||life.enabled.some(Boolean),chat.enabled.some(Boolean),wallet.enabled,social.enabled.some(Boolean),phone.ids.length>0||!!phone.show111,board.gauges.length>0,s.keys.length>0||!!s.book108?.albums.some(b=>b.on)];
  const result=useMemo(()=>{try{return {...mind(...recipe),error:''}}catch(e){return {pack:undefined,html:'',error:(e as Error).message}}},[s,board,phone,social,wallet,chat,life,design]);
  const {pack,html}=result;
  const notes=useMemo(()=>pack?review90(recipe,pack,vault.outfits[id]?.master):[],[pack,id,vault.outfits]);
@@ -118,6 +119,8 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  {tab===7&&<SecretPanel initial value={chat} change={(v,index)=>{if(index!==undefined)focusOn(index<0?-1:index+5);replace(5,v)}}/>}
  {tab===6&&<MoneyPanel initial value={wallet} change={v=>{focusOn(v.enabled?4:-1);replace(4,v)}}/>}
  {tab===5&&<SocialPanel initial images={images} value={social} change={v=>{const k=v.enabled.findIndex((x,i)=>x&&!social.enabled[i]);focusOn(k>=0?k:v.enabled[focus]?focus:v.enabled.indexOf(true));replace(3,v)}}/>}
+ {tab===4&&<Phone111 prefix={s.prefix} device={phone.device||first111()} on={!!phone.show111}
+ set={device=>{replace(2,{...phone,device});focusOn(16)}} toggle={show111=>{replace(2,{...phone,show111,device:phone.device||first111()});focusOn(16)}}/>}
  {tab===4&&<PhonePanel initial phone={phone} change={v=>{replace(2,v);focusOn(16)}}/>}
  {(tab===4||tab===2)&&phone.ids.some(x=>x==='unsent'&&s.keys.includes('draft')||x==='journal'&&s.keys.includes('diary'))&&<small>มีหัวข้อคล้ายกันในห้องลับและมือถือ ลองปิดหัวข้อซ้ำเพื่อย่อข้อความ</small>}
  {tab===3&&<Emotion82 prefix={s.prefix} b={board} change={v=>{replace(1,v);focusOn(15)}} images={images}/>}

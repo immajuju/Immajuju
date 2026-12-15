@@ -1,4 +1,5 @@
 import {check110,entry110} from './search110'
+import {validate111} from './device111'
 import {validate109} from './gauge109'
 import {checkBook,blank108} from './album108'
 import {validate107} from './look107'
@@ -31,7 +32,7 @@ export function encodeRecipe<T extends Config>(state:T) {
     const custom=layout||s.clear!==base.clear||s.still||s.place||s.gapY||s.inset;
     return [s.id, s.enabled?1:0, ...(['emoji','label','sampleValue'] as const).map(k=>s[k]===base[k]?null:s[k]),...(custom||s.origin||s.hidden||s.ink||s.face||s.section?[s.hidden||false,s.ink||"",s.face||"",s.section||""]:[]),...(custom?[s.place||0,s.gapY||0,s.inset||0,!!s.clear,!!s.still]:[]),...(layout?[s.line106||0,s.span106||0,!!s.expanded106]:[])];
   });
-  const bytes = new TextEncoder().encode(JSON.stringify({...state,stickers,search110:Object.fromEntries(state.stickers.filter(s=>s.info110&&s.info110!==catalog.find(t=>t.id===(s.origin||s.id))?.info110).map(s=>[s.id,s.info110])),meters109:Object.fromEntries(state.stickers.filter(s=>s.meter109).map(s=>[s.id,s.meter109]))}));
+  const bytes = new TextEncoder().encode(JSON.stringify({...state,stickers,devices111:Object.fromEntries(state.stickers.filter(s=>s.device111).map(s=>[s.id,s.device111])),search110:Object.fromEntries(state.stickers.filter(s=>s.info110&&s.info110!==catalog.find(t=>t.id===(s.origin||s.id))?.info110).map(s=>[s.id,s.info110])),meters109:Object.fromEntries(state.stickers.filter(s=>s.meter109).map(s=>[s.id,s.meter109]))}));
   check(bytes.length <= 60000);
   return 'JU60.'+btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
@@ -76,7 +77,9 @@ export function decodeRecipe<T extends Config>(code:string, template:T):T {
     if(meter109!==undefined){check(base.kind==='bar');validate109(meter109)}
     seen.add(id);
     check([emoji,label,sampleValue].every(v=>v===null || typeof v==='string'));
-    return {...base,info110:base.info110?(raw.search110?.[id]??base.info110):undefined,meter109,...(row.length===17?{line106,span106,expanded106}:{}),...(row.length>=14?{place,gapY,inset,clear,still}:{}),...(no?{origin:base.id,id:id as StickerPartConfig['id'],shortKey:base.shortKey+'c'+no}:{}),...(row.length>=9?{hidden,ink,face,section}:{}),enabled:!!enabled,emoji:emoji??base.emoji,label:label??base.label,sampleValue:sampleValue??base.sampleValue};
+    const device111=base.device111?(raw.devices111?.[id]??base.device111):undefined
+    if(device111!==undefined)validate111(device111)
+    return {...base,device111,info110:base.info110?(raw.search110?.[id]??base.info110):undefined,meter109,...(row.length===17?{line106,span106,expanded106}:{}),...(row.length>=14?{place,gapY,inset,clear,still}:{}),...(no?{origin:base.id,id:id as StickerPartConfig['id'],shortKey:base.shortKey+'c'+no}:{}),...(row.length>=9?{hidden,ink,face,section}:{}),enabled:!!enabled,emoji:emoji??base.emoji,label:label??base.label,sampleValue:sampleValue??base.sampleValue};
   });
   for(const s of catalog.slice(35))if(!seen.has(s.id)){stickers.push({...s});seen.add(s.id)}
   check(catalog.every(x=>seen.has(x.id))&&stickers.some(s=>s.enabled&&!s.hidden));

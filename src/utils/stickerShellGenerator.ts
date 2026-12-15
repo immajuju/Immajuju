@@ -1,5 +1,6 @@
 import {borders101,stroke101,moves101,frames101,layout101} from '../data/status101';
 import type { FontPairPreset } from './fontPairings';
+import {build111} from './device111'
 import {build110,entry110,continuity110} from './search110'
 import {build109} from './gauge109'
 import {album108,type Book} from './album108'
@@ -284,7 +285,15 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   // Build all enabled special parts (SP1–SP4)
   const specialMap = new Map<string, SpecialPartResult>();
   const specialCssLines: string[] = [];
+  const phones=new Map<string,ReturnType<typeof build111>>()
   for (const s of specialStickers) {
+    if(s.device111){
+      const d=build111({...s.device111,title:s.label},p,s.shortKey)
+      phones.set(s.id,d)
+      specialMap.set(s.id,{tagDecorator:{id:s.id,tagName:d.base,title:s.label,replacement:d.template},sampleLine:d.sample,previewHtml:d.html,cssLines:[d.css]})
+      specialCssLines.push(d.css)
+      continue
+    }
     const built = s.info110?build110(entry110(s),p,accentColor):buildSpecialStickerPart({...s,id:s.origin||s.id}, p, accentColor, secondaryColor, headFontRule, look.theme===undefined?isLightBox:parseInt(colors107[look.theme][1].slice(1,3),16)>128);
     if (built) {
       if(built.tagDecorator)built.tagDecorator.id=s.id;
@@ -750,6 +759,8 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   for (const s of specialStickers) {
     const built = specialMap.get(s.id);
     if (!built) continue;
+    const d=phones.get(s.id)
+    if(d)regexRules.push(...d.rules.map((r,i)=>({...r,id:s.id+'-'+i,purpose:d.prompt.split('\n')[i+2]||r.name})))
     if (built.tagDecorator) tagDecorators.push(built.tagDecorator);
     if (built.regexRule) regexRules.push(built.regexRule);
   }
@@ -938,6 +949,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     const rule=s.label&&s.label!==s.defaultLabel&&['block','inline','thought'].includes(s.kind)
       ?'ระบุข้อมูลตามหัวข้อ '+s.label+' ให้ตรงกับฉากปัจจุบัน'
       :(s.origin||s.label!==s.defaultLabel?'หัวข้อ '+s.label+' · ':'')+s.promptRule;
+    if(s.device111)return phones.get(s.id)!.prompt
     if(s.info110)return specialMap.get(s.id)!.regexRule!.purpose
     if(meters109.has(s.id))return meters109.get(s.id)!.prompt
     if (s.kind === 'bar') return `- [${p}_${s.shortKey}:${s.label}|ตัวเลข] : ${rule}`;

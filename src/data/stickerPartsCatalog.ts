@@ -7,6 +7,7 @@ export type StickerPartCategory =
   | 'roleplay';
 
 export type StickerPartId =
+  | 'device111'
   | `peek${string}`
   | `mind${string}`
   | `pearl${number}`
@@ -52,6 +53,7 @@ export type StickerPartId =
   | 'promise';
 
 export interface StickerPartConfig {
+  device111?:import('../utils/device111').Device111;
   info110?:import('../utils/search110').Info110;
   meter109?:import('../utils/gauge109').Gauge109;
   place?: number; gapY?:number; inset?:number; clear?:boolean; still?:boolean; dance?:number;
@@ -59,7 +61,7 @@ export interface StickerPartConfig {
   id: StickerPartId;
   shortKey: string;
   category: StickerPartCategory;
-  verifiedBatch: 'V110' | 'V108' | 'V101' | 'v48' | 'SP1' | 'SP2' | 'SP3' | 'SP4' | 'SP5';
+  verifiedBatch: 'V111' | 'V110' | 'V108' | 'V101' | 'v48' | 'SP1' | 'SP2' | 'SP3' | 'SP4' | 'SP5';
   defaultLabel: string;
   defaultEmoji: string;
   sampleValue: string;
@@ -668,3 +670,6 @@ import {inventory110} from '../utils/search110'
 for(const r of inventory110){
  INITIAL_VERIFIED_STICKERS.push({...r,id:r.id as StickerPartId,category:'peek110',verifiedBatch:'V110',enabled:false,defaultLabel:r.label,defaultEmoji:r.emoji,kind:'special_regex',promptRule:'รักษาความต่อเนื่องของรายการ',regexHint:'รายละเอียดและสถานะ'})
 }
+
+import {device111} from '../utils/device111'
+INITIAL_VERIFIED_STICKERS.push({id:'device111',shortKey:'device',category:'mobile',verifiedBatch:'V111',enabled:false,label:'โทรศัพท์ส่วนตัว',defaultLabel:'โทรศัพท์ส่วนตัว',emoji:'📱',defaultEmoji:'📱',sampleValue:'โทรศัพท์จำลอง',kind:'special_tag',promptRule:'จำลองเครื่องในฉาก',device111:device111()})

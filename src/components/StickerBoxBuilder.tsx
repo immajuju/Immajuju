@@ -2,6 +2,8 @@ import {radius101,forms,layouts,borders101,moves101,positions} from '../data/sta
 import {MeterEditor109,Presets109} from './Gauge109'
 import {validate109,integer109,defaults109,type Gauge109} from '../utils/gauge109'
 import {rule as gaugeBase} from '../utils/profile79'
+import {Phone111} from './Phone111'
+import {validate111,device111} from '../utils/device111'
 import {Search110} from './Search110'
 import {check110,entry110,inventory110,type Entry110} from '../utils/search110'
 import {Album108} from './Album108'
@@ -578,6 +580,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     setExpandedStickerId(id);setMovedId(id)
   }
   function check109(st:StickerPartConfig){
+   if(st.device111){try{validate111({...st.device111,title:st.label});return ''}catch(e){return (e as Error).message}}
    if(st.info110){try{check110(entry110(st));return ''}catch(e){return (e as Error).message}}
    if(st.kind!=='bar')return ''
    try{
@@ -589,6 +592,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   const error109=activeStickers.filter(x=>!x.hidden).map(check109).find(Boolean)
   function safe109(s:StickerPartConfig){
     if(!check109(s))return s
+    if(s.device111)return {...s,label:"ตรวจข้อมูลโทรศัพท์",device111:{...device111(),apps:[]}}
     if(s.info110){
       const base=inventory110.find(r=>r.id===(s.origin||s.id))!
       return {...s,info110:base.info110,label:base.label,emoji:base.emoji,sampleValue:base.sampleValue,section:base.section}
@@ -1084,6 +1088,9 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
         </div>
           {/* 2. ACTIVE STICKERS + ADD STICKER PICKER */}
           <section className="ju-sb-soft-panel">
+            {stickers.filter(st=>st.device111).map(st=><Phone111 key={st.id} device={{...st.device111!,title:st.label}} on={st.enabled&&!st.hidden} prefix={stylePrefix} id={st.shortKey}
+             set={device=>patchItem(st,{label:device.title,device111:device})}
+             toggle={v=>{if(!v&&activeStickers.filter(x=>!x.hidden).length<=1)return onNotify('เหลือชิ้นที่แสดงอย่างน้อยหนึ่งชิ้น','err');patchItem(st,{enabled:v,hidden:false})}}/>)}
             <Search110 prefix={stylePrefix} rows={scans.map(entry110)} set={setScans}/>
             <details className="alb108"><summary>♡ V109 · เกจและความสัมพันธ์</summary>
             <Presets109 add={add109}/>

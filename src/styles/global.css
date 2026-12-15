@@ -7591,3 +7591,16 @@ body[data-theme] .ju-master .jm-content .field{min-width:0;width:100%;box-sizing
 .search110 legend{max-width:100%}
 .search110 summary{overflow-wrap:anywhere}
 .search110 label{font-size:13px}
+.phone111 .skins111,.phone111 .apps111,.phone111 .fields111{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(86px,100%),1fr));gap:6px;margin:9px 0}
+.phone111 .skins111,.phone111 .apps111{max-height:34vh;overflow:auto;padding:4px}
+.phone111 .skins111 button,.phone111 .apps111 button{display:grid;justify-items:center;align-content:center;gap:5px;padding:6px;font-size:12px;overflow-wrap:anywhere}
+.phone111 .skins111 span{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:3px;width:52px;height:68px;box-sizing:border-box}
+.phone111 .skins111 i{width:13px;height:14px;box-shadow:0 0 0 1px #8884;border-radius:4px}
+.phone111 .skins111 i:first-child{width:29px;height:4px}
+.phone111 .apps111 span{display:grid;place-items:center;color:white;width:32px;height:32px;border-radius:10px;font-size:17px}
+.phone111 .order111{display:flex;flex-wrap:wrap;gap:6px;padding:6px}
+.phone111 .order111 button{font-size:12px;max-width:100%;overflow-wrap:anywhere}
+.phone111 fieldset{margin:8px 0;min-inline-size:0}
+.phone111 legend{max-width:100%}
+.phone111 label{font-size:13px;min-width:0}
+.phone111 input[type=number],.phone111 input[type=time]{padding:8px;border-radius:9px;background:white;color:#50354b;border:1px solid #ecd7e3}

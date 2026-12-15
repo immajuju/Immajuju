@@ -1,0 +1,113 @@
+{
+  "format": "immajuju-phone111",
+  "device": {
+    "skin": 0,
+    "title": "มือถือของภูผา",
+    "carrier": "5G",
+    "time": "21:45",
+    "battery": "78",
+    "wall": "",
+    "cols": 2,
+    "fold": true,
+    "open": true,
+    "live": false,
+    "apps": [
+      {
+        "id": "notice",
+        "title": "Notification",
+        "icon": "🔔",
+        "open": false,
+        "rows": [
+          [
+            "ปฏิทิน",
+            "พรุ่งนี้มีประชุม",
+            "21:30"
+          ]
+        ],
+        "policy": 0,
+        "note": "",
+        "compact": false
+      },
+      {
+        "id": "line",
+        "title": "LINE",
+        "icon": "💬",
+        "open": true,
+        "rows": [
+          [
+            "ต้า",
+            "คืนนี้ยังเข้าสตูไหม",
+            "21:42 · ยังไม่อ่าน"
+          ]
+        ],
+        "policy": 0,
+        "note": "",
+        "compact": false
+      },
+      {
+        "id": "ig",
+        "title": "Instagram",
+        "icon": "◎",
+        "open": false,
+        "rows": [
+          [
+            "@rainroom",
+            "คืนที่ฝนไม่ยอมหยุด",
+            "128 ถูกใจ"
+          ]
+        ],
+        "policy": 0,
+        "note": "",
+        "compact": false
+      },
+      {
+        "id": "gallery",
+        "title": "Gallery",
+        "icon": "▧",
+        "open": false,
+        "rows": [
+          [
+            "รายการโปรด",
+            "ร่มสีครีมข้างหน้าต่าง",
+            "วันนี้"
+          ]
+        ],
+        "policy": 0,
+        "note": "",
+        "compact": false
+      },
+      {
+        "id": "music",
+        "title": "Music",
+        "icon": "♫",
+        "open": false,
+        "rows": [
+          [
+            "Late Rain",
+            "Night Station",
+            "เล่นอยู่"
+          ]
+        ],
+        "policy": 0,
+        "note": "",
+        "compact": false
+      },
+      {
+        "id": "bank",
+        "title": "Banking",
+        "icon": "฿",
+        "open": false,
+        "rows": [
+          [
+            "บัญชีส่วนตัว",
+            "24,820 บาท",
+            "กาแฟ −180 บาท"
+          ]
+        ],
+        "policy": 0,
+        "note": "",
+        "compact": false
+      }
+    ]
+  }
+}
