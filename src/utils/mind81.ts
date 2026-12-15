@@ -95,7 +95,10 @@ export function mind(s:Mind,board:Board=empty82,phone:Phone83=off83,social:Socia
  const wrap=(id:string,v:string)=>'<'+p+'_'+id+'>'+v+'</'+p+'_'+id+'>';
  const tags=[tag('box','<div class="'+p+'-box">'+(s.fold?'<details><summary class="'+p+'-sum">'+head+'</summary>$1</details>':head+'$1')+'</div>'),
  ...parts.map(([id,label])=>tag(id,'<div class="'+p+'-row">'+(id==='secret'?'<details><summary class="'+p+'-sum">🔒 '+label+' ▾</summary>$1</details>':'<span class="'+p+'-label">'+label+'</span>$1')+'</div>'))];
- if(device)tags.push(tag('device',device.template))
+ if(device){
+  tags.push(tag('device',device.template))
+  for(const x of device.panels)tags.push(tag(x.key.slice(p.length+1),x.html))
+ }
  for(const d of drawers)tags.push(tag(d.id,d.html))
  if(cash.panel)tags.push(tag('bank',cash.panel));
  for(const [id,panel] of inbox.panels)tags.push(tag(id,panel));
@@ -105,7 +108,7 @@ export function mind(s:Mind,board:Board=empty82,phone:Phone83=off83,social:Socia
  const sample=wrap('box',design.order.map(i=>groups[i].sample).join(''));
  const decorate=(value:string,i:number)=>design.styles[i]?value.replace('class="'+p+'-', 'class="'+p+'-paint'+i+' '+p+'-'):value;
  for(const t of tags.slice(1)){
-  const i=t.name===p+'_device'?4:t.name.startsWith(p+'_drawer')?0:t.name===p+'_bank'?2:inbox.panels.some(([key])=>t.name===p+'_'+key)?1:6;
+  const i=t.name.startsWith(p+'_device')?4:t.name.startsWith(p+'_drawer')?0:t.name===p+'_bank'?2:inbox.panels.some(([key])=>t.name===p+'_'+key)?1:6;
   t.html=decorate(t.html,i);
  }
  for(const [i,g] of [hidden,inbox,cash,feed,mobile,gauges].entries()){

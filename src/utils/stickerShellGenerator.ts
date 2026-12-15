@@ -760,8 +760,9 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     const built = specialMap.get(s.id);
     if (!built) continue;
     const d=phones.get(s.id)
-    if(d)regexRules.push(...d.rules.map((r,i)=>({...r,id:s.id+'-'+i,purpose:d.prompt.split('\n')[i+2]||r.name})))
+    if(d)regexRules.push(...d.rules.map((r,i)=>({...r,id:s.id+'-'+i,purpose:d.prompt.split('\n').find(line=>line.startsWith(d.base+r.name.split('-').at(-1)+' '))||r.name})))
     if (built.tagDecorator) tagDecorators.push(built.tagDecorator);
+    if(d)for(const x of d.panels)tagDecorators.push({id:x.key,tagName:x.key,title:x.title,replacement:x.html});
     if (built.regexRule) regexRules.push(built.regexRule);
   }
 

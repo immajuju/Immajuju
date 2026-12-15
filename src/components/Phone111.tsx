@@ -1,3 +1,5 @@
+import {choices112,start112} from '../utils/social112'
+import {SocialEditor112} from './Social112'
 import React,{useState} from 'react'
 import {validate111,skins111,apps111,app111,device111,build111,policies111,type Device111,type App111} from '../utils/device111'
 const sets=[
@@ -34,8 +36,8 @@ export function Phone111({device:d,on,set,toggle,prefix,id='device'}:{device:Dev
   if(from<0||to<0||to>=d.apps.length)return
   const apps=d.apps.slice();apps.splice(to,0,...apps.splice(from,1));patch({apps});pick(apps[to].id)
  }
- let err='',sample='',prompt=''
- try{const out=build111(d,prefix,id);sample=out.sample;prompt=out.prompt}catch(e){err=(e as Error).message}
+ let count=0,err='',sample='',prompt=''
+ try{const out=build111(d,prefix,id);sample=out.sample;prompt=out.prompt;count=out.rules.length}catch(e){err=(e as Error).message}
  return <details className="alb108 phone111"><summary>📱 Phone Studio · {on?d.title+' · '+d.apps.length+' แอป':'เพิ่มโทรศัพท์'}</summary>
  <label><input type="checkbox" checked={on} onChange={e=>toggle(e.target.checked)}/> แสดงเครื่องนี้ในกล่อง</label>
  {on&&<>
@@ -57,6 +59,11 @@ export function Phone111({device:d,on,set,toggle,prefix,id='device'}:{device:Dev
  <details open><summary>ติดตั้งแอป · {d.apps.length}/12</summary>
  <small>กดชุดเพื่อเพิ่มแอปที่ยังไม่มี แตะชื่อแอปเพื่อเลือกแก้ไข</small>
  <div className="tools108">{sets.map(([label,...ids])=><button type="button" key={label} onClick={()=>install(ids)}>＋ {label}</button>)}<button type="button" onClick={()=>install(apps111.map(x=>x[0]))}>ติดตั้งครบ 12</button></div>
+ <button type="button" onClick={()=>{
+  const next=[...d.apps,...Object.keys(choices112).filter(id=>!d.apps.some(x=>x.id===id)).map(app111)]
+  patch({apps:next.map(x=>choices112[x.id]?{...x,social112:{...(x.social112||start112(x)),enabled:true}}:x)})
+  pick('line')
+ }}>เปิดชุดโซเชียล V112 ทั้ง 4 แอป</button>
  <div className="apps111">{apps111.map(([key,label,icon,color])=><button type="button" key={key} aria-pressed={a?.id===key} onClick={()=>install([key])}><span style={{background:color}}>{icon}</span>{d.apps.some(x=>x.id===key)?'✓ ':'＋ '}{label}</button>)}</div></details>
  {a&&def?<><small>ลำดับแอปในเครื่อง · ลากหรือใช้ลูกศร</small>
  <div className="order111">{d.apps.map((x,j)=><button type="button" draggable key={x.id} aria-pressed={a===x} onDragStart={e=>{hold(x.id);e.dataTransfer.setData('text/plain',x.id)}} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();move(d.apps.findIndex(t=>t.id===drag),j);hold('')}} onDragEnd={()=>hold('')} onClick={()=>pick(x.id)}>{j+1} {x.title}</button>)}</div>
@@ -65,14 +72,16 @@ export function Phone111({device:d,on,set,toggle,prefix,id='device'}:{device:Dev
  <div className="fields111"><label>ชื่อแอป<input type="text" maxLength={30} value={a.title} onChange={e=>edit({title:e.target.value})}/></label><label>ไอคอน<input type="text" maxLength={6} value={a.icon} onChange={e=>edit({icon:e.target.value})}/></label></div>
  <label><input type="checkbox" checked={a.open} onChange={e=>edit({open:e.target.checked})}/> เปิดแอปเริ่มต้น</label>　
  <label><input type="checkbox" checked={a.compact} onChange={e=>edit({compact:e.target.checked})}/> แบบกระชับ</label>
- {a.rows.map((row,i)=><fieldset key={i}><legend>รายการ {i+1}</legend>{row.map((value,j)=><label key={j}>{def[j+4]}<input type="text" maxLength={160} value={value} onChange={e=>edit({rows:a.rows.map((r,k)=>k!==i?r:r.map((v,l)=>l===j?e.target.value:v))})}/></label>)}
+ {choices112[a.id]&&<SocialEditor112 key={a.id} app={a} edit={edit}/>}
+ {!a.social112?.enabled&&<>{a.rows.map((row,i)=><fieldset key={i}><legend>รายการ {i+1}</legend>{row.map((value,j)=><label key={j}>{def[j+4]}<input type="text" maxLength={160} value={value} onChange={e=>edit({rows:a.rows.map((r,k)=>k!==i?r:r.map((v,l)=>l===j?e.target.value:v))})}/></label>)}
  {a.rows.length>1&&<button type="button" onClick={()=>edit({rows:a.rows.filter((_,k)=>k!==i)})}>ลบรายการ</button>}</fieldset>)}
  <button type="button" disabled={a.rows.length>=3} onClick={()=>edit({rows:[...a.rows,['—','—','—']]})}>＋ เพิ่มรายการ ({a.rows.length}/3)</button>
+ </>}
  <label>จังหวะอัปเดต<select value={a.policy} onChange={e=>edit({policy:+e.target.value})}>{policies111.map((name,i)=><option key={name} value={i}>{name}</option>)}</select></label>
  <small>{a.policy===0?def[10]:'ใช้ข้อมูลจากบทบาทสมมติเท่านั้น'}</small>
  <label>คำสั่งเพิ่มเติม<input type="text" maxLength={220} value={a.note} onChange={e=>edit({note:e.target.value})}/></label>
  </fieldset></>:<small>ยังไม่มีแอป เลือกติดตั้งจากคลังด้านบน</small>}
- {err?<p role="alert">{err}</p>:<details><summary>ดูรหัสและพรอมต์ · {d.apps.length+1} Regex</summary><code>{sample}</code><small style={{whiteSpace:'pre-wrap'}}>{prompt}</small></details>}
+ {err?<p role="alert">{err}</p>:<details><summary>ดูรหัสและพรอมต์ · {count} Regex</summary><code>{sample}</code><small style={{whiteSpace:'pre-wrap'}}>{prompt}</small></details>}
  <small>เครื่องนี้เป็น UI จำลอง ผู้อ่านทุกคนเปิดดูได้</small>
  </>}
  </details>

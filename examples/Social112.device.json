@@ -1,0 +1,221 @@
+{
+  "format": "immajuju-phone111",
+  "device": {
+    "skin": 0,
+    "title": "มือถือของภูผา",
+    "carrier": "5G",
+    "time": "21:45",
+    "battery": "78",
+    "wall": "",
+    "cols": 2,
+    "fold": true,
+    "open": true,
+    "live": false,
+    "apps": [
+      {
+        "id": "line",
+        "title": "LINE",
+        "icon": "💬",
+        "open": true,
+        "rows": [
+          [
+            "ต้า",
+            "คืนนี้ยังเข้าสตูไหม",
+            "21:42 · ยังไม่อ่าน"
+          ]
+        ],
+        "policy": 0,
+        "note": "",
+        "compact": false,
+        "social112": {
+          "enabled": true,
+          "theme": 0,
+          "items": [
+            {
+              "kind": "line",
+              "values": [
+                "ต้า",
+                "กลับถึงห้องหรือยัง",
+                "21:40",
+                "เพิ่งถึง ฝนตกหนักมาก",
+                "21:42 · อ่านแล้ว"
+              ],
+              "sides": [
+                false,
+                true
+              ],
+              "avatar": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f431.png",
+              "image": "",
+              "secret": false,
+              "fav": false,
+              "open": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "ig",
+        "title": "Instagram",
+        "icon": "◎",
+        "open": false,
+        "rows": [
+          [
+            "@rainroom",
+            "คืนที่ฝนไม่ยอมหยุด",
+            "128 ถูกใจ"
+          ]
+        ],
+        "policy": 0,
+        "note": "",
+        "compact": false,
+        "social112": {
+          "enabled": true,
+          "theme": 0,
+          "items": [
+            {
+              "kind": "story",
+              "values": [
+                "@rainroom",
+                "คืนฝนพรำ",
+                "12 นาทีที่แล้ว"
+              ],
+              "sides": [],
+              "avatar": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f319.png",
+              "image": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f327.png",
+              "secret": false,
+              "fav": false,
+              "open": false
+            },
+            {
+              "kind": "post",
+              "values": [
+                "@rainroom",
+                "เก็บที่ข้างหน้าต่างไว้ให้แล้ว",
+                "21:30",
+                "128",
+                "@daylight",
+                "อย่าลืมสั่งโกโก้ด้วยนะ"
+              ],
+              "sides": [],
+              "avatar": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f319.png",
+              "image": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/2615.png",
+              "secret": false,
+              "fav": false,
+              "open": false
+            },
+            {
+              "kind": "dm",
+              "values": [
+                "@rainroom",
+                "โพสต์เมื่อกี้ถ่ายที่ไหน",
+                "21:36",
+                "ร้านเดิมตรงหัวมุม",
+                "21:40 · อ่านแล้ว"
+              ],
+              "sides": [
+                false,
+                true
+              ],
+              "avatar": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f43b.png",
+              "image": "",
+              "secret": false,
+              "fav": false,
+              "open": false
+            }
+          ]
+        }
+      },
+      {
+        "id": "fb",
+        "title": "Facebook",
+        "icon": "f",
+        "open": false,
+        "rows": [
+          [
+            "กลุ่มเพื่อน",
+            "เสาร์นี้เจอกันที่เดิม",
+            "ถูกใจ 8 คน"
+          ]
+        ],
+        "policy": 0,
+        "note": "",
+        "compact": false,
+        "social112": {
+          "enabled": true,
+          "theme": 0,
+          "items": [
+            {
+              "kind": "fb",
+              "values": [
+                "ภูผา",
+                "ในที่สุดก็ได้กลับมาร้านนี้",
+                "วันนี้ 21:20",
+                "32",
+                "4",
+                "นที",
+                "คราวหน้าชวนด้วย"
+              ],
+              "sides": [],
+              "avatar": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f319.png",
+              "image": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f303.png",
+              "secret": false,
+              "fav": false,
+              "open": false
+            }
+          ]
+        }
+      },
+      {
+        "id": "gallery",
+        "title": "Gallery",
+        "icon": "▧",
+        "open": false,
+        "rows": [
+          [
+            "รายการโปรด",
+            "ร่มสีครีมข้างหน้าต่าง",
+            "วันนี้"
+          ]
+        ],
+        "policy": 0,
+        "note": "",
+        "compact": false,
+        "social112": {
+          "enabled": true,
+          "theme": 0,
+          "items": [
+            {
+              "kind": "photo",
+              "values": [
+                "คืนฝนตก",
+                "ร่มสองคันหน้าประตู",
+                "วันนี้ 21:15"
+              ],
+              "sides": [],
+              "avatar": "",
+              "image": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/2614.png",
+              "secret": false,
+              "fav": true,
+              "open": false
+            },
+            {
+              "kind": "photo",
+              "values": [
+                "ของที่เก็บไว้",
+                "จดหมายที่ยังไม่ได้ส่ง",
+                "เมื่อวาน"
+              ],
+              "sides": [],
+              "avatar": "",
+              "image": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f48c.png",
+              "secret": true,
+              "fav": false,
+              "open": false
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "credit": "Twemoji © Twitter and other contributors · https://github.com/twitter/twemoji · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+}

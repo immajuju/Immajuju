@@ -7604,3 +7604,10 @@ body[data-theme] .ju-master .jm-content .field{min-width:0;width:100%;box-sizing
 .phone111 legend{max-width:100%}
 .phone111 label{font-size:13px;min-width:0}
 .phone111 input[type=number],.phone111 input[type=time]{padding:8px;border-radius:9px;background:white;color:#50354b;border:1px solid #ecd7e3}
+.social112{background:#fff5f9;padding:10px;border-radius:14px;margin:10px 0;min-width:0}
+.social112 .photo112{display:block;width:100%;max-height:138px;object-fit:contain;margin:6px auto}
+.social112 .tools108 button{font-size:13px;padding:6px}
+.social112 .tools108{grid-template-columns:repeat(auto-fit,minmax(min(86px,100%),1fr))}
+.social112 fieldset{padding:8px;background:#fff}
+.social112 small{line-height:1.55}
+.social112 button:disabled{opacity:.48}

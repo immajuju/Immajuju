@@ -1,3 +1,4 @@
+import {css112,names112,render112,validate112,labels112,chat112,post112,startComment,type Social112} from './social112'
 import {validImage} from './assets80'
 import {makeRubiiPackId,type RubiiStylePackRegexRule} from './rubiiStylePack'
 
@@ -28,7 +29,7 @@ export const apps111=[
  ['notice','Notification','🔔','#59677b','แหล่งแจ้งเตือน','ข้อความ','เวลา','ปฏิทิน','พรุ่งนี้มีประชุม','21:30','แสดงแจ้งเตือนของเหตุการณ์ที่เกิดขึ้นในเรื่อง']
 ] as const
 export const policies111=['ตามกฎของแอป','ทุกคำตอบ','เมื่อเกิดเหตุจริง','เมื่อข้ามวัน','เก็บรายการล่าสุดโดยเลื่อนรายการเก่าลง','กำหนดเอง']
-export type App111={id:string,title:string,icon:string,open:boolean,rows:string[][],policy:number,note:string,compact:boolean}
+export type App111={social112?:Social112;id:string,title:string,icon:string,open:boolean,rows:string[][],policy:number,note:string,compact:boolean}
 export type Device111={skin:number,title:string,carrier:string,time:string,battery:string,wall:string,cols:number,fold:boolean,open:boolean,live:boolean,apps:App111[]}
 export function app111(id:string):App111{
  const a=apps111.find(t=>t[0]===id)!
@@ -48,6 +49,7 @@ export function validate111(d:Device111){
  for(const a of d.apps){
   if(!a||!apps111.some(t=>t[0]===a.id)||seen.has(a.id)||!Number.isInteger(a.policy)||!policies111[a.policy]||typeof a.open!=='boolean'||typeof a.compact!=='boolean')throw Error('ตรวจแอปซ้ำหรือรูปแบบแอป')
   seen.add(a.id)
+  validate112(a)
   if(![a.title,a.icon].every(filled)||!safe(a.note)||a.policy===5&&!a.note.trim()||!Array.isArray(a.rows)||!a.rows.length||a.rows.length>3||a.rows.some(r=>!Array.isArray(r)||r.length!==3||!r.every(filled)))throw Error('ตรวจข้อมูล '+a.id+' ให้ครบทุกช่อง ใช้ — หากไม่ทราบ ห้ามใส่เครื่องหมายพิเศษ')
  }
 }
@@ -55,6 +57,8 @@ export function build111(d:Device111,p:string,id='device'){
  validate111(d)
  const base=p+'_'+id,c=p+'-'+id
  const [name,bg,ink,card,accent,radius,border]=skins111[d.skin]
+ const panels:{key:string,title:string,html:string}[]=[]
+ let extraCss=''
  const rules:RubiiStylePackRegexRule[]=[],tokens:string[]=[]
  const lines=['โทรศัพท์จำลองของ '+d.title+' · '+(d.live?'จินตนาการของตัวละครเท่านั้น ห้ามนับเป็นเหตุการณ์ที่ทำจริง':'อิงเฉพาะประวัติในเรื่อง คงข้อมูลล่าสุดเมื่อไม่มีเหตุ')+' ผู้อ่านดูได้แต่บุคคลอื่นในเรื่องไม่รู้ข้อมูลส่วนตัวโดยอัตโนมัติ ไม่เชื่อมแอปจริง',
  'คงแท็ก '+base+' และรหัสภายในตามลำดับ แม้พับไว้ ใช้ตัวอย่างเมื่อเริ่มเท่านั้น ห้ามใส่ | [ ] < > & หรือขึ้นบรรทัดในค่า ใช้ — เมื่อไม่มีข้อมูล']
@@ -68,6 +72,24 @@ export function build111(d:Device111,p:string,id='device'){
  const cell='([^|\\[\\]<>$&\\r\\n]+)'
  for(const a of d.apps){
   const def=apps111.find(t=>t[0]===a.id)!
+  if(a.social112?.enabled){
+   const data=a.social112,scope=c+'-rich'+a.id,tagName=base+a.id+'app'
+   const top='<span class="'+c+'-icon" style="background:'+def[3]+' !important;">'+a.icon+'</span><span class="'+c+'-name">'+a.title+'</span>'
+   const html='<details '+(a.open?'open ':'')+'class="'+c+'-app"><summary class="'+c+'-tap">'+top+'</summary><div class="'+scope+'-album">$1</div></details>'
+   panels.push({key:tagName,title:a.title,html})
+   extraCss+=css112(scope,a)
+   tokens.push('<'+tagName+'>')
+   lines.push('คงแท็ก '+tagName+' ครอบ '+a.title+' ตามตัวอย่าง · '+(a.policy?policies111[a.policy]:def[10])+' '+a.note+' รูปผูกไว้แล้ว ไม่ส่ง URL ใช้ตัวเลขจำนวนเต็ม 0–999999999 ไม่ใส่จุลภาคสำหรับยอด')
+   data.items.forEach((t,i)=>{
+    const code=a.id+(i+1)
+    const pattern=t.values.map((_,j)=>post112(t.kind)&&j>=3&&j<startComment(t.kind)?'(0|[1-9][0-9]{0,8})':cell).join('\\|')
+    push(code,pattern,t.values,render112(t,scope))
+    const sides=chat112(t.kind)?' · ลำดับผู้ส่ง '+t.sides.map(m=>m?'เจ้าของเครื่อง':'คู่สนทนา').join(' → ')+' ใช้เวลา HH:MM และระบุอ่านแล้วหรือยังไม่อ่านตามเหตุจริง':''
+    lines.push(base+code+' · '+labels112[t.kind]+' · '+names112(t).join(' | ')+sides+(t.secret?' · อัลบั้มลับ เฉพาะผู้อ่านและเจ้าของเครื่องรู้ข้อมูลนี้':''))
+   })
+   tokens.push('</'+tagName+'>')
+   continue
+  }
   const rows=a.rows.map((_,i)=>{
    const n=i*3+1
    return '<span class="'+c+'-entry"><span class="'+c+'-who">$'+n+'</span><span class="'+c+'-msg">$'+(n+1)+'</span><span class="'+c+'-meta">$'+(n+2)+'</span></span>'
@@ -105,6 +127,7 @@ export function build111(d:Device111,p:string,id='device'){
  style('-meta','font-size:11px;text-align:right;opacity:0.88')+style('-compact > span','flex-direction:row;align-items:center;flex-wrap:wrap;gap:7px;padding:5px')+style('-compact .'+c+'-msg','flex:1 1 80px;font-size:12px')
  const raw=tokens.join('')
  const sample='<'+base+'>'+raw+'</'+base+'>'
- const html=rules.reduce((v,r)=>v.replace(new RegExp(r.expression.slice(1,-2)),r.replacement),template.replace('$1',()=>raw))
- return {name,base,css,template,sample,html,rules,prompt:lines.join('\n')}
+ const expanded=panels.reduce((body,x)=>body.replace(new RegExp('<'+x.key+'>(.*?)</'+x.key+'>'),x.html),template.replace('$1',()=>raw))
+ const html=rules.reduce((v,r)=>v.replace(new RegExp(r.expression.slice(1,-2)),r.replacement),expanded)
+ return {name,base,panels,css:css+extraCss,template,sample,html,rules,prompt:lines.join('\n')}
 }
