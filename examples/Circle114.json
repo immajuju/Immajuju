@@ -1,0 +1,107 @@
+{
+  "format": "rubii-style-pack",
+  "version": 1,
+  "name": "คืนฝนพรำ",
+  "by": "immajuju",
+  "intro": "Footer · Phone Room",
+  "tags": [
+    {
+      "id": "gvt2FbQe2sg7Bs1AJ4Y7U",
+      "target": "character",
+      "name": "gls_box",
+      "html": "<div class=\"gls-box\"><span class=\"gls-head\">♡ คืนฝนพรำ</span>$1</div>"
+    },
+    {
+      "id": "DZoSvFZpybG9SPyKQE9qL",
+      "target": "character",
+      "name": "gls_device",
+      "html": "<details open class=\"gls-device-outer\"><summary><span class=\"gls-device-title\">📱 คืนฝนตก</span> ▾</summary><div class=\"gls-device\"><span class=\"gls-device-top\">━</span><div class=\"gls-device-screen\">$1</div><span class=\"gls-device-bottom\">━━━━</span></div></details>"
+    },
+    {
+      "id": "tNNSl5ZPfXmitiIJQnnUw",
+      "target": "character",
+      "name": "gls_deviceadvisorapp",
+      "html": "<details class=\"gls-device-app\"><summary class=\"gls-device-tap\"><span class=\"gls-device-icon\" style=\"background:#17645e !important;\">✦</span><span class=\"gls-device-name\">AI Chat</span></summary><div class=\"gls-device-circle-sheet\">$1</div></details>"
+    },
+    {
+      "id": "51eAcagiALR1xtkcOiN1w",
+      "target": "character",
+      "name": "gls_devicefriendsapp",
+      "html": "<details class=\"gls-device-app\"><summary class=\"gls-device-tap\"><span class=\"gls-device-icon\" style=\"background:#17645e !important;\">💬</span><span class=\"gls-device-name\">แก๊งนอนดึก</span></summary><div class=\"gls-device-circle-sheet\">$1</div></details>"
+    },
+    {
+      "id": "oaSdRnOoo3o8Rxn3IMeDB",
+      "target": "character",
+      "name": "gls_deviceradarapp",
+      "html": "<details class=\"gls-device-app\"><summary class=\"gls-device-tap\"><span class=\"gls-device-icon\" style=\"background:#17645e !important;\">◎</span><span class=\"gls-device-name\">เรดาร์ความคิด</span></summary><div class=\"gls-device-circle-sheet\"><span class=\"gls-device-circle-ping\"></span>$1</div></details>"
+    }
+  ],
+  "css": "@import url('https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap');\n.gls-init{display:none !important;}.gls-box br{display:none !important;}.gls-box p{margin:0 !important;padding:0 !important;display:inline !important;}.gls-ghost{font-size:1px !important;color:transparent !important;}.gls-box{padding:13px !important;margin:10px auto !important;background:#fff4f7 !important;color:#45263a !important;font-family:'Mali', cursive !important;font-size:14px !important;line-height:1.65 !important;border:1px solid #93395944 !important;border-radius:21px !important;overflow-wrap:anywhere !important;}.gls-sum{list-style:none !important;cursor:pointer !important;}.gls-sum::-webkit-details-marker{display:none !important;}.gls-head{display:flex !important;align-items:center !important;gap:9px !important;color:#933959 !important;font-weight:700 !important;}.gls-pic{width:44px !important;height:44px !important;object-fit:cover !important;border-radius:50% !important;}.gls-row{padding:8px 11px !important;border-radius:13px !important;margin-top:8px !important;background:#93395910 !important;}.gls-label{display:block !important;color:#933959 !important;font-size:12px !important;font-weight:700 !important;}.gls-device-outer{margin:7px auto !important;width:100% !important;min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow-wrap:anywhere !important;}.gls-device-outer summary{cursor:pointer !important;list-style:none !important;}.gls-device-title{font-weight:700 !important;font-size:14px !important;}.gls-device{display:block !important;width:100% !important;max-width:358px !important;box-sizing:border-box !important;margin:8px auto !important;padding:9px !important;color:#1d3150 !important;-webkit-text-fill-color:#1d3150 !important;background:#d7e8ff !important;border:5px solid #253043 !important;border-radius:28px !important;}.gls-device-top{display:block !important;text-align:center !important;font-size:11px !important;color:#4166b3 !important;line-height:1.3 !important;}.gls-device-bottom{display:block !important;text-align:center !important;font-weight:700 !important;font-size:12px !important;margin-top:5px !important;}.gls-device-screen{display:flex !important;flex-wrap:wrap !important;align-items:flex-start !important;justify-content:flex-start !important;gap:6px !important;min-width:0 !important;}.gls-device-status{display:flex !important;align-items:center !important;justify-content:space-between !important;flex:0 0 100% !important;box-sizing:border-box !important;font-weight:700 !important;font-size:12px !important;padding:6px 9px !important;background:#ffffffcc !important;border-radius:12px !important;}.gls-device-app{box-sizing:border-box !important;min-width:0 !important;flex:1 1 47% !important;max-width:100% !important;background:#ffffffcc !important;color:#1d3150 !important;-webkit-text-fill-color:#1d3150 !important;border-radius:12px !important;margin:0 !important;padding:7px !important;}.gls-device-app[open]{flex:1 0 100% !important;width:100% !important;}.gls-device-tap{display:flex !important;align-items:center !important;justify-content:center !important;flex-direction:column !important;gap:5px !important;text-align:center !important;min-height:40px !important;}.gls-device-app[open] > summary{flex-direction:row !important;justify-content:flex-start !important;}.gls-device-icon{display:inline-flex !important;justify-content:center !important;align-items:center !important;border-radius:12px !important;width:34px !important;height:34px !important;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;font-size:18px !important;font-weight:700 !important;}.gls-device-name{font-size:12px !important;font-weight:700 !important;overflow-wrap:anywhere !important;max-width:100% !important;}.gls-device-entry{display:flex !important;flex-direction:column !important;padding:8px 3px !important;border-top:1px solid #4166b344 !important;gap:3px !important;line-height:1.5 !important;}.gls-device-who{font-size:12px !important;font-weight:700 !important;color:#4166b3 !important;-webkit-text-fill-color:#4166b3 !important;}.gls-device-msg{font-size:14px !important;}.gls-device-meta{font-size:11px !important;text-align:right !important;opacity:0.88 !important;}.gls-device-compact > span{flex-direction:row !important;align-items:center !important;flex-wrap:wrap !important;gap:7px !important;padding:5px !important;}.gls-device-compact .gls-device-msg{flex:1 1 80px !important;font-size:12px !important;}.gls-device-circle-sheet{display:block !important;padding:9px !important;border-radius:14px !important;overflow-wrap:anywhere !important;background:#ecf7f5 !important;color:#133835 !important;-webkit-text-fill-color:#133835 !important;}.gls-device-circle-left{display:block !important;max-width:88% !important;background:#fff !important;padding:9px !important;margin:6px auto 6px 0 !important;border-radius:12px 12px 12px 2px !important;font-size:13px !important;color:#133835 !important;-webkit-text-fill-color:#133835 !important;}.gls-device-circle-right{display:block !important;max-width:88% !important;margin:6px 0 6px auto !important;background:#17645e !important;padding:8px !important;border-radius:12px 12px 2px 12px !important;font-size:13px !important;color:#fff !important;-webkit-text-fill-color:#fff !important;}.gls-device-circle-meta{display:block !important;font-size:11px !important;opacity:0.86 !important;line-height:1.6 !important;}.gls-device-circle-ping{display:block !important;width:70px !important;height:70px !important;margin:6px auto !important;border-radius:50% !important;background:radial-gradient(circle at 27% 38%,#dbfff2 0 3%,transparent 4%),radial-gradient(circle at 68% 72%,#85ffcc 0 3%,transparent 4%),repeating-radial-gradient(circle,#144942 0 10px,#5dc6a8 11px 12px) !important;animation:gls-device-circlepulse 1.4s ease-in-out infinite alternate !important;}@keyframes gls-device-circlepulse{from{opacity:.65}to{opacity:1}}",
+  "sample": "<gls_box><gls_device>[gls_devicestatus:21:45|78|5G]<gls_deviceadvisorapp>[gls_deviceadvisor1:ขอคำปรึกษา|ชวนเขากลับด้วยกันดีไหม|ลองถามว่าอยากเดินไปด้วยกันไหม ให้เขาเลือกเองนะ|21:40]</gls_deviceadvisorapp><gls_devicefriendsapp>[gls_devicefriends1:ฝนตกหนักเลยนะ|21:41|อ่านแล้ว][gls_devicefriends2:มีคนเตรียมร่มไว้แล้วนี่|21:42|อ่านแล้ว][gls_devicefriends3:ก็เผื่อไว้เฉย ๆ|21:43|ส่งแล้ว]</gls_devicefriendsapp><gls_deviceradarapp>[gls_deviceradar1:โต๊ะข้างกัน|สงสัย|ทำไมวันนี้ดูเงียบไปนะ][gls_deviceradar2:ริมหน้าต่าง|เอ็นดู|ถือร่มสองคันมารอใครกัน]</gls_deviceradarapp></gls_device></gls_box>",
+  "prompt": "ท้ายฉากของ {{char}} หลังบทบรรยายทุกเทิร์น ก่อนส่วนสรุปถ้ามี\nส่งหนึ่งบรรทัดต่อเนื่องตามตัวอย่าง ครบทุกแท็กตามลำดับ ปิดทุกคู่ ห้ามใส่แท็กหรือเครื่องหมายคำพูดในค่า เขียนสั้นช่องละหนึ่งวลี เว้นแต่ระบุไว้\nเขียนจากสิ่งที่ตัวละครรับรู้เท่านั้น ผู้เล่นอ่านได้แต่คนในเรื่องไม่ได้ยินความคิดนี้ ห้ามสวมบทผู้เล่น ปรับตามเหตุการณ์จริง ห้ามคัดลอกตัวอย่าง\n\nโทรศัพท์จำลองของ คืนฝนตก · อิงเฉพาะประวัติในเรื่อง คงข้อมูลล่าสุดเมื่อไม่มีเหตุ ผู้อ่านดูได้แต่บุคคลอื่นในเรื่องไม่รู้ข้อมูลส่วนตัวโดยอัตโนมัติ ไม่เชื่อมแอปจริง\nคงแท็ก gls_device และรหัสภายในตามลำดับ แม้พับไว้ ใช้ตัวอย่างเมื่อเริ่มเท่านั้น ห้ามใส่ | [ ] < > & หรือขึ้นบรรทัดในค่า ใช้ — เมื่อไม่มีข้อมูล\ngls_devicestatus · เวลาตรงกับฉาก HH:MM | แบตเตอรี่ 0–100 ไม่เติม % | เครือข่าย\nความคิดบนเรดาร์ให้ผู้อ่านเห็นเท่านั้น ห้าม NPC อ่านใจหรือรู้แชตส่วนตัวโดยไม่มีหลักฐาน ห้ามเขียนแทนผู้เล่น\nนนท์ · เพื่อนสนิท · น้ำเสียง พูดตรง ชอบแซว · ขอบเขตที่รู้ รู้เฉพาะสิ่งที่เห็นหรือได้ยิน · สมาชิกกลุ่ม\nต้า · เพื่อนร่วมงาน · น้ำเสียง ช่างสังเกต · ขอบเขตที่รู้ รู้เฉพาะสิ่งที่เห็นหรือได้ยิน · สมาชิกกลุ่ม\nลูน่า เป็น AI สมมติ รับฟังและแนะนำอย่างอ่อนโยน รู้เท่าที่เจ้าของเครื่องถาม คงบทสนทนาเดิมจนมีการถามใหม่\nอัปเดตเมื่อมีข้อความใหม่ในกรุ๊ปเท่านั้น รักษาผู้ส่งตามช่อง ห้ามเผยสิ่งที่สมาชิกไม่รู้\nอัปเดตตามฉาก ถ้าไม่อยู่ใกล้ให้ใส่ นอกฉาก|—|— ห้ามเดาความคิดผู้ที่ไม่อยู่\nตามเหตุการณ์ในเรื่อง \nคงแท็ก gls_deviceadvisorapp ครอบ AI Chat\ngls_deviceadvisor1 · หัวข้อ | คำถามเจ้าของเครื่อง | คำตอบ AI | เวลา\nคงแท็ก gls_devicefriendsapp ครอบ แก๊งนอนดึก\ngls_devicefriends1 · นนท์ · ข้อความ | เวลา | สถานะอ่าน\ngls_devicefriends2 · ต้า · ข้อความ | เวลา | สถานะอ่าน\ngls_devicefriends3 · เจ้าของเครื่อง · ข้อความ | เวลา | สถานะอ่าน\nคงแท็ก gls_deviceradarapp ครอบ เรดาร์ความคิด\ngls_deviceradar1 · นนท์ · ตำแหน่ง | อารมณ์ | ความคิดส่วนตัว\ngls_deviceradar2 · ต้า · ตำแหน่ง | อารมณ์ | ความคิดส่วนตัว\n<gls_box><gls_device>[gls_devicestatus:21:45|78|5G]<gls_deviceadvisorapp>[gls_deviceadvisor1:ขอคำปรึกษา|ชวนเขากลับด้วยกันดีไหม|ลองถามว่าอยากเดินไปด้วยกันไหม ให้เขาเลือกเองนะ|21:40]</gls_deviceadvisorapp><gls_devicefriendsapp>[gls_devicefriends1:ฝนตกหนักเลยนะ|21:41|อ่านแล้ว][gls_devicefriends2:มีคนเตรียมร่มไว้แล้วนี่|21:42|อ่านแล้ว][gls_devicefriends3:ก็เผื่อไว้เฉย ๆ|21:43|ส่งแล้ว]</gls_devicefriendsapp><gls_deviceradarapp>[gls_deviceradar1:โต๊ะข้างกัน|สงสัย|ทำไมวันนี้ดูเงียบไปนะ][gls_deviceradar2:ริมหน้าต่าง|เอ็นดู|ถือร่มสองคันมารอใครกัน]</gls_deviceradarapp></gls_device></gls_box>",
+  "regex_rules": [
+    {
+      "id": "CjyX9z78P8NvMH8xe25v9",
+      "name": "gls-device-status",
+      "scope": "display",
+      "target": "character",
+      "enabled": true,
+      "expression": "/\\[gls_devicestatus:((?:[01][0-9]|2[0-3]):[0-5][0-9])\\|(100|[1-9]?[0-9])\\|([^|\\[\\]<>\\r\\n]+)\\]/g",
+      "replacement": "<span class=\"gls-device-status\"><span>$1</span><span>$3　▰ $2%</span></span>"
+    },
+    {
+      "id": "5GHx5LqEfYMFdqMuiD9Iy",
+      "name": "gls-device-advisor1",
+      "scope": "display",
+      "target": "character",
+      "enabled": true,
+      "expression": "/\\[gls_deviceadvisor1:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<span class=\"gls-device-circle-meta\">✦ $1 · $4</span><span class=\"gls-device-circle-right\">$2</span><span class=\"gls-device-circle-left\"><span class=\"gls-device-circle-meta\">ลูน่า</span>$3</span>"
+    },
+    {
+      "id": "twbutlgKL31K2NQ0ZLTU_",
+      "name": "gls-device-friends1",
+      "scope": "display",
+      "target": "character",
+      "enabled": true,
+      "expression": "/\\[gls_devicefriends1:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<span class=\"gls-device-circle-left\"><span class=\"gls-device-circle-meta\">นนท์</span>$1<span class=\"gls-device-circle-meta\">$2 · $3</span></span>"
+    },
+    {
+      "id": "-tNTw7GRSInDOWFEDaIJz",
+      "name": "gls-device-friends2",
+      "scope": "display",
+      "target": "character",
+      "enabled": true,
+      "expression": "/\\[gls_devicefriends2:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<span class=\"gls-device-circle-left\"><span class=\"gls-device-circle-meta\">ต้า</span>$1<span class=\"gls-device-circle-meta\">$2 · $3</span></span>"
+    },
+    {
+      "id": "bwlrALSTJzDCfRX2dKkvR",
+      "name": "gls-device-friends3",
+      "scope": "display",
+      "target": "character",
+      "enabled": true,
+      "expression": "/\\[gls_devicefriends3:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<span class=\"gls-device-circle-right\"><span class=\"gls-device-circle-meta\">เจ้าของเครื่อง</span>$1<span class=\"gls-device-circle-meta\">$2 · $3</span></span>"
+    },
+    {
+      "id": "IgS3Q0a5eUImwHMefl0iW",
+      "name": "gls-device-radar1",
+      "scope": "display",
+      "target": "character",
+      "enabled": true,
+      "expression": "/\\[gls_deviceradar1:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<details class=\"gls-device-circle-left\"><summary>นนท์ · $2 ▾</summary><span class=\"gls-device-circle-meta\">เพื่อนสนิท · $1</span>$3</details>"
+    },
+    {
+      "id": "VMjr8A4GiE3kSCvx5Xqnd",
+      "name": "gls-device-radar2",
+      "scope": "display",
+      "target": "character",
+      "enabled": true,
+      "expression": "/\\[gls_deviceradar2:([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\|([^|\\[\\]<>$&\\r\\n]+)\\]/g",
+      "replacement": "<details class=\"gls-device-circle-left\"><summary>ต้า · $2 ▾</summary><span class=\"gls-device-circle-meta\">เพื่อนร่วมงาน · $1</span>$3</details>"
+    }
+  ]
+}

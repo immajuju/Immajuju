@@ -1,3 +1,4 @@
+import {circlePanels114,validate114,type Circle114} from './circle114'
 import {dailyPanel113,validate113,type Daily113} from './daily113'
 import {css112,names112,render112,validate112,labels112,chat112,post112,startComment,type Social112} from './social112'
 import {validImage} from './assets80'
@@ -30,7 +31,7 @@ export const apps111=[
  ['notice','Notification','🔔','#59677b','แหล่งแจ้งเตือน','ข้อความ','เวลา','ปฏิทิน','พรุ่งนี้มีประชุม','21:30','แสดงแจ้งเตือนของเหตุการณ์ที่เกิดขึ้นในเรื่อง']
 ] as const
 export const policies111=['ตามกฎของแอป','ทุกคำตอบ','เมื่อเกิดเหตุจริง','เมื่อข้ามวัน','เก็บรายการล่าสุดโดยเลื่อนรายการเก่าลง','กำหนดเอง']
-export type App111={daily113?:Daily113;social112?:Social112;id:string,title:string,icon:string,open:boolean,rows:string[][],policy:number,note:string,compact:boolean}
+export type App111={circle114?:Circle114;daily113?:Daily113;social112?:Social112;id:string,title:string,icon:string,open:boolean,rows:string[][],policy:number,note:string,compact:boolean}
 export type Device111={skin:number,title:string,carrier:string,time:string,battery:string,wall:string,cols:number,fold:boolean,open:boolean,live:boolean,apps:App111[]}
 export function app111(id:string):App111{
  const a=apps111.find(t=>t[0]===id)!
@@ -52,6 +53,7 @@ export function validate111(d:Device111){
   seen.add(a.id)
   validate112(a)
   validate113(a,safe)
+  validate114(a,safe)
   if(![a.title,a.icon].every(filled)||!safe(a.note)||a.policy===5&&!a.note.trim()||!Array.isArray(a.rows)||!a.rows.length||a.rows.length>3||a.rows.some(r=>!Array.isArray(r)||r.length!==3||!r.every(filled)))throw Error('ตรวจข้อมูล '+a.id+' ให้ครบทุกช่อง ใช้ — หากไม่ทราบ ห้ามใส่เครื่องหมายพิเศษ')
  }
 }
@@ -74,6 +76,26 @@ export function build111(d:Device111,p:string,id='device'){
  const cell='([^|\\[\\]<>$&\\r\\n]+)'
  for(const a of d.apps){
   const def=apps111.find(t=>t[0]===a.id)!
+  if(a.circle114?.enabled){
+   const x=circlePanels114(a,c)
+   extraCss+=x.css
+   lines.push(...x.hints,(a.policy?policies111[a.policy]:'ตามเหตุการณ์ในเรื่อง')+' '+a.note)
+   for(const tab of x.panels){
+    const key=base+tab.key+'app'
+    const top='<span class="'+c+'-icon" style="background:'+x.accent+' !important;">'+tab.icon+'</span><span class="'+c+'-name">'+tab.title+'</span>'
+    const ping=tab.key==='radar'?'<span class="'+x.s+'-ping"></span>':''
+    panels.push({key,title:tab.title,html:'<details '+(a.open?'open ':'')+'class="'+c+'-app"><summary class="'+c+'-tap">'+top+'</summary><div class="'+x.s+'-sheet">'+ping+'$1</div></details>'})
+    tokens.push('<'+key+'>')
+    lines.push('คงแท็ก '+key+' ครอบ '+tab.title)
+    tab.rows.forEach((r,i)=>{
+     const code=tab.key+(i+1)
+     push(code,r.values.map(()=>cell).join('\\|'),r.values,r.html)
+     lines.push(base+code+' · '+r.hint)
+    })
+    tokens.push('</'+key+'>')
+   }
+   continue
+  }
   if(a.daily113?.enabled){
    const scope=c+'-rich'+a.id,tagName=base+a.id+'app'
    const top='<span class="'+c+'-icon" style="background:'+def[3]+' !important;">'+a.icon+'</span><span class="'+c+'-name">'+a.title+'</span>'
