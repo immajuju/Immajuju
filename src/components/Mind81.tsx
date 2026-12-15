@@ -117,7 +117,7 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  {tab===5&&<SocialPanel initial images={images} value={social} change={v=>{const k=v.enabled.findIndex((x,i)=>x&&!social.enabled[i]);focusOn(k>=0?k:v.enabled[focus]?focus:v.enabled.indexOf(true));replace(3,v)}}/>}
  {tab===4&&<PhonePanel initial phone={phone} change={v=>{replace(2,v);focusOn(16)}}/>}
  {(tab===4||tab===2)&&phone.ids.some(x=>x==='unsent'&&s.keys.includes('draft')||x==='journal'&&s.keys.includes('diary'))&&<small>มีหัวข้อคล้ายกันในห้องลับและมือถือ ลองปิดหัวข้อซ้ำเพื่อย่อข้อความ</small>}
- {tab===3&&<Emotion82 b={board} change={v=>{replace(1,v);focusOn(15)}} images={images}/>}
+ {tab===3&&<Emotion82 prefix={s.prefix} b={board} change={v=>{replace(1,v);focusOn(15)}} images={images}/>}
  {tab===2&&<>
  <Album108 ruleCount={pack?.regex_rules.length} book={s.book108} owner={s.person} prefix={s.prefix} targets={rooms.filter(([k])=>s.keys.includes(k)).map(([k,v])=>[k,v])} images={images} set={book108=>patch({book108})}/>
  <h2>ความคิดและความรู้สึก · {s.keys.length} / {rooms.length}</h2>

@@ -1,4 +1,7 @@
 import {radius101,forms,layouts,borders101,moves101,positions} from '../data/status101'
+import {MeterEditor109,Presets109} from './Gauge109'
+import {validate109,integer109,defaults109,type Gauge109} from '../utils/gauge109'
+import {rule as gaugeBase} from '../utils/profile79'
 import {Album108} from './Album108'
 import {album108,blank108,type Book} from '../utils/album108'
 import {Look107} from './Look107'
@@ -564,6 +567,24 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   };
 
   const fontCount=generateFontCss(headingFontId,splitFontMode?bodyFontId:headingFontId,activeStickers.filter(s=>!s.hidden).flatMap(s=>[s.face,look107.items?.["s:"+s.id]?.font,look107.items?.["g:"+s.section?.trim()]?.font].filter(Boolean) as string[])).ruleCount;
+  function add109(g:Gauge109){
+    const base=stickers.find(x=>x.id==='moodBar')!
+    let n=1;while(stickers.some(x=>x.id==='moodBar_copy'+n))n++
+    const id=('moodBar_copy'+n) as StickerPartId
+    const label=stickers.some(s=>s.enabled&&s.label===g.title)?g.title+' '+n:g.title
+    setStickers([...stickers,{...base,id,origin:'moodBar',shortKey:base.shortKey+'c'+n,label,sampleValue:g.start,meter109:{...g,title:label},enabled:true,hidden:false,line106:0,span106:0,section:'',expanded106:false}])
+    setExpandedStickerId(id);setMovedId(id)
+  }
+  function check109(st:StickerPartConfig){
+   if(st.kind!=='bar')return ''
+   try{
+    if(!integer109(st.sampleValue))return st.label+' · ใส่คะแนน 0–100'
+    if(st.meter109)validate109({...st.meter109,title:st.emoji+' '+st.label,start:st.sampleValue})
+    return ''
+   }catch(e){return (e as Error).message}
+  }
+  const error109=activeStickers.filter(x=>!x.hidden).map(check109).find(Boolean)
+  const safe109=(s:StickerPartConfig)=>check109(s)?{...s,meter109:undefined,sampleValue:'0'}:s
   const error108=useMemo(()=>{try{album108(book108,stylePrefix);return ''}catch(e){return (e as Error).message}},[book108,stylePrefix])
   const generated = useMemo(() => {
     const bundle = generateVerifiedShellBundle({
@@ -572,7 +593,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       density, collapsible, room,
       boxTitle,
       cornerEmoji,
-      activeStickers,
+      activeStickers:activeStickers.map(safe109),
       surface,
       accentColor,
       secondaryColor,
@@ -676,7 +697,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       density, collapsible, room,
       boxTitle,
       cornerEmoji,
-      activeStickers: [{...target,hidden:false}],
+      activeStickers: [{...safe109(target),hidden:false}],
       surface,
       accentColor,
       secondaryColor,
@@ -746,9 +767,10 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       </div>
 
       <BoxDesk uid={uid} code={snapshot} restore={restore} title={packNameCustom||boxTitle} pack={generated.rubiiPack}
-       blocked={!!error108||fontCount>8} colors={[accentColor,secondaryColor]} fonts={[headingFontId,splitFontMode?bodyFontId:headingFontId]}
+       blocked={!!error109||!!error108||fontCount>8} colors={[accentColor,secondaryColor]} fonts={[headingFontId,splitFontMode?bodyFontId:headingFontId]}
        theme={(a,b,f)=>{setAccentColor(a);setSecondaryColor(b);setBorderColor(a);setHeadingFontId(f);setBodyFontId(f);setSplitFontMode(false)}}
        pin={()=>{pin(generated.previewSrcDoc);toggle(false);onNotify('จำภาพแล้ว · กดดูก่อนแต่งเพื่อเปรียบเทียบ','ok')}} compare={compare} hasBefore={!!before} toggle={()=>toggle(!compare)}/>
+      {error109&&<p role="alert">{error109} · แก้ข้อมูลเกจก่อนส่งออก</p>}
       {error108&&<p role="alert">{error108} · พรีวิวพักการแสดงจิบิไว้ชั่วคราว</p>}
       {fontCount>8&&<p role="alert">ใช้ {fontCount}/8 กฎฟอนต์ กรุณาลดฟอนต์ก่อนส่งออก</p>}
       <EditDesk title="ตู้สติ๊กเกอร์" kind="sticker" active={tool} onTab={setTool}
@@ -1032,6 +1054,16 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
         </div>
           {/* 2. ACTIVE STICKERS + ADD STICKER PICKER */}
           <section className="ju-sb-soft-panel">
+            <details className="alb108"><summary>♡ V109 · เกจและความสัมพันธ์</summary>
+            <Presets109 add={add109}/>
+            <button type="button" onClick={()=>add109({...gaugeBase('เกจใหม่'),detail:defaults109})}>＋ สร้างเกจเอง</button>
+            <small>ปรับตำแหน่งและหมวดพับในจัดวางอิสระได้เหมือนสติ๊กเกอร์อื่น</small>
+            {activeStickers.filter(st=>st.kind==='bar').map(st=><details key={st.id} open={expandedStickerId===st.id}><summary>{st.emoji} {st.label} · {st.sampleValue}%</summary>
+             <label>ชื่อเกจ<input type="text" maxLength={32} value={st.label} onChange={e=>patchItem(st,{label:e.target.value})}/></label>
+             <MeterEditor109 g={{...(st.meter109||gaugeBase(st.label,st.sampleValue)),title:st.label,start:st.sampleValue}} token={stylePrefix+'_'+st.shortKey} set={v=>patchItem(st,{sampleValue:v.start,meter109:v.detail?v:undefined})}/>
+             <button type="button" onClick={()=>cloneItem(st)}>ทำสำเนา</button>
+             <button type="button" onClick={()=>toggleSticker(st.id)}>เอาเกจออก</button>
+            </details>)}</details>
             <Album108 ruleCount={generated.regexRules.length} book={book108} owner={boxTitle} prefix={stylePrefix} targets={activeStickers.filter(s=>!s.hidden).map(s=>[s.id,s.emoji+' '+s.label])} set={setBook108}/>
             <details><summary>🎨 V107 · ธีม ทรงกล่อง และแต่งรายชิ้น</summary>
             <button type="button" className="btn-glass" onClick={()=>setLook107(v=>({items:v.items}))}>กลับไปใช้พื้นหลังและกรอบของกล่อง</button>
@@ -1762,7 +1794,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
         </section>
         <section className="ju-sb-soft-panel">
           <div className="jv-actions">
-            <button type="button" className="jelly sm" disabled={!!error108||fontCount>8} onClick={()=>onVault(generated.rubiiPack)}>💾 เก็บเข้าตู้ของฉัน</button>
+            <button type="button" className="jelly sm" disabled={!!error109||!!error108||fontCount>8} onClick={()=>onVault(generated.rubiiPack)}>💾 เก็บเข้าตู้ของฉัน</button>
             <button type="button" className="btn-glass sm" onClick={openVault}>เปิดตู้ →</button>
           </div>
           <small>{shell.icon} {shell.name} · {stylePrefix.toUpperCase()}</small>
@@ -1775,7 +1807,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                   <span>🛡️ เพิ่มกฎ Regex กันแท็กหลุด ({stylePrefix}-cleanup)</span>
                 </label>
             {/* APPLY TO RUBII — 2 CLEAN PATHS WITH BEGINNER-FRIENDLY EXPLANATION */}
-            <div hidden={!!error108||fontCount>8} className="ju-sb-apply-box" style={error108||fontCount>8?{display:"none"}:undefined}>
+            <div hidden={!!error109||!!error108||fontCount>8} className="ju-sb-apply-box" style={error109||error108||fontCount>8?{display:"none"}:undefined}>
               <div className="ju-sb-apply-label">
                 <b>นำไปใช้ใน Rubii (เลือกวิธีที่ถนัด)</b>
                 <small className="muted">

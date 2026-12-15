@@ -1,3 +1,4 @@
+import {validate109} from './gauge109'
 import {checkBook,blank108} from './album108'
 import {validate107} from './look107'
 import {forms,borders101,moves101,positions} from '../data/status101';
@@ -29,7 +30,7 @@ export function encodeRecipe<T extends Config>(state:T) {
     const custom=layout||s.clear!==base.clear||s.still||s.place||s.gapY||s.inset;
     return [s.id, s.enabled?1:0, ...(['emoji','label','sampleValue'] as const).map(k=>s[k]===base[k]?null:s[k]),...(custom||s.origin||s.hidden||s.ink||s.face||s.section?[s.hidden||false,s.ink||"",s.face||"",s.section||""]:[]),...(custom?[s.place||0,s.gapY||0,s.inset||0,!!s.clear,!!s.still]:[]),...(layout?[s.line106||0,s.span106||0,!!s.expanded106]:[])];
   });
-  const bytes = new TextEncoder().encode(JSON.stringify({...state,stickers}));
+  const bytes = new TextEncoder().encode(JSON.stringify({...state,stickers,meters109:Object.fromEntries(state.stickers.filter(s=>s.meter109).map(s=>[s.id,s.meter109]))}));
   check(bytes.length <= 60000);
   return 'JU60.'+btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
@@ -70,9 +71,11 @@ export function decodeRecipe<T extends Config>(code:string, template:T):T {
     if(row.length>=14)check(typeof place==='number'&&typeof gapY==='number'&&typeof inset==='number'&&[place,gapY,inset].every(n=>Number.isInteger(n))&&place>=0&&place<positions.length&&gapY>=0&&gapY<=48&&inset>=0&&inset<=64&&typeof clear==='boolean'&&typeof still==='boolean');
     const [line106,span106,expanded106]=row.slice(14);
     if(row.length===17)check(typeof line106==='number'&&Number.isInteger(line106)&&line106>=0&&line106<=24&&typeof span106==='number'&&[0,25,33,40,50,60,66,75,100].includes(span106)&&typeof expanded106==='boolean');
+    const meter109=raw.meters109?.[id]
+    if(meter109!==undefined){check(base.kind==='bar');validate109(meter109)}
     seen.add(id);
     check([emoji,label,sampleValue].every(v=>v===null || typeof v==='string'));
-    return {...base,...(row.length===17?{line106,span106,expanded106}:{}),...(row.length>=14?{place,gapY,inset,clear,still}:{}),...(no?{origin:base.id,id:id as StickerPartConfig['id'],shortKey:base.shortKey+'c'+no}:{}),...(row.length>=9?{hidden,ink,face,section}:{}),enabled:!!enabled,emoji:emoji??base.emoji,label:label??base.label,sampleValue:sampleValue??base.sampleValue};
+    return {...base,meter109,...(row.length===17?{line106,span106,expanded106}:{}),...(row.length>=14?{place,gapY,inset,clear,still}:{}),...(no?{origin:base.id,id:id as StickerPartConfig['id'],shortKey:base.shortKey+'c'+no}:{}),...(row.length>=9?{hidden,ink,face,section}:{}),enabled:!!enabled,emoji:emoji??base.emoji,label:label??base.label,sampleValue:sampleValue??base.sampleValue};
   });
   for(const s of catalog.slice(35))if(!seen.has(s.id)){stickers.push({...s});seen.add(s.id)}
   check(catalog.every(x=>seen.has(x.id))&&stickers.some(s=>s.enabled&&!s.hidden));

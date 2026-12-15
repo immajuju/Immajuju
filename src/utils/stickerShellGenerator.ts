@@ -1,5 +1,6 @@
 import {borders101,stroke101,moves101,frames101,layout101} from '../data/status101';
 import type { FontPairPreset } from './fontPairings';
+import {build109} from './gauge109'
 import {album108,type Book} from './album108'
 import {finish107,frame107,hide107,validate107,type Look} from './look107'
 import {themes as colors107} from './design88'
@@ -727,12 +728,20 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
 
   // Append special Tag Decorators & Regex Rules
   const regexRules: GeneratedRegexRule[] = [];
+  const meters109=new Map<string,ReturnType<typeof build109>>();
   for (const item of activeStickers.filter(s=>s.kind==='bar')) {
+    if(item.meter109){
+      const built=build109({...item.meter109,title:(item.emoji+' '+item.label).trim(),start:item.sampleValue},p,p+'_'+item.shortKey,p+'-'+item.shortKey,accentColor)
+      meters109.set(item.id,built)
+      specialCssLines.push(built.css)
+      regexRules.push(...built.rules.map((r,i)=>({...r,id:item.id+'-meter109-'+i,purpose:built.prompt})))
+      continue
+    }
     regexRules.push({
       id: item.origin?item.id:'gauge-bar',
       name: `${p}-${item.shortKey}`,
       purpose: `แปลงโค้ดสั้น [${p}_${item.shortKey}:ชื่อ|ค่า] เป็นหลอดเกจเปอร์เซ็นต์ (ไม่กระทบแท็กอื่น)`,
-      expression: `/\\[${p}_${item.shortKey}:([^\\[\\]<>&|\\r\\n]+)\\|(\\d{1,3})\\]/g`,
+      expression: `/\\[${p}_${item.shortKey}:([^\\[\\]<>&|\\r\\n]+)\\|(100|[1-9]?[0-9])\\]/g`,
       replacement: barReplacement.replace(escapeHtml(barSticker!.emoji)+' $1',()=>escapeHtml(item.emoji)+' $1'),
     });
   }
@@ -812,8 +821,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     const attach=(html:string)=>html.replace('class="','class="'+cls+' ');
     const dec=tagDecorators.find(d=>d.id===s.id);
     if(dec)dec.replacement=attach(dec.replacement);
-    const rule=regexRules.find(r=>r.id===(s.kind==='bar'&&!s.origin?'gauge-bar':s.id));
-    if(rule)rule.replacement=attach(rule.replacement);
+    for(const r of regexRules.filter(r=>s.meter109?r.id.startsWith(s.id+'-meter109-'):r.id===(s.kind==='bar'&&!s.origin?'gauge-bar':s.id)))r.replacement=attach(r.replacement);
     const sp=specialMap.get(s.id);
     if(sp)sp.previewHtml=attach(sp.previewHtml);
     const color=s.ink?'color:'+s.ink+' !important;-webkit-text-fill-color:'+s.ink+' !important;':'';
@@ -893,6 +901,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
   const sampleLineOf = (s: StickerPartConfig): string => {
     const sp = specialMap.get(s.id);
     if (sp) return sp.sampleLine;
+    if(meters109.has(s.id))return meters109.get(s.id)!.sample
     if (s.kind === 'bar') return `[${p}_${s.shortKey}:${s.label}|${s.sampleValue}]`;
     return `<${tagNameOf(s)}>${s.sampleValue}</${tagNameOf(s)}>`;
   };
@@ -928,6 +937,7 @@ export function generateVerifiedShellBundle(input: ShellGenInput): ShellGenOutpu
     const rule=s.label&&s.label!==s.defaultLabel&&['block','inline','thought'].includes(s.kind)
       ?'ระบุข้อมูลตามหัวข้อ '+s.label+' ให้ตรงกับฉากปัจจุบัน'
       :(s.origin||s.label!==s.defaultLabel?'หัวข้อ '+s.label+' · ':'')+s.promptRule;
+    if(meters109.has(s.id))return meters109.get(s.id)!.prompt
     if (s.kind === 'bar') return `- [${p}_${s.shortKey}:${s.label}|ตัวเลข] : ${rule}`;
     if (s.kind === 'special_regex') {
       return `- [${p}_${s.shortKey}:${s.regexHint || 'ค่า'}] : ${rule}`;
@@ -961,8 +971,13 @@ ${rawSampleBlock}
   const renderStickerContent = (s: StickerPartConfig): string => {
     const sp = specialMap.get(s.id);
     if (sp) return sp.previewHtml;
+    if(meters109.has(s.id)){
+      let text=meters109.get(s.id)!.sample
+      for(const r of regexRules.filter(x=>x.id.startsWith(s.id+"-meter109-")))text=text.replace(new RegExp(r.expression.slice(1,-2)),r.replacement)
+      return text
+    }
     if (s.kind === 'bar' && barReplacement) {
-      const pct = Math.min(100, Math.max(0, Number(s.sampleValue) || 75));
+      const pct = Math.min(100, Math.max(0, Number(s.sampleValue || 0)));
       return regexRules.find(r=>r.name===p+"-"+s.shortKey)!.replacement
         .replace('$1', escapeHtml(s.label))
         .split('$2')

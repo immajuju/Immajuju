@@ -51,6 +51,7 @@ export type StickerPartId =
   | 'promise';
 
 export interface StickerPartConfig {
+  meter109?:import('../utils/gauge109').Gauge109;
   place?: number; gapY?:number; inset?:number; clear?:boolean; still?:boolean; dance?:number;
   origin?:StickerPartId; hidden?:boolean; ink?:string; face?:string; section?:string; line106?:number; span106?:number; expanded106?:boolean;
   id: StickerPartId;

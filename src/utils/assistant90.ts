@@ -1,3 +1,4 @@
+import {step109,value109} from './gauge109'
 import type {Recipe88} from '../components/Design88';
 import type {RubiiStylePackV1 as Pack} from './rubiiStylePack';
 import {cents85,ledger85,moneyText} from './money85';
@@ -42,7 +43,7 @@ export function inspect90(pack:Pack,raw:string,expected=''){
   if(size!==t.values.length)issues.add(t.key+' · ต้องมี '+size+' ช่อง พบ '+t.values.length);
   else if(t.values.some(x=>!x.trim()))issues.add(t.key+' · มีช่องว่าง');
   else if(!patterns.some(re=>re.test(t.raw)))issues.add(t.key+' · รูปแบบไม่ตรง Regex ตรวจตัวเลข เวลา และตัวคั่น');
-  if(/_(?:bal|g\d+|lfdaily|lfdays)$/.test(t.key)&&compare.has(t.key)&&compare.get(t.key)!==t.values.join('|'))issues.add(t.key+' · ตามรอบจำลองควรเป็น '+compare.get(t.key));
+  if(/_(?:bal|g\d+|lfdaily|lfdays)$/.test(t.key)&&compare.has(t.key)&&compare.get(t.key)!==t.values.join('|')&&(!/_g\d+$/.test(t.key)||compare.get(t.key)!.split('|').slice(0,2).join('|')!==t.values.slice(0,2).join('|')))issues.add(t.key+' · ตามรอบจำลองควรเป็น '+compare.get(t.key));
  }
  for(const t of schema)if(/^<[a-z]/.test(t.key)&&text.includes(t.key+'</'+t.key.slice(1)))issues.add(t.key+' · ไม่มีเนื้อหา');
  return [...issues];
@@ -66,7 +67,7 @@ export function review90(r:Recipe88,pack:Pack,settings?:Settings){
  for(const error of inspect90(pack,pack.sample))add(10,error);
  return notes;
 }
-export type Event90={money:string;delta:string;days:string;count:string};
+export type Event90={changes?:Record<string,string>;money:string;delta:string;days:string;count:string};
 export const turns90:Event90[]=[['-10.25','5','0','1'],['0','0','0','0'],['20','-3','1','1'],['0','0','0','0']].map(([money,delta,days,count])=>({money,delta,days,count}));
 export function simulate90(r:Recipe88,pack:Pack,events:Event90[]){
  const [s,b,,,w,,life]=r,p=s.prefix;
@@ -91,10 +92,14 @@ export function simulate90(r:Recipe88,pack:Pack,events:Event90[]){
   }
   if(scores.length&&!/^[+-]?\d{1,3}$/.test(e.delta))warnings.push('ค่าเกจไม่ถูกต้อง คงค่าเดิม');
   scores.forEach((v,k)=>{
-   const g=b.gauges[k],delta=k===b.primary&&/^[+-]?\d{1,3}$/.test(e.delta)?+e.delta:0;
-   scores[k]=Math.max(0,Math.min(100,v+Math.max(-Number(g.down),Math.min(+g.up,delta))));
-   if(scores[k]-v!==delta)warnings.push(g.title+' · ปรับตามเพดานเกจ');
-   put('g'+(k+1),String(scores[k]));
+   const g=b.gauges[k],raw=k===b.primary?e.delta:e.changes?.[k]||'0'
+   const valid=/^[+-]?\d{1,3}$/.test(raw)
+   if(!valid&&k!==b.primary)warnings.push(g.title+' · ตัวเลขไม่ถูกต้อง')
+   const delta=valid?+raw:0,t=step109(g,v,delta)
+   scores[k]=t.value
+   if(t.delta!==delta)warnings.push(g.title+' · ปรับตามเพดานเกจ')
+   const why=t.delta>0?g.detail?.rise||'เหตุเพิ่มคะแนน':t.delta<0?g.detail?.fall||'เหตุลดคะแนน':delta?'ถึงขอบเขต':'ไม่มีเหตุเปลี่ยนแปลง'
+   put('g'+(k+1),value109(g,t.value,t.delta,why));
   });
   if(life.enabled[4]||life.enabled[5]){
    const valid=(v:string)=>/^\d{1,4}$/.test(v);
@@ -105,4 +110,29 @@ export function simulate90(r:Recipe88,pack:Pack,events:Event90[]){
   }
   return {sample,warnings,balance:moneyText(bal),scores:[...scores],count,left};
  });
+}
+
+// Compare raw character messages. Never interpret pasted text as HTML.
+export function compare109(r:Recipe88,now:string,previous:string){
+ const [state,board]=r
+ if(!now.trim())return []
+ const old=tokens(previous),current=tokens(now),issues:string[]=[]
+ board.gauges.forEach((g,i)=>{
+  const key=state.prefix+'_g'+(i+1)
+  const after=current.find(t=>t.key===key)?.values
+  if(!after||!/^\d+$/.test(after[0]))return
+  let base=+g.start
+  if(g.detail?.remember!==false&&previous.trim()){
+   const prior=old.filter(t=>t.key===key)
+   const n=prior[0]?.values[0]||''
+   if(prior.length!==1||!/^(100|[1-9]?[0-9])$/.test(n)||+n<+g.min||+n>+g.max){
+    issues.push(g.title+' · ตรวจคะแนนรอบก่อนของ '+key);return
+   }
+   base=+n
+  }
+  const delta=+after[0]-base
+  if(delta>+g.up||delta< -Number(g.down))issues.push(g.title+' · '+base+' → '+after[0]+' เกินเพดานต่อรอบ')
+  if(g.detail?.reason&&delta!==Number(after[1]))issues.push(g.title+' · ผลต่างควรเป็น '+(delta>0?'+':'')+delta)
+ })
+ return issues
 }

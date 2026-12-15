@@ -7574,3 +7574,13 @@ body[data-theme] .ju-master .jm-content .field{min-width:0;width:100%;box-sizing
 .alb108 [aria-pressed=true]{background:#fce6f0;outline:2px solid #a95980}
 .alb108 code{white-space:pre-wrap;background:#f5eaf1;padding:7px}
 .alb108 [role=alert]{color:#96254b}
+
+.meter109{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;min-width:0;background:#fff8fc;color:#533746;border:1px solid #ebcadc;padding:12px;border-radius:16px;overflow-wrap:anywhere}
+.meter109 :is(label,small,summary){display:block;line-height:1.65}
+.meter109 :is(button,summary){cursor:pointer}
+.meter109 button{border:1px solid #e7c7da;border-radius:12px;background:#fff;color:#744462;min-height:40px;padding:6px 10px;font:inherit;font-size:13px}
+.meter109 button:disabled{opacity:.5}
+.meter109 :is(input:not([type=checkbox]),select,progress){display:block;width:100%;max-width:100%;box-sizing:border-box;min-width:0;accent-color:#ad658b}
+.meter109 .step109,.meter109 .inputs109{display:grid;gap:6px;align-items:end;grid-template-columns:repeat(auto-fit,minmax(min(80px,100%),1fr))}
+.meter109 .step109{grid-template-columns:65px minmax(0,1fr) 40px;margin:6px 0}
+.meter109 [role=alert]{color:#922048}
