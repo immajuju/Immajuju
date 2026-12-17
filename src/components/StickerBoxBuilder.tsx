@@ -1,3 +1,4 @@
+import '../styles/atelier124.css';
 import {Link119} from './Link119'
 import {Studio118,Starter118} from './Studio118'
 import {blank116} from '../utils/rules116'
@@ -826,6 +827,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
       {error108&&<p role="alert">{error108} · พรีวิวพักการแสดงจิบิไว้ชั่วคราว</p>}
       {fontCount>8&&<p role="alert">ใช้ {fontCount}/8 กฎฟอนต์ กรุณาลดฟอนต์ก่อนส่งออก</p>}
       <EditDesk title="ตู้สติ๊กเกอร์" kind="sticker" active={tool} onTab={setTool}
+        icons={['M12 3a9 9 0 1 0 0 18c5 0-2-6 4-6 8 0 6-12-4-12Z M7 11h.5M10 7h.5M15 8h.5','M4 5h16v14H4z M4 10h16M10 10v9','M14 21H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v6l-7 7V17a3 3 0 0 1 3-3h4 M8 9h.2M14 9h.2M9 13q2 2 4 0','M4 7h4m4 0h8M4 17h8m4 0h4M8 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M12 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0','M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16']}
         tabs={['ลุค','ทรง / ชื่อ','สติ๊กเกอร์','แต่งเพิ่ม','รับโค้ด']}
         bar={<div className="ed-options" role="group" aria-label="พื้นหลังห้องจำลอง">
           {(['dark','light','wallpaper'] as const).map((id,i)=><button type="button" key={id}
@@ -845,13 +847,12 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
           <section className="ju-sb-soft-panel ju-studio">
             <Starter118 restore={restore} snapshot={snapshot}/>
             <div className="ju-tools">
-              <h2 className="cute ju-sb-sec-title">แต่งลุคในแตะเดียว</h2>
-              <button type="button" className="jelly sm" onClick={shuffleLook}>🎲 สุ่มลุคเข้าคู่</button>
+              <h2 className="cute ju-sb-sec-title">เลือกธีมที่ชอบ</h2>
+              <button type="button" className="jelly sm" onClick={shuffleLook}>✧ สุ่มธีม</button>
             </div>
             {activeBgPattern && !transparentBox && !bgImageUrl && <small aria-live="polite">ลายที่ใช้ · {activeBgPattern.name}</small>}
-            <details>
-              <summary>เลือกจาก 12 ธีม · แต่งสีและฟอนต์ต่อได้</summary>
-              <div className="ju-looks">
+            <section className="palette124">
+              <div className="ju-looks" aria-label="ธีมสำเร็จรูป">
                 {STICKER_LOOKS.map(look=>{
                   const [name,id,a,b,c]=look;
                   const pat=getBgPatternById(id)!;
@@ -863,17 +864,18 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
                   </button>
                 })}
               </div>
-            </details>
+            </section>
+            <strong className="density124">ระยะห่างในกล่อง</strong>
             <div className="ju-choices" aria-label="ขนาดกล่อง" role="group">
               {(['compact','normal','airy'] as const).map((id,i)=><button type="button" key={id}
                 aria-pressed={density===id} onClick={()=>setDensity(id)}>{['กระชับ','ปกติ','โปร่ง'][i]}</button>)}
             </div>
             <div className="ju-tools">
-              <label><input type="checkbox" checked={collapsible} onChange={e=>setCollapsible(e.target.checked)}/> พับ/กางกล่องได้</label>
+              <label className="switch124"><input type="checkbox" checked={collapsible} onChange={e=>setCollapsible(e.target.checked)}/> พับ/กางกล่องได้</label>
 
             </div>
             <details>
-              <summary>✦ ดูดสีจากรูป · สูตรกลาง</summary>
+              <summary>✦ ดูดสีจากรูปและใช้สูตรกลาง</summary>
               <DNA apply={useSharedKit}/>
               <h3>สูตรกลางของฉัน</h3>
               <DesignShelf invalid={!!bgImageUrl&&!imageLink(bgImageUrl)} current={{source:'sticker-box',kit:sharedKit}} load={r=>useSharedKit(r.kit)}/>
@@ -1112,7 +1114,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
              set={device=>patchItem(st,{label:device.title,device111:device})}
              toggle={v=>{if(!v&&activeStickers.filter(x=>!x.hidden).length<=1)return onNotify('เหลือชิ้นที่แสดงอย่างน้อยหนึ่งชิ้น','err');patchItem(st,{enabled:v,hidden:false})}}/>)}
             <Search110 prefix={stylePrefix} rows={scans.map(entry110)} set={setScans}/>
-            <details className="alb108"><summary>♡ V109 · เกจและความสัมพันธ์</summary>
+            <details className="alb108"><summary>♡ เกจและความสัมพันธ์</summary>
             <Presets109 add={add109}/>
             <button type="button" onClick={()=>add109({...gaugeBase('เกจใหม่'),detail:defaults109})}>＋ สร้างเกจเอง</button>
             <small>ปรับตำแหน่งและหมวดพับในจัดวางอิสระได้เหมือนสติ๊กเกอร์อื่น</small>
@@ -1123,7 +1125,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
              <button type="button" onClick={()=>toggleSticker(st.id)}>เอาเกจออก</button>
             </details>)}</details>
             <Album108 ruleCount={generated.regexRules.length} book={book108} owner={boxTitle} prefix={stylePrefix} targets={activeStickers.filter(s=>!s.hidden).map(s=>[s.id,s.emoji+' '+s.label])} set={setBook108}/>
-            <details><summary>🎨 V107 · ธีม ทรงกล่อง และแต่งรายชิ้น</summary>
+            <details><summary>🎨 ธีมและรูปทรงรายชิ้น</summary>
             <button type="button" className="btn-glass" onClick={()=>setLook107(v=>({items:v.items}))}>กลับไปใช้พื้นหลังและกรอบของกล่อง</button>
             <Look107 look={look107} update={setLook107} shape={look107.shape} theme={look107.theme}
              targets={[...Array.from(new Set(activeStickers.map(s=>s.section?.trim()).filter(Boolean))).map(n=>['g:'+n,'หมวด · '+n] as [string,string]),...activeStickers.filter(s=>!s.hidden).map(s=>['s:'+s.id,s.emoji+' '+s.label] as [string,string])]}

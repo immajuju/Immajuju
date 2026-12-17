@@ -1,0 +1,54 @@
+/* Status box editor only */
+.ju-sb-page{--petal:#995774;--plum:#583349;--rim:#e8cee1;--pearl:linear-gradient(145deg,#fff,#fff8fb);--satin:linear-gradient(125deg,#a64b70,#84549f)}
+body[data-theme] .ju-sb-page .ed-tools{
+ background:radial-gradient(ellipse at 0 25%,#ffe2ee,transparent 58%),radial-gradient(ellipse at 95% 80%,#ebe2ff,transparent 65%),#fff8f9;
+ color:var(--plum);border:1px solid #fffafa;border-radius:26px;box-shadow:inset 0 0 0 4px #ffffff7a,0 10px 32px #28112b22}
+body[data-theme] .ju-sb-page .ed-tabs{display:grid;grid-template-columns:.8fr 1.1fr 1.2fr 1fr 1fr;background:#ffffffa6;gap:3px;padding:8px;border-bottom:1px solid #edd5e1;box-shadow:0 4px 18px #752b5809}
+body[data-theme] .ju-sb-page .ed-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 0;min-height:54px;border-radius:17px;color:#73425e;font:600 13px/1.45 system-ui,sans-serif;transition:background .2s}
+body[data-theme] .ju-sb-page .ed-tabs button[aria-pressed=true],.ju-sb-page .ju-studio .ju-choices button[aria-pressed=true]{background:var(--satin);color:white;box-shadow:inset 0 2px 2px #ffffff59,0 4px 9px #84356430}
+.ju-sb-page .ed-sheet{scrollbar-width:thin;scrollbar-color:#e9bdd4 transparent;scrollbar-gutter:auto;padding:12px}
+.ju-sb-page .ed-sheet>.ju-sb-soft-panel{padding:2px;min-width:0}
+.ju-sb-page .ed-sheet>.ju-sb-soft-panel>details{
+ padding:0 13px;margin:0 0 9px;border-radius:19px;border:1px solid #fff;background:var(--pearl);box-shadow:0 3px 10px #7130590a,0 0 0 1px #d3a5be45;min-width:0}
+.ju-sb-page .ed-sheet>.ju-sb-soft-panel>details[open]{padding-bottom:14px;box-shadow:0 5px 18px #8c486314,0 0 0 1px #d995b8}
+.ju-sb-page .ed-sheet>.ju-sb-soft-panel>details>summary{
+ display:flex;align-items:center;gap:6px;list-style:none;cursor:pointer;color:var(--plum);font:600 14px/1.55 system-ui,sans-serif;
+ min-height:52px;padding:9px 0;margin:0;background:none;border:0}
+.ju-sb-page .ed-sheet>.ju-sb-soft-panel>details>summary::-webkit-details-marker{display:none}
+.ju-sb-page .ed-sheet>.ju-sb-soft-panel>details>summary:after{
+ content:'⌄';margin-left:auto;width:26px;height:26px;flex:none;text-align:center;border-radius:50%;font:600 18px/20px system-ui;color:var(--petal);background:#f9e9f2;transition:transform .2s}
+.ju-sb-page .ed-sheet>.ju-sb-soft-panel>details[open]>summary{margin-bottom:10px;border-bottom:1px solid #ebdae6}
+.ju-sb-page .ed-sheet>.ju-sb-soft-panel>details[open]>summary:after{transform:rotate(180deg);background:var(--satin);color:white}
+.ju-sb-page .ed-sheet>.ju-studio>details{margin-bottom:0}
+.ju-sb-page .ju-studio{gap:12px}
+.ju-sb-page .ju-studio .ju-tools{justify-content:space-between;align-items:center}
+.ju-sb-page .ju-studio .ju-tools h2{font-size:19px;color:#713552}
+.ju-sb-page .palette124{min-width:0}
+.ju-sb-page .palette124 .ju-looks{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ju-sb-page .palette124 .ju-looks button{border-radius:16px;background:#fffafc;border:1px solid #fff;box-shadow:0 3px 9px #67265310;color:#5c3451;font:600 12px/1.5 system-ui;padding:4px 4px 7px}
+.ju-sb-page .palette124 .ju-looks button[aria-pressed=true]{box-shadow:0 0 0 2px #a24978,0 5px 12px #b3498230;color:#852653;background:#fff}
+.ju-sb-page .palette124 .ju-looks span{height:48px;border:0;border-radius:12px}
+.ju-sb-page .palette124 .ju-looks i{width:21px;height:21px}
+.ju-sb-page .density124{font-size:14px;margin-bottom:-6px}
+.ju-sb-page .ju-studio .ju-choices{border-radius:20px;padding:4px;background:#ffffffab;border:1px solid #fff}
+.ju-sb-page .ju-choices button{border:0;border-radius:16px;color:#774561;font-size:14px}
+.ju-sb-page .ju-studio .switch124{width:100%;display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:6px 3px;font-size:14px}
+.ju-sb-page .switch124 input[type=checkbox]{order:1;appearance:none;-webkit-appearance:none;width:46px;height:27px;cursor:pointer;border:0;border-radius:20px;background:radial-gradient(circle at 14px 50%,white 10px,transparent 11px),#c9b5c6}
+.ju-sb-page .switch124 input[type=checkbox]:checked{background:radial-gradient(circle at calc(100% - 14px) 50%,white 10px,transparent 11px),var(--satin)}
+.ju-sb-page .ed-sticker .ed-parts-head{border-radius:18px;background:linear-gradient(120deg,#ffe3ee,#f1e6ff);padding:10px;margin:14px 0 9px;box-shadow:0 3px 10px #52245012}
+.ju-sb-page .ed-sticker .ju-sb-active-row{border:1px solid #fff;border-radius:18px;background:var(--pearl);box-shadow:0 3px 8px #7324480a}
+.ju-sb-page .ju-sort-line .drag77{border:none;background:transparent;color:#995878}
+.ju-sb-page .ju-sort-line .ju-sort button{border:none;border-radius:50%;background:#f6ebf4;color:#703a65}
+.ju-sb-page .ju77>button,.ju-sb-page .ed-bar button{border-radius:22px}
+.ju-sb-page .ed-view{border-radius:24px}
+.ju-sb-page .ed-sheet :is(input:not([type]),input[type=text],input[type=search],select,textarea){border:1px solid var(--rim);border-radius:14px;background-color:#fffbfd;color:var(--plum);max-width:100%}
+.ju-sb-page :focus-visible{outline:2px solid #a6457f;outline-offset:2px}
+@media(max-width:600px){
+ body[data-theme] .ju-sb-page .ed-tabs{padding:5px;gap:1px}
+ body[data-theme] .ju-sb-page .ed-tabs button{font-size:clamp(10px,3.15vw,13px);min-height:46px;gap:2px;padding:4px 0;border-radius:13px}
+ .ju-sb-page .ed-sheet{padding:8px}
+ .ju-sb-page .palette124 .ju-looks{gap:6px}
+ .ju-sb-page .palette124 .ju-looks span{height:39px}
+ .ju-sb-page .palette124 .ju-looks button{font-size:11px}
+ .ju-sb-page .ed-sheet>.ju-sb-soft-panel>details>summary{font-size:13px}
+}

@@ -33,7 +33,7 @@ export function Search110({rows,set,prefix}:{rows:Entry110[],set:(v:Entry110[])=
    patch(t);choose(r.id);tell('ปรับค่าตัวอย่างแล้ว')
   }catch(e){tell((e as Error).message)}
  }
- return <details className="alb108 search110"><summary>🔎 V110 · ค้นตัวและพื้นที่ส่วนตัว · {rows.length} ชิ้น</summary>
+ return <details className="alb108 search110"><summary>🔎 ค้นตัวและพื้นที่ส่วนตัว · {rows.length} ชิ้น</summary>
  <small>เลือกชุดเพื่อเพิ่มเฉพาะรายการที่ยังไม่มี หรือเพิ่มทีละชิ้นจากคลัง 30 แบบ</small>
  <div className="tools108">{bundles110.map(b=><button type="button" key={b.name} onClick={()=>add(b.ids.map(n=>inventory110[n]))}>{b.name}</button>)}</div>
  <select aria-label="หมวดค้นตัว" value={kind} onChange={e=>filter(+e.target.value)}>{groups110.map((name,n)=><option value={n} key={name}>{name}</option>)}</select>

@@ -10,8 +10,8 @@ export function SizeButtons({mode, change}:{mode:DeskMode;change:(v:DeskMode)=>v
 
 // Keep each panel mounted with its own scroll container. The preview never moves
 // between DOM parents, so switching tools does not reload the iframe.
-export function EditDesk({preview,bar,tabs,children,active,onTab,kind='',title}:{
-  preview:ReactNode;bar:ReactNode;tabs:string[];children:ReactNode;active?:number;
+export function EditDesk({preview,bar,tabs,icons,children,active,onTab,kind='',title}:{
+  preview:ReactNode;bar:ReactNode;tabs:string[];icons?:string[];children:ReactNode;active?:number;
   onTab?:(i:number)=>void;kind?:string;title:string;
 }) {
   const [mode,setMode]=useState<DeskMode>('split');
@@ -54,7 +54,7 @@ export function EditDesk({preview,bar,tabs,children,active,onTab,kind='',title}:
     <div className="ed-tools" hidden={mode==='large'}>
       <div className="ed-tabs" role="group" aria-label={'เครื่องมือ'+title}>
         {tabs.map((text,i)=><button type="button" key={text} aria-pressed={current===i}
-          onClick={()=>{setIndex(i);onTab?.(i)}}>{text}</button>)}
+          onClick={()=>{setIndex(i);onTab?.(i)}}>{icons?.[i]&&<svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={icons[i]}/></svg>}{text}</button>)}
       </div>
       {panels.map((panel,i)=><div key={i} className="ed-sheet" hidden={current!==i} role="region" aria-label={tabs[i]}>{panel}</div>)}
     </div>
