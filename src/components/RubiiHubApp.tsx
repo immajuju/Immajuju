@@ -1,6 +1,7 @@
 import {isFooter119} from '../utils/link119'
 import {displayText} from '../utils/dialogText';
 import {HubUpdate,StarField,newsTitle,rememberUpdate,unseen} from './HubUpdate';
+import {GardenIcon} from "./Garden121";
 import {Conservatory,sections,PearlIcon,Mascot,type Reaction} from './Conservatory';
 import {CreatorEditor} from './CreatorEditor';
 import {contactUrl} from '../lib/creatorMedia';
@@ -56,7 +57,7 @@ import {
   validateDecorativeTagHtml,
 } from '../utils/rubiiHelpers';
 import {
-  type HtmlImportResult,
+  parseUploadJson, type HtmlImportResult,
   type ImportedCodeDraft,
   parseRubiiHelperHtml,
 } from '../utils/htmlCodeImporter';
@@ -1648,7 +1649,10 @@ export default function RubiiHubApp({
   const [submitTagRegexPrompt, setSubmitTagRegexPrompt] = useState<string>('');
   const [submitSample, setSubmitSample] = useState<string>('');
 
+  const [fileErrors,reportFiles]=useState<string[]>([]);
+  const [readingFiles,reading]=useState(false);
   const resetSubmitForm = () => {
+    reportFiles([]);setImportedResult(null);setSelectedImportIds(new Set());
     setEditingCodeSlug(null);
     setSubmitTitle('');
     setSubmitSlug('');
@@ -1672,9 +1676,13 @@ export default function RubiiHubApp({
   };
 
   const applyImportedDraft = (item: ImportedCodeDraft) => {
+    reportFiles([]);
     setEditingCodeSlug(null);
     setSubmitTool(2);
     setSubmitType(item.type);
+    setSubmitPinned(false);
+    setSubmitVars([]);
+    if(item.type==='tag_regex')setSubmitStatusHtml('');
     setSubmitTitle(item.title);
     setSubmitSlug(item.slug);
     setSubmitDesc(item.desc);
@@ -1710,6 +1718,9 @@ export default function RubiiHubApp({
       addToast('วางข้อความชุดโค้ดลงในช่องก่อนนะ', 'err');
       return;
     }
+    if(raw.startsWith('{')||/^\[\s*\{/.test(raw)){
+      void importFiles([new File([raw],'ข้อความ.json')]);return;
+    }
     const parsed = parseRubiiHelperHtml(raw, 'pasted-code');
     if (parsed.items.length === 1) {
       setImportedResult(parsed);
@@ -1724,26 +1735,34 @@ export default function RubiiHubApp({
     }
   };
 
-  const handleImportHtmlFile = async (file: File | null | undefined) => {
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const parsed = parseRubiiHelperHtml(text, file.name);
-      if (!parsed.items.length) {
-        addToast('ไม่พบข้อมูลโค้ดในไฟล์นี้', 'err');
-        return;
+  const hasSubmitDraft=Boolean(editingCodeSlug||submitTitle||submitDesc||submitSlug||submitPinned||
+    submitHtmlJs||submitStatusHtml||submitSample||submitTagRegexCss||submitTagRegexPrompt||
+    submitPrompt||submitGlobalCss||submitTags.some(t=>t.name||t.html)||
+    submitRules.some(r=>r.expression||r.name||r.find||r.replace));
+
+  async function importFiles(files:File[]){
+    if(!files.length||readingFiles||isBulkPublishing)return;
+    reading(true);
+    const errors:string[]=[],items:ImportedCodeDraft[]=[];
+    try{
+      for(const file of files){
+        try{
+          const raw=await file.text();
+          const parsed=/\.json$/i.test(file.name)||file.type==='application/json'
+            ?parseUploadJson(raw,file.name):parseRubiiHelperHtml(raw,file.name);
+          if(!parsed.items.length)throw Error('ไม่พบข้อมูลโค้ด');
+          for(const item of parsed.items)items.push({...item,id:'draft-'+items.length});
+        }catch(e){errors.push(file.name+' · '+(e instanceof Error?e.message:'อ่านไฟล์ไม่ได้'))}
       }
-      setImportedResult(parsed);
-      setSelectedImportIds(new Set(parsed.items.map((x) => x.id)));
-      if (parsed.items.length === 1) {
-        applyImportedDraft(parsed.items[0]);
-      } else {
-        addToast(`⚡ พบ ${parsed.items.length} โค้ดในไฟล์! เลือกเติมทีละอัน หรือกดลงทั้งหมดทีเดียวได้เลย`, 'ok');
-      }
-    } catch {
-      addToast('อ่านไฟล์ไม่สำเร็จ ลองเลือกไฟล์ .html อีกครั้งนะ', 'err');
-    }
-  };
+      reportFiles(errors);
+      if(!items.length){setImportedResult(null);setSelectedImportIds(new Set());return;}
+      setImportedResult({sourceTitle:files.length===1?files[0].name:files.length+' ไฟล์',items,mode:items.length===1?'single':'catalog'});
+      setSelectedImportIds(new Set(items.map(item=>item.id)));
+      if(items.length===1&&!errors.length&&!hasSubmitDraft){
+        applyImportedDraft(items[0]);
+      }else addToast('เลือกเติมฟอร์มเพื่อดูตัวอย่างก่อนเผยแพร่','info');
+    }finally{reading(false)}
+  }
 
   const handleBulkPublishImported = async () => {
     if (!currentUser || !authUserId) {
@@ -1757,6 +1776,13 @@ export default function RubiiHubApp({
       return;
     }
 
+    for(const item of targets){
+      if(item.type!=='tag_regex')continue;
+      const problem=item.tags.map(t=>validateDecorativeTagHtml(t.html)).find(v=>!v.valid);
+      if(problem)return addToast(item.title+' · '+problem.errors[0],'err');
+      if(item.rules.some(r=>!parseSingleBoxRegex(r.expression||formatSingleBoxRegex(r.find,r.flags)).valid))return addToast(item.title+' · ตรวจ Regex ก่อนเผยแพร่','err');
+    }
+    if(!window.confirm('เผยแพร่ต้นฉบับจากไฟล์ '+targets.length+' ผลงานลงห้องสมุด? การแก้ในฟอร์มจะไม่รวมในชุดนี้'))return;
     setIsBulkPublishing(true);
     let okCount = 0;
     let errCount = 0;
@@ -1796,12 +1822,13 @@ export default function RubiiHubApp({
         sample: item.sample,
         fillers: {},
       };
-      const res = await publishCodeDb(entry, authUserId);
+      const res = await publishCodeDb(entry, authUserId).catch(error=>({error,id:null}));
       if (res.error) {
         errCount += 1;
       } else {
         okCount += 1;
         createdEntries.push(entry);
+        setSelectedImportIds(prev=>{const next=new Set(prev);next.delete(item.id);return next});
         if (res.id) newIdMap[uniqueSlug] = res.id;
       }
     }
@@ -2021,7 +2048,7 @@ export default function RubiiHubApp({
 
   const activeNavKey = useMemo(() => {
     const p0 = routeParts[0];
-    if (!p0 || p0 === 'code') return 'lib';
+    if (!p0 || p0 === 'library' || p0 === 'code') return 'lib';
     if (p0 === 'vault') return 'vault';
     if (p0 === 'sticker-box') return 'sticker-box';
     if (p0 === 'submit') return 'submit';
@@ -2971,6 +2998,8 @@ export default function RubiiHubApp({
 
   // 1. Catalog Page (/) — The Moonlit Library
   const renderCatalogView = () => {
+    const library=routeParts[0]==='library';
+    const garden=library&&routeParts[1]==='garden';
     const noFilter = filterType === 'all' && !filterBeginner && !searchQuery.trim();
     const pinnedList = codes.filter((c) => c.pinned);
     const mainList = noFilter ? filteredCodes.filter((c) => !c.pinned) : filteredCodes;
@@ -2988,7 +3017,7 @@ export default function RubiiHubApp({
 
     return (
       <>
-        <Conservatory calm={calm} go={navigateTo}/>
+        {!library&&<><Conservatory calm={calm} go={navigateTo}/>
         {/* Compact Collapsible Welcome Note & Quick Guide (keeps first screen focused on real code cards) */}
         <details className="ju-welcome-fold glass">
           <summary className="ju-welcome-fold-sum">
@@ -3052,7 +3081,13 @@ export default function RubiiHubApp({
           </section>
         </details>
 
+        </>}
         <h2 className="pc-title"><PearlIcon name="library"/> คลังโค้ด</h2>
+        <nav id="library-tabs121" className="garden-tabs121" aria-label="เลือกคลังผลงาน">
+          <a href="#/library/codes" aria-current={!garden?'page':undefined} onClick={e=>navigateTo('#/library/codes',e)}>คลังโค้ด</a>
+          <a href="#/library/garden" aria-current={garden?'page':undefined} onClick={e=>navigateTo('#/library/garden',e)}><GardenIcon/>สวนผลงาน</a>
+        </nav>
+        {garden?<Community100 key={'garden'+(authUserId||'')} uid={authUserId} go={navigateTo} path={['community']} users={users} vault={vault}/>:<>
         <section id="catalog-toolbar" className="toolbar glass" aria-label="ค้นหาและกรองโค้ด">
           <label className="search">
             <span className="ic" aria-hidden="true">
@@ -3176,6 +3211,7 @@ export default function RubiiHubApp({
             </div>
           </div>
         )}
+        </>}
       </>
     );
   };
@@ -4844,99 +4880,20 @@ export default function RubiiHubApp({
             :<div className="ed-empty"><b>{CODE_TYPES[submitType].icon} {CODE_TYPES[submitType].label}</b>
               <button type="button" onClick={()=>setSubmitTool(2)}>{submitType==='tag_regex'?'ใส่ข้อความทดสอบเพื่อดูผล':'เปิดช่องวางโค้ด'}</button></div>}>
         <div>
-        {/* Section 1: Pick 3 Code Types */}
-        <section style={{ marginTop: '18px' }}>
-          <h2 className="cute" style={{ fontSize: '19px', margin: '0 0 10px' }}>
-            1. เลือกประเภทโค้ดที่ต้องการสร้าง
-          </h2>
-          <div className="type-pick" role="group" aria-label="เลือกประเภทโค้ด 3 ประเภท">
-            {(Object.keys(CODE_TYPES) as CodeCategoryType[]).map((k) => {
-              const t = CODE_TYPES[k];
-              return (
-                <button
-                  key={k}
-                  type="button"
-                  className="type-card glass"
-                  aria-pressed={submitType === k}
-                  onClick={() => setSubmitType(k)}
-                >
-                  <span style={{ fontSize: '26px' }}>{t.icon}</span>
-                  <b className="cute" style={{ fontSize: '16.5px' }}>
-                    {t.label}
-                  </b>
-                  <small>{t.sub}</small>
-                  <span className="tc-fit" style={{ fontSize: '12.5px' }}>
-                    {t.fit}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Quick Auto-Import from HTML Helper File (Rubii_Header_Studio.html or any HTML) */}
-        <section className="paper lace" style={{ marginTop: '14px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
-            <div>
-              <h2 className="cute" style={{ fontSize: '18px', margin: '0 0 2px' }}>
-                ⚡ โยนไฟล์ HTML ตัวช่วยกรอก (แตกเข้าทุกช่องอัตโนมัติ / ลงทีเดียวทั้งชุด)
-              </h2>
-              <p className="muted small" style={{ margin: 0 }}>
-                รองรับไฟล์ <code>Rubii_Header_Studio.html</code> (ดึงได้ครบทุกแบบในไฟล์เดียว) และไฟล์การ์ด <code>.html</code> ทั่วไป ไม่ต้องก๊อปวางทีละช่อง
-              </p>
-            </div>
-            <label className="jelly sm" style={{ cursor: 'pointer', margin: 0 }}>
-              📥 เลือกไฟล์ .html จากเครื่อง
-              <input
-                type="file"
-                accept=".html,.htm,.txt,.json"
-                style={{ display: 'none' }}
-                onChange={(e) => {
-                  void handleImportHtmlFile(e.target.files?.[0]);
-                  e.target.value = '';
-                }}
-              />
-            </label>
-          </div>
-
-          <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px dashed var(--paper-line)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
-              <b style={{ fontSize: '13.5px', color: '#4a2160' }}>
-                📋 หรือวางข้อความชุดโค้ด / โค้ดก้อนเดียวดิบๆ (วางทีละ 1 โค้ด หรือวางเรียงต่อกันหลายโค้ดเพื่อลงทีเดียวทั้งชุดได้เลย!)
-              </b>
-              {pasteAutoFillText.trim() && (
-                <button
-                  type="button"
-                  className="btn-glass sm"
-                  onClick={() => setPasteAutoFillText('')}
-                >
-                  ล้างช่องวาง
-                </button>
-              )}
-            </div>
-            <textarea
-              className="field"
-              rows={4}
-              value={pasteAutoFillText}
-              onChange={(e) => setPasteAutoFillText(e.target.value)}
-              placeholder={"วางข้อความสรุปชุดโค้ดทั้งหมดที่นี่...\nเช่น:\nชื่อการ์ด\niOS Notification Bubble · G4\nชื่อลิงก์ (Slug)\nios-notification-g4\n1. แท็กตกแต่ง ...\n2. CSS ส่วนกลาง ...\n3. Regex ...\n4. คำสั่งหลังบ้าน ...\n5. ข้อความเทสต์ ..."}
-              style={{ fontFamily: 'var(--mono)', fontSize: '12px', lineHeight: 1.5 }}
-            />
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
-              <button
-                type="button"
-                className="jelly sm"
-                onClick={handleParsePastedText}
-              >
-                ✨ แยกและเติมข้อมูลลงทุกช่องอัตโนมัติ
-              </button>
-            </div>
-          </div>
-
+        <section className="paper lace" style={{marginTop:12,padding:16,overflowWrap:'anywhere'}}>
+          <h2 className="cute" style={{fontSize:20,margin:'0 0 5px'}}>✧ นำเข้าโค้ดจาก Rubii</h2>
+          <p className="muted small" style={{margin:'0 0 12px'}}>เลือกไฟล์ JSON ที่ทดสอบแล้วได้ทีละไฟล์หรือหลายไฟล์ ระบบเติม Tag, Regex, CSS, Prompt และตัวอย่างให้ตรวจดูก่อนลง</p>
+          <label className="jelly" style={{position:'relative',overflow:'hidden',width:'100%',cursor:'pointer'}}>
+            {readingFiles?'กำลังอ่านไฟล์…':'＋ เลือกไฟล์ .json จากเครื่อง'}
+            <input type="file" multiple accept=".json,application/json" aria-label="นำเข้าไฟล์ JSON" disabled={readingFiles||isBulkPublishing}
+              style={{position:'absolute',inset:0,width:'100%',height:'100%',opacity:0,cursor:'pointer'}}
+              onChange={e=>{void importFiles(Array.from(e.currentTarget.files||[]));e.currentTarget.value=''}}/>
+          </label>
+          {fileErrors.map((msg,i)=><p key={i} role="alert" style={{background:'#fff0f3',color:'#9d2350',padding:10,borderRadius:14}}>{msg}</p>)}
           {importedResult && (
             <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px dashed var(--paper-line)' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
-                <b style={{ color: '#4a2160', fontSize: '14.5px' }}>
+                <b style={{ color: 'inherit', fontSize: '14.5px' }}>
                   ✦ พบ {importedResult.items.length} โค้ดใน "{importedResult.sourceTitle}"
                 </b>
                 <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
@@ -5018,14 +4975,14 @@ export default function RubiiHubApp({
                           />
                         )}
                         <span style={{ fontSize: '13px', fontWeight: 700, color: '#4a2160', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {item.title}
+                          {item.title}{item.type==='tag_regex'&&<small style={{display:'block'}}> {item.tags.length} Tag · {item.rules.length} Regex</small>}
                         </span>
                       </label>
                       <button
                         type="button"
                         className="btn-glass sm"
                         style={{ flex: 'none', padding: '4px 9px', minHeight: '30px', fontSize: '12px' }}
-                        onClick={() => applyImportedDraft(item)}
+                        onClick={() => {if(!hasSubmitDraft||window.confirm('แทนที่แบบร่างในฟอร์มด้วย '+item.title+' และสร้างเป็นงานใหม่?'))applyImportedDraft(item)}}
                       >
                         เติมฟอร์ม
                       </button>
@@ -5035,6 +4992,97 @@ export default function RubiiHubApp({
               </div>
             </div>
           )}
+        </section>
+        {/* Section 1: Pick 3 Code Types */}
+        <section style={{ marginTop: '18px' }}>
+          <h2 className="cute" style={{ fontSize: '19px', margin: '0 0 10px' }}>
+            1. เลือกประเภทโค้ดที่ต้องการสร้าง
+          </h2>
+          <div className="type-pick" role="group" aria-label="เลือกประเภทโค้ด 3 ประเภท">
+            {(Object.keys(CODE_TYPES) as CodeCategoryType[]).map((k) => {
+              const t = CODE_TYPES[k];
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  className="type-card glass"
+                  aria-pressed={submitType === k}
+                  onClick={() => setSubmitType(k)}
+                >
+                  <span style={{ fontSize: '26px' }}>{t.icon}</span>
+                  <b className="cute" style={{ fontSize: '16.5px' }}>
+                    {t.label}
+                  </b>
+                  <small>{t.sub}</small>
+                  <span className="tc-fit" style={{ fontSize: '12.5px' }}>
+                    {t.fit}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Quick Auto-Import from HTML Helper File (Rubii_Header_Studio.html or any HTML) */}
+        <section className="paper lace" style={{ marginTop: '14px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+            <div>
+              <h2 className="cute" style={{ fontSize: '18px', margin: '0 0 2px' }}>
+                ⚡ โยนไฟล์ HTML ตัวช่วยกรอก (แตกเข้าทุกช่องอัตโนมัติ / ลงทีเดียวทั้งชุด)
+              </h2>
+              <p className="muted small" style={{ margin: 0 }}>
+                รองรับไฟล์ <code>Rubii_Header_Studio.html</code> (ดึงได้ครบทุกแบบในไฟล์เดียว) และไฟล์การ์ด <code>.html</code> ทั่วไป ไม่ต้องก๊อปวางทีละช่อง
+              </p>
+            </div>
+            <label className="jelly sm" style={{ cursor: 'pointer', margin: 0 }}>
+              📥 เลือกไฟล์ HTML / TXT / JSON
+              <input
+                type="file"
+                accept=".html,.htm,.txt,.json"
+                style={{ display: 'none' }}
+                onChange={(e) => {
+                  void importFiles(Array.from(e.target.files||[]));
+                  e.target.value = '';
+                }}
+              />
+            </label>
+          </div>
+
+          <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px dashed var(--paper-line)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
+              <b style={{ fontSize: '13.5px', color: '#4a2160' }}>
+                📋 หรือวางข้อความชุดโค้ด / โค้ดก้อนเดียวดิบๆ (วางทีละ 1 โค้ด หรือวางเรียงต่อกันหลายโค้ดเพื่อลงทีเดียวทั้งชุดได้เลย!)
+              </b>
+              {pasteAutoFillText.trim() && (
+                <button
+                  type="button"
+                  className="btn-glass sm"
+                  onClick={() => setPasteAutoFillText('')}
+                >
+                  ล้างช่องวาง
+                </button>
+              )}
+            </div>
+            <textarea
+              className="field"
+              rows={4}
+              value={pasteAutoFillText}
+              onChange={(e) => setPasteAutoFillText(e.target.value)}
+              placeholder={"วางข้อความสรุปชุดโค้ดทั้งหมดที่นี่...\nเช่น:\nชื่อการ์ด\niOS Notification Bubble · G4\nชื่อลิงก์ (Slug)\nios-notification-g4\n1. แท็กตกแต่ง ...\n2. CSS ส่วนกลาง ...\n3. Regex ...\n4. คำสั่งหลังบ้าน ...\n5. ข้อความเทสต์ ..."}
+              style={{ fontFamily: 'var(--mono)', fontSize: '12px', lineHeight: 1.5 }}
+            />
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
+              <button
+                type="button"
+                className="jelly sm"
+                onClick={handleParsePastedText}
+              >
+                ✨ แยกและเติมข้อมูลลงทุกช่องอัตโนมัติ
+              </button>
+            </div>
+          </div>
+
+
         </section>
 
         </div>
@@ -8018,7 +8066,7 @@ export default function RubiiHubApp({
   const renderMainRoute = () => {
     const p0 = routeParts[0];
     const p1 = routeParts[1];
-    if (!p0) return renderCatalogView();
+    if (!p0 || p0==='library') return renderCatalogView();
     if (p0 === 'code' && p1) return renderCodeDetailView(p1);
     if (p0 === 'submit') return renderSubmitView();
     if (p0 === 'doctor') return renderCodeDoctorView();

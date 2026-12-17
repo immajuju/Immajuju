@@ -1,3 +1,4 @@
+import {readPack} from './vaultPack';
 import type {
   CodeCategoryType,
   RegexRuleItem,
@@ -32,13 +33,13 @@ export interface HtmlImportResult {
 function mapApplyTo(val?: string): RubiiMessageTarget {
   const s = (val || '').trim();
   if (s === 'user' || s.includes('ผู้ใช้')) return 'user';
-  if (s === 'all' || s.includes('ทั้งหมด') || s.includes('ทุกข้อความ')) return 'all';
+  if (s === 'both' || s === 'all' || s.includes('ทั้งหมด') || s.includes('ทุกข้อความ')) return 'all';
   return 'char';
 }
 
 function mapFindIn(val?: string): RubiiRegexSearchScope {
   const s = (val || '').trim();
-  if (s === 'display_text' || s.includes('ข้อความที่แสดง')) return 'display_text';
+  if (s === 'display' || s === 'display_text' || s.includes('ข้อความที่แสดง')) return 'display_text';
   return 'raw_html';
 }
 
@@ -84,6 +85,7 @@ function parseCatalogJson(rawJson: string, fallbackTitle: string): HtmlImportRes
         const parsed = expr ? parseSingleBoxRegex(expr) : { valid: true, find: r.find || '', flags: r.flags || 'g', expression: '' };
         rules.push({
           name: String(r.name || 'กฎ Regex').trim(),
+          enabled: r.enabled !== false,
           target: mapApplyTo(r.applyTo || r.target),
           searchIn: mapFindIn(r.findIn || r.searchIn || r.scope),
           expression: expr || parsed.expression,
@@ -356,6 +358,7 @@ function parseJsStudioHelperHtml(raw: string, baseName: string): HtmlImportResul
           : { valid: true, find: r.find || '', flags: r.flags || 'g', expression: '' };
         return {
           name: String(r.name || 'กฎ Regex').trim(),
+          enabled: r.enabled !== false,
           target: mapApplyTo(r.applyTo || r.target),
           searchIn: mapFindIn(r.findIn || r.searchIn),
           expression: expr || parsed.expression,
@@ -902,6 +905,31 @@ function parseStackedRawSingleBlocks(raw: string, baseName = ''): HtmlImportResu
     mode: 'catalog',
     items,
   };
+}
+
+export function parseUploadJson(text:string, filename:string):HtmlImportResult {
+  let raw;
+  try {raw=JSON.parse(text.trim())} catch {throw Error('JSON ไม่สมบูรณ์ ลองส่งออกไฟล์ใหม่')}
+  const list=Array.isArray(raw)?raw: Array.isArray(raw?.codes)?raw.codes:[raw];
+  if(!list.length)throw Error('ไฟล์นี้ไม่มีผลงาน');
+  const items:ImportedCodeDraft[]=list.map((entry,index)=>{
+    if(entry?.format!=='rubii-style-pack'){
+      if(entry?.format||!(entry?.decorativeTag?.name||entry?.tags?.length||entry?.regex_rules?.length||entry?.rules?.length||entry?.regex?.length||entry?.html))
+        throw Error('ไม่พบ Rubii Style Pack หรือชุดโค้ดที่รองรับ');
+      const old=parseCatalogJson(JSON.stringify([entry]),filename)?.items[0];
+      if(!old||!(old.tags.length||old.rules.length||old.html))throw Error('อ่านชุดโค้ดไม่ได้');
+      return {...old,id:String(index)};
+    }
+    const p=readPack(entry);
+    const slug=(entry.sid&&typeof entry.sid==='string'?entry.sid:p.name).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'rubii';
+    return {id:String(index),title:p.name,slug,desc:p.intro,type:'tag_regex',html:'',css:p.css,
+      prompt:p.prompt,sample:p.sample,helps:['custom','mobile'],
+      tags:p.tags.map(t=>({name:t.name,target:mapApplyTo(t.target),html:t.html})),
+      rules:p.regex_rules.map(r=>({name:r.name,target:mapApplyTo(r.target),searchIn:mapFindIn(r.scope),
+        enabled:r.enabled,expression:r.expression,find:r.expression.slice(1,r.expression.lastIndexOf('/')),
+        flags:r.expression.slice(r.expression.lastIndexOf('/')+1),replace:r.replacement}))};
+  });
+  return {items,sourceTitle:filename,mode:items.length===1?'single':'catalog'};
 }
 
 export function parseRubiiHelperHtml(htmlText: string, filename = ''): HtmlImportResult {
