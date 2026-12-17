@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {checkRubii,type Piece} from '../utils/vaultPack';
 
-export function VaultPreview({pack,expand=true,allowEvents=false}:{pack:Piece['pack'];expand?:boolean;allowEvents?:boolean}){
+export function VaultPreview({pack,expand=true,allowEvents=false,thumbnail=false}:{pack:Piece['pack'];expand?:boolean;allowEvents?:boolean;thumbnail?:boolean}){
   const [revealed,reveal]=useState('');
   const hidden=pack.tags.some(t=>t.name.endsWith('_event')&&(!pack.sample.trim()||pack.sample.toLowerCase().includes('<'+t.name.toLowerCase()+'>')))&&!allowEvents&&revealed!==pack.tags.map(t=>t.id).join('.');
   const ref=useRef<HTMLDivElement>(null);
@@ -23,7 +23,7 @@ export function VaultPreview({pack,expand=true,allowEvents=false}:{pack:Piece['p
         worker.onmessage=({data})=>{
           stop();
           if(!data)return fail();
-          setDoc(`<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https:; img-src https:; font-src https:; base-uri 'none'; form-action 'none'"><style>${pack.css}</style><style>body{margin:10px;background:#262237;color:#fff2fa;font:14px/1.55 system-ui;overflow-wrap:anywhere}img{max-width:100%}a{pointer-events:none}</style><body>${!expand?data:data.replace(/<details\b/gi,'<details open')}`);
+          setDoc(`<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https:; img-src https:; font-src https:; base-uri 'none'; form-action 'none'"><style>${pack.css}</style><style>body{margin:10px;background:${thumbnail?'transparent':'#262237'};color:#fff2fa;font:14px/1.55 system-ui;overflow-wrap:anywhere}img{max-width:100%}a{pointer-events:none}</style><body>${!expand?data:data.replace(/<details\b/gi,'<details open')}`);
         };
         worker.postMessage(pack);
       }catch{fail()}
@@ -33,7 +33,7 @@ export function VaultPreview({pack,expand=true,allowEvents=false}:{pack:Piece['p
   },[pack,expand,hidden]);
   if(hidden)return <button className="btn-glass" onClick={()=>reveal(pack.tags.map(t=>t.id).join('.'))}>แสดงการ์ดเหตุการณ์ · อาจโหลดภาพ</button>;
   return <div ref={ref} className="jv-preview">
-    {doc?<iframe title={'พรีวิว '+pack.name} sandbox="" referrerPolicy="no-referrer" srcDoc={doc}/>:
-      doc===null?<p>{pack.sample||'แสดงตัวอย่างไม่ได้'}</p>:'กำลังเตรียมพรีวิว…'}
+    {doc?<iframe tabIndex={thumbnail?-1:undefined} title={'พรีวิว '+pack.name} sandbox="" referrerPolicy="no-referrer" srcDoc={doc}/>:
+      doc===null?<p>{thumbnail?"เปิดดูรายละเอียดเพื่อดูตัวอย่าง":pack.sample||'แสดงตัวอย่างไม่ได้'}</p>:'กำลังเตรียมพรีวิว…'}
   </div>
 }
