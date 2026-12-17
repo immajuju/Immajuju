@@ -1639,12 +1639,8 @@ export default function RubiiHubApp({
   const [submitGlobalCss, setSubmitGlobalCss] = useState<string>('');
   const [submitPrompt, setSubmitPrompt] = useState<string>('');
   const [submitStatusHtml, setSubmitStatusHtml] = useState<string>('');
-  const [submitTags, setSubmitTags] = useState<TagItem[]>([
-    { name: '', target: 'char', html: '' },
-  ]);
-  const [submitRules, setSubmitRules] = useState<RegexRuleItem[]>([
-    { name: '', target: 'char', searchIn: 'raw_html', expression: '', find: '', replace: '', flags: 'g' },
-  ]);
+  const [submitTags, setSubmitTags] = useState<TagItem[]>([]);
+  const [submitRules, setSubmitRules] = useState<RegexRuleItem[]>([]);
   const [submitTagRegexCss, setSubmitTagRegexCss] = useState<string>('');
   const [submitTagRegexPrompt, setSubmitTagRegexPrompt] = useState<string>('');
   const [submitSample, setSubmitSample] = useState<string>('');
@@ -1662,10 +1658,8 @@ export default function RubiiHubApp({
     setSubmitGlobalCss('');
     setSubmitPrompt('');
     setSubmitStatusHtml('');
-    setSubmitTags([{ name: '', target: 'char', html: '' }]);
-    setSubmitRules([
-      { name: '', target: 'char', searchIn: 'raw_html', expression: '', find: '', replace: '', flags: 'g' },
-    ]);
+    setSubmitTags([]);
+    setSubmitRules([]);
     setSubmitTagRegexCss('');
     setSubmitTagRegexPrompt('');
     setSubmitSample('');
@@ -1699,12 +1693,8 @@ export default function RubiiHubApp({
       setSubmitStatusHtml(item.html);
       setSubmitPrompt(item.prompt);
     } else {
-      setSubmitTags(item.tags.length ? item.tags : [{ name: '', target: 'char', html: '' }]);
-      setSubmitRules(
-        item.rules.length
-          ? item.rules
-          : [{ name: '', target: 'char', searchIn: 'raw_html', expression: '', find: '', replace: '', flags: 'g' }]
-      );
+      setSubmitTags(item.tags);
+      setSubmitRules(item.rules);
       setSubmitTagRegexCss(item.css);
       setSubmitTagRegexPrompt(item.prompt);
       setSubmitSample(item.sample);
@@ -2866,7 +2856,13 @@ export default function RubiiHubApp({
     }
 
     if (submitType === 'tag_regex') {
+      if(!submitTagRegexCss.trim()&&!submitTags.some(t=>t.name.trim()||t.html.trim())&&!submitRules.some(r=>r.expression?.trim()||r.find.trim())){
+        addToast('เพิ่มแท็กตกแต่ง, CSS หรือ Regex อย่างน้อยหนึ่งอย่างก่อนเผยแพร่','err');
+        return;
+      }
       for (const tg of submitTags) {
+        if(!tg.name.trim()&&!tg.html.trim())continue;
+        if(!tg.name.trim())return addToast('กรุณาตั้งชื่อแท็กที่ใส่ Template HTML ไว้','err');
         const check = validateDecorativeTagHtml(tg.html);
         if (!check.valid) {
           addToast(`แท็ก <${tg.name || '?'}>: ${check.errors[0]}`, 'err');
@@ -2875,6 +2871,7 @@ export default function RubiiHubApp({
       }
       for (const r of submitRules) {
         if (!r.name.trim() && !(r.expression || '').trim() && !r.find.trim() && !r.replace.trim()) continue;
+        if(!r.expression?.trim()&&!r.find.trim())return addToast('กรุณาใส่นิพจน์ Regex หรือลบแถวที่ไม่ได้ใช้','err');
         const expr = r.expression || formatSingleBoxRegex(r.find, r.flags || 'g');
         const parsed = parseSingleBoxRegex(expr);
         if (!parsed.valid) {
@@ -5360,10 +5357,10 @@ export default function RubiiHubApp({
                       1. แท็กตกแต่ง (เพิ่มได้ไม่จำกัด · {submitTags.length} แท็ก)
                     </h3>
                     <p className="muted small" style={{ margin: '2px 0 0' }}>
-                      กำหนดชื่อแท็ก, เลือกใช้กับข้อความตัวละคร/ผู้ใช้/ทั้งหมด และใส่ Template HTML ที่มี{' '}
+                      {!submitTags.length ? (submitRules.length ? 'ชุดนี้ใช้ Regex โดยไม่ต้องเพิ่มแท็กตกแต่ง เผยแพร่ได้เลยเมื่อพร้อม' : 'เพิ่มแท็กเฉพาะเมื่อใช้ Template HTML ถ้าใช้ Regex อย่างเดียวให้ข้ามได้') : <>กำหนดชื่อแท็ก, เลือกใช้กับข้อความตัวละคร/ผู้ใช้/ทั้งหมด และใส่ Template HTML ที่มี{' '}
                       <code>$1</code> อยู่ในเนื้อหาปกติ (ห้ามอยู่ในแอตทริบิวต์,{' '}
                       <code>&lt;pre&gt;/&lt;code&gt;</code>, <code>&lt;style&gt;/&lt;script&gt;</code>{' '}
-                      หรือโครงสร้างตาราง)
+                      หรือโครงสร้างตาราง)</>}
                     </p>
                   </div>
 
@@ -5412,7 +5409,7 @@ export default function RubiiHubApp({
                                 ? '✓ Template HTML ($1) ถูกต้องตามกฎ Rubii'
                                 : '⚠️ พบข้อผิดพลาดใน Template HTML'}
                             </span>
-                            {submitTags.length > 1 && (
+                            {submitTags.length > 0 && (
                               <button
                                 type="button"
                                 className="btn-glass sm"
@@ -5612,8 +5609,8 @@ export default function RubiiHubApp({
                       3. Regex (เพิ่มได้ไม่จำกัด · {submitRules.length} รายการ)
                     </h3>
                     <p className="muted small" style={{ margin: '2px 0 0' }}>
-                      กำหนดชื่อ, ใช้กับ, ค้นหาใน (เนื้อหาต้นฉบับรวมแท็ก HTML / ข้อความที่แสดงไม่แตะแท็ก
-                      HTML), นิพจน์ <code>/pattern/flags</code> ช่องเดียว และข้อความแทนที่
+                      {!submitRules.length ? "ถ้าใช้เฉพาะแท็กตกแต่งหรือ CSS ให้ข้ามส่วนนี้ได้" : <>กำหนดชื่อ, ใช้กับ, ค้นหาใน (เนื้อหาต้นฉบับรวมแท็ก HTML / ข้อความที่แสดงไม่แตะแท็ก
+                      HTML), นิพจน์ <code>/pattern/flags</code> ช่องเดียว และข้อความแทนที่</>}
                     </p>
                   </div>
 
@@ -5665,7 +5662,7 @@ export default function RubiiHubApp({
                                 ? `✓ /pattern/${parsedExpr.flags || 'g'} ถูกต้อง`
                                 : `⚠️ ${parsedExpr.error}`}
                             </span>
-                            {submitRules.length > 1 && (
+                            {submitRules.length > 0 && (
                               <button
                                 type="button"
                                 className="btn-glass sm"
