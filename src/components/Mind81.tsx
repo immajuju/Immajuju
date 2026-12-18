@@ -16,7 +16,8 @@ import {full84,off84,sections84} from '../utils/social84';
 import {PhonePanel} from './Phone83';
 import {full83,off83} from '../utils/phone83';
 import {Emotion82} from './Emotion82';
-import {empty82} from '../utils/emotion82';
+import {directions,scene128} from '../utils/art128'
+import {empty82,gauges82} from '../utils/emotion82';
 import React,{useMemo,useState} from 'react';
 import {Phone111,first111} from './Phone111'
 import {Search110} from './Search110'
@@ -37,12 +38,18 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  const [focus,focusOn]=useState(lifeMode?8:secret?5:money?4:-1);
  const [history,write]=useState<History89>(()=>{
   const recipe:Recipe88=[studio?{...start81,title:'เรื่องหลังฉาก',prefix:'juft',keys:['mask','inner']}:lifeMode?{...start81,title:'ชีวิตลับ',prefix:'jusl',keys:[]}:secret?{...start81,title:'กล่องข้อความ',prefix:'jusc',keys:[]}:money?{...start81,title:'กระเป๋าของฉัน',prefix:'juba',keys:[]}:feed?{...start81,title:'บันทึกบนฟีด',prefix:'juso',keys:[]}:mobile?{...start81,title:'มือถือส่วนตัว',prefix:'juph',keys:[]}:start81,empty82,mobile?full83:studio?{...off83,ids:['search']}:off83,feed?full84:off84,{...off85,enabled:money},secret?full86:off86,lifeMode?full87:off87,base88];
+  if(studio){
+   recipe[0]={...recipe[0],palette:9,font:'krub',fold:false}
+   recipe[1]={...empty82,gauges:[gauges82[2],gauges82[3]]}
+   recipe[2]=full83
+   recipe[7]={...base88,art:1,motion:1,order:[6,5,4,1,2,3,0]}
+  }
   const initial:History89={past:[],future:[],now:{recipe,id:''}};
   try{
    const raw=localStorage.getItem(storageKey);
    if(!raw)return initial;
    const row=JSON.parse(raw),r=row.recipe;
-   if(Array.isArray(r)&&r.length===8&&Array.isArray(r[0]?.keys)&&Array.isArray(r[1]?.gauges)&&Array.isArray(r[2]?.ids)&&[3,5,6].every(i=>Array.isArray(r[i]?.enabled))&&Array.isArray(r[4]?.rows)&&Array.isArray(r[7]?.order))return {...initial,now:row};
+   if(Array.isArray(r)&&r.length===8&&Array.isArray(r[0]?.keys)&&Array.isArray(r[1]?.gauges)&&Array.isArray(r[2]?.ids)&&[3,5,6].every(i=>Array.isArray(r[i]?.enabled))&&Array.isArray(r[4]?.rows)&&Array.isArray(r[7]?.order))return {...initial,now:studio&&r[7].art===undefined?{...row,recipe:[...r.slice(0,7),{...r[7],art:1}] as Recipe88}:row};
   }catch{}
   return initial;
  });
@@ -94,7 +101,7 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  const doc=pack?'<style>'+pack.css+'</style><style>body{margin:10px;background:'+(dark?'#292437':'#f6eaf1')+'}</style>'+preview:'';
  const input=(key:'title'|'person'|'tone'|'photo'|'prefix',label:string,maxLength=45)=><label>{label}<input className="field" maxLength={maxLength} value={s[key]} onChange={e=>patch({[key]:e.target.value})}/></label>;
  return <section ref={root} className="mind81 studio89">
- <header><button className="btn-glass" onClick={()=>go('#/sticker-box')}>‹ ตู้สติ๊กเกอร์</button><button className="jelly" onClick={()=>go('#/sticker-box/aurora')}>✧ Aurora Glass 03</button><button className="btn-glass" onClick={()=>go('#/vault')}>ตู้ของฉัน ›</button></header>
+ <header><button className="btn-glass" onClick={()=>go('#/sticker-box')}>‹ ตู้สติ๊กเกอร์</button><button className="jelly" onClick={()=>go('#/sticker-box/aurora')}>แบบสำเร็จ Aurora 03</button><button className="btn-glass" onClick={()=>go('#/vault')}>ตู้ของฉัน ›</button></header>
  <aside className="glass" data-preview={size}>
  <header><button aria-label="ย้อนกลับ" disabled={!history.past.length} onClick={()=>travel(false)}>↶</button>
  <button aria-label="ทำซ้ำ" disabled={!history.future.length} onClick={()=>travel(true)}>↷</button>
@@ -109,8 +116,13 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  <small role="status">{message||saved}</small></aside>
  <div className="glass m81-edit">
  <nav className="icons89" aria-label="หมวด Footer">{tabs89.map((label,n)=><button key={label} aria-pressed={n===tab} onClick={()=>open(n)}>{label}</button>)}</nav>
+ {(tab===0||tab===9)&&<section style={{background:'#fff6fc',color:'#522d4d',padding:12,borderRadius:18,margin:'10px 0'}}>
+ <div style={{fontWeight:700}}>ลายเส้นและองค์ประกอบ</div>
+ <div style={{display:'flex',gap:5,marginTop:8}}>{directions.map((label,i)=><button key={label} aria-label={label} type="button" aria-pressed={(design.art||0)===i} onClick={()=>replace(7,{...design,art:i})} style={{flex:1,minWidth:0,padding:3,borderRadius:12,fontSize:12,background:'#fff',color:'#522d4d',border:(design.art||0)===i?'2px solid #994681':'2px solid #f0dfe9'}}>
+ <span style={{display:'flex',alignItems:'center',justifyContent:'center',borderRadius:8,height:39,overflow:'hidden',color:'#fff',background:['#a08da9','#302761','#ffe9cd','#562851'][i]}} dangerouslySetInnerHTML={{__html:i?scene128(i):'♡'}}/>{label}</button>)}</div>
+ <small>เปลี่ยนภาพและรูปแบบการ์ดได้โดยเก็บสติ๊กเกอร์ที่เลือกไว้</small></section>}
  {tab===11&&(pack?<Assistant90 recipe={recipe} pack={pack} notes={notes} open={open} preview={simulate}/>:<p>{result.error}</p>)}
- {tab===0&&<Start89 open={open} preset={n=>{apply(preset89(n,s));tell('ใช้ชุด '+presets89[n].name+' แล้ว')}} blank={()=>{commit([start81,empty82,off83,off84,off85,off86,off87,base88],'');focusOn(-1)}}/>}
+ {tab===0&&<Start89 open={open} preset={n=>{const next=preset89(n,s);next[7]={...next[7],art:design.art};apply(next);tell('ใช้ชุด '+presets89[n].name+' แล้ว')}} blank={()=>{commit([start81,empty82,off83,off84,off85,off86,off87,{...base88,art:design.art} ],'');focusOn(-1)}}/>}
  {tab===9&&<DesignPanel pack={pack} initial scope={scope} recipe={recipe} ready={!!pack} enabled={enabled}
  change={(next,n)=>{const r:Recipe88=[...recipe];r[7]=next;apply(n===undefined?r:theme89(r,n))}}
  restore={r=>{commit(r,'');focusOn(-1)}}/>}

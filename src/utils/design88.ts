@@ -106,7 +106,7 @@ export const themes=[
  ['เชอร์รี · ราตรี','#2a1114','#e19199','#eddee0','mali',41,3]
 ] as const;
 export type Paint={accent:string;bg:string;ink:string;font:string;border:number;shadow:number};
-export type Design={look107?:Look;layout:number;motion:number;order:number[];styles:Record<number,Paint>};
+export type Design={art?:number;look107?:Look;layout:number;motion:number;order:number[];styles:Record<number,Paint>};
 export const base88:Design={layout:0,motion:0,order:categories.map((_,i)=>i),styles:{}};
 export function paint88(d:Design,p:string,enabled:number[],accent:string){
  if(d.order.length!==7||new Set(d.order).size!==7||!d.order.every(n=>Number.isInteger(n)&&categories[n]))throw Error('ตรวจลำดับหมวด');

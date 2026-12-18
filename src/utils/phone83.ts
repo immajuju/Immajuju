@@ -9,7 +9,7 @@ export const apps83=[
 export type Phone83={device?:import("./device111").Device111;show111?:boolean;ids:string[];live:boolean};
 export const off83:Phone83={ids:[],live:false};
 export const full83:Phone83={ids:apps83.map(x=>x.id),live:false};
-export function phone83(prefix:string,options:Phone83,accent:string){
+export function phone83(prefix:string,options:Phone83,accent:string,app?:(index:number,name:string,body:string)=>string){
  const rules:RubiiStylePackRegexRule[]=[];
  const apps=apps83.filter(a=>options.ids.includes(a.id));
  if(!apps.length)return {rules,css:'',sample:'',prompt:''};
@@ -30,7 +30,7 @@ export function phone83(prefix:string,options:Phone83,accent:string){
   const key=prefix+'_ph'+a.id;
   const body=fragments[a.id as keyof typeof fragments];
   const title=span('phicon',a.icon)+span('phtext',a.name)+' ▾';
-  const replacement='<div class="'+c('row')+'"><details><summary class="'+c('sum')+'">'+span('head',title)+'</summary>'+span('phbody',body)+'</details></div>';
+  const replacement=app?app(apps83.indexOf(a),a.name,span('phbody',body)):'<div class="'+c('row')+'"><details><summary class="'+c('sum')+'">'+span('head',title)+'</summary>'+span('phbody',body)+'</details></div>';
   const cell='([^|\\[\\]<>\\r\\n]+)';
   rules.push({id:makeRubiiPackId(),name:c('ph'+a.id),target:'character',scope:'display',enabled:true,
    expression:'/\\['+key+':'+a.fields.map(()=>cell).join('\\|')+'\\]/g',replacement});

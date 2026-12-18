@@ -1,3 +1,4 @@
+import {art128} from './art128'
 import {build111} from './device111'
 import {build110,continuity110} from './search110'
 import {album108,type Book} from './album108'
@@ -67,7 +68,14 @@ export function mind(s:Mind,board:Board=empty82,phone:Phone83=off83,social:Socia
  const inbox=chat86(p,chat,tone(1),s.person);
  const cash=money85(p,wallet,tone(2));
  const feed=social84(p,social,tone(3));
- const mobile=phone83(p,phone,tone(4));
+ const [,bg,accent,ink]=palettes[s.palette];
+ const art=design.art?art128(p,design.art,bg,accent,ink,design.motion):undefined
+ const mobile=phone83(p,phone,tone(4),art?.app);
+ const dock=art&&mobile.sample?art.dock:''
+ if(dock){
+  mobile.sample='<'+p+'_dock>'+mobile.sample+'</'+p+'_dock>'
+  mobile.prompt+='\nคงแท็ก '+p+'_dock ครอบรายการแอปตามตัวอย่าง'
+ }
  const device=phone.show111&&phone.device?build111(phone.device,p):undefined
  if(device){
   mobile.rules.push(...device.rules)
@@ -76,7 +84,7 @@ export function mind(s:Mind,board:Board=empty82,phone:Phone83=off83,social:Socia
   mobile.prompt+='\n'+device.prompt
  }
  if(!album.sample&&!parts.length&&!board.gauges.length&&!mobile.sample&&!feed.sample&&!cash.sample&&!inbox.sample&&!hidden.sample)throw Error('เลือกอย่างน้อยหนึ่งหัวข้อ');
- const [,bg,accent,ink]=palettes[s.palette];
+
  const gauges=emotion82(p,board,tone(5));
  const groups=[hidden,inbox,cash,feed,mobile,gauges,{sample:'',prompt:''}];
  const enabled=groups.map((g,i)=>i===6?parts.length||album.sample.length:g.sample.length).flatMap((n,i)=>n?[i]:[]);
@@ -90,11 +98,12 @@ export function mind(s:Mind,board:Board=empty82,phone:Phone83=off83,social:Socia
  const css=f.headCss+'\n.'+p+'-init{display:none !important;}.'+p+'-box br{display:none !important;}.'+p+'-box p{margin:0 !important;padding:0 !important;display:inline !important;}.'+p+'-ghost{font-size:1px !important;color:transparent !important;}'+
  '.'+p+'-box{padding:13px !important;margin:10px auto !important;background:'+bg+' !important;color:'+ink+' !important;font-family:'+f.bodyFontFamily+';font-size:14px !important;line-height:1.65 !important;border:1px solid '+accent+'44 !important;border-radius:21px !important;overflow-wrap:anywhere !important;}'+
  '.'+p+'-sum{list-style:none !important;cursor:pointer !important;}.'+p+'-sum::-webkit-details-marker{display:none !important;}.'+p+'-head{display:flex !important;align-items:center !important;gap:9px !important;color:'+accent+' !important;font-weight:700 !important;}.'+p+'-pic{width:44px !important;height:44px !important;object-fit:cover !important;border-radius:50% !important;}.'+p+'-row{padding:8px 11px !important;border-radius:13px !important;margin-top:8px !important;background:'+accent+'10 !important;}.'+p+'-label{display:block !important;color:'+accent+' !important;font-size:12px !important;font-weight:700 !important;}';
- const head='<span class="'+p+'-head">'+(s.photo?'<img class="'+p+'-pic" src="'+s.photo+'" alt="">':'♡ ')+s.title+(s.person?' · '+s.person:'')+(s.fold?' ▾':'')+'</span>';
+ const head=art?art.title(s.title,s.person,s.photo,s.fold,enabled.length):'<span class="'+p+'-head">'+(s.photo?'<img class="'+p+'-pic" src="'+s.photo+'" alt="">':'♡ ')+s.title+(s.person?' · '+s.person:'')+(s.fold?' ▾':'')+'</span>';
  const tag=(id:string,html:string)=>({id:makeRubiiPackId(),target:'character' as const,name:p+'_'+id,html});
  const wrap=(id:string,v:string)=>'<'+p+'_'+id+'>'+v+'</'+p+'_'+id+'>';
  const tags=[tag('box','<div class="'+p+'-box">'+(s.fold?'<details><summary class="'+p+'-sum">'+head+'</summary>$1</details>':head+'$1')+'</div>'),
- ...parts.map(([id,label])=>tag(id,'<div class="'+p+'-row">'+(id==='secret'?'<details><summary class="'+p+'-sum">🔒 '+label+' ▾</summary>$1</details>':'<span class="'+p+'-label">'+label+'</span>$1')+'</div>'))];
+ ...parts.map(([id,label],n)=>tag(id,'<div class="'+p+'-row">'+(id==='secret'?'<details><summary class="'+p+'-sum">🔒 '+label+' ▾</summary>$1</details>':art?art.thought(label,n):'<span class="'+p+'-label">'+label+'</span>$1')+'</div>'))];
+ if(dock)tags.push(tag('dock',dock))
  if(device){
   tags.push(tag('device',device.template))
   for(const x of device.panels)tags.push(tag(x.key.slice(p.length+1),x.html))
@@ -108,17 +117,18 @@ export function mind(s:Mind,board:Board=empty82,phone:Phone83=off83,social:Socia
  const sample=wrap('box',design.order.map(i=>groups[i].sample).join(''));
  const decorate=(value:string,i:number)=>design.styles[i]?value.replace('class="'+p+'-', 'class="'+p+'-paint'+i+' '+p+'-'):value;
  for(const t of tags.slice(1)){
-  const i=t.name.startsWith(p+'_device')?4:t.name.startsWith(p+'_drawer')?0:t.name===p+'_bank'?2:inbox.panels.some(([key])=>t.name===p+'_'+key)?1:6;
+  const i=t.name===p+'_dock'||t.name.startsWith(p+'_device')?4:t.name.startsWith(p+'_drawer')?0:t.name===p+'_bank'?2:inbox.panels.some(([key])=>t.name===p+'_'+key)?1:6;
   t.html=decorate(t.html,i);
  }
  for(const [i,g] of [hidden,inbox,cash,feed,mobile,gauges].entries()){
   if(i!==1&&i!==2)for(const r of g.rules)r.replacement=decorate(r.replacement,i);
  }
+ if(art)for(const r of gauges.rules)r.replacement=r.replacement.replace('class="'+p+'-fill" style="width:$1% !important;"></span>','class="'+p+'-fill" style="width:$1% !important;"><span class="'+p+'-shine"></span></span>')
  const prompt=['ท้ายฉากของ '+(s.person||'{{char}}')+' หลังบทบรรยายทุกเทิร์น ก่อนส่วนสรุปถ้ามี',
  'ส่งหนึ่งบรรทัดต่อเนื่องตามตัวอย่าง ครบทุกแท็กตามลำดับ ปิดทุกคู่ ห้ามใส่แท็กหรือเครื่องหมายคำพูดในค่า เขียนสั้นช่องละหนึ่งวลี เว้นแต่ระบุไว้',
  'เขียนจากสิ่งที่ตัวละครรับรู้เท่านั้น ผู้เล่นอ่านได้แต่คนในเรื่องไม่ได้ยินความคิดนี้ ห้ามสวมบทผู้เล่น ปรับตามเหตุการณ์จริง ห้ามคัดลอกตัวอย่าง',
  album.prompt,s.tone?'น้ำเสียง '+s.tone:'',...design.order.map(i=>groups[i].prompt),sample].filter(Boolean).join('\n');
- const pack:RubiiStylePackV1={format:'rubii-style-pack',version:1,name:s.title+(s.person?' · '+s.person:''),by:'immajuju',intro:hidden.sample?'Footer · Secret Life Room':inbox.sample?'Footer · Secret Chat Room':cash.sample?'Footer · Money Room':feed.sample?'Footer · Social Room':mobile.sample?'Footer · Phone Room':'Footer · Mind Room',tags,css:css+gauges.css+mobile.css+feed.css+cash.css+inbox.css+hidden.css+extra+album.css,sample,prompt,regex_rules:[...album.rules,...gauges.rules,...mobile.rules,...feed.rules,...cash.rules,...inbox.rules,...hidden.rules]};
+ const pack:RubiiStylePackV1={format:'rubii-style-pack',version:1,name:s.title+(s.person?' · '+s.person:''),by:'immajuju',intro:hidden.sample?'Footer · Secret Life Room':inbox.sample?'Footer · Secret Chat Room':cash.sample?'Footer · Money Room':feed.sample?'Footer · Social Room':mobile.sample?'Footer · Phone Room':'Footer · Mind Room',tags,css:css+gauges.css+mobile.css+feed.css+cash.css+inbox.css+hidden.css+(art?.css||'')+extra+album.css,sample,prompt,regex_rules:[...album.rules,...gauges.rules,...mobile.rules,...feed.rules,...cash.rules,...inbox.rules,...hidden.rules]};
  const classes=new Map<string,string>()
  function finish(key:string,html:string){
   const a=items[key]
