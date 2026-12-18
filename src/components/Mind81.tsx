@@ -94,7 +94,7 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  const doc=pack?'<style>'+pack.css+'</style><style>body{margin:10px;background:'+(dark?'#292437':'#f6eaf1')+'}</style>'+preview:'';
  const input=(key:'title'|'person'|'tone'|'photo'|'prefix',label:string,maxLength=45)=><label>{label}<input className="field" maxLength={maxLength} value={s[key]} onChange={e=>patch({[key]:e.target.value})}/></label>;
  return <section ref={root} className="mind81 studio89">
- <header><button className="btn-glass" onClick={()=>go('#/sticker-box')}>‹ ตู้สติ๊กเกอร์</button><button className="btn-glass" onClick={()=>go('#/vault')}>ตู้ของฉัน ›</button></header>
+ <header><button className="btn-glass" onClick={()=>go('#/sticker-box')}>‹ ตู้สติ๊กเกอร์</button><button className="jelly" onClick={()=>go('#/sticker-box/aurora')}>✧ Aurora Glass 03</button><button className="btn-glass" onClick={()=>go('#/vault')}>ตู้ของฉัน ›</button></header>
  <aside className="glass" data-preview={size}>
  <header><button aria-label="ย้อนกลับ" disabled={!history.past.length} onClick={()=>travel(false)}>↶</button>
  <button aria-label="ทำซ้ำ" disabled={!history.future.length} onClick={()=>travel(true)}>↷</button>

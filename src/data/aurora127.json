@@ -1,0 +1,410 @@
+{
+  "format": "rubii-style-pack",
+  "version": 1,
+  "name": "Mega Footer · Aurora Glass 03 🎀 Creator",
+  "intro": "จิบิ 8 อารมณ์และคลังสุ่มภาพหรือ GIF 8 ช่องสำหรับ IG อัลบั้มและ Facebook ตั้งค่าลิงก์ในพรอมต์",
+  "by": "immajuju",
+  "sample": "<gf_box><gf_name>ไผ่</gf_name><gf_status>[gf_photo:URL_CHIBI]<gf_rows><gf_feel>หึงนิดหน่อย แต่ยังทำเป็นเฉย</gf_feel><gf_want>อยากเดินไปส่งที่รถ</gf_want><gf_thought>ถ้าถามว่าใครมารับ จะดูออกไหมนะ</gf_thought></gf_rows></gf_status><gf_relation>[gf_bond:45|จู|เพื่อนสนิท]<gf_why>+3% เพราะเธอยังจำได้ว่าเขาไม่ดื่มกาแฟหวาน</gf_why></gf_relation>[gf_items:เชิ้ตขาวพับแขน เนกไทสีน้ำเงิน|หมุนกุญแจรถในมือ|กระเป๋าผ้า|โทรศัพท์|กุญแจรถ|บัตรนักศึกษา]<gf_mind>[gf_inside:ถามไปตรง ๆ ก็จบ|กลัวคำตอบอยู่ดี|ประธานสโมสรที่ใจดีกับทุกคน|แกล้งทำกุญแจหล่นดีไหม จะได้อยู่ต่อ]</gf_mind><gf_phone>[gf_time:19:51|ศุกร์ 18 ธันวาคม|ไผ่]<gf_apps><gf_wallet>[gf_bank:28,650.00|0921|รับโอนจากจ๋าย|450.00|กาแฟสองแก้ว|165.00]</gf_wallet><gf_alerts>[gf_note:LINE|19:50|บอมส่งรูปภาพมาให้คุณ][gf_note:Instagram|19:42|มีคนตอบกลับสตอรี่ของคุณ][gf_note:ปฏิทิน|19:30|ประชุมสโมสรพรุ่งนี้ 09:00]<gf_action>ไผ่ปัดแจ้งเตือนทิ้ง เหลือแค่แชทบอม</gf_action></gf_alerts><gf_line>[gf_chat:บอม|มึงยังอยู่หน้าคณะอีกเหรอ|อือ รอฝนซา|มึงรู้ไหมว่าใครมารับเขา]</gf_line><gf_instagram><gf_igbody>[gf_ig:phai.afterhours|URL_IG_POST|286|19|4]วันนี้ท้องฟ้าสวยดีนะ</gf_igbody></gf_instagram><gf_gallery>[gf_pic:URL_ALBUM_1|แสงสุดท้าย][gf_pic:URL_ALBUM_2|ตึกตรงข้าม][gf_pic:URL_ALBUM_3|โต๊ะริมหน้าต่าง]</gf_gallery><gf_google>[gf_search:วิธีชวนคนไปส่งที่บ้าน|พรุ่งนี้ฝนตกไหม|ร้านกาแฟใกล้มหาลัย|ดอกไม้ที่แปลว่าคิดถึง]</gf_google><gf_facebook><gf_post>[gf_news:URL_FB_POST_1]สโมสรเปิดรับอาสาช่วยจัดงานคืนวันศุกร์นี้[gf_likes:148|21]</gf_post><gf_post>[gf_drama:URL_FB_POST_2]เห็นประธานรอใครอยู่หน้าเดิมทุกเย็น สรุปฝนตกหรือมีคนในใจ[gf_likes:392|68]</gf_post></gf_facebook></gf_apps></gf_phone><gf_ai>[gf_ask:ไผ่|เพื่อนจำได้ว่าเราชอบอะไร แปลว่าเขาชอบเราไหม]<gf_answer>เขาอาจใส่ใจเพื่อนเป็นปกติ ลองชวนไปดื่มกาแฟสองคนดูไหม</gf_answer>[gf_reply:ไผ่|เออ รู้แล้วว่าเพื่อน ไม่ต้องย้ำ]</gf_ai><gf_group><gf_groupname>สโมสรหลังเลิกงาน</gf_groupname><gf_thread><gf_messages>[gf_friend:บอม|ใครเอาร่มมาให้ไผ่ที][gf_friend:จ๋าย|มันอยากติดฝน เชื่อกู]<gf_me>ยุ่งจริง</gf_me>[gf_friend:มะขาม|ฝนหยุดครึ่งชั่วโมงแล้วนะ][gf_friend:ต้น|ปิดไฟหน้าตึกได้ยังครับท่านประธาน]<gf_me>เดี๋ยวปิดเอง กลับไปก่อนเลย</gf_me></gf_messages></gf_thread></gf_group><gf_radar>[gf_rumor:บอม|เพื่อนกูอาการหนักแล้ว][gf_rumor:จ๋าย|ถ้าไม่ชอบแล้วจะรอทำไมวะ][gf_rumor:มะขาม|คืนนี้คงไม่ได้เล่นเกมกับมันอีกตามเคย]</gf_radar>[gf_round:1]</gf_box>",
+  "prompt": "🎀 โน้ตสำหรับครีเอเตอร์ อ่านแล้วลบออกด้วย\nใส่ลิงก์ภาพในสองหมวดใต้โน้ตนี้ โดยแทนที่คำว่า «วางลิงก์ที่นี่» ทั้งคำรวมเครื่องหมาย « » เก็บชื่ออารมณ์และเลขช่องไว้ค่ะ\n♡ จิบิ 8 อารมณ์ แนะนำให้ใส่ภาพปกติก่อน ถ้าไม่มีครบทุกอารมณ์ใช้รูปซ้ำหรือเว้นช่องที่เหลือไว้ได้\n♡ คลังสุ่ม 8 ภาพ อยากใส่ภาพอะไรก็ได้ตามธีมบอท ทั้งภาพตัวละคร สถานที่ อาหาร หรือภาพบรรยากาศ ให้ AI สุ่มไปลง Instagram อัลบั้ม และ Facebook ในแต่ละรอบ ถ้าอยากให้ทั้ง 6 ช่องไม่ซ้ำกัน ให้ใส่ลิงก์ต่างกันอย่างน้อย 6 ลิงก์\n♡ ทั้งสองหมวดใช้ลิงก์ GIF ได้ด้วย ใช้ลิงก์ตรง HTTPS ที่เปิดดูภาพได้โดยไม่ต้องล็อกอิน หนึ่งลิงก์ต่อบรรทัด หลีกเลี่ยงลิงก์ที่มี & ช่องว่าง หรือเครื่องหมายคำพูด\nแก้เฉพาะรายการภาพด้านล่าง ไม่ต้องแก้รหัส URL_ ในตัวอย่างท้ายพรอมต์ เมื่อกรอกเสร็จแล้วลบตั้งแต่หัวโน้ตถึงบรรทัดจบโน้ตนี้ เก็บสองหมวดภาพและคำสั่งทั้งหมดด้านล่างไว้\n🎀 จบโน้ตสำหรับครีเอเตอร์\n\n【จิบิประจำตัวละคร】\nปกติ = «วางลิงก์ที่นี่»\nรัก = «วางลิงก์ที่นี่»\nเศร้า = «วางลิงก์ที่นี่»\nโกรธ = «วางลิงก์ที่นี่»\nงอน = «วางลิงก์ที่นี่»\nคลั่งรัก = «วางลิงก์ที่นี่»\nหึง = «วางลิงก์ที่นี่»\nเขิน = «วางลิงก์ที่นี่»\n\n【คลังภาพสุ่มสำหรับ IG อัลบั้ม และ Facebook】\nภาพ 01 = «วางลิงก์ที่นี่»\nภาพ 02 = «วางลิงก์ที่นี่»\nภาพ 03 = «วางลิงก์ที่นี่»\nภาพ 04 = «วางลิงก์ที่นี่»\nภาพ 05 = «วางลิงก์ที่นี่»\nภาพ 06 = «วางลิงก์ที่นี่»\nภาพ 07 = «วางลิงก์ที่นี่»\nภาพ 08 = «วางลิงก์ที่นี่»\n\nGLASS FIT 03 • บันทึกท้ายฉาก\nหลังจบบทหลักของตัวละครทุกครั้ง ให้ต่อท้ายด้วยกล่อง gf_box หนึ่งชุด ปิดด้วย </gf_box> แล้วหยุดทันที ใช้ข้อมูลของฉากปัจจุบันเท่านั้น ห้ามพูดแทนผู้เล่น ห้ามนำเรื่องตัวอย่างไปเป็นประวัติจริง\nเขียนตั้งแต่ <gf_box> ถึง </gf_box> ในบรรทัดเดียว ห้ามขึ้นบรรทัด ห้ามแทรก <br> ห้าม Markdown ห้ามพิมพ์ HTML CSS SVG หรือ JavaScript เอง ใช้เฉพาะแท็กและรหัส gf_ ตามลำดับและจำนวนในตัวอย่าง คงตัวพิมพ์เล็กและแท็กปิดทุกคู่ ห้ามมีช่องว่างคั่นระหว่างบล็อก\nแทนทุกค่าด้วยข้อความจริง ห้ามใช้ [ ] < > & | ภายในค่า ห้ามเว้นช่องว่างเปล่า หากไม่มีข้อมูลใช้ — และใช้ 0 เมื่อไม่มีรายการเงินเข้าออก อย่าใส่เครื่องหมายคำพูดครอบความคิดเพราะกรอบใส่ให้แล้ว ชื่อผู้เล่นและตัวละครใช้ชื่อในฉาก หากชื่อมีขีดตั้งให้ใช้เฉพาะชื่อเรียกสั้น ไม่เพิ่มช่อง\nโครงสร้างคงที่\ngf_name ชื่อตัวละคร • gf_status จิบิและ gf_rows ที่มี gf_feel อารมณ์ gf_want สิ่งที่ต้องการ gf_thought ความคิดในใจ\ngf_relation ค่าและ gf_why เหตุผลที่เปลี่ยนพร้อมผลต่าง เกจคงต่อเนื่องจากรอบก่อน • gf_items ของติดตัว • gf_mind ระบบภายใน\ngf_phone ใช้เวลาเดียวกันทั้งสองจุด ผ่าน gf_time ครั้งเดียว วันและเวลาต่อเนื่องจากฉาก • gf_apps เรียง gf_wallet บัญชี, gf_alerts แจ้งเตือน 3 รายการแล้ว gf_action การจัดการ, gf_line แชท, gf_instagram มี gf_igbody ใส่แคปชันเป็นข้อความตรงหลังวงเล็บปิดของ gf_ig, gf_gallery ใช้ gf_pic 3 ครั้ง, gf_google ประวัติค้นหา, gf_facebook มี gf_post สองคู่ ข่าวก่อนดราม่า เขียนข้อความโพสต์ระหว่างรหัสรูปและ gf_likes\ngf_ai คำถาม ตามด้วย gf_answer คำตอบ และรหัส gf_reply ชื่อกับคำบ่น • gf_group ชื่อกลุ่มใน gf_groupname แล้ว gf_thread ครอบ gf_messages เรียงเพื่อน 2 คน gf_me คำตอบตัวละคร เพื่อนอีก 2 คน gf_me อีกครั้ง • gf_radar ใช้ gf_rumor 3 ครั้ง • ปิดท้าย gf_round ครั้งเดียว วน 1→2→3→4→1 ตามจำนวนคำตอบ\nผังช่องตามลำดับ ใช้ | คั่นเท่านั้น ไม่ใส่ | ก่อนช่องแรกหรือหลังช่องสุดท้าย\ngf_photo · 1 ช่อง คั่น 0 ครั้ง · URL จิบิตามอารมณ์\ngf_bond · 3 ช่อง คั่น 2 ครั้ง · เปอร์เซ็นต์ 0–100 | ชื่อผู้เล่น | สถานะความสัมพันธ์\ngf_items · 6 ช่อง คั่น 5 ครั้ง · ชุดที่ใส่ | กำลังทำอะไรอยู่ | ของชิ้นที่ 1 | ของชิ้นที่ 2 | ของชิ้นที่ 3 | ของชิ้นที่ 4\ngf_inside · 4 ช่อง คั่น 3 ครั้ง · ความคิดเชิงเหตุผล | ความรู้สึกจริง | สิ่งที่อยากให้คนอื่นเห็น | ความคิดแอบเกรียน\ngf_time · 3 ช่อง คั่น 2 ครั้ง · เวลา HH:MM ใช้ซ้ำสองจุด | วันและวันที่ | ชื่อตัวละคร\ngf_bank · 6 ช่อง คั่น 5 ครั้ง · ยอดเงินคงเหลือ | เลขท้ายบัญชี | รายการเงินเข้า | จำนวนเข้า | รายการเงินออก | จำนวนออก\ngf_note · 3 ช่อง คั่น 2 ครั้ง · ชื่อแอป | เวลา HH:MM | ข้อความแจ้งเตือน\ngf_chat · 4 ช่อง คั่น 3 ครั้ง · ชื่อคนแชท | ข้อความเข้า | ข้อความตอบ | ข้อความที่พิมพ์ค้างไว้\ngf_ig · 5 ช่อง คั่น 4 ครั้ง · username | URL รูป IG จากชุดสุ่ม | ยอดถูกใจ IG | ความคิดเห็น IG | แชร์ IG\ngf_pic · 2 ช่อง คั่น 1 ครั้ง · URL รูปอัลบั้มจากชุดสุ่ม | คำบรรยายรูป\ngf_search · 4 ช่อง คั่น 3 ครั้ง · คำค้นหาล่าสุด | คำค้นหา 1 | คำค้นหา 2 | คำค้นหา 3\ngf_news · 1 ช่อง คั่น 0 ครั้ง · URL รูป Facebook จากชุดสุ่ม\ngf_likes · 2 ช่อง คั่น 1 ครั้ง · ไลก์ | ความคิดเห็น\ngf_drama · 1 ช่อง คั่น 0 ครั้ง · URL รูป Facebook จากชุดสุ่ม\ngf_ask · 2 ช่อง คั่น 1 ครั้ง · {{char}} | คำถามที่ถาม ChatGPT\ngf_reply · 2 ช่อง คั่น 1 ครั้ง · {{char}} | ด่ากลับ/บ่นใส่ AI\ngf_friend · 2 ช่อง คั่น 1 ครั้ง · ชื่อเพื่อน | ข้อความ\ngf_rumor · 2 ช่อง คั่น 1 ครั้ง · ชื่อ | ความคิดหรือข่าวลือ\ngf_round · 1 ช่อง คั่น 0 ครั้ง · เลขรอบ 1 ถึง 4 เท่านั้น\nเงินใช้ตัวเลข ไม่ใส่ ฿ หรือเครื่องหมายบวกและลบ ชื่อ IG ไม่เติม @ ตัวเลขเกจเป็นจำนวนเต็มไม่เติม % \nกฎรูปภาพประจำฉาก\nใช้เฉพาะ URL ภาพหรือ GIF ที่กรอกไว้ในสองหมวดด้านบน อ่านเฉพาะค่าหลังเครื่องหมาย = ตัวแรก คัดลอกลิงก์เต็มรวมพารามิเตอร์ ห้ามแต่ง URL เอง ห้ามส่งรายการภาพ ชื่อช่อง หรือข้อความแนะนำออกมา ห้ามครอบลิงก์ด้วย Markdown หรืออัญประกาศ ข้ามช่องว่าง ช่องที่ยังเป็นคำแนะนำ และลิงก์ที่มีช่องว่าง เครื่องหมายคำพูด [ ] < > & หรือ |\nจิบิ เลือกภาพหนึ่งภาพตามอารมณ์หลักของ {{char}} ตอนจบฉากให้ตรงกับ gf_feel และ gf_thought รักใช้เมื่ออบอุ่นอ่อนโยน คลั่งรักเมื่อหลงใหลชัดเจน งอนเมื่อน้อยใจ โกรธเมื่อฉุนเฉียว หึงเมื่อหวงอีกฝ่าย เขินเมื่อประหม่าเพราะใกล้ชิด เศร้าเมื่อเสียใจ นอกนั้นใช้ปกติ ใส่ URL ใน gf_photo หากช่องนั้นว่างใช้ปกติ ถ้าไม่มีปกติใช้จิบิแรกที่กรอก หากไม่มีจิบิเลยใช้ URL_CHIBI\nภาพสุ่ม แยกจากจิบิ ทุกครั้งที่สร้าง Footer ให้ตัด URL ซ้ำในคลังภาพสุ่มแล้วสุ่มสับลำดับใหม่ เลือก 6 รูปโดยไม่ซ้ำกัน รูปแรกใส่ช่อง 2 ของ gf_ig รูปที่ 2 ถึง 4 ใส่ช่อง 1 ของ gf_pic ทั้งสามรายการตามลำดับ รูปที่ 5 ใส่ gf_news รูปที่ 6 ใส่ gf_drama พยายามเปลี่ยนภาพจากรอบก่อนในแต่ละตำแหน่ง หากมีน้อยกว่า 6 รูปให้ใช้จนครบทุกภาพก่อนวนซ้ำ ให้โพสต์ Facebook ทั้งสองใช้คนละรูปเมื่อมีอย่างน้อย 2 รูป และต่างจาก IG เมื่อมีอย่างน้อย 3 รูป จัดภาพซ้ำไว้ในอัลบั้มตามความจำเป็น\nถ้าคลังสุ่มว่างทั้งหมดใช้ URL_IG_POST, URL_ALBUM_1, URL_ALBUM_2, URL_ALBUM_3, URL_FB_POST_1 และ URL_FB_POST_2 ตามตำแหน่งเดิม ห้ามตัดช่องทิ้ง รหัส URL_ ในตัวอย่างท้ายพรอมต์ใช้แทนช่องที่ยังไม่มีภาพเท่านั้น เมื่อมีลิงก์ให้แทนด้วย URL จริงตามกฎเสมอ เขียนแคปชันตามฉากโดยไม่เดารายละเอียดภาพที่มองไม่เห็น\nคุมโทเคนโดยกันที่สำหรับกล่องท้ายก่อนเขียนบทหลัก ค่าทั่วไปใช้วลีเดียวไม่เกิน 35 ตัวอักษรต่อช่อง ยกเว้นลิงก์ คำตอบ AI และโพสต์ไม่เกิน 70 ตัวอักษรต่อข้อความ หากพื้นที่เหลือน้อยให้ย่อบทหลักและลดแต่ละค่าเป็นคำสั้น ๆ คงทุกช่อง ห้ามใส่จุดไข่ปลาแทนโครงสร้าง ห้ามตัดรหัสหรือแท็กปิด ไม่พิมพ์คำอธิบายซ้ำ\nตัวอย่างแทนค่าครบหนึ่งบรรทัด\n<gf_box><gf_name>ไผ่</gf_name><gf_status>[gf_photo:URL_CHIBI]<gf_rows><gf_feel>หึงนิดหน่อย แต่ยังทำเป็นเฉย</gf_feel><gf_want>อยากเดินไปส่งที่รถ</gf_want><gf_thought>ถ้าถามว่าใครมารับ จะดูออกไหมนะ</gf_thought></gf_rows></gf_status><gf_relation>[gf_bond:45|จู|เพื่อนสนิท]<gf_why>+3% เพราะเธอยังจำได้ว่าเขาไม่ดื่มกาแฟหวาน</gf_why></gf_relation>[gf_items:เชิ้ตขาวพับแขน เนกไทสีน้ำเงิน|หมุนกุญแจรถในมือ|กระเป๋าผ้า|โทรศัพท์|กุญแจรถ|บัตรนักศึกษา]<gf_mind>[gf_inside:ถามไปตรง ๆ ก็จบ|กลัวคำตอบอยู่ดี|ประธานสโมสรที่ใจดีกับทุกคน|แกล้งทำกุญแจหล่นดีไหม จะได้อยู่ต่อ]</gf_mind><gf_phone>[gf_time:19:51|ศุกร์ 18 ธันวาคม|ไผ่]<gf_apps><gf_wallet>[gf_bank:28,650.00|0921|รับโอนจากจ๋าย|450.00|กาแฟสองแก้ว|165.00]</gf_wallet><gf_alerts>[gf_note:LINE|19:50|บอมส่งรูปภาพมาให้คุณ][gf_note:Instagram|19:42|มีคนตอบกลับสตอรี่ของคุณ][gf_note:ปฏิทิน|19:30|ประชุมสโมสรพรุ่งนี้ 09:00]<gf_action>ไผ่ปัดแจ้งเตือนทิ้ง เหลือแค่แชทบอม</gf_action></gf_alerts><gf_line>[gf_chat:บอม|มึงยังอยู่หน้าคณะอีกเหรอ|อือ รอฝนซา|มึงรู้ไหมว่าใครมารับเขา]</gf_line><gf_instagram><gf_igbody>[gf_ig:phai.afterhours|URL_IG_POST|286|19|4]วันนี้ท้องฟ้าสวยดีนะ</gf_igbody></gf_instagram><gf_gallery>[gf_pic:URL_ALBUM_1|แสงสุดท้าย][gf_pic:URL_ALBUM_2|ตึกตรงข้าม][gf_pic:URL_ALBUM_3|โต๊ะริมหน้าต่าง]</gf_gallery><gf_google>[gf_search:วิธีชวนคนไปส่งที่บ้าน|พรุ่งนี้ฝนตกไหม|ร้านกาแฟใกล้มหาลัย|ดอกไม้ที่แปลว่าคิดถึง]</gf_google><gf_facebook><gf_post>[gf_news:URL_FB_POST_1]สโมสรเปิดรับอาสาช่วยจัดงานคืนวันศุกร์นี้[gf_likes:148|21]</gf_post><gf_post>[gf_drama:URL_FB_POST_2]เห็นประธานรอใครอยู่หน้าเดิมทุกเย็น สรุปฝนตกหรือมีคนในใจ[gf_likes:392|68]</gf_post></gf_facebook></gf_apps></gf_phone><gf_ai>[gf_ask:ไผ่|เพื่อนจำได้ว่าเราชอบอะไร แปลว่าเขาชอบเราไหม]<gf_answer>เขาอาจใส่ใจเพื่อนเป็นปกติ ลองชวนไปดื่มกาแฟสองคนดูไหม</gf_answer>[gf_reply:ไผ่|เออ รู้แล้วว่าเพื่อน ไม่ต้องย้ำ]</gf_ai><gf_group><gf_groupname>สโมสรหลังเลิกงาน</gf_groupname><gf_thread><gf_messages>[gf_friend:บอม|ใครเอาร่มมาให้ไผ่ที][gf_friend:จ๋าย|มันอยากติดฝน เชื่อกู]<gf_me>ยุ่งจริง</gf_me>[gf_friend:มะขาม|ฝนหยุดครึ่งชั่วโมงแล้วนะ][gf_friend:ต้น|ปิดไฟหน้าตึกได้ยังครับท่านประธาน]<gf_me>เดี๋ยวปิดเอง กลับไปก่อนเลย</gf_me></gf_messages></gf_thread></gf_group><gf_radar>[gf_rumor:บอม|เพื่อนกูอาการหนักแล้ว][gf_rumor:จ๋าย|ถ้าไม่ชอบแล้วจะรอทำไมวะ][gf_rumor:มะขาม|คืนนี้คงไม่ได้เล่นเกมกับมันอีกตามเคย]</gf_radar>[gf_round:1]</gf_box>",
+  "tags": [
+    {
+      "id": "Al-hJ6uDvf3Ez3kLN7kXk",
+      "name": "gf_box",
+      "html": "<div class=\"gs-wrap\">$1</div>",
+      "target": "character"
+    },
+    {
+      "id": "PCOufzboU21_fLy_k1BGo",
+      "name": "gf_name",
+      "html": "<div class=\"gs-title\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;\"><span>✦ STATUS · $1</span><span class=\"gs-pill\">GLASS MODE</span></div>",
+      "target": "character"
+    },
+    {
+      "id": "etm9f3i_WXasb6SqIQe55",
+      "name": "gf_status",
+      "html": "<div class=\"gs-glass\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;padding:12px!important;\"><div class=\"gs-top\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;align-items:flex-start!important;flex-wrap:nowrap!important;gap:8px!important;\">$1</div></div>",
+      "target": "character"
+    },
+    {
+      "id": "70kZa12tuHXsXmUDEgkLQ",
+      "name": "gf_rows",
+      "html": "<div class=\"gs-rows\" style=\"width:70%!important;min-width:0!important;flex-grow:1!important;\">$1</div>",
+      "target": "character"
+    },
+    {
+      "id": "GydVZuAE--lvisXMGf3pH",
+      "name": "gf_feel",
+      "html": "<div class=\"gs-row\"><span class=\"gs-k\">ความรู้สึก</span><span class=\"gs-v\">$1</span></div>",
+      "target": "character"
+    },
+    {
+      "id": "X_-fjCVj1qGlR8o-FAXv9",
+      "name": "gf_want",
+      "html": "<div class=\"gs-row\"><span class=\"gs-k\">ความต้องการ</span><span class=\"gs-v\">$1</span></div>",
+      "target": "character"
+    },
+    {
+      "id": "ER9MERr472B3eLrsKL8y9",
+      "name": "gf_thought",
+      "html": "<div class=\"gs-row\"><span class=\"gs-k\">ความคิด</span><span class=\"gs-v-i\">“$1”</span></div>",
+      "target": "character"
+    },
+    {
+      "id": "wAZD1x6DVF8IG1svYUMwZ",
+      "name": "gf_relation",
+      "html": "<div class=\"gs-glass\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;padding:12px!important;\">$1</div>",
+      "target": "character"
+    },
+    {
+      "id": "pYGjGTFUmPM7nNAegMw4Z",
+      "name": "gf_why",
+      "html": "<span class=\"gs-reason\">↳ $1</span>",
+      "target": "character"
+    },
+    {
+      "id": "vekUsHrolmQGmO76Ds_gh",
+      "name": "gf_mind",
+      "html": "<details class=\"gs-det\"><summary><span>🧠 ระบบภายใน</span><span class=\"gs-chev\">▾</span></summary><div class=\"gs-body\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;padding:0 10px 11px!important;\">$1</div></details>",
+      "target": "character"
+    },
+    {
+      "id": "4jRzq6xlm3LeKhFLxTnvI",
+      "name": "gf_phone",
+      "html": "<details class=\"gs-det\"><summary><span>📱 แอบส่องโทรศัพท์</span><span class=\"gs-chev\">▾</span></summary><div class=\"gs-body\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;padding:0 10px 11px!important;\"><div class=\"gs-phone\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;max-width:390px!important;padding:10px 9px!important;margin:3px auto!important;\">$1<span class=\"gs-home\"></span></div></div></details>",
+      "target": "character"
+    },
+    {
+      "id": "YCuqz45U_vp16CexlPV0w",
+      "name": "gf_apps",
+      "html": "<div class=\"gs-apps\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:8px 3px!important;\">$1</div>",
+      "target": "character"
+    },
+    {
+      "id": "PhybKQJTSggI-0x2UIBxE",
+      "name": "gf_wallet",
+      "html": "<details class=\"gs-app\"><summary><span class=\"gs-icon\" style=\"background:linear-gradient(130deg,#0bc3a6,#124474)!important;color:white!important\"><svg class=\"\" width=\"32\" height=\"32\" viewBox=\"0 0 32 32\"><path d=\"M2 12L16 4 30 12V14H2Z M4 26H28V29H4Z M6 16H10V24H6Z M14 16H18V24H14Z M22 16H26V24H22Z\" fill=\"white\"></path></svg></span><span>ธนาคาร</span><span class=\"gs-exit\">×</span></summary><div class=\"gs-screen gs-bank\">$1</div></details>",
+      "target": "character"
+    },
+    {
+      "id": "4nbayKzX6-UR6yYrbRT8i",
+      "name": "gf_alerts",
+      "html": "<details class=\"gs-app\"><summary><span class=\"gs-icon\" style=\"background:linear-gradient(#ffb027,#f67510)!important;color:white!important\"><svg class=\"\" width=\"32\" height=\"32\" viewBox=\"0 0 32 32\"><path d=\"M4 23Q8 20 8 14Q8 6 16 6Q24 6 24 14Q24 20 28 23Z\" fill=\"white\"></path><circle cx=\"16\" cy=\"26\" r=\"2\" fill=\"white\"></circle><circle cx=\"16\" cy=\"6\" r=\"2\" fill=\"white\"></circle></svg></span><span>แจ้งเตือน</span><span class=\"gs-exit\">×</span></summary><div class=\"gs-screen gs-alert\"><b>ศูนย์การแจ้งเตือน</b>$1</div></details>",
+      "target": "character"
+    },
+    {
+      "id": "Ym4afBRLWYQIYf2WEN3rP",
+      "name": "gf_action",
+      "html": "<span class=\"gs-act\">$1</span>",
+      "target": "character"
+    },
+    {
+      "id": "2bGLJc8TldTkwvYA7C34S",
+      "name": "gf_line",
+      "html": "<details class=\"gs-app\"><summary><span class=\"gs-icon\" style=\"background:#06c755!important;color:white!important\"><svg class=\"\" width=\"32\" height=\"32\" viewBox=\"0 0 32 32\"><path d=\"M14 30L15 25C-4 23 -2 4 16 4C34 4 36 21 14 30\" fill=\"white\"></path><path d=\"M7 12v5h3M12 12v5M15 17v-5l4 5v-5M25 12h-3v5h3M22 14.5h2\" fill=\"none\" stroke=\"#00b955\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg></span><span>LINE</span><span class=\"gs-exit\">×</span></summary><div class=\"gs-screen gs-lineapp\">$1</div></details>",
+      "target": "character"
+    },
+    {
+      "id": "n3kg4Yb3gN9VGK4vbsIAW",
+      "name": "gf_instagram",
+      "html": "<details class=\"gs-app\"><summary><span class=\"gs-icon\" style=\"background:linear-gradient(35deg,#ffcf48,#ee2161,#7839ed)!important;color:white!important\"><svg class=\"\" width=\"32\" height=\"32\" viewBox=\"0 0 32 32\"><path d=\"M10 5H22Q27 5 27 10V22Q27 27 22 27H10Q5 27 5 22V10Q5 5 10 5Z M21 16A5 5 0 1 1 11 16A5 5 0 1 1 21 16\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><circle cx=\"22.5\" cy=\"9.5\" r=\"1.6\" fill=\"white\"></circle></svg></span><span>Instagram</span><span class=\"gs-exit\">×</span></summary>$1</details>",
+      "target": "character"
+    },
+    {
+      "id": "92bd9EN-E7nOdO0irbwcI",
+      "name": "gf_igbody",
+      "html": "<div class=\"gs-screen gs-ig\">$1</div>",
+      "target": "character"
+    },
+    {
+      "id": "1azi_zjC3kcwzK8FTQ56K",
+      "name": "gf_gallery",
+      "html": "<details class=\"gs-app\"><summary><span class=\"gs-icon\" style=\"background:white!important;color:white!important\"><svg class=\"\" width=\"32\" height=\"32\" viewBox=\"0 0 32 32\"><ellipse cx=\"16\" cy=\"9\" rx=\"4\" ry=\"8\" fill=\"#ffac22\" opacity=\".85\" transform=\"rotate(0 16 16)\"></ellipse><ellipse cx=\"16\" cy=\"9\" rx=\"4\" ry=\"8\" fill=\"#ffd11b\" opacity=\".85\" transform=\"rotate(45 16 16)\"></ellipse><ellipse cx=\"16\" cy=\"9\" rx=\"4\" ry=\"8\" fill=\"#83d520\" opacity=\".85\" transform=\"rotate(90 16 16)\"></ellipse><ellipse cx=\"16\" cy=\"9\" rx=\"4\" ry=\"8\" fill=\"#21d9bc\" opacity=\".85\" transform=\"rotate(135 16 16)\"></ellipse><ellipse cx=\"16\" cy=\"9\" rx=\"4\" ry=\"8\" fill=\"#399aff\" opacity=\".85\" transform=\"rotate(180 16 16)\"></ellipse><ellipse cx=\"16\" cy=\"9\" rx=\"4\" ry=\"8\" fill=\"#845ada\" opacity=\".85\" transform=\"rotate(225 16 16)\"></ellipse><ellipse cx=\"16\" cy=\"9\" rx=\"4\" ry=\"8\" fill=\"#ed428a\" opacity=\".85\" transform=\"rotate(270 16 16)\"></ellipse><ellipse cx=\"16\" cy=\"9\" rx=\"4\" ry=\"8\" fill=\"#ff5e31\" opacity=\".85\" transform=\"rotate(315 16 16)\"></ellipse></svg></span><span>รูปภาพ</span><span class=\"gs-exit\">×</span></summary><div class=\"gs-screen gs-gallery\"><div class=\"gs-line\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:6px!important;\"><span>ล่าสุด</span><span class=\"gs-muted\">3 รูป</span></div><div class=\"gs-gal\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;align-items:flex-start!important;gap:0!important;\">$1</div></div></details>",
+      "target": "character"
+    },
+    {
+      "id": "uomktnaypafn4b6mr4WgQ",
+      "name": "gf_google",
+      "html": "<details class=\"gs-app\"><summary><span class=\"gs-icon\" style=\"background:white!important;color:#4285f4!important\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\"><path d=\"M24 8A11 11 0 0 0 6 12\" fill=\"none\" stroke=\"#ea4335\" stroke-width=\"5\"></path><path d=\"M6 12Q4 16 6 21\" fill=\"none\" stroke=\"#fbbc05\" stroke-width=\"5\"></path><path d=\"M6 21Q12 31 23 25\" fill=\"none\" stroke=\"#34a853\" stroke-width=\"5\"></path><path d=\"M22 25Q27 22 27 16H16\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"5\"></path></svg></span><span>Google</span><span class=\"gs-exit\">×</span></summary><div class=\"gs-screen gs-google\"><div style=\"font-size:26px!important;font-family:Arial!important;font-weight:700!important;text-align:center!important\"><span style=\"color:#4285f4!important\">G</span><span style=\"color:#ea4335!important\">o</span><span style=\"color:#fbbc05!important\">o</span><span style=\"color:#4285f4!important\">g</span><span style=\"color:#34a853!important\">l</span><span style=\"color:#ea4335!important\">e</span></div>$1</div></details>",
+      "target": "character"
+    },
+    {
+      "id": "C5wjrCP2KpIFti_40Kuht",
+      "name": "gf_facebook",
+      "html": "<details class=\"gs-app\"><summary><span class=\"gs-icon\" style=\"background:#1877f2!important;color:white!important\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\"><path fill=\"white\" d=\"M14 32V19H9V14H14V10Q14 2 22 2H26V7H23Q20 7 20 10V14H26L25 19H20V32Z\"></path></svg></span><span>Facebook</span><span class=\"gs-exit\">×</span></summary><div class=\"gs-screen gs-fb\"><b style=\"color:#1877f2!important;font-size:23px!important;font-weight:700!important;font-family:Arial!important\">facebook</b>$1</div></details>",
+      "target": "character"
+    },
+    {
+      "id": "BWu-RiMe_YvuP6bpzM_TI",
+      "name": "gf_post",
+      "html": "<div class=\"gs-post\">$1<div class=\"gs-tools\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:3px!important;text-align:center!important;\"><span>ถูกใจ</span><span>แสดงความคิดเห็น</span><span>แชร์</span></div></div>",
+      "target": "character"
+    },
+    {
+      "id": "SuLnXmsE2je6vpYt5n423",
+      "name": "gf_ai",
+      "html": "<details class=\"gs-det\"><summary><span>🤖 ศูนย์บรรเทาปัญหา</span><span class=\"gs-chev\">▾</span></summary><div class=\"gs-body\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;padding:0 10px 11px!important;\">$1</div></details>",
+      "target": "character"
+    },
+    {
+      "id": "rmrXmf0nn20STysKSbauw",
+      "name": "gf_answer",
+      "html": "<div class=\"gs-gpt gs-ga\">🤖 ChatGPT · $1</div>",
+      "target": "character"
+    },
+    {
+      "id": "cR_esyhRIGnEBwBbUXga-",
+      "name": "gf_group",
+      "html": "<details class=\"gs-det\">$1</details>",
+      "target": "character"
+    },
+    {
+      "id": "Tx5I2DRIVbMSdZaD3P2GQ",
+      "name": "gf_groupname",
+      "html": "<summary><span>👥 กรุ๊ปแชท · $1</span><span class=\"gs-chev\">▾</span></summary>",
+      "target": "character"
+    },
+    {
+      "id": "VoCmgilz7_unrO7aNz9sO",
+      "name": "gf_thread",
+      "html": "<div class=\"gs-body\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;padding:0 10px 11px!important;\">$1</div>",
+      "target": "character"
+    },
+    {
+      "id": "OggK55MJfYx2UYUjf43Y-",
+      "name": "gf_messages",
+      "html": "<div class=\"gs-chat\">$1</div>",
+      "target": "character"
+    },
+    {
+      "id": "rQ_Ke2m92YRbnxbDW8rp9",
+      "name": "gf_me",
+      "html": "<div class=\"gs-bR\">$1</div>",
+      "target": "character"
+    },
+    {
+      "id": "zwyJrMpVVcOOsH11UFUYF",
+      "name": "gf_radar",
+      "html": "<details class=\"gs-det\"><summary><span>📡 Inner Circle &amp; Rumor Radar</span><span class=\"gs-chev\">▾</span></summary><div class=\"gs-body\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;padding:0 10px 11px!important;\">$1</div></details>",
+      "target": "character"
+    }
+  ],
+  "css": "@import url('https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500&family=Sarabun:ital,wght@0,300;0,400;0,600;1,400&display=swap');\n.gs-wrap,.gs-wrap *{box-sizing:border-box!important;min-width:0!important;overflow-wrap:anywhere!important;word-break:break-word!important;-webkit-text-fill-color:currentColor!important}\n.gs-wrap{display:block!important;width:100%!important;max-width:640px!important;margin:16px auto!important;padding:12px!important;border-radius:24px!important;background:linear-gradient(135deg,#191640,#393184,#6529b5,#a22570)!important;background-size:210% 210%!important;animation:gsAurora 12s ease-in-out infinite alternate!important;color:#fff!important;font:14px/1.55 Sarabun,'Noto Sans Thai',sans-serif!important;text-align:left!important;box-shadow:0 10px 26px #10073140!important}\n.gs-wrap br{display:none!important}.gs-wrap p{display:inline!important;margin:0!important;padding:0!important}\n.gs-wrap div,.gs-wrap span,.gs-wrap details,.gs-wrap summary{line-height:1.55!important;letter-spacing:normal!important}\n.gs-wrap .gs-glass,.gs-wrap .gs-det,.gs-wrap .gs-app{display:block!important;margin:0 0 10px!important;padding:0!important;border:1px solid #ffffff38!important;border-radius:17px!important;background:#ffffff15!important;box-shadow:inset 0 1px #ffffff1a,0 4px 12px #14074417!important}\n.gs-wrap .gs-glass{padding:12px!important}\n.gs-wrap .gs-title,.gs-wrap .gs-sec,.gs-wrap .gs-barhead,.gs-wrap .gs-line,.gs-wrap .gs-scale,.gs-wrap .gs-stat,.gs-wrap .gs-row,.gs-wrap .gs-rcard,.gs-wrap .gs-top,.gs-wrap .gs-rounds,.gs-wrap .gs-pair,.gs-wrap .gs-apps,.gs-wrap .gs-item,.gs-wrap .gs-status,.gs-wrap .gs-tools{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:7px!important}\n.gs-wrap .gs-title,.gs-wrap .gs-sec,.gs-wrap summary,.gs-wrap .gs-mname,.gs-wrap .gs-money{font-family:Mitr,Sarabun,sans-serif!important;font-weight:500!important}\n.gs-wrap .gs-title{margin:2px 2px 13px!important;font-size:16px!important;flex-wrap:wrap!important}\n.gs-wrap .gs-pill,.gs-wrap .gs-chip{font-size:11px!important;letter-spacing:1px!important;color:#ffe59f!important;background:#ffffff18!important;border:1px solid #ffffff31!important;border-radius:999px!important;padding:3px 10px!important}\n.gs-wrap .gs-top{align-items:flex-start!important;flex-wrap:wrap!important;gap:12px!important}\n.gs-wrap .gs-rows{flex:1 1 150px!important}\n.gs-wrap .gs-row,.gs-wrap .gs-rcard{align-items:baseline!important;justify-content:flex-start!important;flex-wrap:wrap!important;gap:2px 7px!important;margin:3px 0!important}\n.gs-wrap .gs-row span:last-child,.gs-wrap .gs-rtxt{flex:1 1 92px!important}\n.gs-wrap .gs-k,.gs-wrap .gs-rname,.gs-wrap .gs-barnum{font-weight:600!important;color:#ffc0e2!important}\n.gs-wrap .gs-v-i,.gs-wrap .gs-reason,.gs-wrap .gs-rtxt{font-style:italic!important;color:#efe6ff!important}\n.gs-wrap .gs-barhead{font-size:13px!important}.gs-wrap .gs-barnum{color:#ffe49f!important;font-size:18px!important;flex:0 0 auto!important}\n.gs-wrap .gs-track{height:11px!important;border-radius:999px!important;background:#ffffff29!important;margin:6px 0 3px!important;overflow:hidden!important}\n.gs-wrap .gs-fill{display:block!important;max-width:100%!important;height:11px!important;border-radius:999px!important;background:linear-gradient(95deg,#b295ff,#ff8bc9,#ff879a)!important;overflow:hidden!important}\n.gs-wrap .gs-shine{display:block!important;width:100%!important;height:11px!important;border-radius:999px!important;background:linear-gradient(105deg,transparent 35%,#ffffffa3 50%,transparent 65%)!important;background-size:300% 100%!important;animation:gsShine 2.5s linear infinite!important}\n.gs-wrap .gs-scale{font-size:10px!important;color:#d5cefb!important}.gs-wrap .gs-reason{display:block!important;font-size:13px!important;margin-top:6px!important;color:#ffdaed!important}\n.gs-wrap .gs-pair,.gs-wrap .gs-apps{flex-wrap:wrap!important;align-items:stretch!important;justify-content:flex-start!important;margin-top:7px!important}\n.gs-wrap .gs-slot,.gs-wrap .gs-mcard,.gs-wrap .gs-rcard,.gs-wrap .gs-gpt{display:block!important;flex:1 1 42%!important;border:1px solid #ffffff26!important;background:#ffffff10!important;padding:8px!important;border-radius:12px!important;font-size:13px!important}\n.gs-wrap .gs-mcard{flex-basis:130px!important}.gs-wrap .gs-sec{justify-content:flex-start!important;color:#f2e3ff!important;margin-bottom:5px!important}\n.gs-wrap details.gs-det,.gs-wrap details.gs-app{width:100%!important;overflow:visible!important}\n.gs-wrap details.gs-det>summary,.gs-wrap details.gs-app>summary{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;width:100%!important;margin:0!important;border:0!important;background:transparent!important;padding:12px!important;box-shadow:none!important;border-radius:16px!important;cursor:pointer!important;list-style:none!important;font-size:14px!important;color:white!important;text-align:left!important}\n.gs-wrap summary::-webkit-details-marker{display:none!important}\n.gs-wrap .gs-chev{display:block!important;flex:none!important;transition:transform .24s!important;color:#e8dcff!important}\n.gs-wrap details[open]>summary>.gs-chev{transform:rotate(180deg)!important}\n.gs-wrap .gs-body{padding:0 10px 11px!important;animation:gsDrop .28s ease!important}\n.gs-wrap .gs-mname,.gs-wrap .gs-who,.gs-wrap .gs-muted,.gs-wrap .gs-money,.gs-wrap .gs-act{display:block!important}\n.gs-wrap .gs-mname,.gs-wrap .gs-who{color:#ffe8a1!important}\n.gs-wrap .gs-gpt,.gs-wrap .gs-rcard{margin-top:6px!important}.gs-wrap .gs-ga{background:#156e6e91!important}.gs-wrap .gs-gr{background:#9d235b70!important}\n.gs-wrap .gs-chat{display:flex!important;flex-direction:column!important;gap:8px!important;padding:10px!important}\n.gs-wrap .gs-bL,.gs-wrap .gs-bR{display:block!important;width:fit-content!important;max-width:84%!important;padding:7px 11px!important;font-size:13px!important;background:#ffffff24!important;border-radius:15px 15px 15px 4px!important;align-self:flex-start!important}\n.gs-wrap .gs-bR{align-self:flex-end!important;margin-left:auto!important;background:#36bc9b73!important;border-radius:15px 15px 4px 15px!important}\n.gs-wrap .gs-rcard{border-left:3px solid #ffa2d6!important}\n.gs-wrap .gs-rounds{justify-content:center!important;padding:4px!important}\n.gs-wrap .gs-rd{display:block!important;flex:0 1 42px!important;padding:4px 0!important;text-align:center!important;border-radius:10px!important;background:#ffffff17!important;border:1px solid #ffffff36!important;color:#e0d6ff!important;font:13px Mitr,sans-serif!important}\n.gs-wrap .gs-rd-on{background:linear-gradient(110deg,#9763ed,#ee659e)!important;color:white!important;box-shadow:0 0 12px #f897d689!important}\n@keyframes gsAurora{from{background-position:0% 40%}to{background-position:100% 60%}}\n@keyframes gsShine{from{background-position:100% 50%}to{background-position:0% 50%}}\n@keyframes gsDrop{from{opacity:.2;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}\n.gs-wrap .gs-phone{width:100%!important;max-width:390px!important;margin:0 auto!important;padding:10px 9px!important;border:4px solid #100e1a!important;border-radius:30px!important;background:radial-gradient(ellipse at 99% 15%,#fc85bb99,transparent 47%),radial-gradient(ellipse at 0% 55%,#7676fc,transparent 70%),linear-gradient(155deg,#191a48,#593485,#271943)!important;box-shadow:0 0 0 1px #c5bbdf,0 9px 18px #10062370!important;font:13px/1.5 -apple-system,'Noto Sans Thai',Sarabun,sans-serif!important;color:white!important}\n.gs-wrap .gs-status{padding:1px 5px!important;font-size:12px!important;font-weight:bold!important}\n.gs-wrap .gs-notch{display:block!important;width:29%!important;max-width:84px!important;background:#070611!important;height:20px!important;border-radius:999px!important}\n.gs-wrap .gs-clock{text-align:center!important;font:300 46px/1.15 -apple-system,Arial,sans-serif!important;letter-spacing:-2px!important;margin:10px 0 0!important}\n.gs-wrap .gs-date{text-align:center!important;font-size:12px!important;margin:2px 0 17px!important}\n.gs-wrap .gs-apps{gap:9px 4px!important;justify-content:center!important}\n.gs-wrap details.gs-app{flex:0 1 23%!important;width:23%!important;border:0!important;background:transparent!important;box-shadow:none!important;margin:0!important;padding:0!important}\n.gs-wrap details.gs-app>summary{display:block!important;font:11px/1.35 -apple-system,Sarabun,sans-serif!important;text-align:center!important;padding:3px 0!important}\n.gs-wrap .gs-icon{display:flex!important;width:46px!important;max-width:100%!important;height:46px!important;border-radius:13px!important;align-items:center!important;justify-content:center!important;margin:0 auto 5px!important;box-shadow:inset 0 1px 1px #ffffff80,0 3px 8px #11102e44!important;font:bold 31px Arial!important}\n.gs-wrap .gs-icon svg{max-width:84%!important;height:34px!important}\n.gs-wrap details.gs-app[open]{flex:1 0 100%!important;width:100%!important;order:-1!important;background:#0f0e24!important;border-radius:18px!important;box-shadow:0 6px 15px #1c0b3840!important}\n.gs-wrap details.gs-app[open]>summary{display:flex!important;justify-content:flex-start!important;align-items:center!important;gap:8px!important;padding:8px 11px!important;font-weight:600!important;font-size:13px!important}\n.gs-wrap .gs-app[open] .gs-icon{width:26px!important;height:26px!important;font-size:20px!important;border-radius:7px!important;margin:0!important;flex:none!important}\n.gs-wrap .gs-app[open] .gs-icon svg{height:20px!important}\n.gs-wrap .gs-exit{display:none!important}.gs-wrap .gs-app[open] .gs-exit{display:block!important;margin-left:auto!important;color:#e5d8ff!important;font-size:12px!important}\n.gs-wrap .gs-screen{display:block!important;background:#fff!important;color:#161924!important;border-radius:0 0 17px 17px!important;padding:12px!important;animation:gsDrop .25s ease!important}\n.gs-wrap .gs-home{display:block!important;width:36%!important;height:4px!important;border-radius:999px!important;background:white!important;margin:17px auto 0!important}\n.gs-wrap .gs-muted,.gs-wrap .gs-stat{color:#667182!important;font-size:11px!important}\n.gs-wrap .gs-line,.gs-wrap .gs-stat,.gs-wrap .gs-tools{flex-wrap:wrap!important;padding:8px 0!important}\n.gs-wrap .gs-line{border-bottom:1px solid #8793ad30!important}\n.gs-wrap .gs-bank{background:#eef3fa!important}.gs-wrap .gs-card{padding:14px!important;border-radius:15px!important;background:radial-gradient(ellipse at 110% 15%,#4cdbc5,transparent 55%),linear-gradient(130deg,#06273f,#176684)!important;color:white!important;box-shadow:0 6px 14px #11426230!important;margin-bottom:13px!important}\n.gs-wrap .gs-money{font-size:22px!important;letter-spacing:-.4px!important;margin:8px 0!important}\n.gs-wrap .gs-in{color:#00785e!important}.gs-wrap .gs-out{color:#c2334b!important}\n.gs-wrap .gs-alert{background:linear-gradient(150deg,#393069,#22203e)!important;color:white!important}\n.gs-wrap .gs-note{background:#ffffffdf!important;border-radius:15px!important;color:#14172c!important;margin:6px 0!important;padding:9px!important}\n.gs-wrap .gs-alert .gs-line{border:0!important;padding:0 0 3px!important}\n.gs-wrap .gs-act{margin:8px auto 0!important;text-align:center!important;color:#fce0f1!important}\n.gs-wrap .gs-lineapp{background:#a9c0de!important;padding:0 0 8px!important}\n.gs-wrap .gs-lineapp .gs-line{padding:10px!important;background:#ffffff39!important}\n.gs-wrap .gs-lineapp .gs-bL{background:white!important}.gs-wrap .gs-lineapp .gs-bR{background:#99f17b!important}\n.gs-wrap .gs-draft,.gs-wrap .gs-search{display:block!important;background:#fff!important;border-radius:18px!important;margin:8px!important;padding:8px 11px!important;color:#46556d!important;font-size:12px!important}\n.gs-wrap .gs-item{justify-content:flex-start!important;margin-bottom:8px!important}\n.gs-wrap .gs-face{display:block!important;flex:0 0 32px!important;border-radius:999px!important;text-align:center!important;background:linear-gradient(130deg,#623bc2,#ec4386,#ffab44)!important;color:white!important;font:bold 16px/32px Arial!important}\n.gs-wrap .gs-gallery{background:#101014!important;color:white!important}\n.gs-wrap .gs-gal{display:flex!important;gap:4px!important;margin-top:8px!important}\n.gs-wrap .gs-pic{flex:1 1 0!important;font-size:11px!important;color:#eee!important}\n.gs-wrap .gs-search{margin:12px 0!important;background:#f0f3f8!important;font-size:13px!important}\n.gs-wrap .gs-q{display:block!important;padding:9px 2px!important;border-bottom:1px solid #e8ebf0!important}\n.gs-wrap .gs-fb{background:#e7eaf0!important;padding:9px!important}\n.gs-wrap .gs-post{background:white!important;border-radius:11px!important;padding:10px!important;margin-top:8px!important}\n.gs-wrap .gs-tools{justify-content:space-around!important;border-top:1px solid #e3e7ed!important;font-size:12px!important;color:#526078!important;padding-bottom:0!important}\n@media(max-width:360px){.gs-wrap{padding:9px!important}.gs-wrap .gs-body{padding:0 6px 9px!important}.gs-wrap .gs-screen{padding:8px!important}.gs-wrap .gs-icon{width:39px!important;height:39px!important}}\n@media(prefers-reduced-motion:reduce){.gs-wrap,.gs-wrap .gs-body,.gs-wrap .gs-screen,.gs-wrap .gs-shine{animation:none!important}}\n.gs-wrap .gs-apps .gs-app[open]{min-width:100%!important}.gs-wrap .gs-app .gs-icon{overflow:hidden!important}.gs-wrap .gs-phone .gs-clock{font-size:38px!important}.gs-wrap .gs-app .gs-icon svg{display:block!important}.gs-wrap .gs-status svg{flex:0 1 46px!important}.gs-wrap .gs-app .gs-screen .gs-item,.gs-wrap .gs-phone .gs-status{flex-wrap:wrap!important}.gs-wrap .gs-app[open] .gs-exit{flex:none!important}.gs-wrap .gs-app[open]>summary{flex-wrap:wrap!important}\n.gs-wrap .gs-portrait{display:block!important;width:26%!important;max-width:86px!important;flex-shrink:0!important;min-height:56px!important;aspect-ratio:1!important;border-radius:16px!important;background:#ffffff14!important;overflow:hidden!important;}\n.gs-wrap .gs-image{display:block!important;margin:0!important;padding:0!important;border:0!important;width:100%!important;max-width:100%!important;height:auto!important;object-fit:cover!important;box-shadow:none!important;}\n.gs-wrap .gs-portrait img{border-radius:16px!important;aspect-ratio:1!important;width:100%!important;height:auto!important;}\n.gs-wrap .gs-photo{width:100%!important;margin:7px 0!important;border-radius:10px!important;overflow:hidden!important;}\n.gs-wrap .gs-photo img{border-radius:10px!important;height:auto!important;object-fit:contain!important;}\n.gs-wrap .gs-tile{display:block!important;width:100%!important;aspect-ratio:1!important;min-height:45px!important;background:#ffffff12!important;border-radius:7px!important;overflow:hidden!important;margin-bottom:6px!important;}\n.gs-wrap .gs-tile img{width:100%!important;height:auto!important;aspect-ratio:1!important;border-radius:7px!important;object-fit:cover!important;}\n.gs-wrap img[src^=\"URL_\"]{display:none!important;}\n.gs-wrap .gs-apps details.gs-app>summary{box-sizing:border-box!important;width:100%!important;padding:4px 0!important;font-size:11px!important;line-height:1.3!important;text-align:center!important;}\n.gs-wrap .gs-apps details.gs-app>summary span{font-size:11px!important;line-height:1.35!important;}\n.gs-wrap .gs-apps details.gs-app[open]>summary{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:6px!important;padding:9px 10px!important;}\n.gs-wrap .gs-apps details.gs-app[open]>summary span{font-size:13px!important;}\n.gs-wrap .gs-apps details.gs-app[open]>summary .gs-exit{width:24px!important;height:24px!important;display:block!important;line-height:22px!important;text-align:center!important;border-radius:999px!important;background:#ffffff24!important;margin-left:auto!important;font-size:18px!important;flex-shrink:0!important;}\n.gs-wrap .gs-apps details.gs-app[open]>summary .gs-icon{width:26px!important;height:26px!important;min-width:26px!important;margin:0!important;}\n.gs-wrap .gs-icon svg{margin:auto!important;}\n.gs-wrap .gs-apps .gs-screen{width:100%!important;font-size:13px!important;}\n.gs-wrap .gs-screen .gs-line span:first-child{max-width:65%!important;}\n.gs-wrap .gs-screen .gs-line span:last-child{margin-left:auto!important;text-align:right!important;max-width:48%!important;}\n.gs-wrap .gs-apps .gs-note .gs-line{margin-bottom:3px!important;}\n.gs-wrap .gs-screen .gs-stat span{font-size:11px!important;}\n.gs-wrap .gs-screen .gs-tools span{font-size:11px!important;}\n.gs-wrap .gs-screen .gs-item b{flex-grow:1!important;min-width:0!important;}\n.gs-wrap .gs-apps .gs-icon{width:42px!important;height:42px!important;max-width:100%!important;}\n.gs-wrap .gs-row{display:block!important;margin-bottom:5px!important;font-size:13px!important;}\n.gs-wrap .gs-row .gs-k{margin-right:6px!important;}\n.gs-wrap .gs-pill{margin-left:auto!important;}\n.gs-wrap .gs-screen .gs-muted{font-size:11px!important;}\n.gs-wrap .gs-screen .gs-post{font-size:13px!important;}\n.gs-wrap .gs-apps .gs-lineapp{padding:0 0 8px!important;}\n.gs-wrap .gs-det>summary{width:100%!important;box-sizing:border-box!important;}\n.gs-wrap .gs-det>summary .gs-chev{margin-left:auto!important;}\n.gs-wrap .gs-screen .gs-gallery{color:white!important;}\n.gs-wrap .gs-phone .gs-gallery .gs-muted{color:#c8c6d0!important;}\n.gs-wrap .gs-phone .gs-icon{line-height:1!important;}\n.gs-wrap .gs-screen .gs-chat{width:100%!important;}\n.gs-wrap .gs-screen .gs-bL,.gs-wrap .gs-screen .gs-bR{color:#182132!important;}\n.gs-wrap .gs-screen .gs-draft{font-size:12px!important;}\n.gs-wrap .gs-apps details.gs-app[open]{width:100%!important;max-width:100%!important;flex-basis:100%!important;}\n.gs-wrap .gs-apps details.gs-app{box-sizing:border-box!important;min-width:0!important;}\n.gs-wrap .gs-gallery .gs-pic{line-height:1.4!important;}\n.gs-wrap .gs-screen .gs-photo img[src^=\"URL_\"],.gs-wrap .gs-portrait img[src^=\"URL_\"],.gs-wrap .gs-tile img[src^=\"URL_\"]{display:none!important}.gs-wrap .gs-screen .gs-photo img{max-width:100%!important}.gs-wrap .gs-apps details.gs-app[open]>summary span:nth-child(2){text-align:left!important;flex-grow:1!important}.gs-wrap .gs-screen .gs-line .gs-in,.gs-wrap .gs-screen .gs-line .gs-out{font-weight:600!important}",
+  "regex_rules": [
+    {
+      "id": "grc1B3lqUYcBbMmJeFHxw",
+      "name": "fix-md-url",
+      "expression": "/\\[https?:\\/\\/[^\\]\\r\\n]+\\]\\((https?:\\/\\/[^\\s\\)\\r\\n]+)\\)/g",
+      "replacement": "$1",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "sfq0SM9s8ST3i3zgJdQrm",
+      "name": "gf_photo",
+      "expression": "/\\[gf_photo:(?=(?:https?:\\/\\/[^\\s\"'\\[\\]<>&|]+|URL_[A-Z0-9_]+)(?:\\||\\]))([^\\[\\]<>&|\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gs-portrait\"><img class=\"gs-image\" src=\"$1\" alt=\"\"></div>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "pwjciA8slu45Q_2BIYgfI",
+      "name": "gf_bond",
+      "expression": "/\\[gf_bond:(?=(?:100|[1-9]?[0-9])\\|)([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gs-barhead\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;\"><span>♡ ความสัมพันธ์กับ $2 · $3</span><span class=\"gs-barnum\">$1%</span></div><div class=\"gs-track\"><div class=\"gs-fill\" style=\"width:$1%\"><span class=\"gs-shine\"></span></div></div><div class=\"gs-scale\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;\"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "dwKGbMkklbr6eGeiFTjei",
+      "name": "gf_items",
+      "expression": "/\\[gf_items:([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gs-glass\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;padding:12px!important;\"><div class=\"gs-sec\">🔍 ค้นตัว</div><div class=\"gs-row\"><span class=\"gs-k\">Fit check</span><span class=\"gs-v\">$1</span></div><div class=\"gs-row\"><span class=\"gs-k\">Action</span><span class=\"gs-v\">$2</span></div><div class=\"gs-pair\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:0!important;\"><div class=\"gs-slot\" style=\"width:49%!important;min-width:0!important;box-sizing:border-box!important;flex:none!important;padding:8px!important;\">🎒 $3</div><div class=\"gs-slot\" style=\"width:49%!important;min-width:0!important;box-sizing:border-box!important;flex:none!important;padding:8px!important;\">📱 $4</div></div><div class=\"gs-pair\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:0!important;\"><div class=\"gs-slot\" style=\"width:49%!important;min-width:0!important;box-sizing:border-box!important;flex:none!important;padding:8px!important;\">🔑 $5</div><div class=\"gs-slot\" style=\"width:49%!important;min-width:0!important;box-sizing:border-box!important;flex:none!important;padding:8px!important;\">💳 $6</div></div></div>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "zxVyWaCWRcYWcxlgH_5Sf",
+      "name": "gf_inside",
+      "expression": "/\\[gf_inside:([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gs-pair\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:0!important;\"><div class=\"gs-mcard\" style=\"width:49%!important;min-width:0!important;box-sizing:border-box!important;flex:none!important;padding:9px!important;\"><span class=\"gs-mname\">🧠 สมอง</span>$1</div><div class=\"gs-mcard\" style=\"width:49%!important;min-width:0!important;box-sizing:border-box!important;flex:none!important;padding:9px!important;\"><span class=\"gs-mname\">❤️ หัวใจ</span>$2</div></div><div class=\"gs-pair\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:0!important;\"><div class=\"gs-mcard\" style=\"width:49%!important;min-width:0!important;box-sizing:border-box!important;flex:none!important;padding:9px!important;\"><span class=\"gs-mname\">🪞 ภาพลักษณ์</span>$3</div><div class=\"gs-mcard\" style=\"width:49%!important;min-width:0!important;box-sizing:border-box!important;flex:none!important;padding:9px!important;\"><span class=\"gs-mname\">😈 โจ้ย</span>$4</div></div>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "nsfkl4WQHgKvyGINpKbMl",
+      "name": "gf_time",
+      "expression": "/\\[gf_time:([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gs-status\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:0!important;padding:2px 3px!important;\"><b class=\"gs-left\" style=\"display:block!important;width:46px!important;flex:0 0 46px!important;white-space:nowrap!important;text-align:left!important;font-size:12px!important;\">$1</b><span class=\"gs-notch\" style=\"display:block!important;width:29%!important;max-width:84px!important;height:20px!important;margin:0 auto!important;flex-shrink:1!important;\"></span><span class=\"gs-right\" style=\"display:block!important;width:46px!important;flex:0 0 46px!important;white-space:nowrap!important;text-align:right!important;line-height:0!important;\"><svg style=\"display:block!important;width:46px!important;height:22px!important;margin:0!important;\" width=\"46\" height=\"22\" viewBox=\"0 3 52 25\"><path d=\"M0 23v-4h3v4zm5 0v-8h3v8zm5 0V11h3v12zm5 0V7h3v16z\" fill=\"white\"></path><rect x=\"23\" y=\"9\" width=\"26\" height=\"14\" rx=\"3\" fill=\"white\"></rect><rect x=\"25\" y=\"11\" width=\"22\" height=\"10\" rx=\"2\" fill=\"#3c305c\"></rect><rect x=\"26\" y=\"12\" width=\"16\" height=\"8\" rx=\"1\" fill=\"white\"></rect><rect x=\"50\" y=\"13\" width=\"2\" height=\"6\" rx=\"1\" fill=\"white\"></rect></svg></span></div><div class=\"gs-clock\">$1</div><div class=\"gs-date\">$2 · $3</div>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "6yK9RszyoeexceidgjtUN",
+      "name": "gf_bank",
+      "expression": "/\\[gf_bank:([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gs-card\">ยอดเงินคงเหลือ<span class=\"gs-money\">฿$1</span>ออมทรัพย์ ••• •• $2</div><b>รายการล่าสุด</b><div class=\"gs-line\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:6px!important;\"><span>$3</span><span class=\"gs-in\">+฿$4</span></div><div class=\"gs-line\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:6px!important;\"><span>$5</span><span class=\"gs-out\">−฿$6</span></div>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "IwMnw6h6SgeR8HsQWvCEc",
+      "name": "gf_note",
+      "expression": "/\\[gf_note:([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gs-note\"><div class=\"gs-line\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:6px!important;\"><span>$1</span><span class=\"gs-muted\">$2</span></div>$3</div>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "MDWRu01VpgLxdj8-Cjpy5",
+      "name": "gf_chat",
+      "expression": "/\\[gf_chat:([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gs-line\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:6px!important;\"><span>‹ $1</span><span class=\"gs-muted\">☎ ☰</span></div><div class=\"gs-chat\"><div class=\"gs-bL\">$2</div><div class=\"gs-bR\">$3</div></div><span class=\"gs-draft\">✎ $4</span>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "aFeK00U8pLfmZKxbFAF2A",
+      "name": "gf_ig",
+      "expression": "/\\[gf_ig:([^\\[\\]<>&|\\r\\n]+)\\|(?=(?:https?:\\/\\/[^\\s\"'\\[\\]<>&|]+|URL_[A-Z0-9_]+)(?:\\||\\]))([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gs-item\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;\"><span class=\"gs-face\" style=\"display:block!important;width:30px!important;min-width:30px!important;height:30px!important;flex-shrink:0!important;text-align:center!important;line-height:30px!important;font-size:15px!important;border-radius:999px!important;overflow:hidden!important;\">✧</span><b>@$1</b><span class=\"gs-more\" style=\"margin-left:auto!important;white-space:nowrap!important;flex-shrink:0!important;\">•••</span></div><div class=\"gs-photo\"><img class=\"gs-image\" src=\"$2\" alt=\"\"></div><div class=\"gs-stat gs-likes\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;\"><span>❤️ $3</span><span>💬 $4</span><span>↻ $5</span></div>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "e0euQK1zrnalunM4H8hY2",
+      "name": "gf_pic",
+      "expression": "/\\[gf_pic:(?=(?:https?:\\/\\/[^\\s\"'\\[\\]<>&|]+|URL_[A-Z0-9_]+)(?:\\||\\]))([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gs-pic\" style=\"width:32%!important;min-width:0!important;flex:none!important;font-size:11px!important;\"><div class=\"gs-tile\"><img class=\"gs-image\" src=\"$1\" alt=\"\"></div>$2</div>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "Uc-5xbSna9nOAQNGb_nEq",
+      "name": "gf_search",
+      "expression": "/\\[gf_search:([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gs-search\">🔍 $1</div><span class=\"gs-q\">◷ $2</span><span class=\"gs-q\">◷ $3</span><span class=\"gs-q\">◷ $4</span>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "YfEbw78LqITvMexfyn_KW",
+      "name": "gf_news",
+      "expression": "/\\[gf_news:(?=(?:https?:\\/\\/[^\\s\"'\\[\\]<>&|]+|URL_[A-Z0-9_]+)(?:\\||\\]))([^\\[\\]<>&|\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gs-item\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;\"><span class=\"gs-face\" style=\"display:block!important;width:30px!important;min-width:30px!important;height:30px!important;flex-shrink:0!important;text-align:center!important;line-height:30px!important;font-size:15px!important;border-radius:999px!important;overflow:hidden!important;\">N</span><b>ข่าวสาร</b><span class=\"gs-more\" style=\"margin-left:auto!important;white-space:nowrap!important;flex-shrink:0!important;\">•••</span></div><div class=\"gs-photo\"><img class=\"gs-image\" src=\"$1\" alt=\"\"></div>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "43tos83nUG28SO7GzKu81",
+      "name": "gf_likes",
+      "expression": "/\\[gf_likes:([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gs-stat\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;\"><span>👍 $1</span><span>$2 ความคิดเห็น</span></div>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "FtubDcfvuu6jAoSSuZC44",
+      "name": "gf_drama",
+      "expression": "/\\[gf_drama:(?=(?:https?:\\/\\/[^\\s\"'\\[\\]<>&|]+|URL_[A-Z0-9_]+)(?:\\||\\]))([^\\[\\]<>&|\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gs-item\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;\"><span class=\"gs-face\" style=\"display:block!important;width:30px!important;min-width:30px!important;height:30px!important;flex-shrink:0!important;text-align:center!important;line-height:30px!important;font-size:15px!important;border-radius:999px!important;overflow:hidden!important;\">!</span><b>ดราม่า</b><span class=\"gs-more\" style=\"margin-left:auto!important;white-space:nowrap!important;flex-shrink:0!important;\">•••</span></div><div class=\"gs-photo\"><img class=\"gs-image\" src=\"$1\" alt=\"\"></div>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "52q3qcxUxkXn5dURkZF1Q",
+      "name": "gf_ask",
+      "expression": "/\\[gf_ask:([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gs-gpt gs-gq\">🙋 $1 · $2</div>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "bJt03TirmZSAJ-U3ga9ez",
+      "name": "gf_reply",
+      "expression": "/\\[gf_reply:([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gs-gpt gs-gr\">💢 $1 · $2</div>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "wAYrTHSJh3-x1BlvqKHOZ",
+      "name": "gf_friend",
+      "expression": "/\\[gf_friend:([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gs-bL\"><span class=\"gs-who\">$1</span>$2</div>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "BJqgeFLZWRsMrpchDUYqW",
+      "name": "gf_rumor",
+      "expression": "/\\[gf_rumor:([^\\[\\]<>&|\\r\\n]+)\\|([^\\[\\]<>&|\\r\\n]+)\\]/g",
+      "replacement": "<div class=\"gs-rcard\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;padding:9px!important;border-radius:12px!important;\"><span class=\"gs-rname\">$1 </span><span class=\"gs-rtxt\">$2</span></div>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "9e8U8czjfxeeikDH79SlJ",
+      "name": "gf_round_1",
+      "expression": "/\\[gf_round:1\\]/g",
+      "replacement": "<div class=\"gs-rounds\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;justify-content:center!important;gap:7px!important;\"><span class=\"gs-rd gs-rd-on\" style=\"display:block!important;width:38px!important;min-width:0!important;flex-shrink:1!important;text-align:center!important;padding:5px 0!important;font-size:12px!important;\">01</span><span class=\"gs-rd\" style=\"display:block!important;width:38px!important;min-width:0!important;flex-shrink:1!important;text-align:center!important;padding:5px 0!important;font-size:12px!important;\">02</span><span class=\"gs-rd\" style=\"display:block!important;width:38px!important;min-width:0!important;flex-shrink:1!important;text-align:center!important;padding:5px 0!important;font-size:12px!important;\">03</span><span class=\"gs-rd\" style=\"display:block!important;width:38px!important;min-width:0!important;flex-shrink:1!important;text-align:center!important;padding:5px 0!important;font-size:12px!important;\">04</span></div>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "B0Qw5V0kDvcp94EBk5bOP",
+      "name": "gf_round_2",
+      "expression": "/\\[gf_round:2\\]/g",
+      "replacement": "<div class=\"gs-rounds\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;justify-content:center!important;gap:7px!important;\"><span class=\"gs-rd\" style=\"display:block!important;width:38px!important;min-width:0!important;flex-shrink:1!important;text-align:center!important;padding:5px 0!important;font-size:12px!important;\">01</span><span class=\"gs-rd gs-rd-on\" style=\"display:block!important;width:38px!important;min-width:0!important;flex-shrink:1!important;text-align:center!important;padding:5px 0!important;font-size:12px!important;\">02</span><span class=\"gs-rd\" style=\"display:block!important;width:38px!important;min-width:0!important;flex-shrink:1!important;text-align:center!important;padding:5px 0!important;font-size:12px!important;\">03</span><span class=\"gs-rd\" style=\"display:block!important;width:38px!important;min-width:0!important;flex-shrink:1!important;text-align:center!important;padding:5px 0!important;font-size:12px!important;\">04</span></div>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "X7nOXqvpnBDeLajpWnyC0",
+      "name": "gf_round_3",
+      "expression": "/\\[gf_round:3\\]/g",
+      "replacement": "<div class=\"gs-rounds\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;justify-content:center!important;gap:7px!important;\"><span class=\"gs-rd\" style=\"display:block!important;width:38px!important;min-width:0!important;flex-shrink:1!important;text-align:center!important;padding:5px 0!important;font-size:12px!important;\">01</span><span class=\"gs-rd\" style=\"display:block!important;width:38px!important;min-width:0!important;flex-shrink:1!important;text-align:center!important;padding:5px 0!important;font-size:12px!important;\">02</span><span class=\"gs-rd gs-rd-on\" style=\"display:block!important;width:38px!important;min-width:0!important;flex-shrink:1!important;text-align:center!important;padding:5px 0!important;font-size:12px!important;\">03</span><span class=\"gs-rd\" style=\"display:block!important;width:38px!important;min-width:0!important;flex-shrink:1!important;text-align:center!important;padding:5px 0!important;font-size:12px!important;\">04</span></div>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "5DF-RKrxfzFN_M4rpbie6",
+      "name": "gf_round_4",
+      "expression": "/\\[gf_round:4\\]/g",
+      "replacement": "<div class=\"gs-rounds\" style=\"width:100%!important;box-sizing:border-box!important;min-width:0!important;display:flex!important;justify-content:center!important;gap:7px!important;\"><span class=\"gs-rd\" style=\"display:block!important;width:38px!important;min-width:0!important;flex-shrink:1!important;text-align:center!important;padding:5px 0!important;font-size:12px!important;\">01</span><span class=\"gs-rd\" style=\"display:block!important;width:38px!important;min-width:0!important;flex-shrink:1!important;text-align:center!important;padding:5px 0!important;font-size:12px!important;\">02</span><span class=\"gs-rd\" style=\"display:block!important;width:38px!important;min-width:0!important;flex-shrink:1!important;text-align:center!important;padding:5px 0!important;font-size:12px!important;\">03</span><span class=\"gs-rd gs-rd-on\" style=\"display:block!important;width:38px!important;min-width:0!important;flex-shrink:1!important;text-align:center!important;padding:5px 0!important;font-size:12px!important;\">04</span></div>",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    },
+    {
+      "id": "DpHfWMnTp-JK8smXeQQiA",
+      "name": "cleanup",
+      "expression": "/\\[\\/?gf_[a-z0-9_]+(?::[^\\[\\]\\r\\n<>]*)?\\]/g",
+      "replacement": "",
+      "enabled": true,
+      "scope": "display",
+      "target": "character"
+    }
+  ]
+}
