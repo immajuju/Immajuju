@@ -1,0 +1,956 @@
+<!doctype html><html lang=th><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>immajuju • Moonlit Doll Atelier</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#413052;color:#5b3845;font:15px/1.5 system-ui,sans-serif;overflow:hidden}canvas{position:fixed;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+button,a,input,select{font:inherit;color:inherit;border:1px solid #ddbc92;border-radius:19px;min-height:44px;padding:8px 14px;text-decoration:none;background:#fff9ef;cursor:pointer}button,a{text-align:center;font-weight:600}button:hover,a:hover{background:#ffebe9}nav,header,#toast{position:fixed;display:flex;gap:6px;align-items:center}header{inset:max(12px,env(safe-area-inset-top)) 12px auto;justify-content:space-between;pointer-events:none}header>*{pointer-events:auto}header button,header a,nav,#toast,dialog{box-shadow:0 4px 20px #38203433,inset 0 0 0 3px #fffbf3;background:#fff6edf2;border:1px solid #edcca5;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+nav,#toast{bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border-radius:28px;padding:5px;white-space:nowrap}nav button{background:none;border:none;padding:8px 13px}nav button:first-child,.accent{background:#834760;color:white;border-color:#834760}.accent:hover,nav button:first-child:hover{background:#994e6d}#toast{bottom:100px;padding:10px 15px;max-width:92%;white-space:normal;width:max-content;pointer-events:none}#toast:empty{display:none}
+dialog{margin:auto auto max(12px,env(safe-area-inset-bottom));width:min(460px,95%);max-height:82dvh;border-radius:28px;padding:20px;color:inherit;overscroll-behavior:contain}dialog::backdrop{background:#21143040}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}h2{font-size:21px;margin:0}small{letter-spacing:1px;color:#97546b}#body{display:grid;gap:12px;margin-top:10px}p{margin:0}#list{display:grid;grid-template-columns:1fr 1fr;gap:7px}#list button{font-size:14px;text-align:left;padding:9px}input{min-width:0;width:100%;cursor:text}input[type=checkbox]{width:22px;accent-color:#97546b}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4e5eb;border-radius:12px;padding:10px;margin:0;user-select:all}#sample{padding:15px;background:#f7e8ed;border-radius:16px}#x{border-radius:100%}#body .row>*{flex:1}
+@media(max-width:500px){nav button,header a,header button{font-size:13px;padding:8px 10px}nav{gap:1px}}
+#layers{position:fixed;z-index:4;right:10px;top:70px;max-height:calc(100dvh - 165px);overflow:auto;border-radius:20px;background:#fff9f4f5;box-shadow:0 4px 20px #26102c40;width:min(290px,94vw);padding:15px}#layers label{min-height:37px}#layers input{min-height:24px;cursor:pointer}#layers select,#export{width:100%;margin-top:9px}#layers .row button{padding:7px 10px}#layers input[type=range]{padding:0}header{gap:2px}header button,header a{padding:7px 10px;font-size:13px} @media(max-width:370px){header a,header button{padding:5px 7px;font-size:12px}} #teamGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#teamGrid button{font-size:13px;padding:5px 1px;background:#fff9f2}#greeting{padding:11px 15px;border-radius:16px;background:#f7e8ed;margin-top:6px} @media(max-width:450px){nav button{padding:7px 8px;font-size:13px}}@media(max-width:355px){nav button{padding:6px;font-size:12px}}.stage8 canvas{position:static;width:100%;height:auto;cursor:default;touch-action:pan-y;display:block}.stage8{position:relative;border-radius:22px;background:radial-gradient(ellipse,#fffef3,#fbe4e7 55%,#dac8ed);box-shadow:inset 0 0 0 3px #fff8,inset 0 0 0 4px #dbac90}.stage8 button{position:absolute;top:42%;width:40px;border-radius:22px;font:26px Georgia;padding:0;background:#fffa}.stage8 button:last-child{right:3px}.bar8{display:flex;gap:3px}.bar8 button{flex:1;padding:4px 1px;font-size:clamp(11px,3.3vw,14px);white-space:nowrap}@media(max-height:550px){.stage8 canvas{max-height:42dvh;object-fit:contain}}header,nav{display:contents;pointer-events:auto}
+header .hud,nav .hud,nav .hud:first-child{position:fixed;display:grid;place-items:center;box-sizing:border-box;pointer-events:auto;box-shadow:none;filter:drop-shadow(0 4px 5px #4f243b42);background:transparent;border:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0 5px 0 34px;isolation:isolate;border-radius:40px;min-height:44px;color:#673856;line-height:1.2;font-weight:700;font-size:14px}
+.hud canvas{position:absolute;inset:0;pointer-events:none;z-index:-1;width:100%;height:100%}
+header .hud.tiny,nav .hud.tiny,nav .hud.tiny:first-child{font-size:11px;padding:25px 0 0}
+#profile{padding:0 8px 14px 56px;font:italic bold min(4.1vw,21px) Georgia,serif}
+#profile small{font:700 9px Georgia,serif;color:#894e5f;letter-spacing:1.35px;position:absolute;bottom:10px;left:50px;right:2px}
+#normal{font-size:13px;padding-right:7px}#normal.tiny{padding:0}
+#follow.on{color:#fff}
+.hud:active{transform:translateY(2px) scale(.96)}
+.hud:focus-visible,button:focus-visible{outline:3px solid #62398f;outline-offset:2px}
+@media(max-width:559px){#normal:not(.tiny){font-size:11px;padding:0 5px 0 31px}#find{font-size:13px}}
+#toast{bottom:calc(80px + env(safe-area-inset-bottom,0px));text-align:center;font-size:13px}
+dialog{color:#573346;background:linear-gradient(155deg,#fffdf5fa,#fff0f1f7 68%,#f6edfffa);box-shadow:inset 0 0 0 4px #fffefa,0 10px 45px #391b4359;outline:1px dashed #d8919f;outline-offset:-9px;padding:22px;max-height:88dvh}
+dialog::backdrop{background:#26153260}
+dialog>div:first-child{position:sticky;top:-22px;border-radius:14px;z-index:3;background:#fff9f2fa;padding:6px}
+dialog small{letter-spacing:.4px}#x{width:44px;height:44px;font-size:20px}#body label{min-height:44px}#body{min-width:0;grid-template-columns:minmax(0,1fr)}
+#body button,#body a{box-shadow:inset 0 2px 2px #ffffff59,0 2px 5px #86617a19}
+#body .accent,#places12 [aria-pressed=true]{background:linear-gradient(#a85474,#803b60);color:white}
+#mini12{position:relative;overflow:hidden;border-radius:18px;aspect-ratio:1672/941;min-height:184px;box-shadow:0 3px 12px #3b20443d}
+#mini12 canvas{position:absolute;inset:0;pointer-events:none}
+#body #mini12 button{position:absolute;border:0;width:44px;height:44px;background:radial-gradient(circle,#fff7eb 0 40%,#db9874 42% 46%,#5d294033 47% 52%,transparent 54%);box-shadow:none;padding:0;font-size:13px}
+#body #mini12 button[aria-pressed=true]{background:radial-gradient(circle,#8a365c 0 52%,#ffdb83 53% 58%,transparent 60%);color:white}
+#places12{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#places12 button{text-align:left;font-size:13px;padding:6px 8px}
+#selected12{font-weight:700;text-align:center}
+#list button,#teamGrid button{min-width:0;overflow-wrap:anywhere}
+#body .row button{padding:6px 5px;font-size:14px}
+@media(min-width:900px){dialog{margin:auto 20px auto auto}}
+@media(max-height:480px){dialog{padding:14px;max-height:94dvh}dialog>div:first-child{position:static}#body{gap:7px}#mini12{height:176px;min-height:176px;aspect-ratio:auto}}
+body.clear12 .hud,body.clear12 #toast,body.clear12 #layers{display:none!important}
+#profile span{white-space:nowrap}
+@media(max-width:385px){#profile{font-size:14px}#profile small{font-size:8px}}
+@media(max-width:349px){#profile{font-size:13px}}
+.staff13{display:grid;grid-template-columns:66px 1fr;align-items:center;gap:12px}
+.staff13 p,.msg13{font-size:13px;letter-spacing:0}.edit13,.cards13,.card13,.live13,.field13,.manual13{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.card13,.live13{background:#fff9f1;border:1px solid #e6c5b5;border-radius:18px;padding:11px;overflow-wrap:anywhere}
+.live13{position:sticky;top:55px;z-index:1;box-shadow:0 5px 12px #70404c17}
+.preview13{max-height:min(210px,24dvh);overflow:auto;overflow-wrap:anywhere}
+.field13{font-weight:600;font-size:13px;gap:4px}
+#body textarea,#body input:not([type=checkbox]),#body select{font:400 16px/1.45 system-ui;color:#543447;max-width:100%;width:100%;border:1px solid #d9b4a8;border-radius:13px;padding:9px;background:#fffdf9;min-height:44px}
+#body textarea{resize:vertical;min-height:76px}
+#body .row>*{min-width:0}
+#body summary{padding:9px 0;cursor:pointer}
+#body .preview13 summary{padding:0}
+#body .chips13{display:flex;flex-wrap:wrap;gap:6px}
+#body .chips13 button{min-width:44px;border-radius:14px;font-size:13px}
+.chips13 [aria-pressed=true]{outline:2px solid #793956;outline-offset:1px}
+#body pre{max-height:180px;overflow:auto}
+#body .field13 :is(input,textarea,select){scroll-margin-top:390px}
+#body [hidden]{display:none!important}
+@media(max-height:720px){.live13,dialog>div:first-child{position:static}}
+</style>
+<canvas id="c" aria-label="ห้องทำงาน ลากเพื่อสำรวจ หรือเลือกจากแผนที่"></canvas>
+<header><button id="profile" class="hud" aria-label="โปรไฟล์จู"><canvas aria-hidden="true"></canvas><span></span><small>CODEHUB</small></button><a id="normal" class="hud" aria-label="เว็บปกติ" href="https://immajuju-rfub.vercel.app/" target="_blank" rel="noopener"><canvas aria-hidden="true"></canvas><span></span></a><button id="play" class="hud" aria-label="พัก"><canvas aria-hidden="true"></canvas><span></span></button><button id="opts" class="hud" aria-label="ตั้งค่า"><canvas aria-hidden="true"></canvas><span></span></button></header><div hidden><button id="compare">เทียบเดิม</button><button id="layersBtn">ชั้นภาพ</button></div>
+<aside id="layers" hidden></aside><div id="toast" role=status>กำลังเปิดบ้าน…</div>
+<nav><button id="map" class="hud" aria-label="แผนที่"><canvas aria-hidden="true"></canvas><span></span></button><button id="find" class="hud" aria-label="ค้นหาโค้ดและสถานี"><canvas aria-hidden="true"></canvas><span></span></button><button id="crew" class="hud" aria-label="ทีมจิ๋ว"><canvas aria-hidden="true"></canvas><span></span></button><button id="follow" class="hud" aria-label="ตามจู"><canvas aria-hidden="true"></canvas><span></span></button></nav>
+<dialog id="sheet"><div class="row"><div><small>✦　Moonlit Doll Atelier</small><h2 id="title"></h2></div><button id="x" aria-label="ปิด">×</button></div><div id="body"></div></dialog>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d'),imgs={},data={
+ "version":"2.4.1","speedPercent":35, "world":[1920,1080],"units":"source PNG pixels from top left. Frames [left,top,width,height,pivotX,groundY]. Pivot and ground absolute. Nodes [parent,x,y] for frame 0 only, projected positions. Hidden joints estimated.",
+ "juju":{
+ "height":200,"frames":[[6,65,450,751,263,809],[457,65,397,753,705,809],[895,65,435,752,1148,809],[1338,65,399,752,1581,809]],
+ "nodes":{"root":[null,263,809],"hip":["root",266,523],"waist":["hip",270,452],"neck":["waist",265,353],"hair":["neck",211,137],"veil":["hair",181,120],"bow":["hair",170,207],"skirt":["waist",261,463],"shoulder":["neck",239,406],"elbow":["shoulder",203,459],"hand":["elbow",130,524],"farArm":["neck",312,404],"farHand":["farArm",399,478],"knee":["hip",187,644],"ankle":["knee",115,731],"farKnee":["hip",320,654],"farAnkle":["farKnee",355,746],"pocket":["skirt",346,506]},
+ "layersBackToFront":["hair.back","arm.far","leg.far","shoe.far","leg.near","shoe.near","body","dress","skirt","apron","pocket","sleeve.near","hand.near","collar","head","eyes","mouth","bangs","veil","bow"],
+ "outfitSlots":{"hair":["hair.back","bangs"],"headwear":["veil","bow"],"dressSet":["dress","skirt","sleeve.near","collar"],"apronSet":["apron","pocket"],"shoes":["shoe.far","shoe.near"]}},
+ "goat":{"height":110,"frames":[[50,12,574,558,350,557],[706,12,468,550,944,545],[45,601,557,584,332,1165],[650,600,536,605,932,1186]],
+ "nodes":{"root":[null,350,557],"spine":["root",329,362],"neck":["spine",393,296],"ear":["neck",375,215],"horn":["neck",414,85],"jaw":["neck",501,216],"scarf":["neck",410,300],"bell":["scarf",464,343],"tail":["spine",212,293],"foreNear":["spine",356,395],"foreHoof":["foreNear",331,530],"foreFar":["spine",441,386],"frontTip":["foreFar",578,455],"hindNear":["spine",196,378],"hindHoof":["hindNear",93,501],"hindFar":["spine",225,393],"rearTip":["hindFar",276,480]},
+ "layersBackToFront":["legs.far","tail","body","legs.near","head","horns","ear","eyes","mouth","scarf","bell"],"outfitSlots":{"neckwear":["scarf","bell"]}}
+}
+,assets={tailors:"tailors.webp",magic:"magic.webp",hosts:"hosts.webp",post:"post.webp",art:"art.webp",sew:"sew.webp",base:"base.webp",structure:"structure.webp",decor:"decor.webp",room:"room.webp",juju:"juju.webp",goat:"goat.webp"},sheet=$('sheet'),body=$('body'),root='https://immajuju-rfub.vercel.app/',clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
+const spots=[
+['คลังโค้ด',355,193,166,139,3,'ปอมปอม','ลองเลือกชุดให้บอทวันนี้ดูสิ มีทั้งหัวฉาก บทพูด และบันทึกท้ายฉากเลย','library/codes'],
+['ตู้สติ๊กเกอร์',196,484,135,100,2,'กัมมี่','พิมพ์ข้อความลงในสติ๊กเกอร์ของจูได้เลย','sticker-box'],
+['แต่งสถานะ',464,398,129,90,4,'ฮูปซี่','ลองปักชื่อสถานที่ลงบนหัวฉากกันค่ะ','sticker-box'],
+['แต่งโค้ด',274,714,178,120,14,'มาดามม็อธ','เปลี่ยนข้อความบนป้ายแล้วเลือกสีที่ชอบ','sticker-box'],
+['บทพูด',1193,369,118,106,7,'ลูลู่','ลองใส่เสียงของตัวละครลงบนเวทีนี้','sticker-box'],
+['Character DNA',1419,476,118,117,9,'ลูม่า','พาเลตประจำห้องจู ลองแตะเพื่อคัดลอกสีไปใช้แต่งบอทได้เลย','sticker-box'],
+['ท้ายฉาก',1390,709,165,99,11,'ต๊อก','เก็บเรื่องที่เกิดขึ้นวันนี้ไว้ในบันทึกท้ายฉาก','sticker-box'],
+['สวนผลงาน',1359,166,143,133,8,'มอสซี่','มาดูผลงานที่เพื่อนครีเอเตอร์เอามาแบ่งกันค่ะ','library/garden'],
+['ตู้ของฉัน',1576,395,50,56,9,'ทิมเบิล','เปิดดูชุดที่บันทึกไว้ในบัญชีของจู','vault'],
+['คู่มือ',1615,450,46,42,10,'เซอร์บัตตัน','ลากห้องเพื่อสำรวจ แตะโต๊ะได้ทันที แตะพื้นเพื่อเรียกจู แล้วน้องแพะจะตามไปด้วย','guide'],
+['จดหมาย',1608,217,49,121,9,'เล็ตตี้','จดหมายจากบ้านจู • รอบทดลองนี้เปิดให้เดินสำรวจและลองแตะสถานีได้แล้ว',''],
+['โปรไฟล์',95,193,71,178,1,'เซอร์บัตตัน','บันไดไปยังพื้นที่ส่วนตัว เปิดโปรไฟล์บนเว็บหลักได้จากที่นี่','me']]
+const pts=[[868,663],[130,642],[245,627],[299,379],[546,529],[671,425],[995,424],[1152,535],[1167,367],[1515,342],[1581,523],[1380,863],[1070,837],[763,816],[511,796],[431,567],[854,553],[1120,591],[165,883],[1010,649]]
+// Routes use foot positions in reference-image pixels
+pts[1]=[118,622];pts[3]=[314,360];pts[8]=[1120,366];pts[9]=[1497,343];pts[10]=[1590,558];pts[18]=[410,893]
+const edges=[[0,13],[0,16],[0,19],[0,4],[1,2],[2,15],[15,4],[4,5],[4,16],[5,16],[5,6],[6,16],[6,7],[7,19],[7,17],[9,10],[10,11],[11,12],[12,17],[12,19],[12,13],[13,14],[14,18],[14,15],[16,19],[17,19],[3,5],[8,6],[9,8],[14,4],[17,12]]
+// Clearance behind the hoop and theatre. Narrow east edge is reached from south.
+pts[3]=[310,373];pts[8]=[1110,378];pts[9]=[1457,344];pts[10]=[1613,550];pts.push([1601,367],[1606,774],[1570,861],[1056,518],[602,520])
+edges.splice(edges.findIndex(([a,b])=>a===9&&b===10),1,[9,20],[20,10]);edges.splice(edges.findIndex(([a,b])=>a===10&&b===11),1,[10,21],[21,22],[22,11]);edges.push([23,7],[23,6],[24,4],[24,5]);spots[4][5]=7;spots[7][5]=9;spots[9][5]=10;spots[10][5]=20;
+const masks=[
+[491,[[335,472],[351,391],[372,351],[412,321],[462,317],[500,356],[542,350],[563,393],[568,478],[528,492],[396,492]]],
+[498,[[1073,478],[1088,356],[1097,305],[1160,277],[1176,256],[1200,275],[1276,304],[1274,349],[1312,340],[1324,435],[1266,481],[1180,499]]],
+[607,[[1276,561],[1292,469],[1360,443],[1375,383],[1429,335],[1469,349],[1504,451],[1545,514],[1535,603],[1379,608]]],
+[826,[[1212,780],[1247,649],[1318,658],[1375,602],[1471,626],[1558,702],[1563,812],[1383,830]]]]
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),neighbors=pts.map(()=>[])
+edges.forEach(([a,b])=>{neighbors[a].push(b);neighbors[b].push(a)})
+function path(a,b){let d=pts.map(()=>Infinity),prev=[],left=new Set(pts.keys());d[a]=0;while(left.size){let u=[...left].sort((x,y)=>d[x]-d[y])[0];left.delete(u);if(u===b)break;for(let v of neighbors[u]){let r=d[u]+dist(pts[u],pts[v]);if(r<d[v]){d[v]=r;prev[v]=u}}}let arr=[];for(let i=b;i!==a;i=prev[i]){if(i==null)throw Error('route');arr.unshift(i)}return arr}
+let J={x:868,y:663,dir:1,h:200,n:'juju',d:0},G={x:738,y:682,dir:1,h:110,n:'goat',d:0},trail=[],node=0,queue=[19,7],waiting=0,target=null,auto=true,run=!matchMedia('(prefers-reduced-motion: reduce)').matches,following=false,showRoute=false,ready=false,eco=false,zoom=1,cx=833,cy=470,W,H,S,clock=0,jump=-1,tagTime,prev=0,lastPaint=0,labels=true
+function say(t){$('toast').textContent=t;clearTimeout(tagTime);tagTime=setTimeout(()=>$('toast').textContent='',2600)}
+function go(i){let next=queue[0]??node;queue=(queue.length?[next]:[]).concat(path(next,i));waiting=0;target=i;auto=true}
+function move(obj,x,y,v){let dx=x-obj.x,dy=y-obj.y,d=Math.hypot(dx,dy);if(d<.01)return true;let f=Math.min(1,v/d);obj.x+=dx*f;obj.y+=dy*f;obj.d+=d*f;if(Math.abs(dx)>1)obj.dir=Math.sign(dx);obj.moving=true;return f===1}
+let seq=[7,5,4,2,14,13,11,17,7,8,6,16,0],idx=0
+const jobs=['ยกไม้แขวนตรวจชุด','ชูหัวใจเจลลี่','ดึงผ้าให้ตึงแล้วปัก','ขยับกรรไกรและกระพือปีก','กวัดแกว่งไม้ดาว','ลอยตัวพลิ้วหนวด','ยกม้วนบันทึกขึ้นอ่าน','เอียงบัวรดน้ำ','หมุนกุญแจสมบัติ','ส่องโคมอ่านแผนที่','กระพือปีกส่งจดหมาย']
+const periods=[4.6,3.15,3.75,2.75,4.05,5.3,4.8,5.8,3.6,6.05,3.4]
+const masks10=[
+['M37 56Q44 48 55 54L64 49Q84 43 83 64L80 66 51 70Q36 70 37 56Z'],
+['M61 46L74 35 75 23 100 23 100 61 70 59Z','M27 53Q49 39 51 52Q51 64 31 64Z'],
+['M13 65L26 66Q36 64 46 67Q65 59 70 75Q69 83 52 78L46 95 11 85Z','M44 68Q51 60 64 65L69 72Q68 79 53 77Q40 76 44 68Z'],
+['M0 17L26 17 34 34 27 47 31 57 39 62 32 80 18 100 0 100Z','M100 8L74 8 62 30 71 41 65 55 64 72 79 100 100 100Z','M40 66L48 58 54 50 58 53 50 67 55 80 39 79Z'],
+['M65 47L72 42 76 39 79 13 100 12 100 54 78 50 70 54Z','M0 51L30 52 43 50 46 56 38 59 0 65Z'],
+['M0 59L25 58 36 54 43 60 31 70 39 100 0 100Z','M39 100L31 70 43 60 56 54 65 100Z','M56 54L77 55 100 52 100 100 65 100Z'],
+['M62 61L70 60 75 53 80 52 100 43 100 75 86 74 85 76 64 79 64 71 60 70Z','M0 42L26 45 38 57 35 66 18 75 0 75Z'],
+['M26 84L28 78 35 77 39 80Q44 68 56 73Q63 76 59 88L60 100 37 100 37 91 33 86Z'],
+['M33 71Q37 60 43 65Q54 64 51 72L45 78 45 93 30 97 29 92 38 76Z'],
+['M0 38L18 40Q35 39 32 55L26 61 29 83 0 88Z','M68 53L100 42 100 78 66 75Z'],
+['M36 53L53 40 100 23 100 56 78 61 45 69Z','M43 72L63 71 65 66 100 77 100 100 42 100Z']
+]
+// Registration points are percentages of each original atlas cell.
+// Keep the occluded portion of the torso behind each moving cutout.
+const backing=[
+'M34 50L78 44 82 70 42 76Z','M29 42L59 38 72 61 57 74 26 65Z','M15 62L77 58 75 92 25 94Z','M35 39H63V78H35Z','M38 46L69 44 74 53 37 62Z','M18 42L82 40 76 56 29 57Z','M32 52L73 47 83 76 70 88 31 78Z','M20 73L65 71 64 94 32 93Z','M13 57L78 58 78 84 24 84Z','M22 45L76 47 71 81 21 75Z','M20 35L66 34 63 76 39 78Z']
+const frames10=[]
+function prepare10(n){
+ let i=n.i,[sx,sy,w,h]=n.src
+ function surface(){let el=document.createElement('canvas');el.width=w;el.height=h;return el.getContext('2d')}
+ let raw=surface();raw.drawImage(imgs[n.atlas],sx,sy,w,h,0,0,w,h)
+ let paths=masks10[i].map(p=>new Path2D(p)),base=surface()
+ base.drawImage(raw.canvas,0,0);base.scale(w/100,h/100)
+ let layers=paths.map((p,j)=>{
+ let a=surface();a.scale(w/100,h/100);a.save();a.clip(p);a.drawImage(raw.canvas,0,0,100,100);a.restore()
+ if(i===2&&j===0){a.globalCompositeOperation='destination-out';a.fill(paths[1])}
+ base.globalCompositeOperation='destination-out';base.fill(p)
+ return a.canvas})
+ base.globalCompositeOperation='destination-over';base.clip(new Path2D(backing[i]))
+ let under=surface();under.drawImage(base.canvas,0,0)
+ for(let d of [1,2,4,8,14]){
+ for(let [u,v] of [[0,-1],[0,1],[1,0],[-1,0]])base.drawImage(under.canvas,u*d,v*d,100,100)
+ under.drawImage(base.canvas,0,0)}
+ return frames10[i]={body:base.canvas,layers}
+}
+function puppet(c,n,x,y,w,h,time){
+ let i=n.i,{body,layers}=frames10[i]||prepare10(n)
+ const tau=2*Math.PI,q=time/periods[i]*tau,s=Math.sin(q),b=Math.cos(q),rise=(1-b)/2
+ const pulse=(center,width)=>Math.exp((Math.cos(q-center)-1)/width)
+ c.save();c.translate(x-w/2,y-h);c.scale(w/100,h/100)
+ function part(j,u,v,angle=0,dx=0,dy=0,projection=1){
+ c.save();c.translate(u+dx,v+dy);c.rotate(angle);c.scale(projection,1);c.translate(-u,-v)
+ c.drawImage(layers[j],0,0,100,100);c.restore()}
+ function fixed(){c.drawImage(body,0,0,100,100)}
+ switch(i){
+ case 0:{let up=pulse(2.7,.61);fixed();part(0,43,59,-.145*up+.038*s,1.4*up,-2.2*up);break}
+ case 1:{let high=pulse(2,.34)+.63*pulse(3.65,.13);part(0,65,51,-.57*high,0,-high);fixed();part(1,30,57,.23*high);break}
+ case 2:{let stitch=pulse(1,.044)+pulse(2,.047)+pulse(3.1,.05);fixed();part(0,30,70,.065*s,0,-1.4*rise);part(1,65,72,.29*stitch,-2*stitch,-rise);break}
+ case 3:{let flap=.5-.5*Math.cos(4*q+.3*s);c.translate(0,2*s);for(let f of [-1,1])part(f<0?0:1,50+f*17,53,f*(.11*flap-.04),0,0,1-.43*flap);fixed();part(2,53,58,.29*Math.sin(q*2)*rise);break}
+ case 4:{let cue=pulse(1.55,.42)+.72*pulse(4.5,.19);part(0,69,49,-.34*cue+.09*s);part(1,42,55,.26*rise-.1*s);fixed();break}
+ case 5:c.translate(0,4*s);for(let j=0;j<3;j++)part(j,34+j*14,54,.106*Math.sin(q*2-j*.84),0,-1.2*b);fixed();break
+ case 6:{let read=pulse(3.2,1.1);part(1,37,60,.18*Math.sin(4*q)*pulse(.95,.26));fixed();part(0,61,67,-.12*read,-.5*read,-2.1*read+.47*Math.sin(q*5)*read);break}
+ case 7:{let pour=pulse(3,.75);fixed();part(0,50,84,-.53*pour+.04*pour*Math.sin(6*q),-4*pour,-3*pour);break}
+ case 8:fixed();part(0,42,72,.28*Math.sin(2*q)*rise,-1.3*s,-3*rise);break
+ case 9:part(0,21,48,.18*Math.sin(2*q+.45)*(.4+.6*rise),0,-3*rise);fixed();part(1,72,65,-.21*pulse(4,.72),-1.7*rise,-2*rise);break
+ case 10:{let beat=Math.sin(3*q+.65*s);c.translate(0,-2.3*s);part(1,45,73,.13*s);fixed();part(0,40,63,-.32*beat,0,0,.91+.085*beat);break}
+ }
+ c.restore()
+}
+
+const quips=['อย่าแทะชายชุดสิจ๊ะ!','หัวใจดวงนี้กินไม่ได้น้า','ระวังไหมพันเขานะ!','วางโบลงก่อนจ้ะ','ได้พระเอกพอดีเลย!','งับแสงไม่ได้หรอกนะ','ใครพิมพ์คำว่าแบ๊ะเนี่ย?','เว้นใบนี้ไว้ให้พี่ที','เหรียญทองกินไม่ได้นะ!','หลงทางอีกแล้วเหรอครับ','คืนซองจดหมายมานะ!']
+let scene=null, nextTrick=22, mischief=true,watch=false,showJob=null,previous=-1
+const offsets=[[-97,100],[185,68],[85,63],[98,2],[-115,55],[-68,127],[-89,54],[47,96],[-25,130],[-99,32],[-19,139]]
+function nearest(x,y){return pts.reduce((a,p,i)=>dist(p,[x,y])<dist(pts[a],[x,y])?i:a,0)}
+function routeTo(x,y){
+ let a=nearest(G.x,G.y),b=nearest(x,y)
+ return [a,...path(a,b)].map(i=>pts[i]).concat([[x,y]])
+}
+function cast(i){return parts.find(p=>p.station===i)}
+function prank(i,manual){
+ let o=positionStaff(cast(i)),[dx,dy]=offsets[i],x=clamp(o.x+dx,72,1600),y=clamp(o.y+dy,140,916)
+ previous=i;showJob=null;trail=[];watch=manual
+ scene={i,way:routeTo(x,y),stage:0,start:clock}
+ if(manual){actors=true;following=false;zoom=1.42;cx=G.x;cy=G.y-80;say('ตามน้องแพะไปหา'+team[i].name+'กัน!')}
+}
+function lifeTick(dt){
+ if(!scene&&mischief&&actors&&staffOn&&!compare&&clock>=nextTrick&&!showJob){
+ let candidates=team.filter(n=>n.i!==previous&&!off.has(cast(n.i).id)).map(n=>positionStaff(cast(n.i))).sort((a,b)=>Math.hypot(a.x-G.x,a.y-G.y)-Math.hypot(b.x-G.x,b.y-G.y))
+ if(candidates.length)prank(candidates[Math.floor(Math.random()*Math.min(3,candidates.length))].n.i,false)
+ nextTrick=clock+24
+ }
+ if(showJob&&clock-showJob.start>5)showJob=null
+ if(!scene)return false
+ let q=scene,p=cast(q.i),o=positionStaff(p)
+ if(!staffOn||!actors||compare||off.has(p.id)){scene=null;watch=false;trail=[];nextTrick=clock+25;return false}
+ if(q.way.length){
+ if(move(G,...q.way[0],dt*(q.stage===2?210:184)))q.way.shift()
+ }else if(!q.stage){if(watch)$('toast').textContent="";q.stage=1;q.start=jump=clock;G.dir=Math.sign(o.x-G.x)||1}
+ else if(q.stage===1){
+ let t=clock-q.start
+ if(t>1.75&&jump<q.start+1)jump=clock
+ if(t>4.4){q.stage=2;q.way=routeTo(J.x,J.y);trail=[];watch=false;nextTrick=clock+34}
+ }else{scene=null;return false}
+ if(watch){let f=1-Math.exp(-6*dt);cx+=((q.stage?(G.x+o.x)/2:G.x)-cx)*f;cy+=((q.stage?(G.y+o.y)/2:G.y)-84-cy)*f}
+ return true
+}
+
+function direct(n,trick){
+ let p=cast(n.i);off.delete(p.id);staffOn=true;compare=false;$('compare').textContent='เทียบเดิม';following=false;run=true
+ let o=positionStaff(p);close()
+ if(trick)prank(n.i,true)
+ else{watch=false;scene=null;trail=[];nextTrick=clock+19;showJob={i:n.i,start:clock};zoom=2.3;center(o.x,o.y-o.h/2);say(n.name+' · '+jobs[n.i])}
+ pause()
+}
+function speech(){
+ if(!scene||scene.stage!==1||compare)return
+ let o=staffRects.find(o=>o.n.i===scene.i);if(!o)return
+ let x=X(o.x),y=Y(o.y-o.h)-26;if(x<-20||x>W+20||y>H)return
+ let c=ctx,msg=quips[scene.i];c.save();c.font='bold 14px system-ui';let w=c.measureText(msg).width+30;x=clamp(x,w/2+5,W-w/2-5);y=clamp(y,90,H-90);c.fillStyle='#fff9ec';c.strokeStyle='#c98690';c.lineWidth=1.6;c.beginPath();c.roundRect(x-w/2,y-19,w,38,16);c.fill();c.stroke();c.fillStyle='#77365a';c.textAlign='center';c.textBaseline='middle';c.fillText(msg,x,y);c.restore()
+}
+
+function tick(dt){
+clock+=dt;J.moving=G.moving=false
+if(queue.length){if(move(J,...pts[queue[0]],dt*217*data.speedPercent/100)){node=queue.shift();if(!queue.length){waiting=1.7;target=null}}
+if((!scene||scene.stage===2)&&(!trail.length||dist(trail.at(-1),[J.x,J.y])>4))trail.push([J.x,J.y])
+}else if(auto&&(waiting-=dt)<=0){let next=seq[idx++%seq.length];if(next===node)next=seq[idx++%seq.length];go(next)}
+if(!lifeTick(dt)&&trail.length){let d=dist([G.x,G.y],trail[0]);for(let i=1;i<trail.length;i++)d+=dist(trail[i-1],trail[i]);let gap=(J.h+G.h)*.34;if(d>gap&&move(G,...trail[0],Math.min(d-gap,dt*123)))trail.shift()}
+if(following){let t=1-Math.exp(-4*dt);cx+=(J.x-28-cx)*t;cy+=(J.y-85-cy)*t}
+}
+const X=x=>W/2+(x-cx)*S,Y=y=>H/2+(y-cy)*S
+function bounds(){S=Math.max(W/1672,H/941)*zoom;let a=Math.min(836,W/(2*S)),b=Math.min(470.5,H/(2*S));cx=clamp(cx,a,1672-a);cy=clamp(cy,b,941-b)}
+function resize(){W=cv.clientWidth;H=cv.clientHeight;let r=Math.min(devicePixelRatio,eco?1:2);cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0);bounds();hud12();paint()}
+function sprite(o){let goat=o===G,i=o.moving?Math.floor(o.d/(goat?29:36))%4:1,[a,b,w,h,u,f]=data[o.n].frames[i],height=o.h*941/1080,sc=height/(goat?541:730),hop=goat&&clock-jump<.6?40*Math.sin((clock-jump)/.6*Math.PI):0
+ctx.save();ctx.translate(o.x,o.y);ctx.save();ctx.scale(1,.17);let r=height*(goat?.55:.37),gr=ctx.createRadialGradient(0,0,0,0,0,r);gr.addColorStop(0,'#38194488');gr.addColorStop(1,'#38194400');ctx.fillStyle=gr;ctx.fillRect(-r,-r,r*2,r*2);ctx.restore()
+ctx.translate(0,-hop);ctx.scale(sc*o.dir,sc);ctx.drawImage(imgs[o.n],a,b,w,h,a-u,b-f,w,h);ctx.restore()}
+function mask(poly){ctx.save();ctx.beginPath();poly.forEach(([x,y])=>ctx.lineTo(x,y));ctx.closePath();ctx.clip();ctx.drawImage(imgs.room,0,0);ctx.restore()}
+const parts=[{"id":"stairs","name":"บันไดหลอดด้าย","atlas":"structure","src":[20,58,321,777],"rect":[6,-25,195,467],"z":442},{"id":"garden","name":"เรือนกระจก","atlas":"structure","src":[1123,93,649,683],"rect":[1198,-12,347,365],"z":353,"station":7},{"id":"rug","name":"พรมเสี้ยวจันทร์","atlas":"structure","src":[341,284,799,405],"rect":[475,506,674,243],"z":-1},{"id":"sign","name":"ป้ายร้าน","atlas":"decor","src":[294,0,661,560],"rect":[705,105,268,224],"z":0},{"id":"left","name":"ไฮเดรนเยีย","atlas":"decor","src":[0,810,508,444],"rect":[-15,696,296,263],"z":1000},{"id":"right","name":"หมอนเข็มและด้าย","atlas":"decor","src":[648,898,606,356],"rect":[1310,735,384,225],"z":1001},{"station":0,"name":"คลังโค้ด","id":"wardrobe","atlas":"sew","src":[53,33,551,575],"rect":[215,22,314,327],"z":349},{"station":1,"name":"ตู้สติ๊กเกอร์","id":"press","atlas":"sew","src":[664,108,544,471],"rect":[87,386,240,209],"z":595},{"station":2,"name":"แต่งสถานะ","id":"hoop","atlas":"sew","src":[50,654,504,541],"rect":[344,316,174,184],"z":500},{"station":3,"name":"แต่งโค้ด","id":"dye","atlas":"sew","src":[633,646,605,558],"rect":[164,602,291,261],"z":863},{"station":4,"name":"บทพูด","id":"stage","atlas":"art","src":[92,30,462,569],"rect":[1085,275,192,232],"z":507},{"station":5,"name":"Character DNA","id":"mirror","atlas":"art","src":[709,33,462,573],"rect":[1340,355,199,249],"z":604},{"station":6,"name":"ท้ายฉาก","id":"diary","atlas":"art","src":[51,666,567,520],"rect":[1254,599,267,238],"z":837},{"station":8,"name":"ตู้ของฉัน","id":"chest","atlas":"art","src":[716,765,460,376],"rect":[1524,391,130,107],"z":498},{"station":10,"name":"จดหมาย","id":"postbox","atlas":"post","src":[272,0,263,723],"rect":[1553,94,97,265],"z":359},{"station":9,"name":"คู่มือ","id":"guide","atlas":"post","src":[784,0,553,723],"rect":[1114,622,124,165],"z":787},{"station":11,"name":"โปรไฟล์","id":"coat","atlas":"post","src":[1535,0,455,723],"rect":[552,142,120,195],"z":337}],original=JSON.stringify(parts),off=new Set()
+let compare=false,actors=true,layout=false,focus=null,drawLight=true
+
+const initial=spots.map(p=>p.slice()),fresh=new Set([1,4,6]),labelsAt=[]
+let active=-1,hover=-1
+function sync(){
+if(compare){initial.forEach((p,i)=>spots[i]=p.slice());return}
+for(let p of parts){if(p.station==null)continue
+let [l,t,w,h]=p.rect,u=l+w/2,v=t+h/2
+let goal=pts.map(([x,y],i)=>[i,Math.hypot(x-u,y-(t+h+52))+(y<t+h-15?125:0)]).sort((a,b)=>a[1]-b[1])[0][0]
+spots[p.station].splice(1,5,u,v,w/2,h/2,goal)}
+}
+function hit(x,y){let found=labelsAt.find(([i,u,v,w])=>Math.abs(X(x)-u)<w/2&&Math.abs(Y(y)-v)<18);if(found)return found[0]
+let hits=parts.filter(o=>o.station!=null&&!off.has(o.id)).sort((a,b)=>b.z-a.z)
+for(let p of hits){let [l,t,w,h]=p.rect;if(x>=l&&x<=l+w&&y>=t&&y<=t+h)return p.station}return -1}
+cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)return
+let i=hit(cx+(e.clientX-W/2)/S,cy+(e.clientY-H/2)/S);if(i!==hover){hover=i;cv.style.cursor=i<0?'grab':'pointer';paint()}})
+cv.onpointerleave=()=>{hover=-1;paint()}
+function layer(o){
+const [x,y,w,h]=o.rect
+ctx.save()
+ctx.translate(x,y);ctx.scale(w/o.src[2],h/o.src[3]);ctx.translate(-o.src[0],-o.src[1])
+if(o.atlas==='structure'){
+let edge=[[1140,290],[1140,485],[1133,520],[1114,551],[1106,602],[1106,710]]
+if(o.id!=='stairs'){ctx.beginPath();ctx.moveTo(...edge[0]);for(let p of edge)ctx.lineTo(...p);let a=o.id==='rug'?300:1790;ctx.lineTo(a,900);ctx.lineTo(a,0);ctx.lineTo(1140,0);ctx.closePath();ctx.clip()}}
+ctx.shadowColor=o.z>=1000?'#31132f33':'#2c12394d';ctx.shadowBlur=6;ctx.shadowOffsetY=4
+if(o.station!=null&&(hover===o.station||active===o.station)){ctx.shadowBlur=24;ctx.shadowColor='#fff5b2';ctx.filter='brightness(1.12)'}
+ctx.drawImage(imgs[o.atlas],...o.src,...o.src);ctx.restore()
+}
+const team=[
+[0,'tailors',[10,0,590,603],201,246,111,'ช่างเลือกชุด','ลองชุดนี้ไหมคะ? ปอมปอมเผื่อที่ให้หางบอทไว้ด้วยนะ','สายวัดสั้นไปนิด… ใครแทะปลายอีกแล้วเนี่ย'],
+[1,'tailors',[710,2,510,599],80,110,103,'นักปั๊มสติ๊กเกอร์','กัมมี่ปั๊มหัวใจมาเผื่อจูหนึ่งดวง ♡','ถ้าแพะถาม บอกว่าสติ๊กเกอร์กินไม่ได้นะ!'],
+[2,'tailors',[20,634,559,620],173,187,94,'ช่างปักป้าย','ขออีกฝีเข็มเดียว ป้ายชื่อก็เสร็จแล้วค่ะ','เมื่อกี้จูเห็นเข็มหมุดหัวมุกของหนูไหมคะ?'],
+[3,'tailors',[586,612,668,602],154,48,101,'ช่างตัดชุด','ลองเอาผ้าไปส่องแสงจันทร์ดูสิ สีจะนุ่มขึ้นอีกนิด','คืนนี้ครูเก็บด้ายสีเงินไว้ให้เธอหนึ่งหลอด'],
+[4,'magic',[704,10,470,604],196,235,124,'ผู้กำกับละคร','หัวใจพร้อม ดาวพร้อม… เปิดม่านได้!','คืนนี้ขาดนักแสดงหนึ่งตัว ขอยืมน้องแพะได้ไหม?'],
+[5,'magic',[68,652,512,560],12,99,99,'ผู้ดูแลกระจก','จูอยากเก็บสีของท้องฟ้าคืนนี้ไว้ไหม?','ลูม่าเจอสีชมพูซ่อนอยู่ในแสงจันทร์ด้วย'],
+[6,'magic',[87,32,471,575],4,205,111,'นักบันทึกไขลาน','ต๊อกจดไว้หมดแล้ว… แต่สมุดอยู่ไหนนะ?','ได้ยินเสียงแกร๊กไหม ลานใกล้หมดแล้วล่ะ'],
+[7,'hosts',[0,165,595,603],133,307,91,'คนสวน','ดอกไม้กระถางนี้เพิ่งบาน อยากชวนจูมาดูพอดี','ค่อย ๆ โตไปด้วยกันนะ วันนี้รดน้ำแล้ว'],
+[8,'magic',[690,667,460,494],66,36,74,'ผู้รักษากุญแจ','กุญแจอยู่กับทิมเบิล ของรักของจูปลอดภัยค่ะ','หีบใบนี้มีที่ว่างให้ความคิดใหม่ ๆ เสมอ'],
+[9,'hosts',[627,78,529,697],6,172,107,'พ่อบ้าน','หลงทางหรือครับคุณจู? กระผมเตรียมแผนที่ไว้แล้ว','ผมจุดโคมรออยู่ตรงนี้เสมอครับ'],
+[10,'hosts',[1158,145,616,553],-27,91,81,'ผู้ส่งจดหมาย','จดหมายถึงจูค่ะ! คราวนี้ไม่มีรอยกีบเลยนะ','เล็ตตี้บินมาส่งเองกับปีกเลยค่ะ']
+].map(([i,atlas,src,dx,dy,h,role,a,b])=>({i,atlas,src,dx,dy,h,role,name:spots[i][6],lines:[a,b]}))
+let staffOn=true,staffRects=[],met=new Set(),visits=team.map(()=>0)
+function positionStaff(p){
+let n=team[p.station],x=p.rect[0]+n.dx,y=p.rect[1]+n.dy,h=n.h,w=h*n.src[2]/n.src[3]
+
+return {n,x,y,h,w,z:Math.max(y,p.z)+1}}
+
+function showcase(n){
+let t=clock,last=0,play=run,slow=false
+body.innerHTML='<div class="stage8"><button aria-label="ก่อนหน้า">‹</button><canvas width="650" height="480"></canvas><button aria-label="ถัดไป">›</button></div><div class="bar8"><button>เริ่มท่าใหม่</button><button>ช้าลง</button><button></button></div>'
+let [prev8,next8,reset,rate,toggle]=body.querySelectorAll('button'),can=body.querySelector('canvas'),c=can.getContext('2d')
+function render(){c.clearRect(0,0,650,480);puppet(c,n,325,430,375*n.src[2]/n.src[3],375,t)}
+function update(){rate.classList.toggle('accent',slow);toggle.textContent=play?'พัก':'เล่น';render()}
+reset.onclick=()=>{t=0;play=true;update()};rate.onclick=()=>{slow=!slow;update()};toggle.onclick=()=>{play=!play;update()}
+prev8.onclick=()=>greet(team[(n.i+10)%11]);next8.onclick=()=>greet(team[(n.i+1)%11])
+update()
+function step(now){if(!can.isConnected||!sheet.open)return
+if(now-last>=32){if(play&&!document.hidden){t+=Math.min(.07,(now-last)/1000)*(slow?.38:1);render()}last=now}
+requestAnimationFrame(step)}
+requestAnimationFrame(step)}
+
+function drawStaff(o){
+let {x,y,w,h,n}=o
+ctx.save()
+if(![3,5,10].includes(n.i)){ctx.fillStyle='#3b203633';ctx.beginPath();ctx.ellipse(x,y-4,w*.37,h*.064,0,0,7);ctx.fill()}
+ctx.shadowColor=active===n.i?'#fff3ad':'#3f143844';ctx.shadowBlur=active===n.i?18:4;ctx.shadowOffsetY=3
+ctx.shadowBlur=0;ctx.shadowOffsetY=0
+if(X(x)>-130&&X(x)<W+130&&Y(y)>-80&&Y(y)<H+220)puppet(ctx,n,x,y,w,h,clock)
+ctx.restore();
+staffRects.push(o)}
+function portrait(n,size){
+let el=document.createElement('canvas');el.width=el.height=260;el.style.cssText='position:static;display:block;cursor:inherit;touch-action:auto;max-width:100%;width:'+size+'px;height:auto;margin:auto'
+let d=el.getContext('2d'),w=n.src[2],h=n.src[3],s=252/Math.max(w,h)
+d.drawImage(imgs[n.atlas],...n.src,130-w*s/2,130-h*s/2,w*s,h*s);return el}
+function roster(){openPanel('ทีมจิ๋วประจำบ้าน');body.innerHTML='<small>ทักทายแล้ว '+met.size+' / 11 ตัวในรอบนี้</small><div id="teamGrid"></div>'
+for(let n of team){let el=document.createElement('button');el.append(portrait(n,86),n.name+(met.has(n.i)?' ♡':''));el.onclick=()=>greet(n);$('teamGrid').append(el)}sheet.scrollTop=0}
+function greet(n){active=n.i;met.add(n.i);openPanel(n.name);showcase(n)
+let el=document.createElement('div');el.innerHTML='<small>'+n.role+'　·　'+spots[n.i][0]+'</small><p id="greeting"></p>';body.append(el)
+function talk(){$('greeting').textContent='“'+n.lines[visits[n.i]++%2]+'”'}
+body.insertAdjacentHTML('beforeend','<button id="chat">คุยอีกนิด</button><button class="accent" id="work">เปิด'+spots[n.i][0]+'</button><div class="row"><button id="locate">ไปหาในห้อง</button><button id="back">ทีมจิ๋ว</button></div>')
+body.insertAdjacentHTML('beforeend','<div class="row"><button id="demo">ดู'+jobs[n.i]+'</button><button class="accent" id="trick">พาแพะไปป่วน</button></div>')
+$('demo').onclick=()=>direct(n,false);$('trick').onclick=()=>direct(n,true)
+talk();$('chat').onclick=talk;$('work').onclick=()=>station(n.i);$('back').onclick=roster
+$('locate').onclick=()=>{watch=false;let p=parts.find(o=>o.station===n.i);off.delete(p.id);staffOn=true;compare=false;$('compare').textContent='เทียบเดิม';let o=positionStaff(p);close();zoom=1.65;center(o.x,o.y-o.h/2);say(n.name+' · '+spots[n.i][0])}
+sheet.scrollTop=0;paint()}
+$('crew').onclick=roster
+
+const sconces=[571,1107], lit=[true,true]
+let effects=true,moonCount=0,sunrise=-30,moonHit=-10,staticDawn=false
+function warmth(){
+ if(staticDawn)return 1
+ let t=clock-sunrise,k=clamp(Math.min(t/1.4,(10-t)/1.8),0,1)
+ return k*k*(3-2*k)
+}
+function halo(x,y,r,rgb,a){
+ if(a<=0||X(x+r)<0||Y(y+r)<0||X(x-r)>W||Y(y-r)>H)return
+ let gr=ctx.createRadialGradient(x,y,0,x,y,r)
+ for(let [p,f] of [[0,1],[.32,.52],[1,0]])gr.addColorStop(p,'rgba('+rgb+','+a*f+')')
+ ctx.fillStyle=gr;ctx.fillRect(x-r,y-r,r*2,r*2)
+}
+function glint(x,y,r,a,color='#fff6c9'){
+ if(a<.025||X(x)<-30||Y(y)<-30||X(x)>W+30||Y(y)>H+30)return
+ ctx.globalAlpha=a;ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x,y-r)
+ for(let [u,v] of [[.67,0],[0,1],[-.67,0],[0,-1]])ctx.quadraticCurveTo(x,y,x+u*r,y+v*r)
+ ctx.fill();ctx.globalAlpha=1
+}
+function moonLight(){
+ let t=effects?clock:0,d=warmth(),wave=Math.cos(t*Math.PI/3)
+ ctx.save()
+ if(drawLight){
+ for(let i=0;i<2;i++){
+ let x=sconces[i],p=t*3.8+i*9
+ ctx.globalCompositeOperation=lit[i]?'screen':'source-over'
+ if(lit[i]){halo(x,117,143,'255,154,58',.31+.068*Math.sin(p)+.026*Math.cos(3.4*p));halo(x,117,53,'255,221,123',.61+.16*Math.cos(p))}
+ else{halo(x,112,195,'31,22,64',.77);halo(x,118,40,'46,28,74',.68)}
+ }
+ ctx.globalCompositeOperation='screen'
+ halo(876,134,203,'156,167,255',.29+.085*wave);halo(876,134,78,'255,233,187',.29+.15*wave)
+ if(effects||d){
+ for(let [x,w,k] of [[775,56,.13],[865,90,.19],[936,24,.1]]){
+ let shift=21*Math.sin(t*.49+x)+45*d
+ let g=ctx.createLinearGradient(x,136,x-80,604)
+ g.addColorStop(0,'rgba(255,247,207,0)');g.addColorStop(.47,'rgba(222,222,255,'+k+')');g.addColorStop(1,'rgba(255,224,248,0)')
+ ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x,126);ctx.lineTo(x+w,126);ctx.lineTo(x+w*1.65-47+shift,620);ctx.lineTo(x-190+shift,620);ctx.fill()
+ }
+ if(!eco){
+ for(let j=0;j<18;j++){
+ let u=(j*.618+t/(9+j%5))%1
+ glint(626+((j*97)%390)+24*Math.sin(j+t*.77),525-351*u,2+j%6,.82*Math.sin(Math.PI*u)**2)
+ }
+ let p=((t+8)%13)/1.2
+ if(p<1){let x=970-p*217,y=73+p*94,g=ctx.createLinearGradient(x,y,x+62,y-27)
+ g.addColorStop(0,'#fffadc');g.addColorStop(1,'#f9dbff00');ctx.strokeStyle=g;ctx.lineWidth=2.4;ctx.globalAlpha=Math.sin(p*Math.PI);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+62,y-27);ctx.stroke();ctx.globalAlpha=1;glint(x,y,10,Math.sin(p*Math.PI))}
+ }
+ }
+ }
+ if(d){
+ ctx.globalCompositeOperation='screen'
+ halo(878,132,424,'255,180,83',.96*d);halo(874,173,259,'255,138,89',.91*d)
+ }
+ ctx.restore()
+}
+function finishLight(){
+ let t=clock,d=warmth()
+ ctx.save()
+ if(d){
+ ctx.globalCompositeOperation='multiply';ctx.fillStyle='rgba(255,194,152,'+.39*d+')';ctx.fillRect(0,0,1672,941)
+ ctx.globalCompositeOperation='screen';let g=ctx.createLinearGradient(0,0,0,941)
+ g.addColorStop(0,'rgba(255,188,104,'+.39*d+')');g.addColorStop(1,'rgba(255,127,99,'+.15*d+')')
+ ctx.fillStyle=g;ctx.fillRect(0,0,1672,941);halo(810,374,507,'255,194,103',.47*d)
+ }
+ ctx.globalCompositeOperation='screen'
+ if(effects&&drawLight&&!eco){
+ for(let p of parts){
+ if(p.station==null||off.has(p.id))continue
+ let i=p.station,f=(t/(5.3+i*.26)+i*.618)%1
+ if(f>.27)continue
+ let [x,y,w,h]=p.rect,k=Math.sin(f/.27*Math.PI)**2,u=x+w*(.29+.33*i% .48),v=y+h*(.3-.23*f)
+ halo(u,v,35,'255,201,94',.61*k);glint(u,v,6+14*k,k);glint(u+13,v+11,7,k)
+ }
+ }
+ for(let i=0;i<moonCount;i++){let a=Math.PI*(.16+.68*i/6);glint(876+54*Math.cos(a),134+46*Math.sin(a),8,.98)}
+ let u=(t-moonHit)/1.15
+ if(effects&&u<1&&u>=0){
+ for(let j=0;j<16;j++){let a=j*2.4,r=34+u*(49+j*3);glint(876+Math.cos(a)*r,134+Math.sin(a)*r+32*u*u,6+j%9,(1-u)**.8)}
+ }
+ ctx.restore()
+}
+function tapMoon(){
+ if(staticDawn||clock-sunrise<10){staticDawn=false;sunrise=-30;moonCount=0;say('กลับสู่คืนพระจันทร์เต็มดวงแล้วค่ะ')}
+ else{
+ moonHit=clock;moonCount++
+ if(moonCount===7){moonCount=0;if(run&&effects){sunrise=clock;say('อรุณสวัสดิ์จู ♡ แสงเช้าจะอยู่ 10 วินาที')}else{staticDawn=true;say('แตะดวงจันทร์อีกครั้งเพื่อกลับกลางคืน')}}
+ else say('เก็บแสงจันทร์ได้ '+moonCount+' / 7 ✦')
+ }
+ paint()
+}
+function extras(x,y,px,py){
+ if(compare||layout||labelsAt.some(([,u,v,w])=>Math.abs(px-u)<w/2&&Math.abs(py-v)<18))return false
+ if(Math.hypot(x-876,y-134)<=Math.max(33,22/S)){tapMoon();return true}
+ let i=sconces.findIndex(u=>Math.abs(x-u)<Math.max(29,22/S)&&Math.abs(y-112)<Math.max(42,22/S))
+ if(i<0||!drawLight)return false
+ lit[i]=!lit[i];say((lit[i]?'เพิ่มแสง':'หรี่แสง')+'โคมฝั่ง'+(i?'ขวา':'ซ้าย'));paint();return true
+}
+
+function drawBase(){ctx.drawImage(imgs.base,0,0,1672,941);moonLight()
+let items=parts.filter(p=>!off.has(p.id));if(actors){items.push(J);if(scene?.stage!==1)items.push(G)}
+if(staffOn)for(let p of [...items])if(p.station!=null&&p.station<11)items.push(positionStaff(p));items.sort((a,b)=>(a.z??a.y)-(b.z??b.y))
+for(let o of items)o.n?.atlas?drawStaff(o):o.id?layer(o):sprite(o)
+if(actors&&scene?.stage===1)sprite(G);finishLight();if(layout)spots.forEach(([name,x,y,w,h],i)=>{ctx.save();ctx.fillStyle='#44194044';ctx.strokeStyle='#ffefcf';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-w,y-h,2*w,h*2,14);ctx.fill();ctx.stroke();ctx.fillStyle='#4a2c46';ctx.beginPath();ctx.roundRect(x-64,y-21,128,42,15);ctx.fill();ctx.fillStyle='#fff6d9';ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.fillText(name,x,y+6);ctx.restore()})
+}
+const ui=$('layers')
+function toggleCompare(){compare=!compare;$('compare').textContent=compare?'ดูฉากใหม่':'เทียบเดิม';paint()}
+$('compare').onclick=toggleCompare
+function update(){if(compare)toggleCompare();paint()}
+function build(){
+ui.innerHTML='<div class="row"><b>ฉากบ้าน · 14.0</b><button id="hide">ปิด</button></div><div class="row"><button id="empty">ห้องเปล่า</button><button id="reset4">ครบชุด</button></div>'
+function check(name,on,fn){let line=document.createElement('label');line.className='row';let box=document.createElement('input');box.type='checkbox';box.checked=on;box.onchange=()=>{fn(box.checked);update()};line.append(name,box);ui.append(line)}
+ui.insertAdjacentHTML("beforeend",'<button id="set4">เฉพาะฉาก Phase 4</button>');$("set4").onclick=()=>{off.clear();parts.slice(6).forEach(p=>off.add(p.id));staffOn=false;actors=true;layout=false;update();build()};for(let p of parts)check(p.name,!off.has(p.id),yes=>yes?off.delete(p.id):off.add(p.id))
+check('พนักงานจิ๋ว',staffOn,v=>staffOn=v);check('แสงเสริม',drawLight,v=>drawLight=v)
+check('จูและน้องแพะ',actors,v=>actors=v)
+check('ตำแหน่ง 12 สถานี',layout,v=>layout=v)
+ui.insertAdjacentHTML('beforeend','<select id="part" aria-label="เลือกชิ้นที่ต้องการย้าย"><option value="">ปรับตำแหน่งชิ้นงาน</option>'+parts.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('')+'</select><div id="adjust"></div><button id="load4" style="margin-top:8px">เปิดผัง JSON</button><input hidden type="file" id="json4" accept=".json"><button class="accent" id="export">บันทึกผัง JSON</button>')
+ui.children[1].after($('part'),$('adjust'));$('part').onchange=e=>{let p=parts.find(v=>v.id===e.target.value);$('adjust').replaceChildren();if(!p)return;if(off.has(p.id)){off.delete(p.id);let boxes=ui.querySelectorAll('input[type=checkbox]');boxes[parts.indexOf(p)].checked=true}let orig=JSON.parse(original).find(v=>v.id===p.id)
+for(let [i,n] of ['X','Y'].entries()){let label=document.createElement('label'),r=document.createElement('input');r.type='range';r.min=orig.rect[i]-200;r.max=orig.rect[i]+200;r.value=p.rect[i];label.textContent=n+'  '+r.value;r.oninput=()=>{p.rect[i]=+r.value;if(!["left","right","sign","rug"].includes(p.id))p.z=p.rect[1]+p.rect[3];label.textContent=n+'  '+r.value;update()};$('adjust').append(label,r)}center(p.rect[0]+p.rect[2]/2,p.rect[1]+p.rect[3]/2)}
+$('hide').onclick=()=>ui.hidden=true
+$('load4').onclick=()=>$('json4').click()
+$('json4').onchange=async e=>{try{let obj=JSON.parse(await e.target.files[0].text()),list=JSON.parse(original)
+for(let p of list){let [x,y]=obj.parts.find(q=>q.id===p.id)?.rect??p.rect;if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x-p.rect[0])>200||Math.abs(y-p.rect[1])>200)throw Error();p.rect[0]=x;p.rect[1]=y;if(p.z>0&&p.z<950)p.z=y+p.rect[3]}
+if(!Array.isArray(obj.hidden))throw Error()
+parts.splice(0,parts.length,...list);off.clear();list.filter(p=>obj.hidden.includes(p.id)).forEach(p=>off.add(p.id));staffOn=obj.staffOn!==false;actors=!!obj.actors;drawLight=!!obj.drawLight;update();build();say('เปิดผังแล้ว')}catch{say('เลือกไฟล์ผังจากรุ่น 14.0 อีกครั้ง')}}
+$('empty').onclick=()=>{parts.forEach(p=>off.add(p.id));actors=drawLight=layout=showRoute=false;update();build()}
+$('reset4').onclick=()=>{parts.splice(0,parts.length,...JSON.parse(original));off.clear();staffOn=actors=drawLight=true;layout=showRoute=false;update();build()}
+$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({canvas:[1672,941],parts,hidden:[...off],actors,staffOn,drawLight,stations:spots.map(([name,x,y,w,h])=>({name,x,y,w:w*2,h:h*2}))},null,2)],{type:'application/json'}));a.download='Moonlit-Layout-7.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
+}
+$('layersBtn').onclick=()=>{ui.hidden=!ui.hidden;if(!ui.hidden){update();build()}}
+
+function paint(){if(!ready)return;sync();staffRects=[];labelsAt.length=0;bounds();ctx.save();ctx.translate(X(0),Y(0));ctx.scale(S,S);if(!compare)drawBase();else{ctx.drawImage(imgs.room,0,0)
+let items=[...(actors?[J,G]:[]),...masks.map(([y,poly])=>({y,poly}))];items.sort((a,b)=>a.y-b.y);for(let o of items)o.poly?((J.y<o.y||G.y<o.y)&&mask(o.poly)):sprite(o)
+}if(showRoute){ctx.strokeStyle='#923366be';ctx.lineWidth=3;ctx.beginPath();for(let [u,v] of edges){ctx.moveTo(...pts[u]);ctx.lineTo(...pts[v])}ctx.stroke();for(let p of pts){ctx.beginPath();ctx.arc(...p,6,0,7);ctx.fillStyle='#fff7dd';ctx.fill()}}
+if(target!=null){ctx.strokeStyle='#fff9da';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(...pts[target],18,7,0,0,7);ctx.stroke()}
+ctx.restore();if(!clean12)speech()
+if(labels&&!clean12&&!layout&&scene?.stage!==1){ctx.font='600 13px "Noto Sans Thai",system-ui';ctx.textAlign='center';ctx.textBaseline='middle';spots.forEach(([name,x,y,b,c],i)=>{if(!compare&&parts.some(p=>p.station===i&&off.has(p.id)))return
+let width=ctx.measureText(name).width+26,u=X(x),v=Y(y-c)+10
+if(u<0||u>W||Y(y+c)<65||v>H-80)return
+u=clamp(u,width/2+4,W-width/2-4);v=Math.max(76,v)
+for(let n=0;n<4&&labelsAt.some(([,a,b,w])=>Math.abs(u-a)<(width+w)/2+4&&Math.abs(v-b)<31);n++)v+=32
+if(!compare&&staffOn&&staffRects.some(o=>Math.abs(X(o.x)-u)<(width+o.w*S)/2&&Math.abs(Y(o.y-o.h/2)-v)<o.h*S/2+12))return;if(v>H-89)return;labelsAt.push([i,u,v,width])
+let plaque=ctx.createLinearGradient(u,v-15,u,v+15);plaque.addColorStop(0,'#fffdf1');plaque.addColorStop(1,'#ffdfd6');ctx.fillStyle=plaque;ctx.strokeStyle='#bd7c5a';ctx.beginPath();ctx.roundRect(u-width/2,v-14,width,28,13);ctx.fill();ctx.stroke();ctx.fillStyle='#663e51';ctx.fillText(name,u,v+1);if(fresh.has(i)){ctx.fillStyle="#cb4270";ctx.beginPath();ctx.arc(u+width/2-3,v-10,5,0,7);ctx.fill()}})}}
+function loop(ts){requestAnimationFrame(loop);if(ts-lastPaint<1000/(eco?24:60)-1)return;let dt=Math.min(.06,(ts-prev)/1000);prev=lastPaint=ts;if(!sheet.open&&run&&!document.hidden){tick(dt);paint()}}
+const controls12=['profile','normal','play','opts','map','find','crew','follow']
+let clean12=false,chosen=-1,artKey='',buttons12={}
+function positions12(w,h,top=12,bottom=14){
+ const compact=h<500,small=w<560,gap=small?4:9,L=small?8:18,r=w-L,wide=Math.min(w-L*2,536),l=(w-wide)/2,y=h-bottom-(compact&&!small?48:56)
+ let a=small?56:92,b=small?56:92,d=small?56:96
+ const full=w>=386,web=w<350?48:small?83:114
+ return {profile:[L,top,small?(full?166:w<350?132:146):205,56],opts:[r-48,top+4,48,48],play:[r-96-gap,top+4,48,48],normal:[r-96-2*gap-web,top+4,web,48],map:[l,y,a,h-bottom-y],find:[l+a+gap,y,wide-a-b-d-3*gap,h-bottom-y],crew:[l+wide-b-d-gap,y,b,h-bottom-y],follow:[l+wide-d,y,d,h-bottom-y]}
+}
+function jewel(c,id,w,h,preview=false){
+ const mid=h/2,accent=id==='follow'&&following,plum='#673856',cream='#fff9e8',ink='#985269'
+ c.save();if(!preview)c.clearRect(0,0,w,h)
+ function oval(x,y,r,fill,stroke='',lw=1){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}}
+ function grad(y,h,colors){let g=c.createLinearGradient(0,y,0,y+h);colors.forEach((k,j)=>g.addColorStop(j/(colors.length-1),k));return g}
+ function pill(p,color,stroke,l=1){c.beginPath();c.roundRect(p,p,w-2*p,h-2*p,(h-2*p)/2);c.fillStyle=color;c.fill();c.strokeStyle=stroke;c.lineWidth=l;c.stroke()}
+ pill(1.2,grad(0,h,['#fffff8','#ffe6d7','#d49b88']), '#8f5262',1.4)
+ pill(3,grad(0,h,accent?['#c285aa','#a45784','#733758']:id==='find'?['#fffef6','#fff9ed','#ffe4d9']:['#fffefa','#ffeedf','#f9cdd7']), '#fff9e6',1.6)
+ c.setLineDash([2.5,3]);pill(6,'#ffffff04',accent?'#f4cbab':'#d09786',.9);c.setLineDash([])
+ c.lineCap='round';c.lineJoin='round'
+ function path(s,fill,stroke=ink,l=1.4){let p=new Path2D(s);if(fill){c.fillStyle=fill;c.fill(p)}if(stroke){c.strokeStyle=stroke;c.lineWidth=l;c.stroke(p)}}
+ const tiny=w<=60,pink=grad(-10,20,['#fff0e7','#ffb6c9','#d67b98']),gold=grad(-12,24,['#fffcd4','#ffda80','#ce8a58'])
+ let x=tiny?w/2:id==="normal"&&w<90?18:23,v=tiny&&h===56?19:mid
+ if(id==='profile'||id==='crew'){
+ let face=id==='profile',r=face?25:tiny?14:18;x=face?29:tiny?w/2:25
+ oval(x,v,r+1,'#f4c283','#9f665b',1);oval(x,v,r-1,grad(v-r,r*2,['#fff4e8','#dfcdff']),'#fffef2',2)
+ c.save();c.beginPath();c.arc(x,v,r-2,0,7);c.clip()
+ c.drawImage(imgs[face?'juju':'goat'],...(face?[65,73,385,385]:[246,24,370,370]),x-r,v-r,2*r,2*r)
+ c.restore()
+ if(face){oval(46,44,6,'#ffcc8b','#985269');oval(48,42,5,'#fff3e2')}
+ }else{
+ c.save();c.translate(x,v)
+ if(id==='opts'){
+ for(let j=0;j<8;j++){c.rotate(Math.PI/4);oval(0,-9,3.9,pink,ink)}
+ oval(0,0,8,pink);oval(0,0,5,gold,ink);oval(-1,-2,1.8,'#fff')
+ }else if(id==='play'){
+ if(run)path('M-8 -9H-3V9H-8Z M3 -9H8V9H3Z',pink)
+ else path('M-6 -10L10 0L-6 10Z',pink)
+ }else if(id==='normal'){
+ path('M-10 -8H10V8H-10Z M-10 -3H10 M-4 -3V8',cream);oval(-6,-6,1,ink)
+ }else if(id==='find'){
+ path('M3 4L10 11',null,ink,5);path('M3 4L10 11',null,'#f4b378',2.5)
+ oval(-3,-3,8,'#d2bcf3',ink,1.6);oval(-3,-3,6,'#e7daff','#fff1d9');oval(-5,-5,2,'white')
+ }else if(id==='map'){
+ path('M-12 -7L-4 -10L4 -6L12 -9V8L4 11L-4 7L-12 10Z',cream);path('M-4 -10L4 -6V11L-4 7Z','#e2cefb')
+ path('M-1 3C-2 0 -11 -9 -1 -12C8 -12 5 -3 -1 3Z',pink);oval(-1,-7,2.3,'#fff9ce')
+ }else if(id==='follow'){
+ path('M-10 8L-2 -9Q0 -13 2 -9L10 8L0 4Z',accent?'#ffecad':gold,accent?'#74374e':ink)
+ oval(0,0,2.6,cream)
+ }
+ c.restore()
+ }
+ if(preview)hudText(c,id,w,h)
+ c.restore()
+}
+function caption(k,w){return {profile:'immajuju',normal:w<60?'':'เว็บปกติ',find:w<127?'ค้นหา':'ค้นหาโค้ด',crew:'ทีมจิ๋ว',map:'แผนที่',follow:following?'เลิกตาม':'ตามจู'}[k]||''}
+function hudText(c,k,w,h){
+ let tiny=w<60,profile=k==='profile'
+ c.fillStyle=k==='follow'&&following?'white':'#673856';c.textAlign='center';c.textBaseline='middle'
+ c.font=profile?'italic bold '+Math.min(21,(w-60)/5.8)+'px Georgia,serif':'bold '+(tiny||k==='normal'&&w<90?11:14)+'px "Noto Sans Thai",sans-serif'
+ c.fillText(caption(k,w),w/2+(profile?24:tiny?0:14),profile?21:tiny?40:h/2)
+ if(profile){c.font='bold 10px serif';c.fillText('C O D E H U B',w/2+24,38)}
+}
+function hud12(){
+ if(!ready)return
+ let key=[W,H,run,following,devicePixelRatio].join()
+ if(artKey===key)return
+ artKey=key
+ let rect=positions12(W,H)
+ for(let id of controls12){
+ let el=$(id),[x,y,w,h]=rect[id],top=y<70&&['profile','normal','play','opts'].includes(id)
+ el.style.cssText='left:'+x+'px;width:'+w+'px;height:'+h+'px;'+(top?'top:calc('+y+'px + env(safe-area-inset-top,0px))':'bottom:calc(14px + env(safe-area-inset-bottom,0px))')
+ let can=el.querySelector('canvas'),r=Math.min(3,devicePixelRatio||1);can.width=Math.round(w*r);can.height=Math.round(h*r)
+ let c=can.getContext('2d');c.scale(r,r);jewel(c,id,w,h)
+ el.classList.toggle('tiny',w<60);el.classList.toggle('on',id==='follow'&&following)
+ el.querySelector('span').textContent=caption(id,w)
+ if(id==='play')el.setAttribute('aria-label',run?'พักการเคลื่อนไหว':'เล่นต่อ')
+ if(id==='follow')el.setAttribute('aria-pressed',String(following))
+ }
+}
+function pinLayout(width,height){
+ let cols=Math.min(8,Math.floor(width/44)),rows=Math.max(4,Math.floor(height/44))
+ let slots=Array.from({length:rows*cols},(_,i)=>[(i%cols+.5)*width/cols,(Math.floor(i/cols)+.5)*height/rows])
+ let markers=[]
+ for(let i of [10,8,7,5,6,9,4,0,1,2,3,11]){
+ let [name,x,y]=spots[i],u=x/1672*width,v=y/941*height
+ let [px,py]=slots.sort((a,b)=>Math.hypot(a[0]-u,a[1]-v)-Math.hypot(b[0]-u,b[1]-v)).shift()
+ markers[i]={px,py,u,v}
+ }
+ return markers
+}
+function goto12(i){
+ let p=cast(i);off.delete(p.id);compare=false;$('compare').textContent='เทียบเดิม';sync()
+ let [name,x,y]=spots[i];close();zoom=1.75;center(x,y);say(name+' · แตะโต๊ะเพื่อเปิด')
+}
+function atlas12(){
+ if(compare)toggleCompare()
+ openPanel('แผนที่ห้อง')
+ body.innerHTML='<div id="mini12"><canvas></canvas></div><div id="selected12"></div><div class="row"><button id="fly12">ไปดูโต๊ะ</button><button id="open12" class="accent">เปิดเครื่องมือ</button></div><div id="places12"></div>'
+ let wrap=$('mini12'),can=wrap.querySelector('canvas'),c=can.getContext('2d'),pins=[],names=[]
+ function pick(i){
+ chosen=i
+ $('selected12').textContent=(i+1)+' · '+spots[i][0]+'　♡ '+spots[i][6]
+ pins.forEach((p,j)=>{for(let el of [p,names[j]])el.setAttribute('aria-pressed',String(i===j))})
+ }
+ spots.forEach(([name],i)=>{
+ let p=document.createElement('button'),el=document.createElement('button')
+ p.setAttribute('aria-label',name);p.textContent=i+1;p.onclick=()=>pick(i)
+ el.textContent=(i+1)+' · '+name;el.onclick=()=>{pick(i);wrap.scrollIntoView({block:'nearest'})}
+ pins.push(p);names.push(el);wrap.append(p);$('places12').append(el)
+ })
+ function draw(){
+ if(!wrap.isConnected)return
+ let w=wrap.clientWidth,h=wrap.clientHeight;if(w<132||h<176)return
+ can.width=w*2;can.height=h*2;c.scale(2,2)
+ c.drawImage(imgs.base,0,0,w,h)
+ for(let p of [...parts].sort((a,b)=>a.z-b.z)){
+ if(off.has(p.id))continue
+ let [x,y,b,d]=p.rect;c.drawImage(imgs[p.atlas],...p.src,x*w/1672,y*h/941,b*w/1672,d*h/941)
+ }
+ c.fillStyle='#31173225';c.fillRect(0,0,w,h)
+ pinLayout(w,h).forEach(({px,py,u,v},j)=>{
+ pins[j].style.cssText='left:'+(px-22)+'px;top:'+(py-22)+'px'
+ if(Math.hypot(px-u,py-v)>15){
+ c.strokeStyle='#ffedbb';c.lineWidth=2;c.beginPath();c.moveTo(px,py);c.lineTo(u,v);c.stroke();c.fillStyle='#fff8d8';c.beginPath();c.arc(u,v,3,0,7);c.fill()
+ }
+ })
+ }
+ $('fly12').onclick=()=>goto12(chosen);$('open12').onclick=()=>station(chosen)
+ pick(chosen<0?0:chosen);draw()
+ if(typeof ResizeObserver!=='undefined'){let observer=new ResizeObserver(()=>{if(wrap.isConnected)draw();else observer.disconnect()});observer.observe(wrap);sheet.addEventListener('close',()=>observer.disconnect(),{once:true})}
+}
+
+function pause(){hud12();paint()}
+$('profile').onclick=()=>station(11)
+
+let openedAt=0;function openPanel(title){notify14=null;sheet.scrollTop=0;openedAt=performance.now();ui.hidden=true;$('title').textContent=title;body.replaceChildren();if(!sheet.open)sheet.showModal()}
+function close(){sheet.close();prev=performance.now();paint()}
+$('x').onclick=close;sheet.onclick=e=>{if(performance.now()-openedAt>350&&e.target===sheet&&e.clientY<sheet.getBoundingClientRect().top)close()}
+function center(u,v){watch=false;following=false;cx=u;cy=v;pause()}
+sheet.addEventListener("close",()=>{active=hover=-1;paint()});
+const hubKey='immajuju.moonlit.local.13',tools13=[1,2,3,4,6],themes13=['#ffdce7','#e6dcff','#d2f1e7','#ffe8bf','#d8eafa']
+const forms13={
+ 1:[['ข้อความสติ๊กเกอร์','แวะมาหาจู'],['สัญลักษณ์','🎀']],
+ 2:[['สถานที่','ห้องตัดชุด'],['วันและเวลา','คืนวันศุกร์ • 21:30'],['บรรยากาศ','แสงจันทร์ลอดม่านลูกไม้'],['ความสนิท 0–100','68'],['ความไว้ใจ 0–100','45']],
+ 3:[['หัวข้อ','จดหมายถึงคุณ'],['ข้อความ','คืนนี้เจอกันที่ร้านนะ ♡'],['ลายเซ็น','จากจู']],
+ 4:[['ชื่อตัวละคร','{{char}}'],['บทพูดตัวละคร','“เห็นน้องแพะของจูไหม?”'],['ชื่อผู้เล่น','{{user}}'],['บทพูดผู้เล่น','“อยู่ในตู้เสื้อผ้าไง!”']],
+ 6:[['หัวข้อพับได้','ไดอารี่ท้ายฉาก'],['บันทึก','วันนี้น้องแพะแอบกินริบบิ้นอีกแล้ว'],['โน้ตลับ','พรุ่งนี้ต้องเก็บโบไว้ชั้นบนสุด']]
+}
+const routes13=['library/codes','sticker-box','sticker-box/header','sticker-box','sticker-box/dialog','sticker-box','sticker-box','library/garden','vault','guide','ju','me']
+const notes13=['เลือกแบบตั้งต้นแล้วแต่งต่อได้เลย','ลองใส่คำสั้น ๆ กับอีโมจิที่ชอบ','ตั้งเวลา สถานที่ และเกจสองค่า','แต่งการ์ดข้อความ หรือเปิดแบบที่บันทึกไว้','เปลี่ยนชื่อและคำพูดได้ทั้งสองฝั่ง','เลือกภาพเพื่อดึงสีมาใช้กับงานในห้อง','แตะหัวข้อในตัวอย่างเพื่อเปิดบันทึก','วางผลงานที่บันทึกไว้ในสวนส่วนตัว','งานที่เก็บในเบราว์เซอร์นี้','เลือกหัวข้อที่อยากลองทำ','จดหมายจากบ้านจู','ตั้งชื่อและเลือกสีเริ่มต้นของงานใหม่']
+const tips13=[['เริ่มทำชิ้นแรก','เลือกหนึ่งในห้าแบบ ปรับข้อความ แล้วกดคัดลอก HTML หรือเก็บเข้าตู้',0],['ใช้สีจากรูปตัวละคร','เลือกรูปใน Character DNA แล้วแตะสีและเลือกโต๊ะที่ต้องการ ระบบจะเก็บเฉพาะรหัสสี',5],['ย้ายงานไปอีกเครื่อง','เปิดตู้ของฉันแล้วส่งออก JSON จากนั้นเปิดเดโมบนอีกเครื่องแล้วนำเข้าไฟล์ งานจะเพิ่มเป็นสำเนา',8],['สำรวจห้อง','ลากเพื่อเลื่อน จีบเพื่อซูม แตะพื้นเพื่อพาจูเดิน หรือแตะหมุดบนแผนที่เพื่อไปดูโต๊ะ',-1]]
+const letters13=[['รับจดหมายจากปอมปอม','ตู้เสื้อผ้ามีแบบให้ลอง 5 แบบแล้ว เก็บชิ้นที่ชอบไว้แก้ต่อได้เลย',0],['ลูม่าฝากพาเลตมาให้','ลองส่งสีจากรูปตัวละครไปให้ช่างปักป้ายดูสิ',5],['มอสซี่เปิดสวนแล้ว','เก็บงานเข้าตู้ แล้วเลือกปลูกในสวนส่วนตัวได้ที่นี่',7]]
+const hex13=v=>typeof v==='string'&&/^#[a-f0-9]{6}$/i.test(v)
+const safe13=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+function base13(i){return {type:i,title:spots[i][0],v:forms13[i].map(p=>p[1]),color:hub13.color,shape:0,size:15}}
+function valid13(d){return !!d&&tools13.includes(d.type)&&typeof d.title==='string'&&d.title.length<=72&&Array.isArray(d.v)&&d.v.length===forms13[d.type].length&&d.v.every(s=>typeof s==='string'&&s.length<=1200)&&hex13(d.color)&&[0,1,2].includes(d.shape)&&Number.isInteger(d.size)&&d.size>=12&&d.size<=22}
+function clean13(d){return {type:d.type,title:d.title,v:[...d.v],color:d.color,shape:d.shape,size:d.size,planted:d.planted===true}}
+let hub13={name:'',color:themes13[0],saved:[],drafts:{},read:[],palette:themes13.slice()},local13=true,editing13={},latest13=2
+function persist13(){try{localStorage.setItem(hubKey,JSON.stringify(hub13));local13=true}catch{local13=false}return local13}
+try{
+ let d=JSON.parse(localStorage.getItem(hubKey)||'null')
+ if(d){
+ if(typeof d.name==='string')hub13.name=d.name.slice(0,36)
+ if(hex13(d.color))hub13.color=d.color
+ if(Array.isArray(d.saved))hub13.saved=d.saved.filter(valid13).map(clean13)
+ if(Array.isArray(d.palette)&&d.palette.length&&d.palette.every(hex13))hub13.palette=d.palette.slice(0,6)
+ if(Array.isArray(d.read))hub13.read=d.read.filter(x=>[0,1,2].includes(x))
+ for(let i of tools13)if(valid13(d.drafts?.[i])&&d.drafts[i].type===i)hub13.drafts[i]=clean13(d.drafts[i])
+ }
+}catch{local13=false}
+if(hub13.read.length<3)fresh.add(10)
+function ink13(hex){
+ let rgb=hex.match(/[a-f\d]{2}/gi).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
+ return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722>.24?'#291f33':'#ffffff'
+}
+function html13(d){
+ if(!valid13(d))throw Error('ข้อมูลแบบไม่ครบ')
+ let [a,b,c,e,f]=d.v.map(s=>safe13(s).replace(/\n/g,'<br>')),r=[20,8,30][d.shape],bg=d.color,ink=ink13(bg)
+ let st='box-sizing:border-box;overflow-wrap:anywhere;max-width:100%;font-size:'+d.size+'px;line-height:1.65;padding:12px 16px;color:'+ink+';background:'+bg+';border-radius:'+r+'px;border:' + ['1px solid #97769766','2px dashed #a5869c','3px double #af94ad'][d.shape]+';'
+ const bar=(label,val)=>{let v=Math.min(100,Math.max(0,Math.round(Number(val)||0)));return '<div style="margin-top:7px">'+label+' · '+v+'%<div style="background:#89879747;border-radius:99px;overflow:hidden"><div style="height:6px;width:'+v+'%;background:'+ink+';border-radius:99px"></div></div></div>'}
+ switch(d.type){
+ case 1:return '<span style="display:inline-block;'+st+'">'+b+' '+a+'</span>'
+ case 2:return '<div style="'+st+'"><small>'+b+'</small><div style="font-weight:bold;font-size:1.18em">'+a+'</div>'+c+bar('ความสนิท',e)+bar('ความไว้ใจ',f)+'</div>'
+ case 3:return '<div style="'+st+'"><strong>'+a+'</strong><div style="margin:8px 0">'+b+'</div><div style="text-align:right"><i>'+c+'</i></div></div>'
+ case 4:return '<div><div style="'+st+'width:86%;border-bottom-left-radius:3px"><strong>'+a+'</strong><div>'+b+'</div></div><div style="'+st+'width:86%;margin:8px 0 0 auto;text-align:right;background:#fff6ee;color:#4a3144;border-bottom-right-radius:3px"><strong>'+c+'</strong><div>'+e+'</div></div></div>'
+ case 6:return '<details style="'+st+'"><summary style="cursor:pointer;font-weight:bold">'+a+'</summary><div style="margin-top:8px">'+b+'</div><details style="margin-top:8px"><summary>โน้ตลับ</summary>'+c+'</details></details>'
+ }
+}
+function node13(parent,tag,text,cls){
+ let el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;parent.append(el);return el
+}
+function btn13(parent,text,fn,cls){let el=node13(parent,'button',text,cls);el.onclick=fn;return el}
+function field13(parent,title,value,fn,area=false,max=1200){
+ let l=node13(parent,'label',title,'field13'),inp=node13(l,area?'textarea':'input');inp.maxLength=max;inp.value=value
+ inp.oninput=()=>fn(inp.value);return inp
+}
+function store13(parent){let el=node13(parent,'small','','msg13');el.setAttribute('role','status');return el}
+function status13(el,s){el.textContent=s+(local13?'':' • เก็บได้เฉพาะรอบนี้ โปรดส่งออก JSON ก่อนปิด')}
+function download13(name,data,type){
+ let a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}))
+ a.href=url;a.download=name;body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+async function copy13(s,btn){
+ try{await navigator.clipboard.writeText(s);if(btn.isConnected)btn.textContent='คัดลอกแล้ว ✓'}
+ catch{if(!btn.isConnected)return;let old=body.querySelector('.manual13');if(old)old.remove()
+ let box=node13(body,'div',null,'manual13');btn.after(box);node13(box,'small','แตะค้างแล้วเลือกคัดลอก');let field=node13(box,'textarea');field.readOnly=true;field.value=s;field.focus();field.select();field.setSelectionRange(0,s.length)}
+}
+function draft13(i){return hub13.drafts[i]??=base13(i)}
+function save13(d,overwrite){
+ let idx=editing13[d.type],record=clean13(d);record.title=record.title.trim()||spots[d.type][0]
+ if(overwrite&&hub13.saved[idx]?.type===d.type){record.planted=hub13.saved[idx].planted;hub13.saved[idx]=record}
+ else{record.planted=false;idx=hub13.saved.push(record)-1}
+ editing13[d.type]=idx;persist13();return idx
+}
+function openSaved13(k){let d=hub13.saved[k],prior=hub13.drafts[d.type];if(prior&&html13(prior)!==html13(d)&&!hub13.saved.some(old=>old.title===prior.title&&html13(old)===html13(prior))&&!confirm('เปิดงานนี้แทนแบบร่างที่ยังไม่ได้เก็บเข้าตู้ไหม?'))return;hub13.drafts[d.type]=clean13(d);editing13[d.type]=k;persist13();localStation13(d.type)}
+function editor13(i){
+ latest13=i
+ let d=draft13(i),edit=hub13.saved[editing13[i]]?.type===i
+ let box=node13(body,'section',null,'edit13'),live=node13(box,'div',null,'live13'),preview=node13(live,'div',null,'preview13')
+ let row=node13(live,'div',null,'row'),copyBtn=btn13(row,'คัดลอก HTML',()=>copy13(html13(d),copyBtn),'accent')
+ let save=btn13(row,edit?'บันทึกทับ':'เก็บเข้าตู้',()=>{let k=save13(d,edit);edit=true;save.textContent='บันทึกทับ';more.hidden=false;status13(msg,'บันทึกแล้ว · '+hub13.saved[k].title)})
+ let msg=store13(live)
+ function update(){
+ let was=preview.querySelector('details')?.open,secret=preview.querySelector('details details')?.open
+ let code=html13(d);preview.innerHTML=code
+ if(i===6){let a=preview.querySelector('details'),b=preview.querySelector('details details');if(a)a.open=was??true;if(b)b.open=!!secret}
+ output.textContent=code;copyBtn.textContent='คัดลอก HTML';body.querySelector('.manual13')?.remove()
+ persist13();status13(msg,local13?'เก็บแบบร่างอัตโนมัติ':'แบบร่างอยู่ในหน้านี้')
+ }
+ field13(box,'ชื่อชิ้นงาน',d.title,s=>{d.title=s;update()},false,72)
+ forms13[i].forEach(([label],j)=>{
+ let gauge=i===2&&j>=3,el=field13(box,label,d.v[j],s=>{d.v[j]=s;update()},!gauge&&((i===4&&j%2===1)||(i===6&&j>0)||(i===3&&j===1)))
+ if(gauge){el.type='range';el.min=0;el.max=100;el.value=d.v[j]}
+ })
+ let options=node13(box,'div',null,'row'),color=field13(options,'สีพื้น',d.color,s=>{d.color=s;update()});color.type='color'
+ let shape=node13(node13(options,'label','กรอบ','field13'),'select')
+ ;['มน','เส้นประ','ขอบคู่'].forEach((v,k)=>node13(shape,'option',v).value=k);shape.value=d.shape;shape.onchange=()=>{d.shape=Number(shape.value);update()}
+ let size=field13(options,'ขนาดอักษร',String(d.size),v=>{d.size=Number(v);update()});size.type='range';size.min=12;size.max=22;size.value=d.size
+ let chips=node13(box,'div',null,'chips13')
+ for(let col of hub13.palette){let el=btn13(chips,'',()=>{color.value=d.color=col;update()});el.style.background=col;el.setAttribute('aria-label',col)}
+ btn13(box,'เลือกสีจากรูปตัวละคร',()=>localStation13(5))
+ let det=node13(box,'details');node13(det,'summary','ดูโค้ด HTML');let output=node13(det,'pre')
+ btn13(det,'ดาวน์โหลดโค้ด .txt',()=>download13('Moonlit-'+i+'.txt',html13(d),'text/plain;charset=utf-8'))
+ let more=btn13(box,'เก็บเป็นสำเนาใหม่',()=>{save13(d,false);status13(msg,'เพิ่มสำเนาใหม่แล้ว')});more.hidden=!edit
+ let foot=node13(box,'div',null,'row')
+ btn13(foot,'ตู้ของฉัน',()=>localStation13(8));btn13(foot,'เริ่มชิ้นใหม่',()=>{if(confirm('เริ่มแบบใหม่แทนแบบร่างนี้ไหม? งานในตู้จะยังอยู่')){delete hub13.drafts[i];delete editing13[i];persist13();localStation13(i)}})
+ update()
+}
+function palette13(bytes){
+ let bins=new Map()
+ for(let i=0;i<bytes.length;i+=4){
+ if(bytes[i+3]<128)continue
+ let r=bytes[i],g=bytes[i+1],b=bytes[i+2],key=(r>>5)*64+(g>>5)*8+(b>>5),a=bins.get(key)||[0,0,0,0];a[0]++;a[1]+=r;a[2]+=g;a[3]+=b;bins.set(key,a)
+ }
+ let cols=[]
+ for(let [n,...rgb] of [...bins.values()].sort((a,b)=>b[0]-a[0])){
+ let avg=rgb.map(x=>Math.round(x/n));if(cols.some(v=>Math.hypot(...v.map((x,j)=>x-avg[j]))<50))continue
+ cols.push(avg);if(cols.length===5)break
+ }
+ return cols.map(a=>'#'+a.map(x=>x.toString(16).padStart(2,'0')).join(''))
+}
+function dna13(){
+ let file=node13(body,'input');file.type='file';file.accept='image/*';file.setAttribute('aria-label','เลือกรูปตัวละคร')
+ node13(body,'small','ประมวลผลรูปในเครื่อง เก็บเฉพาะสีที่ได้')
+ let area=node13(body,'div',null,'chips13'),info=store13(body),selected=hub13.palette[0]
+ function show(){
+ area.replaceChildren()
+ hub13.palette.forEach(hex=>{let el=btn13(area,hex,()=>{selected=hex;show()});el.style.background=hex;el.style.color=ink13(hex);el.setAttribute('aria-pressed',String(selected===hex))})
+ status13(info,'สีที่เลือก '+selected);copyBtn.textContent='คัดลอกสี'
+ }
+ let copyBtn=btn13(body,'คัดลอกสี',()=>copy13(selected,copyBtn))
+ let choice=node13(body,'select');choice.setAttribute('aria-label','โต๊ะรับสี')
+ tools13.forEach(i=>node13(choice,'option',spots[i][0]).value=i);choice.value=latest13
+ btn13(body,'ใช้สีนี้แล้วไปแก้งาน',()=>{let i=Number(choice.value);draft13(i).color=selected;persist13();localStation13(i)},'accent')
+ btn13(body,'คืนพาเลตเริ่มต้น',()=>{hub13.palette=themes13.slice();selected=hub13.palette[0];persist13();show()});show()
+ file.onchange=async()=>{
+ let f=file.files[0];if(!f)return
+ file.disabled=true;let url=URL.createObjectURL(f)
+ try{let pic=new Image();pic.src=url;await pic.decode();if(!file.isConnected)return
+ let c=document.createElement('canvas');c.width=c.height=96;let context=c.getContext('2d');context.drawImage(pic,0,0,96,96)
+ let palette=palette13(context.getImageData(0,0,96,96).data);if(!palette.length)throw Error()
+ hub13.palette=palette;selected=palette[0];persist13();show()}catch{info.textContent='อ่านสีไม่ได้ ลองเลือกภาพ JPG หรือ PNG ที่มีสีอีกครั้ง'}finally{file.disabled=false;file.value='';URL.revokeObjectURL(url)}
+ }
+}
+function backup13(){return JSON.stringify({format:'moonlit-vault-1',saved:hub13.saved.map(clean13)},null,2)}
+function import13(text){
+ let data=JSON.parse(text)
+ if(data?.format!=='moonlit-vault-1'||!Array.isArray(data.saved)||!data.saved.length||!data.saved.every(valid13))throw Error('invalid')
+ let additions=data.saved.map(clean13);hub13.saved=hub13.saved.concat(additions);persist13();return additions.length
+}
+function card13(parent,d,k){
+ let item=node13(parent,'article',null,'card13')
+ node13(item,'b',d.title||spots[d.type][0]);if(d.title!==spots[d.type][0])node13(item,'small',spots[d.type][0])
+ let pv=node13(item,'div',null,'preview13');pv.innerHTML=html13(d)
+ let row=node13(item,'div',null,'row'),copyBtn=btn13(row,'คัดลอก HTML',()=>copy13(html13(d),copyBtn),'accent')
+ btn13(row,k==null?'แต่งต่อ':'แก้ไข',()=>k==null?localStation13(d.type):openSaved13(k))
+ return item
+}
+function vault13(garden){
+ let label=store13(body);status13(label,garden?'สวนนี้เห็นเฉพาะบนเครื่องของคุณ':'เก็บในเบราว์เซอร์นี้ • '+hub13.saved.length+' ชิ้น')
+ let row=node13(body,'div',null,'row')
+ btn13(row,garden?'ไปตู้ของฉัน':'ดูสวนของฉัน',()=>localStation13(garden?8:7))
+ btn13(row,'สร้างงาน',()=>localStation13(0))
+ if(!garden){
+ let actions=node13(body,'div',null,'row')
+ let save=btn13(actions,'ส่งออก JSON',()=>download13('Moonlit-Vault.json',backup13(),'application/json'));save.disabled=!hub13.saved.length
+ let file=node13(body,'input');file.type='file';file.accept='.json,application/json';file.hidden=true
+ btn13(actions,'นำเข้า JSON',()=>file.click());if(hub13.saved.length){let all=hub13.saved.map(html13).join('\n');let group=btn13(body,'คัดลอก HTML ทุกชิ้นในตู้',()=>copy13(all,group))}
+ file.onchange=async()=>{let f=file.files[0];if(!f)return
+ try{let raw=await f.text();if(!file.isConnected)return;let n=import13(raw);localStation13(8);status13(body.querySelector('.msg13'),'เพิ่มสำเนา '+n+' ชิ้นแล้ว')}
+ catch{label.textContent='นำเข้าไม่ได้ ใช้ไฟล์สำรอง Moonlit-Vault.json ที่ส่งออกจากตู้';file.value=''}}
+ node13(body,'small','สำรองเฉพาะชิ้นงานที่เก็บเข้าตู้ รวมสถานะในสวน เมื่อนำเข้าจะเพิ่มเป็นสำเนา')
+ }
+ let wrap=node13(body,'div',null,'cards13')
+ function fill(q){
+ wrap.replaceChildren()
+ for(let k=hub13.saved.length-1;k>=0;k--){
+ let d=hub13.saved[k];if(garden&&!d.planted||![d.title,spots[d.type][0],...d.v].join(' ').toLowerCase().includes(q))continue
+ let card=card13(wrap,d,k),r=node13(card,'div',null,'row')
+ btn13(r,d.planted?'ย้ายออกจากสวน':'ปลูกในสวน',()=>{d.planted=!d.planted;persist13();fill(q);status13(label,d.planted?'ปลูกในสวนแล้ว':'ย้ายออกแล้ว งานยังอยู่ในตู้')})
+ if(!garden)btn13(r,'ลบ',()=>{if(!confirm('ลบ “'+d.title+'” ออกจากตู้และสวนไหม?'))return
+ hub13.saved.splice(k,1);for(let i of tools13){if(editing13[i]===k)delete editing13[i];else if(editing13[i]>k)editing13[i]--}persist13();localStation13(8)})
+ }
+ if(!wrap.children.length)node13(wrap,'p',q?'ไม่พบงานที่ตรงกับคำค้น':garden?'เลือก “ปลูกในสวน” ใต้ผลงานในตู้เพื่อเพิ่มชิ้นแรก':'เริ่มที่คลังโค้ดแล้วกด “เก็บเข้าตู้” ได้เลย')
+ }
+ let labelEl=node13(body,'label','ค้นหางาน','field13'),query=node13(labelEl,'input');wrap.before(labelEl);query.oninput=()=>fill(query.value.toLowerCase().trim());fill('')
+}
+function localStation13(i){
+ chosen=i;active=i;if(i!==10)fresh.delete(i);paint()
+ let [name,x,y,b,c,n,npc]=spots[i];openPanel(name)
+ let head=node13(body,'div',null,'staff13'),friend=team[i===11?9:i]
+ head.append(portrait(friend,65));let greeting=node13(head,'div')
+ node13(greeting,'b',npc);node13(greeting,'p',notes13[i])
+ if(i===0){
+ node13(body,'small','แบบในห้อง 5 แบบ • เปิดแบบเดิมเพื่อแก้ร่างล่าสุด')
+ let box=node13(body,'div',null,'cards13');for(let k of tools13)card13(box,hub13.drafts[k]||base13(k),null)
+ btn13(body,'เปิดตู้ของฉัน',()=>localStation13(8))
+ }else if(tools13.includes(i))editor13(i)
+ else if(i===5)dna13()
+ else if(i===7||i===8)vault13(i===7)
+ else if(i===9||i===10){
+ ;(i===9?tips13:letters13).forEach(([topic,text,target],j)=>{
+ let d=node13(body,'details'),s=node13(d,'summary',topic+((i===10&&!hub13.read.includes(j))?' • ใหม่':''))
+ node13(d,'p',text);btn13(d,target<0?'ดูแผนที่':'ไปที่'+spots[target][0],()=>target<0?atlas12():localStation13(target))
+ d.ontoggle=()=>{if(d.open&&i===10&&!hub13.read.includes(j)){hub13.read.push(j);persist13();s.textContent=topic;if(hub13.read.length===3){fresh.delete(10);paint()}}}
+ })
+ }else{
+ let who=field13(body,'ชื่อในห้องนี้',hub13.name,()=>{},false,36)
+ let color=field13(body,'สีเริ่มต้น',hub13.color,()=>{});color.type='color'
+ let msg=store13(body);status13(msg,'ทักทายพนักงานแล้ว '+met.size+'/11 ตัวในรอบนี้')
+ btn13(body,'บันทึกโปรไฟล์ในเครื่อง',()=>{hub13.name=who.value.trim();hub13.color=color.value;persist13();status13(msg,'บันทึกแล้ว สีใหม่จะใช้เมื่อเริ่มชิ้นใหม่')},'accent')
+ btn13(body,'ตั้งค่าห้อง',()=>$('opts').onclick())
+ }
+ let dest=btn13(body,'กลับไปที่โต๊ะ CodeHub',()=>station(i))
+ 
+ btn13(body,'พาจูมาที่นี่',()=>{close();go(n);run=true;following=true;pause()})
+}
+const localCatalog14=[{"slug": "moonlit-profile-card", "title": "Moonlit Profile Card (การ์ดแนะนำตัวละคร 2 ช่อง)", "category": "card", "author": "ju", "desc": ""}, {"slug": "fairy-heartbeat-status", "title": "Fairy Heartbeat Status", "category": "status_single", "author": "ju", "desc": ""}, {"slug": "ponyo-bubble", "title": "Ponyo Jelly Bubble", "category": "tag_regex", "author": "ju", "desc": ""}, {"slug": "velvet-diary-card", "title": "Ivory Lace Diary Card (การ์ดตัวละคร 2 ช่อง)", "category": "card", "author": "mochi", "desc": ""}, {"slug": "gradient-speech", "title": "Gradient Speech <say>", "category": "tag_regex", "author": "ju", "desc": ""}, {"slug": "love-meter-mini", "title": "Love Meter Mini", "category": "status_single", "author": "nemo", "desc": ""}]
+let hub14={items:localCatalog14,seed:true,loading:false,user:'',news:'',pieces:0,outfits:0},online14=false,notify14=null
+const embedded14=window.parent!==window&&/^https?:$/.test(location.protocol)
+function tell14(kind,action,slug){
+ if(embedded14)window.parent.postMessage({kind,action,slug},location.origin)
+}
+function resume14(){
+ if(!embedded14)return
+ try{
+ let view=JSON.parse(sessionStorage.getItem('moonlit.view14')||'null')
+ if(view&&[view.zoom,view.cx,view.cy].every(Number.isFinite)){
+ zoom=clamp(view.zoom,1,2.5);cx=view.cx;cy=view.cy;run=view.run!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+ labels=view.labels!==false;effects=view.effects!==false;eco=!!view.eco;mischief=view.mischief!==false
+ }
+ }catch{}
+}
+function remember14(){
+ if(!embedded14)return
+ try{sessionStorage.setItem('moonlit.view14',JSON.stringify({cx,cy,zoom,run,labels,effects,eco,mischief}))}catch{}
+}
+window.addEventListener('pagehide',remember14)
+window.addEventListener('message',e=>{
+ if(!embedded14||e.source!==window.parent||e.origin!==location.origin||e.data?.kind!=='atelier14.data')return
+ let next=e.data.hub
+ if(!Array.isArray(next?.items))return
+ let first=!online14
+ online14=true;hub14=next
+ if(ready&&first)tell14('atelier14.ready')
+ if(sheet.open&&notify14)notify14()
+})
+const offlinePaths14={home:'',library:'library/codes',studio:'sticker-box',header:'sticker-box/header',dialog:'sticker-box/dialog',design:'sticker-box/design',memory:'sticker-box/memory',garden:'library/garden',vault:'vault',workspace:'vault/workspace',guide:'guide',me:'me',login:'login',news:'ju'}
+function open14(action,slug){
+ if(online14){
+ remember14();tell14('atelier14.open',action,slug);return
+ }
+ let dest=slug?'code/'+encodeURIComponent(slug):offlinePaths14[action]
+ if(dest===undefined)return
+ window.open(root+'#/'+dest,'_blank','noopener')
+}
+$('normal').onclick=e=>{if(online14){e.preventDefault();open14('home')}}
+const links14=[
+ [['library','ดูคลังทั้งหมด']], [['studio','เลือกตู้สติ๊กเกอร์']], [['header','แต่งกล่องสถานะ']],
+ [['library','ดูคลังทั้งหมด']], [['dialog','เปิดตู้บทพูด']], [['library','ดูคลังทั้งหมด']],
+ [['design','ออกแบบกล่องท้ายฉาก'],['memory','สร้างบันทึกท้ายฉาก']],
+ [['garden','ชมสวนผลงานครีเอเตอร์']], [['vault','เปิดตู้ของฉัน'],['workspace','โต๊ะประจำบอท']],
+ [['guide','เปิดคู่มือ CodeHub']], [['news','อ่านประกาศของจู']], [['me','เปิดโปรไฟล์']]]
+function matches14(q){
+ q=q.trim().toLowerCase()
+ return hub14.items.filter(d=>[d.title,d.author,d.slug,d.desc,d.category].join(' ').toLowerCase().includes(q))
+}
+function codeList14(parent,i){
+ let input=field13(parent,'ค้นหาโค้ดหรือชื่อครีเอเตอร์','',()=>fill(),false,120)
+ let counter=node13(parent,'small'),rows=node13(parent,'div',null,'cards13')
+ let action=i===3?'edit':i===5?'dna':'code'
+ function fill(){
+ let arr=matches14(input.value);counter.textContent=hub14.loading?'กำลังรับรายการจาก CodeHub…':(hub14.seed?'รายการตัวอย่าง':'ผลการค้นหา')+' · '+arr.length+' ชิ้น'
+ rows.replaceChildren()
+ let offset=0
+ function batch(){
+ for(let d of arr.slice(offset,offset+8)){
+ let card=node13(rows,'article',null,'card13')
+ node13(card,'b',d.title);node13(card,'small',[d.author,d.category].filter(Boolean).join(' · '))
+ if(d.desc)node13(card,'p',d.desc.slice(0,130))
+ let label=!online14?'ดูบนเว็บหลัก ↗':action==='edit'?'แต่งสีและฟอนต์':action==='dna'?'เปิด Character DNA':'เปิดโค้ด'
+ btn13(card,label,()=>open14(action,d.slug),'accent')
+ }
+ offset+=8
+ if(offset<arr.length)btn13(rows,'ดูเพิ่ม',e=>{e.currentTarget.remove();batch()})
+ }
+ batch()
+ }
+ fill();return fill
+}
+function station(i,local=false){
+ if(local)return localStation13(i)
+ chosen=i;active=i;fresh.delete(i);paint();openPanel(spots[i][0])
+ let head=node13(body,'div',null,'staff13'),friend=team[i===11?9:i]
+ head.append(portrait(friend,65));let greeting=node13(head,'div')
+ node13(greeting,'b',friend.name)
+ let note=node13(greeting,'p')
+ let top=node13(body,'div',null,'cards13')
+ let index=[0,3,5].includes(i)
+ let refresh=index?codeList14(body,i):null
+ function update14(){
+ note.textContent=online14?(i===8?'ตู้ของเว็บ · '+hub14.pieces+' ชิ้น · '+hub14.outfits+' ชุด':i===11?(hub14.user||'ยังไม่ได้เข้าสู่ระบบ'):i===10?hub14.news:index?'เลือกโค้ดจากคลังเพื่อเปิดเครื่องมือ':'เปิดเครื่องมือของ CodeHub ในแท็บนี้'):'โหมดพรีวิว · ลิงก์เปิดเว็บหลักแยกแท็บ ข้อมูลในเครื่องไม่ซิงก์กับเว็บ'
+ top.replaceChildren()
+ for(let [action,title] of links14[i]){
+ if(i===11&&online14&&!hub14.user){action='login';title='เข้าสู่ระบบ'}
+ if(i===10&&!online14)title='เปิดหน้าจู'
+ btn13(top,title+(online14?'':' ↗'),()=>open14(action),index?'':'accent')
+ }
+ if(refresh)refresh()
+ }
+ notify14=update14;update14()
+ if(!online14&&index)node13(top,'small','ชื่อจากชุดตัวอย่าง v126 ลิงก์อาจไม่พบหากคลังจริงใช้คนละชุด')
+ btn13(body,i===8?'งานในเครื่องจาก Phase 13':'เปิดแบบทดลองในเครื่อง',()=>localStation13(i))
+ btn13(body,'พาจูมาที่นี่',()=>{close();go(spots[i][5]);run=true;following=true;pause()})
+}
+function list(search){openPanel(search?'ค้นหาเครื่องมือ':'แผนที่ห้อง');body.innerHTML='<input id="query" placeholder="ค้นหาสถานีหรือชื่อพนักงาน" aria-label="ค้นหาสถานี"><div id="list"></div><small>เลือกเพื่อเปิดสถานีได้ทันที</small>'
+if(!search)return atlas12()
+function fill(){let q=$('query').value.trim().toLowerCase();$('list').replaceChildren();spots.forEach((v,i)=>{if(!(v[0]+v[6]+['library code ธีม','sticker','header status','customizer','dialogue','dna สี','footer diary','garden','collection','guide','ข่าว','profile'][i]).toLowerCase().includes(q))return;let el=document.createElement('button');el.textContent=(search?"":(i+1)+" · ")+v[0];el.onclick=()=>{center(v[1],v[2]);station(i)};$('list').append(el)});hub13.saved.forEach((d,k)=>{if(q&&[d.title,...d.v].join(' ').toLowerCase().includes(q))btn13($('list'),'♡ '+d.title,()=>openSaved13(k))});if(q)for(let d of matches14(q))btn13($('list'),(hub14.seed?'ตัวอย่าง · ':'')+d.title,()=>open14('code',d.slug));if(!$('list').children.length)$('list').textContent='ไม่พบสถานี'}
+$('query').oninput=fill;notify14=fill;fill();if(search)$('query').focus()}
+$('map').onclick=atlas12;$('find').onclick=()=>list(true)
+$('follow').onclick=()=>{watch=false;following=!following;if(following){cx=J.x;cy=J.y-85}pause()}
+$('play').onclick=()=>{run=!run;pause()}
+$('opts').onclick=()=>{openPanel('ตั้งค่าห้อง');body.innerHTML='<p>จู 200 · น้องแพะ 110 · ความเร็ว 35%</p><label class="row">แสดงป้ายสถานี<input type=checkbox id="labels"></label><label class="row">แสดงทางเดิน<input type=checkbox id="route"></label><label class="row">ประหยัดแบตเตอรี่<input type=checkbox id="eco"></label><label class="row">ให้แพะแวะป่วนเอง<input type=checkbox id="mischief"></label><label class="row">แสงเคลื่อนไหวและประกาย<input type=checkbox id="fx11"></label><button id="look11">ดูพระจันทร์ใกล้ ๆ</button><small>แตะดวงจันทร์ 7 ครั้งเพื่อดูแสงเช้า · แตะโคมข้างหน้าต่างเพื่อหรี่แสง</small><button id="home">กลับกลางห้อง</button><button id="clean12">ซ่อนเมนู · แตะฉากเพื่อแสดงอีกครั้ง</button><details><summary>เครื่องมือจัดฉาก</summary><div class="row"><button id="editor12">ชั้นภาพ</button><button id="compare12">เทียบเดิม</button></div></details><small>รุ่นทดลอง 14.0 • แตะพื้นเพื่อไปจุดเดินใกล้ที่สุด ลากเพื่อสำรวจ จีบสองนิ้วเพื่อซูม</small>'
+$('clean12').onclick=()=>{close();clearHud(true)};$('editor12').onclick=()=>{close();$('layersBtn').click()};$('compare12').textContent=$('compare').textContent;$('compare12').onclick=()=>{close();toggleCompare()};$('fx11').checked=effects;$('fx11').onchange=e=>{effects=e.target.checked;paint()};$('look11').onclick=()=>{compare=false;$('compare').textContent='เทียบเดิม';zoom=2.12;center(876,134);close();say('แตะดวงจันทร์ที่หน้าต่าง 7 ครั้ง')};$('mischief').checked=mischief;$('mischief').onchange=e=>mischief=e.target.checked;$('labels').checked=labels;$('route').checked=showRoute;$('eco').checked=eco
+$('labels').onchange=()=>{labels=!labels;paint()};$('route').onchange=()=>{showRoute=!showRoute;paint()};$('eco').onchange=()=>{eco=!eco;resize()};$('home').onclick=()=>{zoom=1;center(836,470);close()}}
+function clearHud(state){clean12=state;document.body.classList.toggle('clear12',state);$('toast').textContent='';paint()}
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&clean12)clearHud(false)})
+function tap(px,py){if(clean12){clearHud(false);return}if(!ui.hidden){ui.hidden=true;return}let x=cx+(px-W/2)/S,y=cy+(py-H/2)/S
+if(extras(x,y,px,py))return; if(!compare){let clicked=hit(x,y);
+for(let o of [...staffRects].reverse())if(Math.abs(x-o.x)<Math.max(22/S,o.w*.49)&&Math.abs(y-o.y+o.h/2)<Math.max(22/S,o.h*.49)&&!labelsAt.some(([i,u,v,w])=>Math.abs(px-u)<w/2&&Math.abs(py-v)<17)){greet(o.n);return}
+if(clicked>=0&&(labelsAt.some(([i,u,v,w])=>i===clicked&&Math.abs(px-u)<w/2&&Math.abs(py-v)<18)||parts.find(p=>p.station===clicked).z>Math.max(J.y,G.y)))return station(clicked)}for(let o of [G,J])if(actors&&Math.abs(x-o.x)<Math.max(22/S,o.h*.33)&&Math.abs(y-o.y+o.h*.42)<Math.max(22/S,o.h*.45)){
+if(o===G){jump=clock;say(run?'แบ๊ะ! ขอเดินตามจูด้วย 🐐':'น้องแพะพักอยู่ค่ะ')}else say(['จูอยู่นี่ค่า ♡','อย่าให้น้องแพะเข้าใกล้ริบบิ้นนะ!','มาลองชุดใหม่ให้บอทกันไหม?'][Math.floor(Math.random()*3)]);return}
+if(!compare){let id=hit(x,y);if(id>=0)return station(id);if(y>320){go(pts.map((p,i)=>[i,dist(p,[x,y])]).sort((a,b)=>a[1]-b[1])[0][0]);run=true;pause()}return}let hits=spots.map(([n,u,v,b,c],i)=>[i,Math.max(Math.abs(x-u)/Math.max(b,22/S),Math.abs(y-v)/Math.max(c,22/S))]).sort((a,b)=>a[1]-b[1])
+if(hits[0][1]<=1){station(hits[0][0]);return}
+if(y>320){go(pts.map((p,i)=>[i,dist(p,[x,y])]).sort((a,b)=>a[1]-b[1])[0][0]);run=true;pause()}}
+const fingers=new Map();let origin,drag
+function pair(){let [p,q=p]=fingers.values();return [(p[0]+q[0])/2,(p[1]+q[1])/2,dist(p,q)]}
+function shift(p,q,f){watch=false;following=false;let u=cx+(p[0]-W/2)/S,v=cy+(p[1]-H/2)/S;zoom=clamp(zoom*f,1,2.5);bounds();cx=u-(q[0]-W/2)/S;cy=v-(q[1]-H/2)/S;pause()}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);origin=pair();drag=fingers.size>1}
+cv.onpointermove=e=>{if(!fingers.has(e.pointerId))return;let p=pair();fingers.set(e.pointerId,[e.clientX,e.clientY]);let q=pair();if(dist(origin,q)>6)drag=true;if(drag)shift(p,q,p[2]&&q[2]?q[2]/p[2]:1)}
+cv.onpointerup=e=>{if(fingers.delete(e.pointerId)&&!drag)tap(e.clientX,e.clientY)}
+cv.onpointercancel=cv.onlostpointercapture=e=>fingers.delete(e.pointerId)
+cv.onwheel=e=>{e.preventDefault();let p=[e.clientX,e.clientY];shift(p,p,Math.exp(-e.deltaY*.001))}
+window.onresize=resize
+Promise.all(Object.keys(assets).map(n=>new Promise((ok,fail)=>{let i=imgs[n]=new Image;i.onload=ok;i.onerror=fail;i.src=assets[n]}))).then(()=>{ready=true;resume14();resize();tell14("atelier14.ready");pause();say(''+(hub13.name?'ยินดีต้อนรับ '+hub13.name+' ♡':'แตะคลังโค้ดเพื่อเริ่มงานชิ้นแรก')+'');requestAnimationFrame(loop)}).catch(()=>say('โหลดภาพไม่สำเร็จ'))
+</script></html>

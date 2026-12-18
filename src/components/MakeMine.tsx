@@ -19,14 +19,14 @@ function MobileFrame({doc,width}:{doc:string;width:number}){
     style={{width,height:Math.floor(size[1]/scale),transform:'scale('+scale+')',left:Math.max(0,(size[0]-width)/2)}}/>
  </div>
 }
-type Props={code:CodeEntry;initial?:MineDraft;preview:(code:CodeEntry,mode:'dark'|'light')=>string;onClose:()=>void;onApply:(draft?:MineDraft)=>void};
+type Props={initialTab?:number;code:CodeEntry;initial?:MineDraft;preview:(code:CodeEntry,mode:'dark'|'light')=>string;onClose:()=>void;onApply:(draft?:MineDraft)=>void};
 const tabs=['ดูดสี','สีและฟอนต์','รูปและคำ','เอฟเฟกต์','สูตรกลาง'];
-export function MakeMine({code,initial,preview,onClose,onApply}:Props){
+export function MakeMine({code,initial,preview,onClose,onApply,initialTab=0}:Props){
  const dialog=useRef<HTMLDialogElement>(null);
  useTypingViewport(dialog);
  const [draft,setDraft]=useState(initial||emptyDraft);
  const {kit,edits}=draft;
- const [tab,setTab]=useState(0);
+ const [tab,setTab]=useState(initialTab);
  const [mode,setMode]=useState<'dark'|'light'>('dark');
  const [width,setWidth]=useState(390);
  const [before,setBefore]=useState(false);

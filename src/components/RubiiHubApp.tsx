@@ -1,3 +1,4 @@
+import {Atelier14} from './Atelier14';
 import {isFooter119} from '../utils/link119'
 import {displayText} from '../utils/dialogText';
 import {HubUpdate,StarField,newsTitle,rememberUpdate,unseen} from './HubUpdate';
@@ -1515,7 +1516,10 @@ export default function RubiiHubApp({
   const [mineOpen,setMineOpen]=useState('');
   const [mineDrafts,setMineDrafts]=useState<Record<string,MineDraft>>({});
   const [wizardOpen, setWizardOpen] = useState<boolean>(false);
-  useEffect(()=>{setMineOpen('')},[hash]);
+  useEffect(()=>{
+    const match=hash.match(/^#\/code\/([^/]+)\/(dna|edit)$/);
+    setMineOpen(match?.[1]||'');
+  },[hash]);
   const [inlineEditMode, setInlineEditMode] = useState<boolean>(false);
   const [frozenInlineDoc, setFrozenInlineDoc] = useState<string | null>(null);
   const [inlineImageEdit, setInlineImageEdit] = useState<{ oldUrl: string; draftUrl: string } | null>(null);
@@ -3564,7 +3568,7 @@ export default function RubiiHubApp({
           <button className="jelly" onClick={()=>setMineOpen(slug)}>✨ แต่งเป็นของฉัน</button>
           {applied&&<button className="btn-glass sm" onClick={()=>commitMine()}>คืนค่าก่อนแต่ง</button>}
         </section>
-        {mineOpen===slug&&<MakeMine key={slug} code={mineSource} initial={applied}
+        {mineOpen===slug&&<MakeMine key={slug} initialTab={routeParts[2]==='edit'?1:0} code={mineSource} initial={applied}
           preview={(next,mode)=>buildPreviewSrcDoc(next,{},mode,simUser,simChar,false,false)}
           onClose={()=>setMineOpen('')} onApply={commitMine}/>}
         {/* Direct Share Link Banner */}
@@ -8144,6 +8148,19 @@ export default function RubiiHubApp({
     );
   }, [basketCodesList, customVars,mineDrafts,smartOverrides,fontPairId]);
 
+  const inAtelier = routeParts[0]==='world';
+  const [fromAtelier,setFromAtelier]=useState(inAtelier);
+  useEffect(()=>{if(inAtelier)setFromAtelier(true);else if(!routeParts[0])setFromAtelier(false)},[hash,inAtelier]);
+  if(inAtelier){
+    const hub={
+      items:codes.map(c=>({slug:c.slug,title:c.title,author:users[c.author]?.name||'',category:CODE_TYPES[c.type]?.label||c.type,desc:c.desc||''})),
+      loading:isHydrating,seed:codes===INITIAL_CODES,news:newsTitle,
+      user:authUserId?currentUser?.name||'สมาชิก':'',
+      pieces:Object.keys(vault.pieces).length,outfits:Object.keys(vault.outfits).length
+    };
+    return <><Atelier14 hub={hub} go={navigateTo} news={()=>setNewsOpen(true)}/>
+      {newsOpen&&<HubUpdate close={closeNews}/>}</>;
+  }
   return (
     <>
       <StarField/>
@@ -8403,6 +8420,7 @@ export default function RubiiHubApp({
 
       {/* Main Content Container */}
       <main key={hash} className="wrap enter pc-page" tabIndex={-1}>
+         {(!routeParts[0]||fromAtelier)&&<a className="jelly" style={{display:'inline-flex',margin:'8px 0',minHeight:44,alignItems:'center'}} href="#/world" onClick={e=>navigateTo('#/world',e)}>{routeParts[0]?'‹ กลับห้องจู':'☾ เข้าห้องจู · โหมดโลก'}</a>}
         <React.Suspense fallback={<p role="status">กำลังเปิดสตูดิโอ…</p>}>{renderMainRoute()}</React.Suspense>
       </main>
 
