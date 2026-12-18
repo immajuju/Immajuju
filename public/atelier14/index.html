@@ -875,28 +875,69 @@ function matches14(q){
  q=q.trim().toLowerCase()
  return hub14.items.filter(d=>[d.title,d.author,d.slug,d.desc,d.category].join(' ').toLowerCase().includes(q))
 }
+const memory15=new Map()
 function codeList14(parent,i){
- let input=field13(parent,'ค้นหาโค้ดหรือชื่อครีเอเตอร์','',()=>fill(),false,120)
- let counter=node13(parent,'small'),rows=node13(parent,'div',null,'cards13')
- let action=i===3?'edit':i===5?'dna':'code'
- function fill(){
- let arr=matches14(input.value);counter.textContent=hub14.loading?'กำลังรับรายการจาก CodeHub…':(hub14.seed?'รายการตัวอย่าง':'ผลการค้นหา')+' · '+arr.length+' ชิ้น'
+ const input=field13(parent,'ค้นหาชื่อโค้ด ครีเอเตอร์ หรือหมวด','',()=>fill(),false,120)
+ const bar=node13(parent,'div'),tabs=[]
+ bar.style.cssText='display:flex;gap:5px;flex-wrap:wrap;margin:8px 0'
+ const category=node13(parent,'select')
+ category.setAttribute('aria-label','หมวดโค้ด')
+ category.style.cssText='width:100%;min-height:44px;border-radius:14px;background:#fff9f4;color:#593f58;padding:6px;font:inherit'
+ category.onchange=()=>fill()
+ const note=node13(parent,'small'),counter=store13(parent),rows=node13(parent,'div',null,'cards13')
+ let mode=0,limit=8,key='',state
+ function load(){
+ const k='moonlit15.'+(online14?'web':'demo')+(hub14.seed?'.sample':'')
+ if(key===k)return
+ key=k;mode=0
+ state=memory15.get(k)
+ if(!state){
+ state={pins:[],recent:[]}
+ try{const s=JSON.parse(localStorage.getItem(k))
+ for(const p of ['pins','recent'])if(Array.isArray(s?.[p]))state[p]=s[p].filter(x=>typeof x==='string')
+ }catch{}
+ memory15.set(k,state)
+ }
+ note.textContent='เก็บหมุดและประวัติในเบราว์เซอร์นี้ ใช้ร่วมกันทุกบัญชี • ล่าสุด 20 ชิ้น'
+ }
+ function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{note.textContent='บันทึกได้เฉพาะตอนเปิดห้องนี้'}}
+ for(const [n,t] of ['ทั้งหมด','ปักหมุด','ล่าสุด'].entries()){
+ const b=btn13(bar,t,()=>{mode=n;fill()});b.style.minHeight='44px';tabs.push(b)
+ }
+ const clear=btn13(bar,'ล้างประวัติ',()=>{if(confirm('ล้างประวัติในเครื่องนี้? หมุดจะยังอยู่')){state.recent=[];save();fill()}})
+ function fill(reset=true){
+ load()
+ if(reset)limit=8
+ tabs.forEach((b,n)=>{b.className=n===mode?'accent':'';b.setAttribute('aria-pressed',String(n===mode))})
+ clear.style.display=mode===2&&state.recent.length?'':'none'
+ let c=category.value,cats=[...new Set(hub14.items.map(x=>x.category).filter(Boolean))]
+ category.replaceChildren(new Option('ทุกหมวด',''),...cats.map(x=>new Option(x,x)))
+ if(cats.includes(c))category.value=c
+ let arr=matches14(input.value).filter(x=>!category.value||x.category===category.value)
+ if(mode){const map=new Map(arr.map(x=>[x.slug,x]));arr=(mode===1?state.pins:state.recent).map(k=>map.get(k)).filter(Boolean)}
+ counter.textContent=hub14.loading?'กำลังโหลด…':(hub14.seed?'ตัวอย่าง':'ในคลังที่โหลด')+' · '+arr.length+' ชิ้น'
  rows.replaceChildren()
- let offset=0
- function batch(){
- for(let d of arr.slice(offset,offset+8)){
- let card=node13(rows,'article',null,'card13')
+ if(!arr.length&&!hub14.loading){
+ node13(rows,'p',input.value||category.value?'ไม่พบงานที่ตรงกับตัวกรอง':mode===1?'แตะ ☆ ที่การ์ดเพื่อเก็บโค้ดไว้ที่นี่':mode===2?'ยังไม่มีงานที่เพิ่งเปิดในคลังนี้':'ยังไม่มีโค้ด')
+ btn13(rows,'ดูทั้งหมด',()=>{input.value='';category.value='';mode=0;fill()})
+ }
+ for(const d of arr.slice(0,limit)){
+ const card=node13(rows,'article',null,'card13'),id=d.slug
  node13(card,'b',d.title);node13(card,'small',[d.author,d.category].filter(Boolean).join(' · '))
  if(d.desc)node13(card,'p',d.desc.slice(0,130))
- let label=!online14?'ดูบนเว็บหลัก ↗':action==='edit'?'แต่งสีและฟอนต์':action==='dna'?'เปิด Character DNA':'เปิดโค้ด'
- btn13(card,label,()=>open14(action,d.slug),'accent')
+ const pinned=state.pins.includes(id)
+ const pin=btn13(card,pinned?'★ ถอนหมุด':'☆ ปักหมุด',()=>{state.pins=pinned?state.pins.filter(x=>x!==id):[id,...state.pins];save();fill(false)})
+ pin.setAttribute('aria-pressed',String(pinned))
+ const main=i===3?'edit':i===5?'dna':'code'
+ for(const a of online14?[main,...['code','edit','dna'].filter(x=>x!==main)]:['code']){
+ btn13(card,online14?{code:'เปิดโค้ด',edit:'แต่งสีและฟอนต์',dna:'Character DNA'}[a]:'ดูบนเว็บหลัก ↗',()=>{
+ state.recent=[id,...state.recent.filter(x=>x!==id)].slice(0,20);save();open14(a,id)
+ },a===main||!online14?'accent':'')
  }
- offset+=8
- if(offset<arr.length)btn13(rows,'ดูเพิ่ม',e=>{e.currentTarget.remove();batch()})
  }
- batch()
+ if(limit<arr.length)btn13(rows,'ดูเพิ่ม',()=>{limit+=8;fill(false)})
  }
- fill();return fill
+ return ()=>fill(false)
 }
 function station(i,local=false){
  if(local)return localStation13(i)
