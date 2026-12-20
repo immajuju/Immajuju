@@ -76,6 +76,25 @@ async function readCreators(db:NonNullable<ReturnType<typeof supabaseBrowser>>){
   return result;
 }
 
+// Keep a deterministic order for releases with the same timestamp.
+async function readPublished147(db:NonNullable<ReturnType<typeof supabaseBrowser>>){
+  const batch=120
+  const rows=new Map<string,any>()
+  for(let offset=0;;offset+=batch){
+    const result=await db.from('codes').select('*').eq('status','published')
+      .order('is_pinned',{ascending:false}).order('created_at',{ascending:false})
+      .order('id',{ascending:true}).range(offset,offset+batch-1)
+    if(result.error){
+      if(!offset)return result
+      break
+    }
+    const before=rows.size
+    for(const row of result.data||[])rows.set(row.id,row)
+    if((result.data?.length||0)<batch||before===rows.size)break
+  }
+  return {data:Array.from(rows.values())}
+}
+
 export async function fetchHubSnapshot(authUserId: string | null): Promise<HydratedHubData | null> {
   const sb = supabaseBrowser();
   if (!sb) return null;
@@ -84,13 +103,7 @@ export async function fetchHubSnapshot(authUserId: string | null): Promise<Hydra
     const [profilesRes, codesRes, reactionsRes, commentsRes, reqsRes, votesRes, notifsRes] =
       await Promise.all([
         readCreators(sb),
-        sb
-          .from('codes')
-          .select('*')
-          .eq('status', 'published')
-          .order('is_pinned', { ascending: false })
-          .order('created_at', { ascending: false })
-          .limit(120),
+        readPublished147(sb),
         sb.from('reactions').select('code_id,user_id,kind'),
         sb
           .from('comments')

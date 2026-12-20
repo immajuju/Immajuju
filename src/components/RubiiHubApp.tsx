@@ -1,5 +1,5 @@
 import {Sew145} from './Sew145'
-import {Shelf142} from './Shelf142'
+import {Story147} from './Story147'
 import {Letters143,Treasure143,LetterText} from './Rooms143'
 import "../styles/house146.css"
 import {Dollhouse,StickerBook,RoomPath} from './Dollhouse'
@@ -1505,6 +1505,7 @@ export default function RubiiHubApp({
   const [jumpHighlightSlug, setJumpHighlightSlug] = useState<string | null>(null);
 
   // Filters & reactions
+  const [view147,setView147]=useState<{mode:'home'|'shelf'|'list';page:number}>({mode:'home',page:1})
   const [marked142,mark142]=useState(false);
   const [filterType, setFilterType] = useState<'all' | CodeCategoryType>('all');
   const [filterBeginner, setFilterBeginner] = useState<boolean>(false);
@@ -3004,9 +3005,14 @@ export default function RubiiHubApp({
     if(library){
       const regular=!marked142&&filterType==='all'&&!filterBeginner&&!searchQuery.trim()&&sortMode==='new'
       const matches=marked142?filteredCodes.filter(c=>savedSlugs.has(c.slug)):filteredCodes
-      const books=regular?[...matches.filter(c=>c.pinned),...matches.filter(c=>!c.pinned)]:matches
+      const books=regular&&view147.mode==='home'?[...matches.filter(c=>c.pinned),...matches.filter(c=>!c.pinned)]:matches
       const pick=(type:'all'|CodeCategoryType)=>{setFilterType(type);mark142(false);setFilterBeginner(false)}
-      return <Shelf142 heading={marked142?'เล่มที่คั่นไว้':regular?'ชั้นแนะนำของจู':'ผลการค้นหา ('+books.length+')'}
+      const order=[...codes.filter(c=>c.pinned),...codes.filter(c=>!c.pinned)]
+      const covers=new Map(order.map((c,i)=>[c.slug,i%10]))
+      return <Story147 view={view147} setView={setView147} go={navigateTo}
+        preview={setQuickPreviewSlug} basket={toggleBasketCode} pin={isAdmin?togglePinCode:undefined}
+        share={slug=>{const c=codes.find(v=>v.slug===slug);if(c)handleShareDirectLink(c)}}
+        heading={marked142?'เล่มที่คั่นไว้':regular?'ชั้นแนะนำของจู':'ผลการค้นหา'}
         search={searchQuery} change={setSearchQuery} loading={isHydrating&&!codes.length}
         reset={()=>{pick('all');setSearchQuery('');setSortMode('new')}} login={marked142&&!currentUser}
         tabs={[
@@ -3016,11 +3022,13 @@ export default function RubiiHubApp({
           ['Tag & Regex','01-menu/sewing',filterType==='tag_regex',()=>pick('tag_regex')],
           ['ที่คั่นไว้','02-brand/bookmark',marked142,()=>{pick('all');mark142(!marked142)}]
         ]}
-        items={books.map((c,i)=>({key:c.slug,title:c.title,url:'#/code/'+c.slug,art:i%3,saved:savedSlugs.has(c.slug)}))}
+        books={books.map(c=>({key:c.slug,title:c.title,art:covers.get(c.slug)??0,saved:savedSlugs.has(c.slug),
+          fresh:Math.max(c.updated||0,c.created||0)>Date.now()-14*86400000,pinned:!!c.pinned,author:users[c.author]?.name||c.author,profile:'#/u/'+c.author,
+          category:CODE_TYPES[c.type].label,description:c.desc,likes:c.likes,basket:basketSlugs.has(c.slug)}))}
         mark={slug=>toggleReaction(slug,'save')}
-        tools={<><button aria-pressed={filterBeginner} onClick={()=>setFilterBeginner(!filterBeginner)}>สำหรับมือใหม่</button>
+        tools={<><button aria-pressed={filterBeginner} onClick={()=>{setView147({...view147,page:1});setFilterBeginner(!filterBeginner)}}>สำหรับมือใหม่</button>
           <select aria-label="เรียงลำดับ" value={sortMode} onChange={e=>setSortMode(e.target.value==='pop'?'pop':'new')}><option value="new">ล่าสุด</option><option value="pop">ยอดนิยม</option></select></>}
-        details={()=> <div className="grid-cards">{books.map(c=>renderCodeCard(c))}</div>}/>
+        />
     }
     const noFilter = filterType === 'all' && !filterBeginner && !searchQuery.trim();
     const pinnedList = codes.filter((c) => c.pinned);
