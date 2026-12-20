@@ -1,4 +1,4 @@
-import React,{useEffect,useRef,useState} from 'react'
+import React,{useLayoutEffect,useMemo,useEffect,useRef,useState} from 'react'
 import '../styles/reader148.css'
 const tabs=['ตัวอย่าง','โค้ด','แต่งต่อ','วิธีใช้','เล่มอื่น']
 const names={html:'HTML',css:'CSS',tag:'Tag',regex:'Regex',prompt:'Prompt',test:'ทดสอบ'}
@@ -17,15 +17,52 @@ function lines(text:string){
  if(chunks.length>950||chunks.some(c=>c.length>2500))return text
  return chunks.map((line,n)=><span className="line148" key={n}>{line.split(/(<\/?[\w-]+|#[0-9a-fA-F]{3,8}\b|"[^"\n]*")/g).map((s,i)=>i%2?<i key={i} style={{color:s.startsWith('<')?'#90145f':'#006963'}}>{s}</i>:s)}{'\n'}</span>)
 }
+export function ReaderAvatar({url,ju,icon}:{url?:string;ju:boolean;icon?:string}){
+ const local='/juju-v138/01-menu/juju.webp'
+ const [src,show]=useState(url||(ju?local:''))
+ return src?<img className="av148" width="32" height="32" src={src} alt=""
+   onError={()=>show(ju&&src!==local?local:'')}/>:
+   <span className="av148" aria-hidden="true">{ju?'🎀':icon||'✦'}</span>
+}
+
+// Use the rendered dock edge, including its safe-area inset, rather than assuming a phone height.
+function usePageHeight(){
+ const page=useRef<HTMLDivElement>(null)
+ useLayoutEffect(()=>{
+  const el=page.current
+  if(!el)return
+  const dock=document.querySelector<HTMLElement>('.dock')
+  const mobile=matchMedia('(max-width:700px)')
+  function measure(){
+   if(!el)return
+   if(!mobile.matches){el.style.removeProperty('--space148');return}
+   let top=0
+   for(let n:HTMLElement|null=el;n;n=n.offsetParent as HTMLElement|null)top+=n.offsetTop
+   const edge=dock&&dock.offsetHeight?dock.getBoundingClientRect().top:window.innerHeight
+   const room=Math.floor(Math.min(edge,window.visualViewport?.height??innerHeight)-top-36)
+   el.style.setProperty('--space148',room+'px')
+
+  }
+  const observer=new ResizeObserver(measure)
+  for(const n of [dock,document.querySelector('.topbar'),...document.querySelectorAll('.reader148 :is(.top148,.left148,.ribbons148)')])if(n)observer.observe(n)
+  measure()
+  window.addEventListener('resize',measure)
+  window.visualViewport?.addEventListener('resize',measure)
+  return ()=>{observer.disconnect();window.removeEventListener('resize',measure);window.visualViewport?.removeEventListener('resize',measure)}
+ },[])
+ return page
+}
 export function Reader148(p:Props){
+ useEffect(()=>{const wink=new Image();wink.src='/juju-v148/wink.webp'},[])
  const [tab,setTab]=useState(0),[kind,setKind]=useState<string>(''),[idx,index]=useState(0)
  const [smile,cheer]=useState(false),[closing,close]=useState(false),[small,phone]=useState(false)
+ const page=usePageHeight()
  const [wide,expand]=useState(false)
  const dialog=useRef<HTMLDialogElement>(null),timer=useRef<number | undefined>(undefined),exit=useRef<number | undefined>(undefined)
  useEffect(()=>()=>{clearTimeout(timer.current);clearTimeout(exit.current)},[])
- useEffect(()=>{
-  if(wide)dialog.current?.showModal()
-  else dialog.current?.close()
+ useLayoutEffect(()=>{
+  if(wide&&!dialog.current?.open)dialog.current?.showModal()
+  else if(!wide)dialog.current?.close()
  },[wide])
  function back(){
   if(closing)return
@@ -39,6 +76,7 @@ export function Reader148(p:Props){
  const parts=sections.filter(b=>b.group===current)
  const part=parts[idx]||parts[0]
  const source=tab!==1?'':current==='JSON'?p.json():part?.content||''
+ const rendered=useMemo(()=>lines(source),[source])
  async function copy(){
   if(await p.copy(source)){
    clearTimeout(timer.current);cheer(true);timer.current=window.setTimeout(()=>cheer(false),2000)
@@ -55,16 +93,16 @@ export function Reader148(p:Props){
   {tab===0&&<button aria-label="สลับขนาดพรีวิว" aria-pressed={small} onClick={()=>phone(!small)}>{small?'มือถือ':'พอดีจอ'}</button>}
   <button aria-label={wide?'ปิดหน้าขยาย':'ขยายเต็มจอ'} onClick={()=>expand(!wide)}>{wide?'×':'⤢'}</button>
  </div>
- const panel=<div className="panel148" key={tab}>
+ const panel=<div className="panel148" data-tab={tab} key={tab}>
   <div className="title148">{wide&&smile&&<img width="40" src="/juju-v148/wink.webp" alt="จูจี้ยิ้ม"/>}<h2>✦ {tabs[tab]}</h2>{tab<2&&tools}</div>
   {tab===0?<><div className="frame148" data-phone={small}>{p.preview}</div>
-   <div className="row148">{!wide&&<button className="mobile148" aria-pressed={p.saved} onClick={p.mark}>{p.saved?'✓ เก็บแล้ว':'♡ เก็บเข้าตู้'}</button>}
+   <div className="row148 actions148">{!wide&&<button className="mobile148" aria-pressed={p.saved} onClick={p.mark}>{p.saved?'✓ เก็บแล้ว':'♡ เก็บเข้าตู้'}</button>}
    <button className="hot148" onClick={()=>{expand(false);switchTab(1)}}>{'</> ดูโค้ด'}</button></div></>:
-   tab===1?<><div className="group148">{groups.map(g=><button key={g} aria-pressed={current===g} onClick={()=>{setKind(g);index(0)}}>{g}</button>)}</div>
+   tab===1?<><div className="source148"><div className="group148">{groups.map(g=><button key={g} aria-pressed={current===g} onClick={()=>{setKind(g);index(0)}}>{g}</button>)}</div>
    {parts.length>1?<select aria-label="เลือกส่วนของโค้ด" value={parts.indexOf(part)} onChange={e=>index(+e.target.value)}>{parts.map((b,i)=><option key={i} value={i}>{b.label}</option>)}</select>:part&&['Tag','Regex'].includes(current)&&<small>{part.label}</small>}
-   <pre key={current+idx} tabIndex={0} dir="ltr">{lines(source)}</pre>
-   <small>{p.pack?'JSON · ชุดสไตล์สำหรับนำเข้า Rubii':'JSON · ไฟล์สำรองสำหรับเก็บโค้ด'}</small>
-   <div className="row148"><button className="hot148" onClick={copy} disabled={!source}>{smile?"✓ คัดลอกแล้ว":"⧉ คัดลอกโค้ด"}</button><button onClick={save}>↓ ดาวน์โหลด JSON</button></div></>:
+   <pre key={current+idx} tabIndex={0} dir="ltr">{rendered}</pre>
+   <small>{p.pack?'JSON · ชุดสไตล์สำหรับนำเข้า Rubii':'JSON · ไฟล์สำรองสำหรับเก็บโค้ด'}</small></div>
+   <div className="row148 actions148"><button className="hot148" onClick={copy} disabled={!source}>{smile?"✓ คัดลอกแล้ว":"⧉ คัดลอกโค้ด"}</button><button onClick={save}>↓ ดาวน์โหลด JSON</button></div></>:
    tab===2?<div className="stack148"><p>ปรับสี ฟอนต์ และรูปภาพ แล้วกลับมาเปิดแท็บโค้ดเพื่อคัดลอกแบบที่แต่งไว้</p>
     <button className="hot148" onClick={p.edit}>✦ แต่งเป็นของฉัน</button>
     <button onClick={()=>document.querySelector('.ed-detail')?.scrollIntoView({block:'start'})}>เปิดห้องลองชุด</button>
@@ -83,7 +121,7 @@ export function Reader148(p:Props){
   <div className="row148 keep148"><button className="hot148" aria-pressed={p.saved} onClick={p.mark}>{p.saved?'✓ เก็บแล้ว':'♡ เก็บเข้าตู้'}</button><button onClick={p.share}>แชร์</button></div>
  </div>
  <div className="ribbons148">{tabs.map((t,i)=><button key={t} aria-pressed={tab===i} onClick={()=>switchTab(i)}><span aria-hidden="true">{['▧','</>','✦','◫','▤'][i]}</span>{t}</button>)}</div>
- <div className="leaf148 right148">{!wide&&panel}</div>
+ <div ref={page} className="leaf148 right148">{!wide&&panel}</div>
  <img className="bow148" src="/juju-v148/bow.webp" alt=""/>
  <img className="goat148" data-smile={smile} src={'/juju-v148/'+(smile?'wink':'read')+'.webp'} alt={smile?'จูจี้ยิ้ม':'จูจี้อ่านหนังสือ'}/>
  </div>

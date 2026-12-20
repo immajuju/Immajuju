@@ -11,9 +11,9 @@ body .reader148 :is(button.hot148,button[aria-pressed=true]){background:var(--ru
 .leaf148:before,.leaf148:after{content:'❧';font:36px/1 serif;color:#cc7c30;position:absolute;top:0;left:6px;transform:rotate(-44deg);pointer-events:none}
 .leaf148:after{top:auto;left:auto;right:6px;bottom:0;transform:rotate(135deg)}
 .left148{border-radius:38px 7% 3% 34px;justify-content:space-evenly;align-items:center;gap:12px;text-align:center;background:linear-gradient(90deg,#fff0 85%,#bb71382b),radial-gradient(ellipse,#fffcf4,#ffe9d5)}
-.right148{border-radius:7% 38px 34px 3%;transform-origin:left center;animation:open148 .55s ease-out both;background:linear-gradient(90deg,#ac69352b,#fff0 12%),radial-gradient(ellipse,#fffaf0,#ffe9d5)}
-.book148[data-close=true] .right148{animation:close148 .36s ease-in both;z-index:5}
-.book148[data-close=true]{animation:shrink148 .36s ease-in both}
+.right148{border-radius:7% 38px 34px 3%;transform-origin:left center;animation:open148 .46s cubic-bezier(.2,.66,.25,1) both;background:linear-gradient(90deg,#ac69352b,#fff0 12%),radial-gradient(ellipse,#fffaf0,#ffe9d5)}
+.book148[data-close=true] .right148{animation:close148 .34s cubic-bezier(.48,0,.76,.44) both;z-index:5}
+.book148[data-close=true]{animation:shrink148 .34s ease-in both}
 .bow148{position:absolute;z-index:6;width:16%;top:-5%;left:42%;pointer-events:none}
 .cover148{width:51%;max-height:245px;object-fit:contain;filter:drop-shadow(0 6px 5px #85304d44)}
 .goat148{position:absolute;width:22%;left:-2%;bottom:-3%;pointer-events:none;z-index:3}
@@ -29,9 +29,9 @@ body .reader148 .keep148 button{padding:8px 12px}
 body .reader148 .ribbons148 button{border-radius:10px 0 0 10px;clip-path:polygon(0 0,100% 0,92% 50%,100% 100%,0 100%);min-height:11%;padding:7px 9% 7px 4%;transition:transform .2s}
 .ribbons148 span{margin-right:5px}
 body .reader148 .ribbons148 button:nth-child(3):not([aria-pressed=true]){background:linear-gradient(#eedcff,#d4ade8)}
-.ribbons148 button[aria-pressed=true]{animation:ribbon148 .4s}
+.ribbons148 button[aria-pressed=true]{animation:ribbon148 .32s ease-out}
 .ribbons148 button:active{transform:translateX(5%)}
-.panel148{display:flex;flex-direction:column;min-width:0;gap:12px;height:clamp(460px,55vw,710px);animation:flip148 .36s ease-out;transform-origin:left}
+.panel148{display:flex;flex-direction:column;min-width:0;gap:12px;height:clamp(460px,55vw,710px);animation:none;transform-origin:left}
 .title148{justify-content:space-between;padding-left:10%}
 body .reader148 h2{font:700 clamp(19px,2.3vw,33px)/1.3 AlbumThai,Juju,serif;margin:0;color:#62152b}
 body .reader148 .title148 button{padding:6px 12px;min-width:44px}
@@ -56,9 +56,9 @@ body .reader148 .mobile148{display:none}
 @keyframes open148{from{transform:rotateY(-158deg);opacity:.3}to{transform:rotateY(0deg)}}
 @keyframes close148{to{transform:rotateY(-174deg)}}
 @keyframes shrink148{to{transform:scale(.74);opacity:.15}}
-@keyframes flip148{from{transform:perspective(900px) rotateY(-55deg);opacity:.24}}
+@keyframes flip148{from{transform:perspective(900px) rotateY(-26deg);opacity:.46}}
 @keyframes smile148{50%{transform:translateY(-8%) rotate(-5deg)}}
-@keyframes ribbon148{50%{transform:translate(5%,-5%)}}
+@keyframes ribbon148{50%{transform:translate(3%,-3%)}}
 @media(max-width:900px){
 .reader148 .row148{gap:4px}
 body .reader148 .row148 button{padding:6px 9px}
@@ -103,3 +103,52 @@ body .reader148 .ribbons148 button:focus-visible{outline:3px solid #591629!impor
  body:not(.calm) .volume147[data-return=true][data-pull=false]{animation:pull147 .42s ease-in-out reverse both;z-index:4}
 }
 body.calm .volume147{animation:none!important;transition:none!important}
+
+/* V148.1 — keep the controls still while the page turns. */
+.av148{flex:none;width:32px;height:32px;object-fit:cover;display:inline-grid;place-items:center;border-radius:50%}
+.right148 .panel148>:is(.frame148,pre,.stack148){
+ transform-origin:left center;animation:flip148 .29s cubic-bezier(.18,.72,.28,1)
+}
+.reader148 .large148 .panel148{animation:none}
+body:has(.reader148 dialog[open]){overflow:hidden}
+.reader148 .large148{height:93vh;height:93dvh;overscroll-behavior:contain}
+.reader148 .large148 .title148{position:sticky;top:0;z-index:3;background:#fff3e4}
+.reader148 .large148 .title148 .row148{margin-left:auto;flex-shrink:0}
+.reader148 .large148 .title148{padding-left:0}
+.reader148 .large148 .title148 img{position:absolute;top:52px;right:4px;pointer-events:none}
+@media(max-width:700px){
+ .reader148 .panel148 pre{min-height:88px}
+ .reader148 .panel148 .actions148{flex:none;scroll-margin-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+ .reader148 .panel148{gap:6px}
+ .reader148 .right148 .panel148{height:clamp(214px,var(--space148,calc(100vh - 430px)),640px)}
+
+
+ .reader148 .right148 .panel148>.frame148{min-height:110px}
+ .reader148 .right148 .panel148>.stack148{min-height:160px}
+
+}
+@media(max-width:700px) and (max-height:750px){
+ .reader148 .cover148{max-height:57px}
+ .reader148 .left148 .info148 h1:after{display:none}
+ .reader148 .book148 .left148{padding:12px 6px 5px}
+ .reader148 .right148 .panel148{gap:4px}
+ .reader148 .panel148 pre{min-height:58px;padding:8px}
+ .reader148 .book148 .right148{padding:5px 8px 10px}
+}
+
+.source148{display:flex;flex-direction:column;flex:1;min-height:0;gap:inherit;overflow:auto}
+.source148>*:not(pre){flex:none}
+@media(max-width:700px) and (max-height:650px){
+ body main.pc-page .reader148{margin-top:4px}
+ body .reader148 .top148{margin-bottom:12px}
+ .reader148 .book148 .left148{padding:7px 5px 3px}
+ .reader148 .bow148{width:14%;left:43%;top:-12px}
+ .reader148 .cover148{max-height:46px}
+ .reader148 .by148 .av148{height:22px;width:22px}
+ .reader148 .left148 .info148 h1{font-size:17px;margin:0}
+ .reader148 .ribbons148 button span{display:none}
+ body .reader148 .ribbons148 button{min-height:44px}
+ .reader148 .right148 .panel148{height:clamp(198px,var(--space148,220px),330px)}
+ .reader148 .right148 .panel148>.stack148{min-height:100px}
+ .reader148 .goat148{width:16%;bottom:54px}
+}

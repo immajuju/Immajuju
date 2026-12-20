@@ -1,4 +1,4 @@
-import {Reader148} from './Reader148'
+import {Reader148,ReaderAvatar} from './Reader148'
 import {Sew145} from './Sew145'
 import {Story147} from './Story147'
 import {Letters143,Treasure143,LetterText} from './Rooms143'
@@ -3572,7 +3572,9 @@ export default function RubiiHubApp({
     return (
       <>
         <Reader148 key={slug} item={ordered148.find(b=>b.slug===slug)!} desc={code.desc}
-          by={<a href={'#/u/'+author.id}>{author.id==="ju"?<img width="32" src="/juju-v138/01-menu/juju.webp" alt=""/>:renderAvatar(author,30)}{author.name}</a>} category={typeInfo.label}
+          by={<a href={'#/u/'+author.id}><ReaderAvatar key={author.id+'-'+author.avatar} url={author.avatar}
+            ju={author.id==='ju'||(author.role==='admin'&&[author.handle,author.name].some(n=>/\bimmajuju\b/i.test(n||'')))}
+            icon={author.emoji}/>{author.name}</a>} category={typeInfo.label}
           others={ordered148.filter(b=>b.slug!==slug&&b.type===code.type).slice(0,5)}
           mark={()=>toggleReaction(slug,'save')} like={()=>toggleReaction(slug,'like')}
           saved={savedSlugs.has(slug)} liked={likedSlugs.has(slug)} likes={code.likes}
