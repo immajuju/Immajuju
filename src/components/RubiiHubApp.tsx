@@ -7934,8 +7934,8 @@ export default function RubiiHubApp({
     if (p0 === 'submit') return <><a className="btn-glass" href="#/submit">‹ ห้องตัดเย็บ</a>{renderSubmitView()}</>;
     if (p0 === 'doctor') return renderCodeDoctorView();
     if(p0==='community')return <Community100 key={hash+(authUserId||'')} uid={authUserId} go={navigateTo} path={routeParts} users={users} vault={vault}/>;
-    if (p0==='vault'&&p1==='workspace')return <Workspace95 key={authUserId||'guest'} scope={authUserId||'guest'} vault={vault} go={navigateTo}/>;
-    if (p0 === 'vault') return <Treasure143 vault={vault} uid={authUserId} codes={codes} saved={savedSlugs}
+    if (p0==='vault'&&p1==='workspace')return <Workspace95 launch={routeParts.slice(2)} key={hash+(authUserId||'guest')} scope={authUserId||'guest'} vault={vault} go={navigateTo}/>;
+    if (p0 === 'vault') return <Treasure143 key={authUserId||'guest'} users={users} vault={vault} uid={authUserId} codes={codes} saved={savedSlugs}
       manager={(piece,outfit)=><MyVault initialPiece={piece} initialOutfit={outfit} react={(text,pose)=>addToast(text,'ok',pose)} share={authUserId?shareVaultPiece:undefined} vault={vault} go={navigateTo}/>}/>;
 
     if(p0==='sticker-box' && p1==='phone')return <Mind81 scope={authUserId||"guest"} mobile key={'phone-'+(authUserId||'guest')} vault={vault} go={navigateTo}/>;

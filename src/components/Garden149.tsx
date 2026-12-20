@@ -48,8 +48,17 @@ export function Garden149(p:Props){
   if(phase==='lift')setPhase('open')
   if(phase==='lower'){setActive(undefined);setPhase('idle')}
  },[phase])
- useEffect(()=>{
-  if(phase==='open'){dialog.current?.showModal();return}
+ function dismiss(){
+  const node=dialog.current
+  if(node?.open)node.close()
+  setPhase(current=>current==='open'?'lower':current)
+ }
+ React.useLayoutEffect(()=>{
+  if(phase==='open'){
+   const node=dialog.current
+   if(node&&!node.open){node.showModal();node.scrollTop=0}
+   return
+  }
   if(phase==='idle')return
   const fast=matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('calm')
   // Only a fallback for an interrupted animation, e.g. a viewport change.
@@ -103,8 +112,8 @@ export function Garden149(p:Props){
    {Array.from({length:Math.min(3,p.pages)},(_,i)=>start+i).map(n=><button key={n} aria-current={p.page===n?'page':undefined} onClick={()=>p.turn(n)}>{n+1}</button>)}
    <button aria-label="ถัดไป" disabled={p.page+1>=p.pages} onClick={()=>p.turn(p.page+1)}>›</button>
   </nav>}
-  <dialog className="gardenDialog149" ref={dialog} aria-label={active?.title} onClose={()=>setPhase('lower')} onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
-   {phase==='open'&&active&&<><div><button onClick={()=>dialog.current?.close()}>‹ กลับเข้าสวน</button><a href={'#/community/post/'+active.id}>เปิดเต็มหน้า ↗</a></div>{p.detail(active)}</>}
+  <dialog className="gardenDialog149" ref={dialog} aria-label={active?.title} onCancel={e=>{e.preventDefault();dismiss()}} onClose={()=>{if(!dialog.current?.open)dismiss()}} onClick={e=>{if(e.target===dialog.current)dismiss()}}>
+   {phase==='open'&&active&&<><div><button onClick={dismiss}>‹ กลับเข้าสวน</button><a href={'#/community/post/'+active.id}>เปิดเต็มหน้า ↗</a></div>{p.detail(active)}</>}
   </dialog>
  </section>
 }

@@ -15,7 +15,7 @@ const icons141=['01-menu/stickers','03-studio/design','01-menu/character','03-st
 const lines141=['วันนี้อยากแต่งลุคไหนดีคะ','น้องแพะเลือกโบว์ให้แล้วนะ','ลองเติมสีแก้มอีกนิดไหม','พร้อมออกไปเจอกันแล้วค่ะ']
 const blank=():Outfit=>({name:'',items:[],rounds:4});
 const tabs=['ชิ้นงาน','ธีม','ตัวละคร','พรอมต์','ประวัติ'];
-export function Workspace95({scope,vault,go}:{scope:string;vault:Vault;go:(s:string)=>void}){
+export function Workspace95({scope,vault,go,launch=[]}:{launch?:string[];scope:string;vault:Vault;go:(s:string)=>void}){
  const {pieces,outfits}=vault;
  const [large,expand]=useState(false)
  const [short,setShort]=useState(()=>matchMedia('(max-height:570px)').matches)
@@ -58,6 +58,29 @@ export function Workspace95({scope,vault,go}:{scope:string;vault:Vault;go:(s:str
   if((dirty||resume)&&!confirm('ทิ้งการแก้ไขที่ยังไม่บันทึกแล้วเปิดชุดอื่น?'))return;
   enable(false);view("");clear();mark(false);select(k);baseline(k?JSON.stringify(outfits[k]):'');set(outfits[k]||blank());turn(1);tell('');page(0);only('');find('');
  }
+ // A treasure opens as an unsaved selection. Never silently overwrite a previous draft.
+ const initialized=useRef(false)
+ useEffect(()=>{
+  if(initialized.current||!launch.length)return
+  const [kind,key150,add]=launch
+  const original=kind==='outfit'?outfits[key150]:undefined
+  const piece=kind==='piece'?key150:add
+  if(kind==='outfit'&&!original||piece&&!pieces[piece])return
+  initialized.current=true
+  if(kind==='draft'&&!resume?.draft){tell('ยังไม่มีร่างบนเครื่องนี้ · เริ่มจัดชุดใหม่ได้เลย');return}
+  if(kind==='draft'&&resume?.draft){
+   select(resume.id);baseline(resume.base);set(resume.draft);mark(true);offer(null)
+   return
+  }
+  if(kind!=='piece'&&kind!=='outfit')return
+  if(resume?.draft&&!confirm('มีงานร่างอยู่ เปิดรายการใหม่แทนร่างเดิมไหม?'))return
+  const initial=original||blank()
+  const items=piece&&!initial.items.includes(piece)?[...initial.items,piece]:initial.items
+  select(original?key150:'');baseline(original?JSON.stringify(original):'')
+  set({...initial,items});mark(items!==initial.items)
+  if(items!==initial.items)offer(null)
+  tell(piece?'เลือกชิ้นงานแล้ว · ตรวจพรีวิวก่อนบันทึก':'เปิดชุดแล้ว')
+ },[pieces,outfits,launch,resume])
  const selected=draft.items.map(k=>pieces[k]).filter(Boolean);
  const colors=useMemo(()=>palette95(selected),[draft.items,pieces]);
  const result=useMemo(()=>{
