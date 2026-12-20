@@ -1,4 +1,4 @@
-import {Shelf142} from './Shelf142'
+import {Garden149,Burst149} from './Garden149'
 import {GardenIcon,GardenPreview} from './Garden121';
 import {review120} from '../utils/release120'
 import React,{useEffect,useState,useMemo} from 'react';
@@ -27,6 +27,17 @@ export function Community100({garden142,uid,vault,users,go,path}:Props){
  const db=supabaseBrowser(),mode=path[1],id=path[2];
  const [list,rows]=useState<Release[]>([]),[post,open]=useState<Release>(),[item,piece]=useState<Piece>();
  const [q,search]=useState(''),[cat,filter]=useState(''),[only,license]=useState(false),[page,turn]=useState(0);
+ const [small,resize]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(max-width:700px)').matches)
+ const size=garden142?(small?4:3):12
+ const [total,count]=useState(0)
+ const [burst,effect]=useState<{kind:'save'|'bloom',key:number}>()
+ useEffect(()=>{
+  if(!garden142)return
+  const mq=window.matchMedia('(max-width:700px)')
+  function update(){resize(mq.matches);turn(0)}
+  mq.addEventListener('change',update)
+  return ()=>mq.removeEventListener('change',update)
+ },[garden142])
  const [failure142,fail142]=useState(false);
  const [msg,tell]=useState(''),[busy,wait]=useState(false),[loading,load]=useState(true),[seq,reload]=useState(0);
  const [chainOpen,available]=useState(false);
@@ -38,7 +49,7 @@ export function Community100({garden142,uid,vault,users,go,path}:Props){
    fail142(false);tell('');
    tell('');if(!db)throw Error('ยังไม่เชื่อมต่อ Supabase');
    load(true);
-   let query=db.from('juju_releases').select(columns100);
+   let query=db.from('juju_releases').select(columns100,garden142?{count:'exact'}:{});
    if(mode==='post'){
     const r=await db.from('juju_releases').select(columns100+',pack').eq('id',id).maybeSingle();
     if(r.error)throw r.error;
@@ -60,17 +71,32 @@ export function Community100({garden142,uid,vault,users,go,path}:Props){
     if(q.trim())query=query.ilike('title','%'+q.trim().replace(/[%_]/g,'')+'%');
     if(cat)query=query.eq('slot',cat);
     if(only)query=query.eq('remix',true);
-    query=query.order('created_at',{ascending:false});
+    query=query.order('created_at',{ascending:false}).order('id');
    }
-   const r=await query.range(page*12,page*12+12);
+   const r=await query.range(page*size,page*size+size);
    if(r.error)throw r.error;
-   if(!stop)rows(r.data as unknown as Release[]);
+   if(stop)return
+   const data=r.data as unknown as Release[]
+   if(garden142){
+    const n=r.count??page*size+data.length
+    if(page&&page*size>=n){turn(Math.max(0,Math.ceil(n/size)-1));return}
+    count(n)
+    const ids=Array.from(new Set(data.flatMap(row=>row.credits.map(c=>c.id))))
+    const allowed=new Set<string>()
+    if(ids.length){
+     const result=await db.from('juju_releases').select('id').in('id',ids).eq('visible',true).eq('remix',true)
+     result.data?.forEach(row=>allowed.add(row.id))
+    }
+    if(stop)return
+    for(const row of data)row.remix=row.remix&&row.credits.length<10&&row.credits.every(c=>allowed.has(c.id))
+   }
+   rows(data);
   }
   const timer=setTimeout(()=>{if(mode==='publish'){load(false);return}
     run().catch(e=>{if(!stop){fail142(true);tell(message(e));rows([]);open(undefined);piece(undefined)}}).finally(()=>{if(!stop)load(false)})
   },q?280:0);
   return ()=>{stop=true;clearTimeout(timer)};
- },[seq,q,cat,only,page,mode,id,uid]);
+ },[seq,q,cat,only,page,mode,id,uid,size,garden142]);
  async function act(fn:()=>Promise<void>){wait(true);tell('');try{await fn()}catch(e){tell(message(e))}finally{wait(false)}}
  function manage(patch:Partial<Release>){
   if(!db||!post)return;
@@ -113,8 +139,10 @@ export function Community100({garden142,uid,vault,users,go,path}:Props){
  if(garden142){
   const choose=(v:string)=>{filter(v);turn(0)}
   const clear=()=>{choose('');license(false);search('')}
-  return <Shelf142 garden heading="ผลงานครีเอเตอร์" loading={loading} reset={clear}
-    search={q} change={v=>{search(v);turn(0)}} error={failure142?'เชื่อมต่อสวนผลงานไม่ได้':undefined} retry={()=>reload(seq+1)}
+  return <Garden149 users={users} uid={uid} items={list.slice(0,size)} pages={Math.ceil(total/size)} page={page} turn={turn}
+    cat={cat} choose={choose} loading={loading} reset={clear} search={q} change={v=>{search(v);turn(0)}}
+    error={failure142} retry={()=>reload(seq+1)}
+    detail={entry=><Community100 key={entry.id} uid={uid} vault={vault} users={users} go={go} path={['community','post',entry.id]}/>}
     tabs={[
       ['ทั้งหมด','01-menu/garden',!cat&&!only,clear],
       ['สถานะ','03-studio/status',cat==='status',()=>choose('status')],
@@ -122,13 +150,11 @@ export function Community100({garden142,uid,vault,users,go,path}:Props){
       ['ท้ายฉาก','03-studio/footer',cat==='footer',()=>choose('footer')],
       ['Remix','04-actions/redo',only,()=>{license(!only);turn(0)}]
     ]}
-    tools={<><select aria-label="ประเภท" value={cat} onChange={e=>choose(e.target.value)}><option value="">ทุกหมวด</option>{order.map(k=><option key={k} value={k}>{slots[k]}</option>)}</select>
-    <a href={uid?profile(uid):'#/login'}>{uid?'พื้นที่ของฉัน':'เข้าสู่ระบบ'}</a><a href="#/vault">เลือกงานจากตู้</a></>}
-    items={list.slice(0,12).map((r,i)=>({key:r.id,url:link(r.id),title:r.title,profile:profile(r.author_id),by:r.author_name,art:i%3}))}
-    details={<section className="hub100">{msg&&!failure142&&<p role="status">{msg}</p>}{cards}</section>}
-    pages={<div className="head142">{page>0&&<button onClick={()=>turn(page-1)}>ก่อนหน้า</button>}{list.length>12&&<button onClick={()=>turn(page+1)}>ถัดไป</button>}</div>}/>
+    />
  }
  return <section className="hub100">
+ {burst&&<Burst149 key={burst.key} kind={burst.kind}/>}
+ {mode==='post'&&loading&&<p role="status">กำลังเปิดผลงาน…</p>}
  <header className="glass"><small>IMMAJUJU　✧　CREATOR HUB</small>
  <h1 className="cute"><GardenIcon/>{mode==='creator'?(user?.name||list[0]?.author_name||'พื้นที่ครีเอเตอร์'):mode==='publish'?'เตรียมเผยแพร่':'สวนผลงาน'}</h1>
  {user&&<p>{user.bio}</p>}
@@ -146,9 +172,9 @@ export function Community100({garden142,uid,vault,users,go,path}:Props){
  {!!post.credits.length&&<section><h3>สายเครดิตจากต้นฉบับ</h3>{post.credits.map((c,i)=><div key={c.id}><a href={profile(c.author)}>{i+1}. {c.name}</a><a href={link(c.id)}>ดูรุ่น v{c.rev} ↗</a></div>)}</section>}
  <details><summary>ตรวจพรอมต์และตัวอย่าง</summary><pre>{item.pack.prompt+'\n'+item.pack.sample}</pre></details>
  <div><button onClick={()=>download(item.pack,post.title)}>ดาวน์โหลด JSON</button>
- <button onClick={()=>act(async()=>{vault.save(item);tell('เก็บในตู้พร้อมเครดิตแล้ว')})}>เก็บเข้าตู้</button>
- {chainOpen&&<button className="jelly" onClick={()=>form('remix')}>{draft?'🎨 แต่งสำเนาในตู้ต่อ':'🎨 Remix'}</button>}
- <button onClick={()=>act(async()=>{await navigator.clipboard.writeText(location.href);tell('คัดลอกลิงก์แล้ว')})}>คัดลอกลิงก์</button>
+ <button onClick={()=>act(async()=>{vault.save(item);effect({kind:'save',key:Date.now()});tell('เก็บในตู้พร้อมเครดิตแล้ว')})}>เก็บเข้าตู้</button>
+ {chainOpen&&<button className="jelly" onClick={()=>{form('remix');effect({kind:'bloom',key:Date.now()})}}>{draft?'🎨 แต่งสำเนาในตู้ต่อ':'🎨 Remix'}</button>}
+ <button onClick={()=>act(async()=>{await navigator.clipboard.writeText(new URL(link(post.id),location.href).href);tell('คัดลอกลิงก์แล้ว')})}>คัดลอกลิงก์</button>
  {uid!==post.author_id&&<button disabled={busy} onClick={report}>รายงานปัญหา</button>}</div>
  {uid===post.author_id&&<fieldset disabled={busy}><legend>จัดการรุ่นนี้</legend>
  <button onClick={()=>manage({remix:!post.remix})}>{post.remix?'ปิด Remix':'เปิด Remix'}</button>

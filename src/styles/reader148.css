@@ -106,7 +106,7 @@ body.calm .volume147{animation:none!important;transition:none!important}
 
 /* V148.1 — keep the controls still while the page turns. */
 .av148{flex:none;width:32px;height:32px;object-fit:cover;display:inline-grid;place-items:center;border-radius:50%}
-.right148 .panel148>:is(.frame148,pre,.stack148){
+.right148 .panel148>:is(.frame148,.source148,.stack148){
  transform-origin:left center;animation:flip148 .29s cubic-bezier(.18,.72,.28,1)
 }
 .reader148 .large148 .panel148{animation:none}

@@ -1,0 +1,89 @@
+.garden149{margin:8px 0 100px;gap:7px;--gold:#c2823c;--wine:#721031;--ivory:linear-gradient(#fffdf5,#ffebd9);color:var(--wine)}
+.banner149{position:relative}
+.banner149 img{width:100%;display:block;border-radius:20px}
+.banner149 button{position:absolute;left:74.74%;top:29.63%;width:17.52%;height:54.08%;cursor:pointer;border:none;background:none;padding:0}
+.banner149 i{position:absolute;inset:0;background:url(/juju-v149/face.webp) center/100% 100%;animation:ear149 .22s alternate 4}
+.banner149 i:first-child{clip-path:polygon(23% 37%,38% 30%,35% 52%,25% 50%);transform-origin:37% 44%}
+.banner149 i:nth-child(2){clip-path:polygon(66% 40%,85% 56%,81% 65%,69% 65%);transform-origin:68% 51%;animation-direction:alternate-reverse}
+.banner149 i:nth-child(3){clip-path:ellipse(4% 6% at 48% 55%);animation:smile149 .45s alternate 2;transform-origin:48% 55%}
+.banner149 b{position:absolute;top:12%;left:84%;color:#d62657;font-size:26px;animation:love149 1s both}
+@keyframes ear149{to{transform:rotate(22deg)}}
+@keyframes smile149{to{transform:scale(1.48)}}
+@keyframes love149{to{transform:translateY(-42px) scale(1.4);opacity:0}}
+.heading149,.pages149,.gardenDialog149>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.heading149{background:linear-gradient(var(--gold),var(--gold)) center/100% 1px no-repeat}
+.heading149 :is(h2,a,select),.pages149,.gardenDialog149>div:first-child>*{border:1px solid var(--gold);border-radius:25px;padding:5px 12px;background:var(--ivory);box-shadow:0 2px 4px #8c3c4938;color:inherit;text-decoration:none;font:600 15px/1.3 var(--font139);cursor:pointer}
+.heading149 :is(a,select){width:21%;max-width:150px;text-align:center;min-height:44px;align-content:center}
+.heading149 h2{font-size:clamp(16px,2vw,26px);margin:0;cursor:auto;border:3px double var(--gold);padding:4px 4%}
+.stage149{background:url(/juju-v149/west.webp) left center/13% 100% no-repeat,url(/juju-v149/east.webp) right center/13% 100% no-repeat,url(/juju-v149/stage.webp) center/14% 100% repeat-x;border:3px double var(--gold);border-radius:26px;display:grid;place-items:center;min-height:clamp(244px,30vw,405px);box-shadow:0 3px 6px #8b312746;isolation:isolate}
+.stage149>[role]{background:#fff6edee;border-radius:24px;padding:16px}
+.row149{display:flex;width:76%;gap:2%;justify-content:center;flex-wrap:wrap;animation:slide149 .38s ease-out;padding:1% 0}
+@keyframes slide149{from{opacity:0;transform:translateX(5%)}}
+.dome149{width:32%;position:relative;text-align:center;background:linear-gradient(90deg,#cc8437,#fff0c9 5%,#fff9ed 30%,#fff1d9 92%,#d99645) center 91%/89% 31% no-repeat;padding:10% 0 5%;min-width:0}
+.dome149:after{content:"";position:absolute;inset:auto 0 0;height:12%;background:url(/juju-v149/plinth.webp) center/100% 100%;pointer-events:none}
+.dome149.dialog:after{filter:hue-rotate(-32deg)}
+.dome149.footer:after{filter:hue-rotate(28deg)}
+.dome149.event:after{filter:hue-rotate(56deg)}
+.dome149 button{width:100%;display:block;cursor:pointer;padding:0;color:#621029;border:none;background:none;font:italic bold clamp(18px,2.2vw,30px)/1.25 Georgia,var(--font139)}
+.dome149 button>img{width:100%;aspect-ratio:304/221;display:block;border-radius:35% 35% 5% 5%}
+.dome149 strong,.dome149 a span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block}
+.dome149 strong{width:84%;margin:auto}
+.dome149 a{display:flex;align-items:center;justify-content:center;width:84%;margin:auto;gap:4px;color:#5c112e;font:600 clamp(14px,1.45vw,19px)/1.4 var(--font139);text-decoration:none;min-height:34px}
+.dome149 .av148{width:clamp(22px,2.9vw,36px);height:auto;aspect-ratio:1;border:1px solid var(--gold);background:#ffe0de}
+.lid149{position:absolute;top:6%;bottom:33%;left:4%;right:4%;border:2px solid #fff8ecbb;border-radius:52% 52% 6% 6%;background:linear-gradient(116deg,#fff6 8%,transparent 25%,transparent 74%,#fff5 79%,transparent 85%);box-shadow:inset 0 5px 9px #fffb,0 -2px 1px #d7a963;transform-origin:bottom;pointer-events:none}
+.lid149:before{content:'';position:absolute;width:19%;aspect-ratio:1;top:-12%;left:40.5%;background:url(/juju-v149/handle.webp) center/cover;clip-path:polygon(0 100%,25% 60%,15% 24%,40% 0,60% 0,85% 24%,75% 60%,100% 100%)}
+.lid149 b{position:relative;top:6%;display:inline-block;background:linear-gradient(#ff6289,#ab0039);border:2px ridge #ffca73;border-radius:14px;padding:3px 10%;color:white;font:600 clamp(13px,1.4vw,18px)/1.3 var(--font139);box-shadow:0 2px 4px #61213e66}
+.dome149 button[data-private=true] b{background:linear-gradient(#b782e7,#652688)}
+.lift .lid149,.open .lid149{animation:lift149 .42s ease-in both}
+.lower .lid149{animation:lower149 .42s ease-out}
+@keyframes lift149{to{transform:translateY(-45%) scale(1.06);opacity:0}}
+@keyframes lower149{from{transform:translateY(-45%) scale(1.06);opacity:0}}
+.pages149{justify-content:center;padding:0}
+.pages149 button{border:none;border-radius:50%;background:transparent;color:inherit;font-size:20px;min-width:44px;height:44px;cursor:pointer}
+.pages149 [aria-current]{background:linear-gradient(#ff7093,#ac0b46);color:white}
+.pages149 button:disabled{opacity:.4}
+body:has(.gardenDialog149[open]){overflow:hidden}
+.gardenDialog149{width:min(94vw,780px);max-height:89dvh;padding:0 12px 12px;border:4px double var(--gold);border-radius:24px;background:#ffefe6;color:var(--wine);overscroll-behavior:contain}
+.gardenDialog149::backdrop{background:#3e182766;backdrop-filter:blur(4px)}
+.gardenDialog149>div:first-child{position:sticky;top:0;z-index:4;background:#ffefe6;padding:8px 0}
+.gardenDialog149>div:first-child>*{min-height:44px;align-content:center}
+.gardenDialog149 .hub100>header{display:none}
+.gardenDialog149 .hub100{margin:0;width:100%;overflow-wrap:anywhere}
+.burst149{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
+.burst149 i{position:absolute;width:22px;height:36px;background:linear-gradient(#fff5eb,#fa528e);border-radius:60% 40% 60% 40%;box-shadow:0 1px 4px #85113852}
+.burst149.save i{top:-42px;left:calc(4% + var(--i)*8%);animation:petal149 1.32s calc(var(--i)*.035s) both}
+.burst149.bloom i{left:calc(50% - 11px);top:calc(50% - 36px);transform-origin:center bottom;rotate:calc(var(--i)*30deg);animation:bloom149 1s both}
+@keyframes petal149{50%{transform:translate(-22px,56vh) rotate(185deg)}to{transform:translate(12px,110vh) rotate(400deg)}}
+@keyframes bloom149{from{transform:scale(0)}50%{transform:scale(1.7)}to{transform:translateY(-75px);opacity:0}}
+@media(max-width:700px){
+ .garden149{gap:6px;margin-bottom:115px}
+ .banner149 button{left:72.45%;top:32.04%;width:24.94%;height:52.82%}
+ .banner149 i{background-image:url(/juju-v149/small.webp)}
+ .banner149 i:first-child{clip-path:polygon(5% 43%,21% 41%,18% 55%,8% 51%);transform-origin:20% 47%}
+ .banner149 i:nth-child(2){clip-path:polygon(50% 48%,69% 60%,65% 68%,51% 64%);transform-origin:53% 54%}
+ .banner149 i:nth-child(3){clip-path:ellipse(4% 5% at 31% 57%);transform-origin:31% 57%}
+ .heading149 :is(select,a){font-size:13px;width:26%;padding:4px}
+ .heading149 h2{padding:4px 3%}
+ .stage149{background-image:url(/juju-v149/left.webp),url(/juju-v149/right.webp),url(/juju-v149/stage.webp);background-size:11% 100%,11% 100%,23% 100%;min-height:99vw}
+ .row149{width:85%;row-gap:6px;padding:3% 0}
+ .dome149{width:49%;padding:15% 0 10%}
+ .dome149 strong{font-size:clamp(16px,4.5vw,23px)}
+ .dome149 a{font-size:13px;min-height:27px}
+ .lid149 b{font-size:12px;padding:2px 8%}
+ .pages149{justify-self:center}
+}
+@media(prefers-reduced-motion:reduce){.garden149 *{animation:none!important}.burst149{display:none}}
+body.calm .garden149 *{animation:none!important}
+body.calm .burst149{display:none}
+body:not(.inside134) main.pc-page .atelier139.s142.garden149{gap:6px;margin-top:7px;margin-bottom:max(92px,var(--lift146,0px))}
+.dome149 a{position:relative;z-index:1}
+.dome149 a:after{content:"";position:absolute;inset:0 0 auto;height:44px}
+.garden149 .heading149 h2{font-style:normal;font-family:AlbumThai,Juju,serif}
+.dome149 button>img{filter:saturate(1.12) contrast(1.04)}
+@media(max-width:700px){
+ .garden149 .row149{width:82%}
+ .garden149 .dome149{background-size:89% 35%}
+ .garden149 .dome149:after{height:12%}
+ body .atelier139.s142.garden149 .tabs142 button{padding:4px 1px}
+ body .atelier139.s142.garden149 .tabs142 img{width:29px;height:29px}
+}
