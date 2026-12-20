@@ -72,9 +72,9 @@ body:has(.gardenDialog149[open]){overflow:hidden}
  .lid149 b{font-size:12px;padding:2px 8%}
  .pages149{justify-self:center}
 }
-@media(prefers-reduced-motion:reduce){.garden149 *{animation:none!important}.burst149{display:none}}
+@media(prefers-reduced-motion:reduce){.garden149 *{animation:none!important}.burst149{display:none!important}}
 body.calm .garden149 *{animation:none!important}
-body.calm .burst149{display:none}
+body.calm .burst149{display:none!important}
 body:not(.inside134) main.pc-page .atelier139.s142.garden149{gap:6px;margin-top:7px;margin-bottom:max(92px,var(--lift146,0px))}
 .dome149 a{position:relative;z-index:1}
 .dome149 a:after{content:"";position:absolute;inset:0 0 auto;height:44px}
@@ -86,4 +86,25 @@ body:not(.inside134) main.pc-page .atelier139.s142.garden149{gap:6px;margin-top:
  .garden149 .dome149:after{height:12%}
  body .atelier139.s142.garden149 .tabs142 button{padding:4px 1px}
  body .atelier139.s142.garden149 .tabs142 img{width:29px;height:29px}
+}
+/* V149.1 – keep short titles at their original size and align the bylines. */
+.dome149{display:flex;flex-direction:column}
+.dome149 button{flex:1;display:flex;flex-direction:column;align-items:center}
+.caption149{width:84%;position:relative;display:grid;align-items:center;flex:1;min-width:0}
+.caption149>span{position:absolute;visibility:hidden;white-space:nowrap;width:max-content;font-weight:bold;pointer-events:none}
+.dome149 .caption149 strong{width:100%;min-width:0}
+.dome149 .caption149 strong[data-wrap=true]{
+ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+ white-space:normal;overflow-wrap:anywhere;text-wrap:balance;
+ font:700 clamp(14px,1.55vw,21px)/1.38 var(--font139);
+}
+.gardenDialog149 .hub100 h2{overflow-wrap:anywhere;white-space:normal}
+@media(max-width:700px){
+ .dome149 .caption149 strong[data-wrap=true]{font-size:clamp(14px,3.6vw,18px)}
+ .garden149 .dome149:has(strong[data-wrap=true]){background-size:89% 39%}
+}
+.caption149{overflow:hidden}
+@supports (height:1cqi){
+ .dome149{container-type:inline-size}
+ .dome149 .lid149{top:9cqi;height:87cqi;bottom:auto}
 }

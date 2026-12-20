@@ -38,6 +38,10 @@ export function Community100({garden142,uid,vault,users,go,path}:Props){
   mq.addEventListener('change',update)
   return ()=>mq.removeEventListener('change',update)
  },[garden142])
+ function saveWithPetals(value:Piece){
+  vault.save(value)
+  effect({kind:'save',key:Date.now()})
+ }
  const [failure142,fail142]=useState(false);
  const [msg,tell]=useState(''),[busy,wait]=useState(false),[loading,load]=useState(true),[seq,reload]=useState(0);
  const [chainOpen,available]=useState(false);
@@ -131,7 +135,7 @@ export function Community100({garden142,uid,vault,users,go,path}:Props){
  const db=supabaseBrowser();if(!db)throw Error('กรุณาลองอีกครั้ง');
  const {data,error}=await db.from('juju_releases').select('pack').eq('id',r.id).maybeSingle();
  if(error||!data)throw Error('เปิดผลงานไม่ได้');
- const pack=readPack(data.pack);checkRubii(pack);vault.save({slot:r.slot,pack});tell('เก็บในตู้แล้ว')
+ const pack=readPack(data.pack);checkRubii(pack);saveWithPetals({slot:r.slot,pack});tell('เก็บในตู้แล้ว')
  })}>🧺</button>
  <button className="icon-btn sm" type="button" aria-label="คัดลอกลิงก์" onClick={async e=>{const btn=e.currentTarget;const url=new URL(link(r.id),location.href).href;try{await navigator.clipboard.writeText(url);btn.textContent='✓';setTimeout(()=>btn.textContent='🔗',1700)}catch{window.prompt('คัดลอกลิงก์ผลงาน',url)}}}>🔗</button>
  </div></section>
@@ -161,7 +165,7 @@ export function Community100({garden142,uid,vault,users,go,path}:Props){
  <div><a href="#/community">สำรวจผลงาน</a>{uid?<a href={profile(uid)}>พื้นที่ของฉัน</a>:<a href="#/login">เข้าสู่ระบบ</a>}
  <a href="#/vault">เลือกงานจากตู้</a>{user&&<a href={'#/u/'+id}>โปรไฟล์และช่องทางติดต่อ</a>}</div></header>
  {msg&&<p role="status">{msg}</p>}
- {mode==='publish'?local&&!origin100(local)?<Publish100 base={local} uid={uid} go={go} vault={vault}/>:<p>เลือกต้นฉบับจากตู้ หรือเปิดผลงานต้นทางเพื่อ Remix</p>:
+ {mode==='publish'?local&&!origin100(local)?<Publish100 base={local} uid={uid} go={go} saveWithPetals={saveWithPetals}/>:<p>เลือกต้นฉบับจากตู้ หรือเปิดผลงานต้นทางเพื่อ Remix</p>:
  mode==='post'?post&&item&&<>
  <article className="glass">
  <small>{slots[item.slot]} · v{post.rev} · {post.visible?'สาธารณะ':'ซ่อนอยู่'} · {chainOpen?'อนุญาต Remix':'ใช้ส่วนตัวเท่านั้น'}</small>
@@ -172,7 +176,7 @@ export function Community100({garden142,uid,vault,users,go,path}:Props){
  {!!post.credits.length&&<section><h3>สายเครดิตจากต้นฉบับ</h3>{post.credits.map((c,i)=><div key={c.id}><a href={profile(c.author)}>{i+1}. {c.name}</a><a href={link(c.id)}>ดูรุ่น v{c.rev} ↗</a></div>)}</section>}
  <details><summary>ตรวจพรอมต์และตัวอย่าง</summary><pre>{item.pack.prompt+'\n'+item.pack.sample}</pre></details>
  <div><button onClick={()=>download(item.pack,post.title)}>ดาวน์โหลด JSON</button>
- <button onClick={()=>act(async()=>{vault.save(item);effect({kind:'save',key:Date.now()});tell('เก็บในตู้พร้อมเครดิตแล้ว')})}>เก็บเข้าตู้</button>
+ <button onClick={()=>act(async()=>{saveWithPetals(item);tell('เก็บในตู้พร้อมเครดิตแล้ว')})}>เก็บเข้าตู้</button>
  {chainOpen&&<button className="jelly" onClick={()=>{form('remix');effect({kind:'bloom',key:Date.now()})}}>{draft?'🎨 แต่งสำเนาในตู้ต่อ':'🎨 Remix'}</button>}
  <button onClick={()=>act(async()=>{await navigator.clipboard.writeText(new URL(link(post.id),location.href).href);tell('คัดลอกลิงก์แล้ว')})}>คัดลอกลิงก์</button>
  {uid!==post.author_id&&<button disabled={busy} onClick={report}>รายงานปัญหา</button>}</div>
@@ -182,7 +186,7 @@ export function Community100({garden142,uid,vault,users,go,path}:Props){
  <button onClick={()=>form('version')}>ใช้รุ่นนี้สร้างรุ่นใหม่</button>
  <small>รุ่นเก่ายังอยู่ การซ่อนหรือปิด Remix มีผลกับการเผยแพร่ต่อจากรุ่นนี้ในอนาคต</small></fieldset>}
  </article>
- {edit&&(edit==='version'||chainOpen)&&<Publish100 key={edit} uid={uid} base={edit==='remix'&&draft?draft:item} from={post} revision={edit==='version'} go={go} vault={vault}/>}
+ {edit&&(edit==='version'||chainOpen)&&<Publish100 key={edit} uid={uid} base={edit==='remix'&&draft?draft:item} from={post} revision={edit==='version'} go={go} saveWithPetals={saveWithPetals}/>}
  <h3>ประวัติการเผยแพร่</h3></>:
  <div className="filters100">
  <input type="search" aria-label="ค้นหาชื่อผลงาน" placeholder="ค้นหาชื่อผลงาน" value={q} onChange={e=>{search(e.target.value);turn(0)}}/>
@@ -194,7 +198,7 @@ export function Community100({garden142,uid,vault,users,go,path}:Props){
  </section>
 }
 
-function Publish100({uid,base,from,revision,go,vault}:{uid:string|null;base:Piece;from?:Release;revision?:boolean;go:Props['go'];vault:Vault}){
+function Publish100({uid,base,from,revision,go,saveWithPetals}:{uid:string|null;base:Piece;from?:Release;revision?:boolean;go:Props['go'];saveWithPetals:(value:Piece)=>void}){
  const [name,title]=useState(((from&&!revision&&!base.pack.name.startsWith('Remix · ')?'Remix · ':'')+base.pack.name).slice(0,90));
  const [guide,note]=useState(revision?from?.guide||'':'');
  const [testing,test]=useState('draft'),[remix,allow]=useState(false),[ok,confirm]=useState(false);
@@ -240,7 +244,7 @@ function Publish100({uid,base,from,revision,go,vault}:{uid:string|null;base:Piec
  <small>ทุกคนดาวน์โหลดไฟล์ได้ ตรวจชื่อจริง ข้อมูลในบทพูด และ URL ทั้งหมดก่อนโพสต์ การปิด Remix จำกัดการเผยแพร่ต่อผ่าน Creator Hub</small>
  <label><input type="checkbox" checked={remix} onChange={()=>allow(!remix)}/> อนุญาต Remix พร้อมสายเครดิต</label>
  <label><input type="checkbox" checked={ok} onChange={()=>confirm(!ok)}/> ตรวจข้อมูลแล้วและมีสิทธิ์เผยแพร่เนื้อหานี้</label>
- <div>{from&&pack&&<button onClick={()=>{try{vault.save({slot:base.slot,pack});tell('เก็บสำเนาในตู้แล้ว')}catch(e){tell(message(e))}}}>เก็บสำเนาส่วนตัว</button>}
+ <div>{from&&pack&&<button onClick={()=>{try{saveWithPetals({slot:base.slot,pack});tell('เก็บสำเนาในตู้แล้ว')}catch(e){tell(message(e))}}}>เก็บสำเนาส่วนตัว</button>}
  {uid?<button className="jelly" disabled={!ok||!pack||busy||name.length>90||!!review?.errors.length} onClick={publish}>{busy?'กำลังเผยแพร่…':'ยืนยันเผยแพร่สาธารณะ'}</button>:<a href="#/login">เข้าสู่ระบบเพื่อเผยแพร่</a>}</div>
  <small role="status">{msg}</small>
  </fieldset></article>

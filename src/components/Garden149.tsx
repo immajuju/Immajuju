@@ -18,22 +18,44 @@ export function Burst149({kind}:{kind:'save'|'bloom'}){
   <i key={i} style={{'--i':i} as React.CSSProperties}/>)}</div>
 }
 
+// Measure at the original size even when the visible label wraps.
+function DomeTitle({title}:{title:string}){
+ const probe=useRef<HTMLSpanElement>(null)
+ const [wrap,setWrap]=useState(false)
+ useEffect(()=>{
+  const text=probe.current, box=text?.parentElement
+  if(!text||!box)return
+  const update=()=>setWrap(text.offsetWidth>box.clientWidth)
+  update()
+  const observer=new ResizeObserver(update)
+  observer.observe(text)
+  observer.observe(box)
+  return ()=>observer.disconnect()
+ },[title])
+ return <span className="caption149">
+  <span ref={probe} aria-hidden="true">{title}</span>
+  <strong title={title} data-wrap={wrap}>{title}</strong>
+ </span>
+}
+
 export function Garden149(p:Props){
  const dialog=useRef<HTMLDialogElement>(null)
  const [active,setActive]=useState<Release>()
  const [phase,setPhase]=useState<'idle'|'lift'|'open'|'lower'>('idle')
  const [happy,smile]=useState(0)
  const start=Math.max(0,Math.min(p.page-1,p.pages-3))
+ const finish=React.useCallback(()=>{
+  if(phase==='lift')setPhase('open')
+  if(phase==='lower'){setActive(undefined);setPhase('idle')}
+ },[phase])
  useEffect(()=>{
   if(phase==='open'){dialog.current?.showModal();return}
   if(phase==='idle')return
   const fast=matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('calm')
-  const t=setTimeout(()=>{
-   if(phase==='lift')setPhase('open')
-   else{setActive(undefined);setPhase('idle')}
-  },fast?0:420)
+  // Only a fallback for an interrupted animation, e.g. a viewport change.
+  const t=setTimeout(finish,fast?0:1200)
   return ()=>clearTimeout(t)
- },[phase])
+ },[phase,finish])
  return <section className="s142 atelier139 garden149" aria-label="สวนผลงาน">
   <div className="bar142">
    <a href="#/library/codes" aria-label="กลับห้องสมุด"><img src="/juju-v138/01-menu/garden.webp" alt=""/><span>ห้องสมุด</span></a>
@@ -64,8 +86,12 @@ export function Garden149(p:Props){
        if(phase==='idle'){setActive(r);setPhase('lift')}
       }}>
        <img src={root+art[r.slot]+'.webp'} alt=""/>
-       <span className="lid149"><b>{r.remix?'Remix':'ใช้ส่วนตัว'}</b></span>
-       <strong title={r.title}>{r.title}</strong>
+       <span className="lid149" onAnimationEnd={e=>{
+        if(e.target!==e.currentTarget||active?.id!==r.id)return
+        if((phase==='lift'&&e.animationName==='lift149')||
+           (phase==='lower'&&e.animationName==='lower149'))finish()
+       }}><b>{r.remix?'Remix':'ใช้ส่วนตัว'}</b></span>
+       <DomeTitle title={r.title}/>
       </button>
       <a href={'#/community/creator/'+r.author_id}><ReaderAvatar url={user?.avatar} ju={user?.role==='admin'} icon={r.author_name.slice(0,1)}/><span>{r.author_name}</span></a>
      </article>
