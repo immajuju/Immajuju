@@ -1,4 +1,4 @@
-import React,{useState} from 'react'
+import React,{useState,useEffect,useRef} from 'react'
 import '../styles/dollhouse.css'
 const rooms=[
  ['ตู้สติ๊กเกอร์','sticker-box','แต่งกล่องสถานะ บทพูด และท้ายฉาก'],
@@ -11,25 +11,86 @@ const rooms=[
  ['ห้องของจู','ju','รู้จักจูและน้องแพะ']
 ]
 type Go=(url:string,e?:React.MouseEvent)=>void
-export function Dollhouse({go}:{go:Go}){
- const [list,switchList]=useState(false)
- return <section className="dh-house">
- <div className="dh-letter">
- <div className="dh-imprint">IMMAJUJU　 /　 RUBII ATELIER</div>
- <h1 lang="en">Juju’s<br/><i>Dollhouse</i></h1>
- <h2>บ้านตุ๊กตาของครีเอเตอร์</h2>
- <p>แต่งแชทให้เข้ากับตัวละครของคุณ<br/>ตั้งแต่คำทักทายแรกไปจนถึงบันทึกท้ายฉาก</p>
- <div className="dh-call"><a href="#/sticker-box" onClick={e=>go('#/sticker-box',e)}>เปิดตู้สติ๊กเกอร์　↗</a><a href="#/vault/workspace" onClick={e=>go('#/vault/workspace',e)}>จัดชุดประจำบอท</a></div>
- <div className="dh-bottom"><a href="#/guide" onClick={e=>go('#/guide',e)}>คู่มือมือใหม่</a><a href="#/doctor" onClick={e=>go('#/doctor',e)}>ตรวจโค้ด</a><a href="#/contact" onClick={e=>go('#/contact',e)}>ติดต่อจู</a></div>
+export type Index14={slug:string;title:string;author:string;category:string;desc:string};
+type Hub={items:Index14[];loading:boolean;seed:boolean;pieces:number;outfits:number;user:string;news:string};
+type Props={hub:Hub;go:Go;news:()=>void};
+const destinations:Record<string,string>={
+ home:'#/',library:'#/library/codes',studio:'#/sticker-box',header:'#/sticker-box/header',
+ dialog:'#/sticker-box/dialog',design:'#/sticker-box/design',memory:'#/sticker-box/memory',
+ garden:'#/library/garden',vault:'#/vault',workspace:'#/vault/workspace',guide:'#/guide',me:'#/me',login:'#/login'
+};
+export function destination14(d:unknown,items:Index14[]){
+ if(!d||typeof d!=='object')return null;
+ const {action,slug}=d as {action?:unknown;slug?:unknown};
+ if(typeof action!=='string')return null;
+ if(Object.prototype.hasOwnProperty.call(destinations,action))return destinations[action];
+ if(!['code','dna','edit'].includes(action)||typeof slug!=='string'||!slug||/[\s/?#\\]/.test(slug)||!items.some(c=>c.slug===slug))return null;
+ return '#/code/'+slug+(action==='code'?'':'/'+action);
+}
+export function Dollhouse({go,news,hub}:Props){
+ const frame=useRef<HTMLIFrameElement>(null)
+ const [mode,change]=useState<'peek'|'game'|'map'>('peek')
+ const [playing,play]=useState(true)
+ const [ready,loaded]=useState(false)
+ const [late,slow]=useState(false)
+ const visible=useRef(true)
+ const map=mode==='map',game=mode==='game'
+ function send(extra:Record<string,unknown>={}){
+  frame.current?.contentWindow?.postMessage({kind:'moon134',mode,visible:visible.current,...extra},location.origin)
+ }
+ useEffect(()=>{
+  const t=setTimeout(()=>slow(true),12000)
+  return ()=>clearTimeout(t)
+ },[])
+ useEffect(()=>{
+  const node=frame.current!
+  function data(){node.contentWindow?.postMessage({kind:'atelier14.data',hub},location.origin)}
+  function receive(e:MessageEvent){
+   if(e.source!==node.contentWindow||e.origin!==location.origin)return
+   switch(e.data?.kind){
+    case 'atelier14.ready': loaded(true);data();send();break
+    case 'moon134.enter':change('game');break
+    case 'moon134.run':play(!!e.data.action);break
+    case 'atelier14.open':{
+     if(e.data.action==='home'){change('peek');return}
+     if(e.data.action==='news'){change('peek');news();return}
+     const hash=destination14(e.data,hub.items)
+     if(hash)go(hash)
+    }
+   }
+  }
+  window.addEventListener('message',receive);data();send()
+  return ()=>window.removeEventListener('message',receive)
+ },[mode,hub,news,go])
+ useEffect(()=>{
+  const observer=new IntersectionObserver(([e])=>{visible.current=e.isIntersecting;send()})
+  observer.observe(frame.current!)
+  if(game)document.body.classList.add('inside134')
+  function esc(e:KeyboardEvent){if(e.key==='Escape')change('peek')}
+  window.addEventListener('keydown',esc)
+  return ()=>{observer.disconnect();document.body.classList.remove('inside134');window.removeEventListener('keydown',esc)}
+ },[mode])
+ return <section className="moon134" data-mode={mode}>
+ <div className="moon-intro"><div><small>IMMAJUJU　✦　MOONLIT ATELIER</small>
+ <h1>Juju’s <i>Dollhouse</i></h1></div>
+ <div className="moon-tabs">
+ <button aria-pressed={!map} onClick={()=>change('peek')}>ห้องทำงาน</button>
+ <button aria-pressed={map} onClick={()=>change('map')}>บ้าน 8 ห้อง</button>
+ </div></div>
+ <div className="moon-window">
+ {map&&<img src="/dollhouse.webp" width="1122" height="1402" alt="บ้านตุ๊กตาของจู"/>}
+ <iframe ref={frame} tabIndex={map?-1:0} aria-hidden={map} title="ห้องทำงานของจู น้องแพะ และทีมพนักงาน" src="/moon134/index.html"/>
+ {map&&<div className="dh-map" data-list="false"><nav aria-label="ห้องทั้งแปด">{rooms.map(([name,url,desc])=><a key={url} href={'#/'+url} onClick={e=>go('#/'+url,e)} title={desc}><span>{name}</span></a>)}</nav></div>}
+ {!ready&&!map&&<div role="status" className="moon-loading">{late?'ห้องกำลังโหลดช้า เลือกห้องจากเมนูด้านล่างได้เลย':'กำลังเปิดม่านห้องทำงาน…'}</div>}
  </div>
- <div className="dh-directory">
- <div className="dh-map" data-list={list}>
- {!list&&<img src="/dollhouse.webp" width="1122" height="1402" alt="บ้านตุ๊กตาสี่ชั้นผูกโบ เลือกห้องเพื่อเข้าใช้งาน" fetchPriority="high"/>}
- <nav aria-label="ห้องทั้งแปด">{rooms.map(([name,url,desc],i)=><a key={url} href={'#/'+url} onClick={e=>go('#/'+url,e)} title={desc}><span>{name}</span>{list&&<small>{desc}　↗</small>}</a>)}</nav>
+ <div className="moon-controls">
+ <button disabled={!ready} onClick={()=>send({play:!playing})}>{playing?'Ⅱ　พัก':'▷　เล่นต่อ'}</button>
+ <button className="walk134" disabled={!ready} onClick={()=>change('game')}>เข้าไปเดินเล่น　↗</button>
+ <button disabled={!ready} onClick={()=>{change('game');send({mode:'game',command:'crew'})}}>ทีมจิ๋ว</button>
  </div>
- <button type="button" aria-pressed={list} onClick={()=>switchList(!list)}>{list?'กลับไปดูบ้านตุ๊กตา':'ดูรายชื่อห้องและคำอธิบาย'}　⇄</button>
- <div className="dh-bottom dh-mobile"><a href="#/guide" onClick={e=>go('#/guide',e)}>คู่มือมือใหม่</a><a href="#/doctor" onClick={e=>go('#/doctor',e)}>ตรวจโค้ด</a><a href="#/contact" onClick={e=>go('#/contact',e)}>ติดต่อจู</a></div>
- </div>
+ <p>{map?'แตะชื่อห้องเพื่อเข้าใช้งาน':'แตะฉากเพื่อเข้าไปเดินเล่น แล้วแตะพื้นเพื่อเรียกจู หรือแตะโต๊ะเพื่อเปิดเครื่องมือ'}</p>
+ <nav className="moon-rooms" aria-label="ทางลัดทั้งแปดห้อง">{rooms.map(([name,url,desc])=><a key={url} href={'#/'+url} onClick={e=>go('#/'+url,e)}><b>{name} ↗</b><small>{desc}</small></a>)}</nav>
+ <div className="dh-bottom dh-links134">{[['guide','คู่มือมือใหม่'],['doctor','ตรวจโค้ด'],['contact','ติดต่อจู']].map(([url,label])=><a key={url} href={'#/'+url} onClick={e=>go('#/'+url,e)}>{label}</a>)}</div>
  </section>
 }
 const tools=[

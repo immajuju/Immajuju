@@ -8057,7 +8057,11 @@ export default function RubiiHubApp({
   const renderMainRoute = () => {
     const p0 = routeParts[0];
     const p1 = routeParts[1];
-    if (!p0) return <Dollhouse go={navigateTo}/>;
+    if (!p0) return <Dollhouse go={navigateTo} news={()=>setNewsOpen(true)} hub={{
+      items:codes.map(c=>({slug:c.slug,title:c.title,author:users[c.author]?.name||'',category:CODE_TYPES[c.type]?.label||c.type,desc:c.desc||''})),
+      loading:isHydrating,seed:codes===INITIAL_CODES,news:newsTitle,user:authUserId?currentUser?.name||'สมาชิก':'',
+      pieces:Object.keys(vault.pieces).length,outfits:Object.keys(vault.outfits).length
+    }}/>;
     if (p0==='library') return renderCatalogView();
     if (p0 === 'code' && p1) return renderCodeDetailView(p1);
     if (p0 === 'submit') return renderSubmitView();

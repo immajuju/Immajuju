@@ -126,3 +126,43 @@ body .pc-page .ed-tabs>button[aria-pressed=true]{background:#923f55!important;co
 body[data-theme] main.pc-page .ed-desk .ed-tools>.ed-tabs{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;width:100%!important;height:100%!important;max-height:none!important;gap:5px!important;box-sizing:border-box;overflow:auto!important}
 body[data-theme] main.pc-page .ed-desk .ed-tools>.ed-tabs>button{width:100%!important;flex:0 0 auto!important;min-height:58px!important;padding:7px 3px!important;box-sizing:border-box;white-space:normal!important}
 }
+/* V133 · align room labels with the four ledges */
+.dh-map[data-list=false] nav{inset:15% 3% 1%;grid-template-rows:22fr 25fr 25fr 28fr;row-gap:0}
+body .dh-map[data-list=false] a:nth-child(-n+6) span{position:relative;top:.86em}
+body .dh-map[data-list=false] a span{border-radius:999px;color:#65213c;background:linear-gradient(#fffdf8,#ffedea);border-color:#b57855;box-shadow:0 2px 5px #58263755,inset 0 0 0 2px #fffaf2,inset 0 0 0 3px #e8c49a;pointer-events:none}
+.moon134{max-width:1090px;margin:0 auto;padding:18px 0 120px;color:var(--dh-ink)}
+.moon-intro,.moon-controls,.moon-tabs{display:flex;align-items:center;justify-content:center;gap:9px}
+.moon-intro{justify-content:space-between;flex-wrap:wrap;margin:0 2px 14px}
+.moon-intro small{font:11px Georgia,serif;letter-spacing:.18em;color:var(--dh-muted)}
+body .moon-intro h1{font:normal 46px/1.1 Georgia,serif;color:var(--dh-rose);margin:3px 0;text-shadow:none;letter-spacing:-.04em}
+.moon134 button{border:1px solid var(--dh-line);border-radius:24px;background:var(--dh-paper);color:var(--dh-ink);font:inherit;font-size:15px;padding:9px 18px;min-height:44px;cursor:pointer}
+.moon134 button:is([aria-pressed=true],.walk134){background:linear-gradient(#aa5262,#84334e);border-color:#963a50;color:white;box-shadow:inset 0 1px #ffd6cb,0 3px #dea691}
+.moon134 button:disabled{opacity:.65}
+.moon-window{position:relative;margin:auto;max-width:min(100%,120vh);aspect-ratio:1672/941;border-radius:40px 40px 16px 16px;overflow:hidden;background:#392740;box-shadow:0 0 0 2px #fff0d7,0 0 0 4px #be8866,0 0 0 7px var(--dh-paper),0 12px 32px #6a283433}
+.moon-window iframe,.moon-window .dh-map,.moon-loading{position:absolute;inset:0;width:100%;height:100%;border:none}
+.moon-loading{display:grid;place-content:center;color:#fff1ed;pointer-events:none}
+.moon134[data-mode=map] .moon-window{aspect-ratio:1122/1402;max-width:min(100%,54vh);border-radius:20px}
+.moon-window>img{display:block;width:100%;height:auto}
+.moon134[data-mode=map] iframe{pointer-events:none}
+.moon-controls{margin:22px auto 12px}
+.moon134>p{text-align:center;color:var(--dh-muted);font-size:15px;margin:8px auto 20px}
+.moon-rooms{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.moon-rooms a{padding:14px;border:1px solid var(--dh-line);border-radius:8px 18px 18px 8px;box-shadow:inset 4px 0 var(--dh-tint);background:var(--dh-paper);color:var(--dh-rose);text-decoration:none}
+.moon-rooms small{display:block;color:var(--dh-muted);font-size:13px;margin-top:3px}
+.moon-rooms a:hover{background:var(--dh-tint)}
+.dh-bottom.dh-links134{display:flex;width:100%}
+@media(max-width:760px){
+.moon134{padding-top:8px}
+.moon-intro{text-align:center;justify-content:center;gap:6px;margin-bottom:16px}
+body .moon-intro h1{font-size:33px}
+.moon-intro small{font-size:9px}
+.moon134 button{padding:7px 11px;font-size:14px}
+.moon-window{aspect-ratio:1/1.1;border-radius:26px 26px 12px 12px}
+.moon-rooms{grid-template-columns:1fr 1fr}
+.moon-rooms a{padding:11px}
+.moon-controls{gap:5px}
+}
+body.inside134{overflow:hidden}
+body.inside134 main.pc-page,body.inside134 .moon134{animation:none!important;transform:none!important;filter:none!important;isolation:auto!important;position:static!important}
+body.inside134 .moon-window{position:fixed;inset:0;z-index:99999;border-radius:0;width:100%;height:100%;max-width:none;aspect-ratio:auto}
+body.inside134 :is(.pc-links,.topbar,.basket-fab,.dh-foot){display:none!important}
