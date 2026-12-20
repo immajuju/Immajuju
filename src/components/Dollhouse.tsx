@@ -1,5 +1,11 @@
 import React,{useState,useEffect,useRef} from 'react'
 import '../styles/dollhouse.css'
+import '../styles/atelier139.css'
+import '../styles/album140.css'
+import '../styles/moon144.css'
+const menu139='/juju-v138/01-menu/'
+const roomIcons=['stickers','sewing','character','vault','library','garden','mail','juju']
+
 const rooms=[
  ['ตู้สติ๊กเกอร์','sticker-box','แต่งกล่องสถานะ บทพูด และท้ายฉาก'],
  ['ห้องตัดเย็บ','submit','เขียนโค้ดหรือนำเข้าชิ้นงาน'],
@@ -27,7 +33,17 @@ export function destination14(d:unknown,items:Index14[]){
  if(!['code','dna','edit'].includes(action)||typeof slug!=='string'||!slug||/[\s/?#\\]/.test(slug)||!items.some(c=>c.slug===slug))return null;
  return '#/code/'+slug+(action==='code'?'':'/'+action);
 }
-export function Dollhouse({go,news,hub}:Props){
+export function Dollhouse({go,news,hub,personal}:Props & {personal?:boolean}){
+ const [team,setTeam]=useState<{name:string;role:string;image:string}[]>([])
+ const [met,setMet]=useState<number[]>([])
+ const [member,select]=useState(0)
+ const [album,show]=useState(false)
+ const book=personal&&album
+ const pending=useRef('')
+ function enter(command:string){
+  pending.current=command
+  change('game')
+ }
  const frame=useRef<HTMLIFrameElement>(null)
  const [mode,change]=useState<'peek'|'game'|'map'>('peek')
  const [playing,play]=useState(true)
@@ -36,7 +52,7 @@ export function Dollhouse({go,news,hub}:Props){
  const visible=useRef(true)
  const map=mode==='map',game=mode==='game'
  function send(extra:Record<string,unknown>={}){
-  frame.current?.contentWindow?.postMessage({kind:'moon134',mode,visible:visible.current,...extra},location.origin)
+  frame.current?.contentWindow?.postMessage({kind:'moon134',mode,visible:visible.current&&(!book||game),...extra},location.origin)
  }
  useEffect(()=>{
   const t=setTimeout(()=>slow(true),12000)
@@ -48,7 +64,9 @@ export function Dollhouse({go,news,hub}:Props){
   function receive(e:MessageEvent){
    if(e.source!==node.contentWindow||e.origin!==location.origin)return
    switch(e.data?.kind){
-    case 'atelier14.ready': loaded(true);data();send();break
+    case 'atelier14.ready': loaded(true);data();send(personal?{command:'album144'}:{});break
+    case 'team144.data':setTeam(e.data.action);setMet(e.data.slug);break
+    case 'team144.met':setMet(e.data.action);break
     case 'moon134.enter':change('game');break
     case 'moon134.run':play(!!e.data.action);break
     case 'atelier14.open':{
@@ -61,18 +79,52 @@ export function Dollhouse({go,news,hub}:Props){
   }
   window.addEventListener('message',receive);data();send()
   return ()=>window.removeEventListener('message',receive)
- },[mode,hub,news,go])
+ },[mode,hub,news,go,book])
  useEffect(()=>{
+  if(game&&pending.current){
+   frame.current?.focus()
+   send({command:pending.current,member,visible:true})
+   pending.current=''
+  }
   const observer=new IntersectionObserver(([e])=>{visible.current=e.isIntersecting;send()})
   observer.observe(frame.current!)
   if(game)document.body.classList.add('inside134')
-  function esc(e:KeyboardEvent){if(e.key==='Escape')change('peek')}
+  function esc(e:KeyboardEvent){if(e.key==='Escape'){change('peek');show(false)}}
   window.addEventListener('keydown',esc)
   return ()=>{observer.disconnect();document.body.classList.remove('inside134');window.removeEventListener('keydown',esc)}
- },[mode])
- return <section className="moon134" data-mode={mode}>
- <div className="moon-intro"><div><small>IMMAJUJU　✦　MOONLIT ATELIER</small>
- <h1>Juju’s <i>Dollhouse</i></h1></div>
+ },[mode,book])
+ if(personal)return <section className="moon134 atelier139 ju144" data-paused={!playing} data-mode={mode}>
+ <nav className="tabs144" aria-label="ห้องของจู">
+ <button aria-pressed={!book} onClick={()=>show(false)}>ห้องของจู</button>
+ <button aria-pressed={book} disabled={!team.length} onClick={()=>show(true)}>ทีมจิ๋ว</button>
+ <a href="#/guide" onClick={e=>go('#/guide',e)}>คู่มือ</a></nav>
+ <header className="head144"><h1>{book?'ทีมจิ๋วประจำบ้าน':'Moonlit Room'}</h1>
+ {book?<span role="status">ทักทายแล้ว {met.length} / {team.length}</span>:<>
+ <button disabled={!ready} aria-label="เปิดแผนที่" onClick={()=>enter('map')}>แผนที่</button>
+ <a href="#/ju/profile" onClick={e=>go('#/ju/profile',e)}>ตามจู</a></>}</header>
+ <div className="moon-window" hidden={!!book&&!game}>
+ <iframe ref={frame} title="ห้อง Moonlit ของจู น้องแพะ และพนักงาน" src="/moon134/index.html?v=144"/>
+ {!ready&&<div role="status" className="moon-loading">{late?'โหลดห้องช้า ลองรีเฟรชอีกครั้งนะ':'กำลังเปิดม่านห้องของจู…'}</div>}
+ </div>
+ {book&&<div className="book144">
+ <img className="bow144" alt="" src="/juju-v138/02-brand/bow.webp"/>
+ {team.map((n,i)=><button key={n.name} aria-pressed={member===i} onClick={()=>select(i)}>
+ <img src={n.image} alt=""/>{n.name}{met.includes(i)&&<small aria-label="ทักทายแล้ว">♥</small>}</button>)}
+ <div className="seal144" aria-hidden="true">☾<img src="/juju-v138/02-brand/bow.webp" alt=""/></div>
+ </div>}
+ <div className="bar144">
+ {book?<><span aria-live="polite"><img alt="" src={team[member].image}/>{team[member].name} · {team[member].role}</span>
+ <button onClick={()=>enter('talk144')}>คุยอีกนิด</button>
+ <button onClick={()=>enter('visit144')}>ไปหาในห้อง →</button></>:<>
+ <span><img src={menu139+'assistant.webp'} alt=""/>เข้าไปทักทายทีมจิ๋ว</span>
+ <button disabled={!team.length} onClick={()=>show(true)}>ทีมจิ๋ว {team.length||''} ตัว</button>
+ <button disabled={!ready} aria-label={playing?'พักการเคลื่อนไหว':'เล่นต่อ'} onClick={()=>send({play:!playing})}><i className={playing?'stop144':'play144'} aria-hidden="true"/></button>
+ <button disabled={!ready} onClick={()=>enter('walk')}>เข้าไปเดินเล่น →</button></>}
+ </div>
+ </section>
+ return <section className="moon134 atelier139" data-paused={!playing} data-mode={mode}>
+ <div className="moon-intro"><h1>Juju’s Dollhouse</h1>
+ <span className="thread139" aria-hidden="true"><img src="/juju-v138/02-brand/bow.webp" alt=""/></span>
  <div className="moon-tabs">
  <button aria-pressed={!map} onClick={()=>change('peek')}>ห้องทำงาน</button>
  <button aria-pressed={map} onClick={()=>change('map')}>บ้าน 8 ห้อง</button>
@@ -84,36 +136,69 @@ export function Dollhouse({go,news,hub}:Props){
  {!ready&&!map&&<div role="status" className="moon-loading">{late?'ห้องกำลังโหลดช้า เลือกห้องจากเมนูด้านล่างได้เลย':'กำลังเปิดม่านห้องทำงาน…'}</div>}
  </div>
  <div className="moon-controls">
- <button disabled={!ready} onClick={()=>send({play:!playing})}>{playing?'Ⅱ　พัก':'▷　เล่นต่อ'}</button>
+ <div className="hint139"><img src={menu139+'assistant.webp'} alt=""/>{map?'แตะชื่อห้องเพื่อเข้าใช้งาน':'แตะโต๊ะเพื่อเปิดเครื่องมือ'}</div>
+ {map?<button className="walk134" onClick={()=>change('peek')}>กลับห้องทำงาน</button>:<>
+ <button className="crew139" disabled={!ready} onClick={()=>{change('game');send({mode:'game',command:'crew'})}}>ทีมจิ๋ว</button>
+ <button className="pause139" disabled={!ready} aria-label={playing?'พักการเคลื่อนไหว':'เล่นต่อ'} onClick={()=>send({play:!playing})}><span aria-hidden="true"/></button>
  <button className="walk134" disabled={!ready} onClick={()=>change('game')}>เข้าไปเดินเล่น　↗</button>
- <button disabled={!ready} onClick={()=>{change('game');send({mode:'game',command:'crew'})}}>ทีมจิ๋ว</button>
+ </>}
  </div>
- <p>{map?'แตะชื่อห้องเพื่อเข้าใช้งาน':'แตะฉากเพื่อเข้าไปเดินเล่น แล้วแตะพื้นเพื่อเรียกจู หรือแตะโต๊ะเพื่อเปิดเครื่องมือ'}</p>
- <nav className="moon-rooms" aria-label="ทางลัดทั้งแปดห้อง">{rooms.map(([name,url,desc])=><a key={url} href={'#/'+url} onClick={e=>go('#/'+url,e)}><b>{name} ↗</b><small>{desc}</small></a>)}</nav>
+ <nav className="moon-rooms" aria-label="ทางลัดทั้งแปดห้อง">{rooms.map(([name,url,desc],i)=><a key={url} href={'#/'+url} onClick={e=>go('#/'+url,e)}><img loading="lazy" src={menu139+roomIcons[i]+'.webp'} alt=""/><span>{name}<small>{desc}</small></span></a>)}</nav>
  <div className="dh-bottom dh-links134">{[['guide','คู่มือมือใหม่'],['doctor','ตรวจโค้ด'],['contact','ติดต่อจู']].map(([url,label])=><a key={url} href={'#/'+url} onClick={e=>go('#/'+url,e)}>{label}</a>)}</div>
  </section>
 }
 const tools=[
- ['header','กล่องสถานะ','ศุกร์  ·  18.45　｜　ห้องสมุดชั้น ๓'],
- ['dialog','บทพูดอัตโนมัติ','“อย่าเพิ่งกลับนะ อยู่ฟังฝนด้วยกันก่อน”'],
- ['sound','เสียงระหว่างบรรทัด','ครืน…　เสียงฟ้าร้องไกล ๆ'],
- ['events','เหตุการณ์พิเศษ','มีจดหมายสอดอยู่ในหนังสือ'],
- ['design','กล่องท้ายฉาก','ใจเต้นแรง　♡　76%'],
- ['memory','บันทึกท้ายฉาก','รอบที่ 4　·　ฝนตกในวันที่เจอกัน']
+ ['header','กล่องสถานะ','status'],
+ ['dialog','บทพูด','dialogue'],
+ ['sound','เสียง','sound'],
+ ['events','เหตุการณ์','event'],
+ ['design','กล่องท้ายฉาก','footer'],
+ ['memory','บันทึก','memory']
+] as const
+const scenes140=[
+ {title:'ฝนในห้องสมุด',time:'18:45',place:'ห้องสมุดชั้น 3',line:'ฝนยังตกอยู่เลย',sound:'ซ่า…',event:'มีจดหมายซ่อนอยู่ในหนังสือ',heart:76,memo:'ฝนตกในวันที่เจอกัน'},
+ {title:'รถไฟเที่ยวสุดท้าย',time:'21:30',place:'สถานีรถไฟ',line:'ถ้าเราตกรถไฟ จะโทษเธอได้ไหม',sound:'กริ๊ง…',event:'ตั๋วใบสุดท้ายอยู่ในมือเขา',heart:58,memo:'รถไฟขบวนสุดท้าย'}
 ]
+const art140='/juju-v138/02-brand/'
+function read140(k:string){
+ try{return sessionStorage.getItem('book140-'+k)==='1'?1:0}catch{return 0}
+}
+function remember140(k:string,v:number){
+ try{sessionStorage.setItem('book140-'+k,String(v))}catch{}
+}
 export function StickerBook({go}:{go:Go}){
- const [scene,setScene]=useState(0)
- const samples=['ศุกร์  ·  21.30　｜　สถานีรถไฟ','“ถ้าเราตกรถไฟ จะโทษเธอได้ไหม”','กริ๊ง…　เสียงระฆังชานชาลา','ตั๋วใบสุดท้ายอยู่ในมือเขา','ความผูกพัน　♡　58%','รอบที่ 4　·　รถไฟขบวนสุดท้าย']
- return <section className="dh-studio">
- <div className="dh-caption"><a href="#/" onClick={e=>go('#/',e)}>‹ กลับบ้าน</a><span>THE STICKER BOOK</span></div>
- <h1>ตู้สติ๊กเกอร์</h1><p>แตะส่วนที่อยากแต่งในฉาก หรือเลือกจากแผ่นสติ๊กเกอร์</p>
- <div className="dh-book">
- <div className="dh-story"><label>ฉากตัวอย่าง <select value={scene} onChange={e=>setScene(+e.target.value)}><option value={0}>ฝนในห้องสมุด</option><option value={1}>รถไฟเที่ยวสุดท้าย</option></select></label>
- {tools.map(([id,name,line],i)=><button key={id} className={'dh-line dh-'+id} aria-label={'แต่ง'+name} onClick={()=>go('#/sticker-box/'+id)}>{scene?samples[i]:line}</button>)}
+ const [scene,setScene]=useState(()=>read140('scene'))
+ const [page,setPage]=useState(()=>read140('page'))
+ const s=scenes140[scene]
+ const fx=<svg aria-hidden="true" width="50" height="30" viewBox="0 0 50 30" fill="currentColor">{scene?<><path d="M14 21V6L35 2V18H32V7L17 10V21Z"/><ellipse cx="11" cy="22" rx="6" ry="4"/><ellipse cx="29" cy="19" rx="6" ry="4"/></>:<g stroke="currentColor" fill="none" strokeLinecap="round"><path d="M12 4L8 13M24 2L19 15M36 9L33 16M46 2L43 9"/><ellipse cx="19" cy="23" rx="15" ry="3"/><ellipse cx="19" cy="23" rx="6" ry="1"/></g>}</svg>
+ const preview=[
+  <><img src="/juju-v138/03-studio/status.webp" alt=""/>{s.time}　•　{s.place}</>,
+  <><img src={menu139+'juju.webp'} alt=""/><span><i>Juju ✧</i><span>{s.line}</span></span></>,
+  <>{fx}{s.sound}{fx}</>,
+  <><img src={menu139+'mail.webp'} alt=""/>{s.event}</>,
+  <><span aria-hidden="true">♥</span><span><span style={{width:s.heart+'%'}}/></span>{s.heart}%</>,
+  <><img src="/juju-v138/03-studio/memory.webp" alt=""/>รอบที่ 4 · {s.memo}</>
+ ]
+ return <section className="atelier139 album140" data-page={page}>
+ <div className="title140"><h1>ตู้สติ๊กเกอร์</h1><span className="thread139" aria-hidden="true"><img src={art140+'bow.webp'} alt=""/></span><a href="#/" onClick={e=>go('#/',e)}>‹　กลับบ้าน</a></div>
+ <div className="tabs140">{['ฉากตัวอย่าง','แผ่นสติ๊กเกอร์'].map((label,i)=><button key={label} aria-pressed={page===i} onClick={()=>{setPage(i);remember140('page',i)}}>{label}</button>)}</div>
+ <div className="cover140">
+ {['tl','tr','bl','br'].map(pos=><img key={pos} className={'gold140 '+pos} alt="" src={art140+'corner.webp'}/>)}
+ <div className="spine140"  aria-hidden="true">{[1,2,3,4,5].map(n=><span key={n}/>)}</div>
+ <img className="mark140" src={art140+'bookmark.webp'} alt=""/>
+ <div className="leaf140 left140">
+ <h2><label htmlFor="scene140">ฉากตัวอย่าง</label></h2>
+ <select id="scene140" value={scene} onChange={e=>{setScene(+e.target.value);remember140('scene',+e.target.value)}}>{scenes140.map(({title},i)=><option value={i} key={i}>{title}</option>)}</select>
+ <div className="lines140" key={scene}>
+ {tools.map(([id,name],i)=><button key={id} className={'line140 l-'+id} aria-label={'แต่ง'+name} onClick={()=>go('#/sticker-box/'+id)}>{preview[i]}</button>)}
+ </div></div>
+ <div className="leaf140 right140">
+ <h2>เลือกชิ้นที่อยากแต่ง</h2>
+ <nav aria-label="แผ่นสติ๊กเกอร์">{tools.map(([id,name,icon])=><button key={id} onClick={()=>go('#/sticker-box/'+id)}><img alt="" src={'/juju-v138/03-studio/'+icon+'.webp'}/><span>{name}</span></button>)}</nav>
  </div>
- <nav aria-label="แผ่นสติ๊กเกอร์">{tools.map(([id,name])=><button key={id} onClick={()=>go('#/sticker-box/'+id)}><img alt="" src={'/pearl/studio104/'+id+'.webp'}/>{name}</button>)}</nav>
  </div>
- <div className="dh-call"><button onClick={()=>go('#/vault/workspace')}>จัดชุดประจำบอท　↗</button><button onClick={()=>go('#/vault')}>เปิดตู้ของฉัน</button></div>
+ <div className="moon-controls"><div className="hint139"><img src={menu139+'assistant.webp'} alt=""/><span>แตะส่วนที่อยากแก้ในฉาก</span><span>เลือกสติ๊กเกอร์เพื่อเริ่มแต่ง</span></div>
+ <button className="crew139" onClick={()=>go('#/vault')}>เปิดตู้ของฉัน</button><button className="walk134" onClick={()=>go('#/vault/workspace')}>จัดชุดประจำบอท</button></div>
  <details className="dh-more"><summary>เครื่องมือท้ายฉากเพิ่มเติม</summary><nav>{Object.entries({aurora:'Aurora',footer:'ห้องลับในใจ',phone:'โทรศัพท์',social:'โซเชียล',money:'การเงิน',secret:'ความลับ',life:'ชีวิตประจำวัน'}).map(([id,label])=><a key={id} href={'#/sticker-box/'+id} onClick={e=>go('#/sticker-box/'+id,e)}>{label}</a>)}</nav></details>
  </section>
 }

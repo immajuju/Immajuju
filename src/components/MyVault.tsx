@@ -14,13 +14,13 @@ import {slots,order,limit,combine,readPack,checkRubii,type Slot,type Outfit} fro
 import {downloadRubiiStylePackJson as download} from '../utils/rubiiStylePack';
 
 const blank=():Outfit=>({name:'',items:[],rounds:4});
-export function MyVault({vault,go,share,react}:{react:(msg:string,pose:'save'|'delete')=>void;vault:Vault;share?:SharePiece;go:(s:string)=>void}){
+export function MyVault({vault,go,share,react,initialPiece='',initialOutfit=''}:{initialPiece?:string;initialOutfit?:string;react:(msg:string,pose:'save'|'delete')=>void;vault:Vault;share?:SharePiece;go:(s:string)=>void}){
   const {pieces,outfits,status,save,tick}=vault;
-  const [wardrobe,switchTab]=useState(false);
+  const [wardrobe,switchTab]=useState(!!initialOutfit);
   const [slot,setSlot]=useState<Slot>('status');
-  const [search,searchFor]=useState('');
-  const [draft,set]=useState(blank);
-  const [id,select]=useState('');
+  const [search,searchFor]=useState(pieces[initialPiece]?.pack.name||'');
+  const [draft,set]=useState(()=>outfits[initialOutfit]||blank());
+  const [id,select]=useState(initialOutfit);
   const [notice,say]=useState('');
   const [loading,busy]=useState(false);
   const list=Object.entries(pieces);

@@ -111,6 +111,6 @@ export function useVault(uid:string|null){
   for(const [id,{value}] of Object.entries(rows).sort((a,b)=>b[1].at-a[1].at)){
     if(value){if('pack' in value)pieces[id]=value;else outfits[id]=value}
   }
-  return {save,pieces,outfits,status,tick};
+  return {save,pieces,outfits,status,tick,time143:(id:string)=>rows[id]?.at??0};
 }
 export type Vault=ReturnType<typeof useVault>;

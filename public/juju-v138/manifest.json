@@ -1,0 +1,380 @@
+[
+  {
+    "name": "home",
+    "src": "/juju-v138/01-menu/home.webp",
+    "width": 331,
+    "height": 331
+  },
+  {
+    "name": "stickers",
+    "src": "/juju-v138/01-menu/stickers.webp",
+    "width": 303,
+    "height": 303
+  },
+  {
+    "name": "vault",
+    "src": "/juju-v138/01-menu/vault.webp",
+    "width": 314,
+    "height": 314
+  },
+  {
+    "name": "library",
+    "src": "/juju-v138/01-menu/library.webp",
+    "width": 342,
+    "height": 342
+  },
+  {
+    "name": "mail",
+    "src": "/juju-v138/01-menu/mail.webp",
+    "width": 302,
+    "height": 302
+  },
+  {
+    "name": "juju",
+    "src": "/juju-v138/01-menu/juju.webp",
+    "width": 367,
+    "height": 367
+  },
+  {
+    "name": "sewing",
+    "src": "/juju-v138/01-menu/sewing.webp",
+    "width": 345,
+    "height": 345
+  },
+  {
+    "name": "character",
+    "src": "/juju-v138/01-menu/character.webp",
+    "width": 336,
+    "height": 336
+  },
+  {
+    "name": "garden",
+    "src": "/juju-v138/01-menu/garden.webp",
+    "width": 322,
+    "height": 322
+  },
+  {
+    "name": "assistant",
+    "src": "/juju-v138/01-menu/assistant.webp",
+    "width": 335,
+    "height": 335
+  },
+  {
+    "name": "notifications",
+    "src": "/juju-v138/01-menu/notifications.webp",
+    "width": 321,
+    "height": 321
+  },
+  {
+    "name": "night",
+    "src": "/juju-v138/01-menu/night.webp",
+    "width": 309,
+    "height": 309
+  },
+  {
+    "name": "logo",
+    "src": "/juju-v138/02-brand/logo.webp",
+    "width": 825,
+    "height": 312
+  },
+  {
+    "name": "duo",
+    "src": "/juju-v138/02-brand/duo.webp",
+    "width": 438,
+    "height": 352
+  },
+  {
+    "name": "navigation",
+    "src": "/juju-v138/02-brand/navigation.webp",
+    "width": 1385,
+    "height": 150
+  },
+  {
+    "name": "rose",
+    "src": "/juju-v138/02-brand/rose.webp",
+    "width": 456,
+    "height": 123
+  },
+  {
+    "name": "lavender",
+    "src": "/juju-v138/02-brand/lavender.webp",
+    "width": 456,
+    "height": 122
+  },
+  {
+    "name": "ivory",
+    "src": "/juju-v138/02-brand/ivory.webp",
+    "width": 456,
+    "height": 122
+  },
+  {
+    "name": "panel",
+    "src": "/juju-v138/02-brand/panel.webp",
+    "width": 858,
+    "height": 292
+  },
+  {
+    "name": "bow",
+    "src": "/juju-v138/02-brand/bow.webp",
+    "width": 252,
+    "height": 152
+  },
+  {
+    "name": "bookmark",
+    "src": "/juju-v138/02-brand/bookmark.webp",
+    "width": 131,
+    "height": 148
+  },
+  {
+    "name": "ring",
+    "src": "/juju-v138/02-brand/ring.webp",
+    "width": 161,
+    "height": 158
+  },
+  {
+    "name": "corner",
+    "src": "/juju-v138/02-brand/corner.webp",
+    "width": 162,
+    "height": 144
+  },
+  {
+    "name": "divider",
+    "src": "/juju-v138/02-brand/divider.webp",
+    "width": 1418,
+    "height": 108
+  },
+  {
+    "name": "status",
+    "src": "/juju-v138/03-studio/status.webp",
+    "width": 329,
+    "height": 329
+  },
+  {
+    "name": "dialogue",
+    "src": "/juju-v138/03-studio/dialogue.webp",
+    "width": 334,
+    "height": 334
+  },
+  {
+    "name": "sound",
+    "src": "/juju-v138/03-studio/sound.webp",
+    "width": 335,
+    "height": 335
+  },
+  {
+    "name": "event",
+    "src": "/juju-v138/03-studio/event.webp",
+    "width": 336,
+    "height": 336
+  },
+  {
+    "name": "footer",
+    "src": "/juju-v138/03-studio/footer.webp",
+    "width": 336,
+    "height": 336
+  },
+  {
+    "name": "memory",
+    "src": "/juju-v138/03-studio/memory.webp",
+    "width": 312,
+    "height": 312
+  },
+  {
+    "name": "phone",
+    "src": "/juju-v138/03-studio/phone.webp",
+    "width": 344,
+    "height": 344
+  },
+  {
+    "name": "mood",
+    "src": "/juju-v138/03-studio/mood.webp",
+    "width": 364,
+    "height": 364
+  },
+  {
+    "name": "gauge",
+    "src": "/juju-v138/03-studio/gauge.webp",
+    "width": 340,
+    "height": 340
+  },
+  {
+    "name": "design",
+    "src": "/juju-v138/03-studio/design.webp",
+    "width": 336,
+    "height": 336
+  },
+  {
+    "name": "effects",
+    "src": "/juju-v138/03-studio/effects.webp",
+    "width": 340,
+    "height": 340
+  },
+  {
+    "name": "check",
+    "src": "/juju-v138/03-studio/check.webp",
+    "width": 342,
+    "height": 342
+  },
+  {
+    "name": "save",
+    "src": "/juju-v138/04-actions/save.webp",
+    "width": 318,
+    "height": 318
+  },
+  {
+    "name": "edit",
+    "src": "/juju-v138/04-actions/edit.webp",
+    "width": 318,
+    "height": 318
+  },
+  {
+    "name": "copy",
+    "src": "/juju-v138/04-actions/copy.webp",
+    "width": 319,
+    "height": 319
+  },
+  {
+    "name": "download",
+    "src": "/juju-v138/04-actions/download.webp",
+    "width": 319,
+    "height": 319
+  },
+  {
+    "name": "undo",
+    "src": "/juju-v138/04-actions/undo.webp",
+    "width": 318,
+    "height": 318
+  },
+  {
+    "name": "redo",
+    "src": "/juju-v138/04-actions/redo.webp",
+    "width": 318,
+    "height": 318
+  },
+  {
+    "name": "preview",
+    "src": "/juju-v138/04-actions/preview.webp",
+    "width": 318,
+    "height": 318
+  },
+  {
+    "name": "settings",
+    "src": "/juju-v138/04-actions/settings.webp",
+    "width": 318,
+    "height": 318
+  },
+  {
+    "name": "add",
+    "src": "/juju-v138/04-actions/add.webp",
+    "width": 319,
+    "height": 319
+  },
+  {
+    "name": "confirm",
+    "src": "/juju-v138/04-actions/confirm.webp",
+    "width": 319,
+    "height": 319
+  },
+  {
+    "name": "close",
+    "src": "/juju-v138/04-actions/close.webp",
+    "width": 319,
+    "height": 319
+  },
+  {
+    "name": "delete",
+    "src": "/juju-v138/04-actions/delete.webp",
+    "width": 319,
+    "height": 319
+  },
+  {
+    "name": "quilt",
+    "src": "/juju-v138/05-materials/quilt.webp",
+    "width": 328,
+    "height": 318
+  },
+  {
+    "name": "dot-paper",
+    "src": "/juju-v138/05-materials/dot-paper.webp",
+    "width": 323,
+    "height": 318
+  },
+  {
+    "name": "damask",
+    "src": "/juju-v138/05-materials/damask.webp",
+    "width": 326,
+    "height": 318
+  },
+  {
+    "name": "gingham",
+    "src": "/juju-v138/05-materials/gingham.webp",
+    "width": 330,
+    "height": 317
+  },
+  {
+    "name": "goat-linen",
+    "src": "/juju-v138/05-materials/goat-linen.webp",
+    "width": 329,
+    "height": 320
+  },
+  {
+    "name": "rosebuds",
+    "src": "/juju-v138/05-materials/rosebuds.webp",
+    "width": 323,
+    "height": 320
+  },
+  {
+    "name": "moon-stars",
+    "src": "/juju-v138/05-materials/moon-stars.webp",
+    "width": 325,
+    "height": 319
+  },
+  {
+    "name": "ruled-paper",
+    "src": "/juju-v138/05-materials/ruled-paper.webp",
+    "width": 329,
+    "height": 321
+  },
+  {
+    "name": "lace",
+    "src": "/juju-v138/05-materials/lace.webp",
+    "width": 1418,
+    "height": 99
+  },
+  {
+    "name": "ribbon",
+    "src": "/juju-v138/05-materials/ribbon.webp",
+    "width": 1417,
+    "height": 146
+  },
+  {
+    "name": "garland",
+    "src": "/juju-v138/05-materials/garland.webp",
+    "width": 1398,
+    "height": 110
+  },
+  {
+    "name": "loading",
+    "src": "/juju-v138/06-mascots/loading.webp",
+    "width": 614,
+    "height": 511
+  },
+  {
+    "name": "saved",
+    "src": "/juju-v138/06-mascots/saved.webp",
+    "width": 644,
+    "height": 498
+  },
+  {
+    "name": "error",
+    "src": "/juju-v138/06-mascots/error.webp",
+    "width": 654,
+    "height": 523
+  },
+  {
+    "name": "empty",
+    "src": "/juju-v138/06-mascots/empty.webp",
+    "width": 656,
+    "height": 518
+  }
+]

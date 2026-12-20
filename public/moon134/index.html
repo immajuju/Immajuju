@@ -318,7 +318,7 @@ let d=el.getContext('2d'),w=n.src[2],h=n.src[3],s=252/Math.max(w,h)
 d.drawImage(imgs[n.atlas],...n.src,130-w*s/2,130-h*s/2,w*s,h*s);return el}
 function roster(){openPanel('ทีมจิ๋วประจำบ้าน');body.innerHTML='<small>ทักทายแล้ว '+met.size+' / 11 ตัวในรอบนี้</small><div id="teamGrid"></div>'
 for(let n of team){let el=document.createElement('button');el.append(portrait(n,86),n.name+(met.has(n.i)?' ♡':''));el.onclick=()=>greet(n);$('teamGrid').append(el)}sheet.scrollTop=0}
-function greet(n){active=n.i;met.add(n.i);openPanel(n.name);showcase(n)
+function greet(n){active=n.i;met.add(n.i);tell14('team144.met',[...met]);openPanel(n.name);showcase(n)
 let el=document.createElement('div');el.innerHTML='<small>'+n.role+'　·　'+spots[n.i][0]+'</small><p id="greeting"></p>';body.append(el)
 function talk(){$('greeting').textContent='“'+n.lines[visits[n.i]++%2]+'”'}
 body.insertAdjacentHTML('beforeend','<button id="chat">คุยอีกนิด</button><button class="accent" id="work">เปิด'+spots[n.i][0]+'</button><div class="row"><button id="locate">ไปหาในห้อง</button><button id="back">ทีมจิ๋ว</button></div>')
@@ -1096,6 +1096,13 @@ window.addEventListener('message',e=>{
  if(e.data.mode!==mode134)modeChange134(e.data.mode)
  visible134=e.data.visible!==false
  if(typeof e.data.play==='boolean'){run=e.data.play;pause()}
+ if(e.data.command==='album144'&&ready){
+  tell14('team144.data',team.map(n=>({name:n.name,role:n.role,image:portrait(n,160).toDataURL('image/webp',.92)})),[...met])
+ }
+ if(ready&&mode134==='game'&&['talk144','visit144'].includes(e.data.command)&&Number.isInteger(e.data.member)&&team[e.data.member]){
+  greet(team[e.data.member])
+  if(e.data.command==='visit144')$('locate').click()
+ }
  if(e.data.command==='crew'&&ready)roster()
  if(e.data.command==='map'&&ready)atlas12()
 })

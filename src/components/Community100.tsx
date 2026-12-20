@@ -1,3 +1,4 @@
+import {Shelf142} from './Shelf142'
 import {GardenIcon,GardenPreview} from './Garden121';
 import {review120} from '../utils/release120'
 import React,{useEffect,useState,useMemo} from 'react';
@@ -11,7 +12,7 @@ import {downloadRubiiStylePackJson as download} from '../utils/rubiiStylePack';
 import {VaultPreview} from './VaultPreview';
 import '../styles/community100.css';
 
-type Props={uid:string|null;vault:Vault;users:Record<string,CreatorUser>;go:(s:string)=>void;path:string[]};
+type Props={garden142?:boolean;uid:string|null;vault:Vault;users:Record<string,CreatorUser>;go:(s:string)=>void;path:string[]};
 const link=(id:string)=>'#/community/post/'+id;
 const profile=(id:string)=>'#/community/creator/'+id;
 function message(e:unknown){
@@ -22,10 +23,11 @@ function message(e:unknown){
  if(/juju_|schema cache/.test(m))return 'ยังเชื่อมคลังชุมชนไม่ได้ ตรวจการติดตั้ง creator-v100.sql';
  return m||'ยังเชื่อมต่อไม่ได้ ลองอีกครั้ง';
 }
-export function Community100({uid,vault,users,go,path}:Props){
+export function Community100({garden142,uid,vault,users,go,path}:Props){
  const db=supabaseBrowser(),mode=path[1],id=path[2];
  const [list,rows]=useState<Release[]>([]),[post,open]=useState<Release>(),[item,piece]=useState<Piece>();
  const [q,search]=useState(''),[cat,filter]=useState(''),[only,license]=useState(false),[page,turn]=useState(0);
+ const [failure142,fail142]=useState(false);
  const [msg,tell]=useState(''),[busy,wait]=useState(false),[loading,load]=useState(true),[seq,reload]=useState(0);
  const [chainOpen,available]=useState(false);
  const [edit,form]=useState<'remix'|'version'|''>('');
@@ -33,6 +35,7 @@ export function Community100({uid,vault,users,go,path}:Props){
  useEffect(()=>{
   let stop=false;
   async function run(){
+   fail142(false);tell('');
    tell('');if(!db)throw Error('ยังไม่เชื่อมต่อ Supabase');
    load(true);
    let query=db.from('juju_releases').select(columns100);
@@ -64,7 +67,7 @@ export function Community100({uid,vault,users,go,path}:Props){
    if(!stop)rows(r.data as unknown as Release[]);
   }
   const timer=setTimeout(()=>{if(mode==='publish'){load(false);return}
-    run().catch(e=>{if(!stop){tell(message(e));rows([]);open(undefined);piece(undefined)}}).finally(()=>{if(!stop)load(false)})
+    run().catch(e=>{if(!stop){fail142(true);tell(message(e));rows([]);open(undefined);piece(undefined)}}).finally(()=>{if(!stop)load(false)})
   },q?280:0);
   return ()=>{stop=true;clearTimeout(timer)};
  },[seq,q,cat,only,page,mode,id,uid]);
@@ -87,6 +90,44 @@ export function Community100({uid,vault,users,go,path}:Props){
  const local=vault.pieces[id];
  const saved=vault.pieces[path[3]];
  const draft=saved&&origin100(saved)===id&&saved.slot===post?.slot?saved:undefined;
+ const cards=loading?<p>กำลังเปิดสวนผลงาน…</p>:<section className="shelf100">{list.slice(0,12).map(r=><article key={r.id} className="glass ccard">
+ <GardenPreview entry={r} category={slots[r.slot]}/>
+ <section className="cbody">
+ <a className="ctitle" href={link(r.id)}>✦ {r.title}</a>
+ {r.guide&&<p className="cdesc">{r.guide.slice(0,150)}</p>}
+ <div className="code-spec-row"><span className="code-spec-pill">🗓 {new Date(r.created_at).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})}</span></div>
+ <div className="helps"><span className="help">🌱 {r.visible?r.remix?'Remix ได้':'ใช้ส่วนตัว':'ซ่อนอยู่'}</span><span className="help">v{r.rev} · {r.credits.length?'ต่อยอดจาก '+r.credits[0].name:'ต้นฉบับ'}</span>
+ {r.testing!=='draft'&&<span className="help">📱 ทดสอบบน{tests100[r.testing]}</span>}</div>
+ <a className="card-open-btn tap" href={link(r.id)}>📖 ดูโค้ด &amp; ดาวน์โหลด →</a>
+ <div className="cfoot">
+ <a className="author" href={profile(r.author_id)}>{users[r.author_id]?.avatar?<img src={users[r.author_id].avatar} loading="lazy" alt="" width="28" height="28"/>:'🌷'}<span>{r.author_name}</span></a>
+ <button className="icon-btn sm" type="button" disabled={busy} aria-label="เก็บเข้าตู้" onClick={()=>act(async()=>{
+ const db=supabaseBrowser();if(!db)throw Error('กรุณาลองอีกครั้ง');
+ const {data,error}=await db.from('juju_releases').select('pack').eq('id',r.id).maybeSingle();
+ if(error||!data)throw Error('เปิดผลงานไม่ได้');
+ const pack=readPack(data.pack);checkRubii(pack);vault.save({slot:r.slot,pack});tell('เก็บในตู้แล้ว')
+ })}>🧺</button>
+ <button className="icon-btn sm" type="button" aria-label="คัดลอกลิงก์" onClick={async e=>{const btn=e.currentTarget;const url=new URL(link(r.id),location.href).href;try{await navigator.clipboard.writeText(url);btn.textContent='✓';setTimeout(()=>btn.textContent='🔗',1700)}catch{window.prompt('คัดลอกลิงก์ผลงาน',url)}}}>🔗</button>
+ </div></section>
+ </article>)}</section>;
+ if(garden142){
+  const choose=(v:string)=>{filter(v);turn(0)}
+  const clear=()=>{choose('');license(false);search('')}
+  return <Shelf142 garden heading="ผลงานครีเอเตอร์" loading={loading} reset={clear}
+    search={q} change={v=>{search(v);turn(0)}} error={failure142?'เชื่อมต่อสวนผลงานไม่ได้':undefined} retry={()=>reload(seq+1)}
+    tabs={[
+      ['ทั้งหมด','01-menu/garden',!cat&&!only,clear],
+      ['สถานะ','03-studio/status',cat==='status',()=>choose('status')],
+      ['บทพูด','03-studio/dialogue',cat==='dialog',()=>choose('dialog')],
+      ['ท้ายฉาก','03-studio/footer',cat==='footer',()=>choose('footer')],
+      ['Remix','04-actions/redo',only,()=>{license(!only);turn(0)}]
+    ]}
+    tools={<><select aria-label="ประเภท" value={cat} onChange={e=>choose(e.target.value)}><option value="">ทุกหมวด</option>{order.map(k=><option key={k} value={k}>{slots[k]}</option>)}</select>
+    <a href={uid?profile(uid):'#/login'}>{uid?'พื้นที่ของฉัน':'เข้าสู่ระบบ'}</a><a href="#/vault">เลือกงานจากตู้</a></>}
+    items={list.slice(0,12).map((r,i)=>({key:r.id,url:link(r.id),title:r.title,profile:profile(r.author_id),by:r.author_name,art:i%3}))}
+    details={<section className="hub100">{msg&&!failure142&&<p role="status">{msg}</p>}{cards}</section>}
+    pages={<div className="head142">{page>0&&<button onClick={()=>turn(page-1)}>ก่อนหน้า</button>}{list.length>12&&<button onClick={()=>turn(page+1)}>ถัดไป</button>}</div>}/>
+ }
  return <section className="hub100">
  <header className="glass"><small>IMMAJUJU　✧　CREATOR HUB</small>
  <h1 className="cute"><GardenIcon/>{mode==='creator'?(user?.name||list[0]?.author_name||'พื้นที่ครีเอเตอร์'):mode==='publish'?'เตรียมเผยแพร่':'สวนผลงาน'}</h1>
@@ -121,26 +162,7 @@ export function Community100({uid,vault,users,go,path}:Props){
  <input type="search" aria-label="ค้นหาชื่อผลงาน" placeholder="ค้นหาชื่อผลงาน" value={q} onChange={e=>{search(e.target.value);turn(0)}}/>
  <select aria-label="ประเภท" value={cat} onChange={e=>{filter(e.target.value);turn(0)}}><option value="">ทุกหมวด</option>{order.map(k=><option key={k} value={k}>{slots[k]}</option>)}</select>
  <label><input type="checkbox" checked={only} onChange={()=>{license(!only);turn(0)}}/> เปิดให้ Remix</label></div>}
- {loading?<p>กำลังเปิดสวนผลงาน…</p>:<section className="shelf100">{list.slice(0,12).map(r=><article key={r.id} className="glass ccard">
- <GardenPreview entry={r} category={slots[r.slot]}/>
- <section className="cbody">
- <a className="ctitle" href={link(r.id)}>✦ {r.title}</a>
- {r.guide&&<p className="cdesc">{r.guide.slice(0,150)}</p>}
- <div className="code-spec-row"><span className="code-spec-pill">🗓 {new Date(r.created_at).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})}</span></div>
- <div className="helps"><span className="help">🌱 {r.visible?r.remix?'Remix ได้':'ใช้ส่วนตัว':'ซ่อนอยู่'}</span><span className="help">v{r.rev} · {r.credits.length?'ต่อยอดจาก '+r.credits[0].name:'ต้นฉบับ'}</span>
- {r.testing!=='draft'&&<span className="help">📱 ทดสอบบน{tests100[r.testing]}</span>}</div>
- <a className="card-open-btn tap" href={link(r.id)}>📖 ดูโค้ด &amp; ดาวน์โหลด →</a>
- <div className="cfoot">
- <a className="author" href={profile(r.author_id)}>{users[r.author_id]?.avatar?<img src={users[r.author_id].avatar} loading="lazy" alt="" width="28" height="28"/>:'🌷'}<span>{r.author_name}</span></a>
- <button className="icon-btn sm" type="button" disabled={busy} aria-label="เก็บเข้าตู้" onClick={()=>act(async()=>{
- const db=supabaseBrowser();if(!db)throw Error('กรุณาลองอีกครั้ง');
- const {data,error}=await db.from('juju_releases').select('pack').eq('id',r.id).maybeSingle();
- if(error||!data)throw Error('เปิดผลงานไม่ได้');
- const pack=readPack(data.pack);checkRubii(pack);vault.save({slot:r.slot,pack});tell('เก็บในตู้แล้ว')
- })}>🧺</button>
- <button className="icon-btn sm" type="button" aria-label="คัดลอกลิงก์" onClick={async e=>{const btn=e.currentTarget;const url=new URL(link(r.id),location.href).href;try{await navigator.clipboard.writeText(url);btn.textContent='✓';setTimeout(()=>btn.textContent='🔗',1700)}catch{window.prompt('คัดลอกลิงก์ผลงาน',url)}}}>🔗</button>
- </div></section>
- </article>)}</section>}
+ {cards}
  {!loading&&!msg&&!list.length&&!['post','publish'].includes(mode)&&<p>ยังไม่มีผลงานที่ตรงกัน ลองเลือกจากตู้เพื่อเริ่มเผยแพร่</p>}
  <div>{page>0&&<button onClick={()=>turn(page-1)}>ก่อนหน้า</button>}{list.length>12&&<button onClick={()=>turn(page+1)}>ถัดไป</button>}</div>
  </section>

@@ -1,0 +1,62 @@
+body main.pc-page[data-room=submit]:has(.sew145){width:96%!important;max-width:1190px!important;margin:auto!important;padding:0!important}
+body:not(.inside134) .atelier139.sew145{max-width:100%;margin:15px auto 110px;padding:0 4px;gap:14px}
+body .sew145 .tabs142{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sew145 .bar142 select,.sew145 form.bar142 input{border-radius:26px;border:1px solid #dfab98;background:#fff9f3;padding:4px 14px;color:#5c1b34;width:34%;min-width:0}
+.sew145 form.bar142 input{flex:1}
+.sew145 .bar142 .rose142{margin-left:auto}
+.sew145 .bar142 .lilac145{margin-left:auto;border-radius:28px;background:linear-gradient(#ba91cc,#774187);color:white;padding:5px 24px;box-shadow:inset 0 0 0 3px #ffdec3}
+.sew145 .bar142 .lilac145+.rose142{margin-left:0}
+.sew145 .tabs142 img{border-radius:12px;mask-image:radial-gradient(ellipse,#000 48%,transparent 76%)}
+.sw145,.more145,.reply145{display:flex;gap:9px;align-items:center}
+.sw145 i{width:20px;height:24px;border-block:4px solid #dcad65;box-shadow:inset 0 0 6px #97423170;border-radius:5px}
+.patterns145,.pair145{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.patterns145 button{background:#fff6ee;color:#671735;border:1px dashed #de8ea0;border-radius:19px;padding:10px 0;font:600 clamp(15px,2vw,23px) Juju;cursor:pointer}
+.patterns145 button[aria-pressed=true]{background:#ffe1ed;border:2px solid #f483a0;box-shadow:inset 0 0 0 4px #fff8f5}
+.patterns145 img{display:block;width:100%;height:clamp(85px,15vw,188px);object-fit:contain;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse closest-side,#000 82%,transparent 124%)}
+.sew145 .mirror145{background:url(/juju-quilt.webp) center/280px;border-radius:20px;padding:5px;color:#662342;box-shadow:inset 0 0 0 3px #ffe0b5;border:1px solid #dc9775;margin:6px 0 12px;overflow-wrap:anywhere}
+.sew145 .jv-preview{min-height:0;max-height:none;background:transparent;color:#671735}
+.sew145 .jv-preview iframe{height:86px}
+.sew145 .large145 iframe{height:310px}
+.sew145 .edit145 .head142 small{margin-left:auto}
+.sew145 textarea{width:100%;height:168px;background:#fffdf9;color:#43258c;border:1px solid #e1bba1;border-radius:14px;padding:10px 16px;font:16px/1.6 monospace;display:block;resize:vertical}
+.sew145 label textarea{height:82px}
+.pair145{grid-template-columns:repeat(2,minmax(0,1fr));text-align:center}
+.bubble145,.note145,.more145 a,.more145 button,.chat145 code{background:#ffe3ed;color:#651e3b;padding:7px 16px;border-radius:17px;overflow-wrap:anywhere}
+.bubble145{margin-left:auto;width:fit-content;max-width:90%;border-bottom-right-radius:2px}
+.reply145 img{width:70px;height:62px;object-fit:contain}
+.chat145 code{margin-right:auto;background:#efe2ff;color:#631da3}
+.more145{justify-content:center;flex-wrap:wrap}
+.more145 :is(a,button){text-decoration:none;min-height:44px;font:600 15px/28px Juju;border:1px solid #d5966b;background:#fff7ee;cursor:pointer}
+@media(max-width:680px){
+ body .sew145 .bar142{gap:5px;padding:6px 8px;flex-wrap:wrap;font-size:14px}
+ body .sew145 .bar142 .rose142,body .sew145 .bar142 .lilac145{min-width:0;padding:5px 13px;font-size:14px}
+ body .sew145 header.bar142 select{order:4;width:100%;font-size:16px}
+ body .sew145 .bar142 img{width:34px}
+ body .sew145 .paper142{padding:8px}
+ .sew145 .patterns145,.sew145 .pair145{gap:5px}
+ body .sew145 .tabs142 button{padding:5px 0;font-size:clamp(12px,3.35vw,15px);flex-direction:column;gap:0}
+ .sew145 .jv-preview iframe{height:128px}
+ .sew145 .large145 iframe{height:280px}
+ .sew145 .pair145 iframe{height:225px}
+ .sew145 .head142 button{padding:3px 8px;font-size:14px}
+ .sew145 .bar142 h1{padding-left:6px;font-size:17px}
+ .sew145 .chat145 code{width:100%;font-size:14px}
+ .sew145 .sw145{gap:4px}
+ .sew145 .sw145 i{width:14px}
+ .sew145 .patterns145 button{font-size:14px}
+}
+body .sew145 .mirror145{display:flex;align-items:center;background:linear-gradient(#ffe6ed9c,#fff2edde),url(/juju-quilt.webp) center/450px}
+.mirror145>img{width:clamp(50px,8vw,96px);margin:0 1%;object-fit:contain}
+.mirror145 .jv-preview{flex:1;min-width:0}
+body .sew145 .editor145{display:flex;border-radius:14px;overflow:hidden;border:1px solid #e1bba1;background:#fffdf9}
+body .sew145 .editor145>div{height:168px;overflow:hidden;min-width:40px;border-right:1px solid #e8cebe}
+body .sew145 .editor145 :is(textarea,pre){padding:10px 12px;margin:0;font:16px/25px monospace;border:none;border-radius:0;color:#482186;resize:none;background:none;white-space:pre;letter-spacing:0;min-width:0}
+body .sew145 .editor145 pre{color:#aa4867;text-align:right}
+body .sew145 header.bar142 select,body .sew145 form.bar142 input{border:1px solid #dda697;background:#fff8f6;color:#5c1b34;border-radius:24px;padding:4px 10px}
+@media(max-width:680px){
+ .sew145 .pair145 .mirror145{flex-direction:column}
+ .sew145 .pair145 .jv-preview{width:100%;flex:none}
+ .sew145 .pair145 iframe{height:160px}
+ .sew145 .mirror145 iframe{max-width:100%}
+ body .sew145 .sw145{display:none}
+}

@@ -10,10 +10,27 @@ import {VaultPreview} from './VaultPreview';
 import {MasterPrompt} from './MasterPrompt';
 import {Character79} from './Character79';
 import {Assets80} from './Assets80';
+import '../styles/vanity141.css'
+const icons141=['01-menu/stickers','03-studio/design','01-menu/character','03-studio/effects','03-studio/memory']
+const lines141=['วันนี้อยากแต่งลุคไหนดีคะ','น้องแพะเลือกโบว์ให้แล้วนะ','ลองเติมสีแก้มอีกนิดไหม','พร้อมออกไปเจอกันแล้วค่ะ']
 const blank=():Outfit=>({name:'',items:[],rounds:4});
 const tabs=['ชิ้นงาน','ธีม','ตัวละคร','พรอมต์','ประวัติ'];
 export function Workspace95({scope,vault,go}:{scope:string;vault:Vault;go:(s:string)=>void}){
  const {pieces,outfits}=vault;
+ const [large,expand]=useState(false)
+ const [short,setShort]=useState(()=>matchMedia('(max-height:570px)').matches)
+ useEffect(()=>{
+  const m=matchMedia('(max-height:570px)')
+  const update=()=>setShort(m.matches)
+  m.addEventListener('change',update)
+  return ()=>m.removeEventListener('change',update)
+ },[])
+
+ useEffect(()=>{
+  function back(e:KeyboardEvent){if(e.key==='Escape')expand(false)}
+  window.addEventListener('keydown',back)
+  return ()=>window.removeEventListener('keydown',back)
+ },[])
  const key='immajuju.desk95.'+scope;
  const [draft,set]=useState<Outfit>(blank),[id,select]=useState(''),[base,baseline]=useState('');
  const [tab,page]=useState(0),[msg,tell]=useState(''),[search,find]=useState(''),[filter,only]=useState('');
@@ -72,36 +89,50 @@ export function Workspace95({scope,vault,go}:{scope:string;vault:Vault;go:(s:str
  const current=outfits[id];
  const single=tab===0&&peek?pieces[peek]?.pack:undefined;
  const onList=Object.entries(pieces).filter(([k,p])=>(!filter||filter===p.slot)&&p.pack.name.toLowerCase().includes(search.trim().toLowerCase()));
- return createPortal(<div className="desk95" ref={root} role="dialog" aria-modal="true" aria-label="โต๊ะประจำบอท">
- <header><button onClick={()=>go('#/vault')}>‹ ตู้</button><strong className="dh-work">ห้องตัวละคร</strong>
+ return createPortal(<div className="desk95 vanity141" data-large={large} ref={root} role="dialog" aria-modal="true" aria-label="โต๊ะประจำบอท">
+ <header><button className="back141" onClick={()=>go('#/vault')} aria-label="กลับตู้ของฉัน"><img src="/juju-v138/01-menu/vault.webp" alt=""/>ตู้ของฉัน</button><div className="room141">ห้องตัวละคร</div>
  <select aria-label="เปิดบอท" value={id} onChange={e=>load(e.target.value)}><option value="">บอทใหม่</option>{Object.entries(outfits).map(([k,o])=><option key={k} value={k}>{o.name}</option>)}</select>
- <button onClick={()=>load('')} aria-label="สร้างบอทใหม่">＋</button>
+ <button onClick={()=>load('')} aria-label="สร้างบอทใหม่">+</button>
  <button className="jelly" onClick={()=>store()}>บันทึก</button></header>
  <div className="w95body">
- <aside data-mini={mini}><small className="dh-sign">THE FITTING MIRROR　·　{draft.name||"ตัวละครใหม่"}</small>
- <div className="w95row"><button onClick={()=>fold(!mini)}>{mini?'เปิดพรีวิว':'ย่อพรีวิว'}</button>
+ <aside data-mini={mini&&!short} aria-label="กระจกพรีวิว">
+ <div className="w95row">{!short&&<button onClick={()=>{expand(false);fold(!mini)}}>{mini?'เปิดกระจก':'พับกระจก'}</button>}
  {single?<button onClick={()=>view('')}>กลับไปดูทั้งชุด</button>:<><select aria-label="รอบพรีวิว" value={Math.min(round,draft.rounds)} onChange={e=>turn(+e.target.value)}>{Array.from({length:draft.rounds},(_,i)=><option key={i} value={i+1}>รอบ {i+1} / {draft.rounds}</option>)}</select>
- <button onClick={()=>turn(Math.min(round,draft.rounds)%draft.rounds+1)}>ถัดไป ›</button></>}</div>
- {!mini&&(single?<VaultPreview pack={single}/>:result.preview?result.preview.sample.trim()?<VaultPreview pack={result.preview} allowEvents={events}/>:<div className="w95empty">ยังไม่มีการ์ดในรอบนี้</div>:<div className="w95empty">{draft.items.length?result.error:'เปิดลิ้นชักชิ้นงานแล้วเลือกของตกแต่งให้ตัวละคร'}</div>)}
+ <button onClick={()=>turn(Math.min(round,draft.rounds)%draft.rounds+1)}>ถัดไป ›</button></>}
+ {(!mini||short)&&<button aria-label={large?'ย่อกระจก':'ขยายกระจก'} className="expand141" aria-pressed={large} onClick={()=>expand(!large)}>{large?'ย่อ':short?'ดูกระจก':'ขยาย'}</button>}</div>
+ {(!mini||short)&&(single?<VaultPreview pack={single}/>:result.preview?result.preview.sample.trim()?<VaultPreview pack={result.preview} allowEvents={events}/>:<div className="w95empty">ยังไม่มีการ์ดในรอบนี้</div>:draft.items.length?<div className="w95empty">{result.error}</div>:<div className="sample141">
+ <img src="/juju-v138/02-brand/duo.webp" alt="จูกับน้องแพะ"/>
+ <div><small>ตัวอย่าง · รอบ {Math.min(round,draft.rounds)}</small>
+ <div>{draft.name.trim()||'ตัวละครใหม่'}</div>
+ <span>{lines141[(Math.min(round,draft.rounds)-1)%4]}</span></div></div>)}
  </aside>
- <section>
- <nav>{tabs.map((t,i)=><button key={t} aria-pressed={tab===i} onClick={()=>{view("");page(i)}}>{t}</button>)}</nav>
+ <section hidden={large}>
+ <nav aria-label="ลิ้นชักเครื่องแป้ง">{tabs.map((t,i)=><button key={t} aria-pressed={tab===i} onClick={()=>{view("");page(i)}}><img src={'/juju-v138/'+icons141[i]+'.webp'} alt=""/>{t}</button>)}</nav>
  <div className="w95edit" key={tab}>
- {resume?.draft&&<div className="w95row"><button onClick={()=>{select(resume.id);baseline(resume.base);set(resume.draft);mark(true);offer(null)}}>เปิดร่างล่าสุด · {resume.draft.name||'บอทใหม่'}</button><button onClick={clear}>ลบร่าง</button></div>}
+ {resume?.draft&&<div className="w95row"><button onClick={()=>{turn(1);select(resume.id);baseline(resume.base);set(resume.draft);mark(true);offer(null)}}>เปิดร่างล่าสุด · {resume.draft.name||'บอทใหม่'}</button><button onClick={clear}>ลบร่าง</button></div>}
  {tab===0&&<>
  {selected.some(x=>x.slot==='event')&&<label><input type="checkbox" checked={events} onChange={()=>{view('');enable(!events)}}/> จำลองเหตุการณ์ที่ผ่าน · อาจโหลดภาพ</label>}
+ <div className="file141">
+ <div className="card141">
  <label>ชื่อบอทหรือชุด<input maxLength={80} placeholder="เช่น คชา · คืนฝนตก" value={draft.name} onChange={e=>patch({name:e.target.value})}/></label>
  <div className="w95row"><b>บนโต๊ะ {draft.items.length} ชิ้น</b>
  <label>รอบสรุป <select value={draft.rounds} onChange={e=>{turn(1);patch({rounds:+e.target.value})}}>{[1,2,3,4,5,6,7,8].map(n=><option key={n}>{n}</option>)}</select></label></div>
+ <small>{draft.items.length?'พรีวิวเรียงตามหมวด · จัดลำดับได้ภายในหมวดเดียวกัน':'เลือกชิ้นงานจากตู้เพื่อดูชุดจริงในกระจก'}</small>
+ </div>
+ <div className="tray141">
  {draft.items.map((k,i)=><div key={k} className="w95row"><span>{pieces[k]?.pack.name||'ไม่พบชิ้นงาน'}</span>
  <button aria-label="เลื่อนขึ้น" disabled={!i} onClick={()=>{const items=draft.items.slice();items.splice(i,1);items.splice(i-1,0,k);patch({items})}}>↑</button>
  <button aria-label="ถอดชิ้นงาน" onClick={()=>toggle(k)}>×</button></div>)}
- <small>พรีวิวเรียงตามหมวด ลำดับที่เลือกใช้ภายในหมวดเดียวกัน</small>
+ <div className="trayTitle141"><span>ชิ้นงานในตู้ · {Object.keys(pieces).length}</span>
+ <button onClick={()=>go('#/sticker-box')}>ไปตู้สติ๊กเกอร์ ›</button></div>
+ {!!Object.keys(pieces).length&&<>
  <div className="w95row"><input type="search" placeholder="ค้นในตู้" value={search} onChange={e=>find(e.target.value)}/>
  <select aria-label="กรองชิ้นงาน" value={filter} onChange={e=>only(e.target.value)}><option value="">ทุกหมวด</option>{order.map(k=><option key={k} value={k}>{slots[k]}</option>)}</select></div>
  {onList.map(([k,p])=><div className="w95row" key={k}><button className="w95item" aria-pressed={draft.items.includes(k)} onClick={()=>toggle(k)}>{draft.items.includes(k)?'✓':'＋'} {p.pack.name}<small>{slots[p.slot]}</small></button><button aria-pressed={peek===k} onClick={()=>{fold(false);view(peek===k?'':k)}}>ดูชิ้นนี้</button></div>)}
  {!onList.length&&<small>ไม่มีชิ้นงานที่ตรงกัน</small>}
- <button onClick={()=>go('#/sticker-box')}>ไปสร้างชิ้นงานในสตูดิโอ ›</button>
+ </>}
+ {!Object.keys(pieces).length&&<div className="empty141"><img src="/juju-v138/06-mascots/empty.webp" alt=""/>ตู้ยังว่างอยู่เลย<br/>สร้างชิ้นแรกที่ตู้สติ๊กเกอร์ได้เลยนะ</div>}
+ </div></div>
  </>}
  {tab===1&&<>
  <label>ฟอนต์ร่วม<select value={look.font} onChange={e=>theme({font:e.target.value})}><option value="">ตามต้นฉบับ</option>{fonts95.map(f=><option key={f.id} value={f.id}>{f.label}</option>)}</select></label>
@@ -121,7 +152,7 @@ export function Workspace95({scope,vault,go}:{scope:string;vault:Vault;go:(s:str
  {!!current?.history?.length&&<button onClick={()=>{if(confirm('ล้างประวัติชุดที่บันทึกไว้?'))try{const v={...current,history:[]};vault.save(v,id,base);baseline(JSON.stringify(v));tell('ล้างประวัติแล้ว')}catch(e){tell((e as Error).message)}}}>ล้างประวัติ</button>}
  </>}
  </div></section></div>
- <footer><small role="status">{msg||result.error||(dirty?'ร่างในเครื่อง · ':'')+vault.status}</small>
+ <footer><img src="/juju-v138/01-menu/assistant.webp" alt=""/><small role="status">{msg||(draft.items.length?result.error:'')||(dirty?'ร่างในเครื่อง · ':'')+vault.status}</small>
  <button className="jelly" disabled={!result.pack||!draft.name.trim()} onClick={()=>{if(result.pack)downloadRubiiStylePackJson(result.pack,draft.name)}}>ส่งออก .json</button></footer>
  </div>,document.body)
 }

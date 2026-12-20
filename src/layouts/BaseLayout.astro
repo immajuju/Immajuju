@@ -8,8 +8,8 @@ interface Props {
 }
 
 const {
-  title = 'immajuju · Rubii Code Hub — Pearly Cloud Conservatory',
-  description = 'เรือนกระจกของจู คลังโค้ดตกแต่ง Rubii AI พร้อมพรีวิว ตัวช่วยปรับแต่ง และคู่มือติดตั้งทีละขั้น',
+  title = 'immajuju · Juju’s Dollhouse · Rubii Code Hub',
+  description = 'บ้านตุ๊กตาของจู คลังโค้ดตกแต่ง Rubii AI พร้อมพรีวิว ตัวช่วยปรับแต่ง และคู่มือติดตั้งทีละขั้น',
   ogImage = '/pearl/poster.webp',
 } = Astro.props;
 
@@ -23,6 +23,7 @@ const fullOgImage = ogImage.startsWith('http')
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" href="/juju-v138/01-menu/home.webp" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
