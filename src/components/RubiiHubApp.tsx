@@ -1,3 +1,4 @@
+import {Reader148} from './Reader148'
 import {Sew145} from './Sew145'
 import {Story147} from './Story147'
 import {Letters143,Treasure143,LetterText} from './Rooms143'
@@ -1505,6 +1506,8 @@ export default function RubiiHubApp({
   const [jumpHighlightSlug, setJumpHighlightSlug] = useState<string | null>(null);
 
   // Filters & reactions
+  const [returned148,setReturned148]=useState("")
+  useEffect(()=>{if(returned148)setReturned148("")},[returned148])
   const [view147,setView147]=useState<{mode:'home'|'shelf'|'list';page:number}>({mode:'home',page:1})
   const [marked142,mark142]=useState(false);
   const [filterType, setFilterType] = useState<'all' | CodeCategoryType>('all');
@@ -2038,7 +2041,7 @@ export default function RubiiHubApp({
     return clean.split('/').filter(Boolean);
   }, [hash]);
 
-  const useDollhouseNav = ['requests','vault','ju','submit'].includes(routeParts[0]) || routeParts[0]==='library' || !routeParts[0] || (routeParts[0]==='sticker-box' && !routeParts[1])
+  const useDollhouseNav = ['code','requests','vault','ju','submit'].includes(routeParts[0]) || routeParts[0]==='library' || !routeParts[0] || (routeParts[0]==='sticker-box' && !routeParts[1])
   const activeNavKey = useMemo(() => {
     const p0 = routeParts[0];
     if(!p0)return 'home';
@@ -2080,7 +2083,7 @@ export default function RubiiHubApp({
       ta.select();
       const copied=document.execCommand('copy');
       ta.remove();
-      if(!copied)return addToast('คัดลอกไม่ได้ กรุณาเลือกข้อความด้วยตัวเอง','err');
+      if(!copied){addToast('คัดลอกไม่ได้ กรุณาเลือกข้อความด้วยตัวเอง','err');return false}
       addToast(label,'ok','save');
     }
     if (boxKey) {
@@ -2089,6 +2092,7 @@ export default function RubiiHubApp({
         setCopiedBoxKey((prev) => (prev === boxKey ? null : prev));
       }, 1900);
     }
+    return true;
   };
 
   const startEditingCode = (code: CodeEntry) => {
@@ -3009,7 +3013,7 @@ export default function RubiiHubApp({
       const pick=(type:'all'|CodeCategoryType)=>{setFilterType(type);mark142(false);setFilterBeginner(false)}
       const order=[...codes.filter(c=>c.pinned),...codes.filter(c=>!c.pinned)]
       const covers=new Map(order.map((c,i)=>[c.slug,i%10]))
-      return <Story147 view={view147} setView={setView147} go={navigateTo}
+      return <Story147 returned={returned148} view={view147} setView={setView147} go={navigateTo}
         preview={setQuickPreviewSlug} basket={toggleBasketCode} pin={isAdmin?togglePinCode:undefined}
         share={slug=>{const c=codes.find(v=>v.slug===slug);if(c)handleShareDirectLink(c)}}
         heading={marked142?'เล่มที่คั่นไว้':regular?'ชั้นแนะนำของจู':'ผลการค้นหา'}
@@ -3554,129 +3558,38 @@ export default function RubiiHubApp({
 
     const codeComments = comments[code.slug] || [];
     const directShareUrl = buildDirectCodeShareLink(window.location.origin, code.slug);
-    const isHighlighted = jumpHighlightSlug === code.slug;
+
     const inBasket = basketSlugs.has(code.slug);
 
+    const ordered148=[...codes.filter(c=>c.pinned),...codes.filter(c=>!c.pinned)]
+      .map((c,i)=>({slug:c.slug,title:c.title,type:c.type,art:i%10}))
+    const pack148=code.type==='tag_regex'
+    const export148=()=>JSON.stringify(pack148?buildRubiiStylePackFromCodeEntry({
+      ...effectiveCode,css:fillVars(effectiveCode.css||'',vals),prompt:fillVars(effectiveCode.prompt||'',vals),
+      tags:effectiveCode.tags?.map(t=>({...t,html:fillVars(t.html,vals)})),
+      rules:effectiveCode.rules?.map(r=>({...r,replace:fillVars(r.replace||'',vals)}))
+    }):{format:'immajuju-backup-v1',title:code.title,type:code.type,steps},null,2)
     return (
       <>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '8px',
-            marginTop: '14px',
-          }}
-        >
-          <a className="btn-glass sm" href="#/library/codes" onClick={(e) => navigateTo('#/library/codes', e)}>
-            ← กลับคลังโค้ด
-          </a>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              className="btn-glass sm"
-              aria-pressed={inBasket}
-              onClick={() => toggleBasketCode(code.slug)}
-            >
-              {inBasket ? '🧺 อยู่ในตะกร้ารวมโค้ดแล้ว ✓' : '＋ ใส่ตะกร้าเวทมนตร์รวมโค้ด'}
-            </button>
-            <button
-              type="button"
-              className="jelly lav sm"
-              onClick={() => handleShareDirectLink(code)}
-            >
-              🔗 สร้างลิงก์แชร์เฉพาะโค้ดนี้ (กดแล้วเด้งมาทันที)
-            </button>
-          </div>
-        </div>
-
-        <section className="mi-launch glass">
-          <div><small>✦ MAKE IT MINE</small>
-          <div>{customized && mineProblem(customized)?'มีคำสั่งที่ไม่รองรับ จึงแสดงโค้ดก่อนแต่ง':applied?'ใช้ลุคของฉันอยู่ · บันทึกในสูตรกลางเพื่อเก็บไว้':'ดูดสีจากรูป · เปลี่ยนฟอนต์ · ลอง 8 ขนาดจอ'}</div></div>
-          <button className="jelly" onClick={()=>setMineOpen(slug)}>✨ แต่งเป็นของฉัน</button>
-          {applied&&<button className="btn-glass sm" onClick={()=>commitMine()}>คืนค่าก่อนแต่ง</button>}
-        </section>
+        <Reader148 key={slug} item={ordered148.find(b=>b.slug===slug)!} desc={code.desc}
+          by={<a href={'#/u/'+author.id}>{author.id==="ju"?<img width="32" src="/juju-v138/01-menu/juju.webp" alt=""/>:renderAvatar(author,30)}{author.name}</a>} category={typeInfo.label}
+          others={ordered148.filter(b=>b.slug!==slug&&b.type===code.type).slice(0,5)}
+          mark={()=>toggleReaction(slug,'save')} like={()=>toggleReaction(slug,'like')}
+          saved={savedSlugs.has(slug)} liked={likedSlugs.has(slug)} likes={code.likes}
+          share={()=>handleShareDirectLink(code)} go={url=>{if(url==="#/library/codes")setReturned148(slug);navigateTo(url)}} steps={steps}
+          json={export148} pack={pack148} copy={async text=>(await handleCopyText(text))===true}
+          added={inBasket} basket={()=>toggleBasketCode(slug)} edit={()=>setMineOpen(slug)}
+          preview={<iframe ref={coverIframeRef} sandbox="allow-scripts" title={'ตัวอย่าง '+code.title}
+            srcDoc={buildPreviewSrcDoc(effectiveCode,vals,pvBg,simUser,simChar,false,false)}/>}/>
         {mineOpen===slug&&<MakeMine key={slug} code={mineSource} initial={applied}
           preview={(next,mode)=>buildPreviewSrcDoc(next,{},mode,simUser,simChar,false,false)}
           onClose={()=>setMineOpen('')} onApply={commitMine}/>}
-        {/* Direct Share Link Banner */}
-        <div
-          className={`paper ${isHighlighted ? 'jump-highlight' : ''}`}
-          style={{
-            marginTop: '12px',
-            padding: '12px 16px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '10px',
-            flexWrap: 'wrap',
-          }}
-        >
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <b style={{ fontSize: '13.5px', color: '#4a2160' }}>
-              ✦ ลิงก์ตรงเฉพาะโค้ดนี้ (เวลาอัปเดตโค้ดใหม่ โพสต์ลิงก์นี้แล้วคนกดจะเด้งมาหน้านี้ทันที ไม่ต้องเลื่อนหา)
-            </b>
-            <div
-              style={{
-                fontFamily: 'var(--mono)',
-                fontSize: '12px',
-                color: '#6e5179',
-                overflowX: 'auto',
-                whiteSpace: 'nowrap',
-                marginTop: '2px',
-              }}
-            >
-              {directShareUrl}
-            </div>
-          </div>
-          <button
-            type="button"
-            className="jelly sm"
-            onClick={() =>
-              handleCopyText(
-                directShareUrl,
-                '🔗 คัดลอกลิงก์ตรงของโค้ดนี้แล้ว นำไปโพสต์แชร์ให้เด้งมาหน้านี้ได้ทันที!'
-              )
-            }
-          >
-            ⧉ คัดลอกลิงก์แชร์
-          </button>
-        </div>
-
-        <section className={`cv-head glass pearl ${isHighlighted ? 'jump-highlight' : ''}`}>
-          <div
-            className="cv-cover"
-            style={{ background: code.cover.bg, position: 'relative', cursor: 'pointer' }}
-            onClick={() => setQuickPreviewSlug(code.slug)}
-            title="กดขยายดูพรีวิวเต็มจอ"
-          >
-            {code.type === 'card' && ((code.html?.length || 0) + (code.css?.length || 0)) > 15000 ? (
-              <div className="cv-cover-lite">
-                <span className="cv-cover-lite-icon">{typeInfo.icon}</span>
-                <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#fff5ee', lineHeight: 1.35 }}>
-                  {code.title}
-                </div>
-                <span className="cv-cover-lite-cta">🔍 กดขยายดูพรีวิวเต็มจอ</span>
-                <span style={{ fontSize: '11px', opacity: 0.78 }}>
-                  (หรือเลื่อนลงเล่นพรีวิวจริงในห้องลองชุดด้านล่าง)
-                </span>
-              </div>
-            ) : (
-              <div className="cover-live-wrap" aria-hidden="true">
-                <iframe
-                  ref={coverIframeRef}
-                  className="cover-live-iframe"
-                  srcDoc={stableSrcDoc}
-                  sandbox="allow-scripts"
-                  tabIndex={-1}
-                  title={`พรีวิวจริง ${code.title}`}
-                />
-                <div className="cover-hit-overlay" aria-hidden="true" />
-              </div>
-            )}
-          </div>
-          <div style={{ minWidth: 0 }}>
+        <details className="meta148"><summary>ข้อมูลผลงาน · ตะกร้า · เครื่องมือเพิ่มเติม</summary>
+          <p>{code.desc}</p>
+          <button className="btn-glass sm" onClick={()=>handleCopyText(directShareUrl)}>คัดลอกลิงก์ตรง</button>
+          <button className="btn-glass sm" onClick={()=>setQuickPreviewSlug(slug)}>พรีวิวเร็ว</button>
+          {applied&&<button className="btn-glass sm" onClick={()=>commitMine()}>คืนค่าก่อนแต่ง</button>}
+          {customized&&mineProblem(customized)&&<p>มีคำสั่งที่ไม่รองรับ จึงแสดงโค้ดก่อนแต่ง</p>}
             <div className="helps">
               <span className="type-pill static">
                 {typeInfo.icon} {typeInfo.label} · {typeInfo.sub}
@@ -3697,10 +3610,6 @@ export default function RubiiHubApp({
               )}
 
             </div>
-            <h1 className="cute" style={{ fontSize: 'clamp(22px, 4vw, 30px)', margin: '8px 0 4px' }}>
-              {code.title}
-            </h1>
-            <p style={{ margin: 0, color: 'var(--ink2)' }}>{code.desc}</p>
             <div className="helps" style={{ marginTop: '10px' }}>
               {code.helps.map((h) =>
                 HELP_BADGES[h] ? (
@@ -3814,9 +3723,7 @@ export default function RubiiHubApp({
                 </>
               )}
             </div>
-          </div>
-        </section>
-
+        </details>
         <EditDesk title="ห้องลองชุด" kind="detail" key={"desk-"+slug} tabs={['แก้ทีละจุด','สี ฟอนต์ และคัดลอก']}
           active={detailTool} onTab={setDetailTool}
           bar={<div className="ed-options">

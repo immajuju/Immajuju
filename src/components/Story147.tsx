@@ -5,7 +5,7 @@ import '../styles/story147.css'
 type Book={key:string;title:string;art:number;saved:boolean;fresh:boolean;author:string;profile:string;category:string;description:string;likes:number;basket:boolean;pinned:boolean}
 type View={mode:'home'|'shelf'|'list';page:number}
 type Props={
- books:Book[];view:View;setView:(v:View)=>void;heading:string;search:string;change:(v:string)=>void
+ returned:string;books:Book[];view:View;setView:(v:View)=>void;heading:string;search:string;change:(v:string)=>void
  tabs:[string,string,boolean,()=>void][];tools:React.ReactNode;loading:boolean;login:boolean;reset:()=>void
  mark:(id:string)=>void;preview:(id:string)=>void;basket:(id:string)=>void;pin?:(id:string)=>void
  share:(id:string)=>void;go:(url:string)=>void
@@ -16,6 +16,8 @@ export function Story147(p:Props){
  const {books,view:{mode,page},setView}=p
  const home=mode==='home',list=mode==='list'
  const [compact,small]=useState(()=>window.matchMedia('(max-width:700px)').matches)
+ const [returned,put]=useState(p.returned)
+ useEffect(()=>{const id=window.setTimeout(()=>put(""),600);return ()=>clearTimeout(id)},[])
  const [pull,take]=useState('')
  const pending=useRef<number|undefined>(undefined)
  const top=useRef<HTMLDivElement>(null)
@@ -33,7 +35,7 @@ export function Story147(p:Props){
  function turn(next:View['mode'],to=1){
   setView({mode:next,page:to})
   requestAnimationFrame(()=>{if(next==='home')window.scrollTo(0,0)
-   else if(top.current&&top.current.getBoundingClientRect().top<75)top.current.scrollIntoView({block:'start'})})
+   else if(top.current&&top.current.getBoundingClientRect().top<75)top.current.scrollIntoView({block:'start',behavior:'instant'})})
  }
  function filter(){setView({mode:list?'list':'shelf',page:1})}
  function open(e:React.MouseEvent,id:string){
@@ -41,7 +43,7 @@ export function Story147(p:Props){
   e.preventDefault()
   if(pending.current!==undefined)return
   const follow=()=>p.go('#/code/'+id)
-  if(list||window.matchMedia('(prefers-reduced-motion: reduce)').matches){follow();return}
+  if(list||document.body.classList.contains('calm')||window.matchMedia('(prefers-reduced-motion: reduce)').matches){follow();return}
   take(id)
   pending.current=window.setTimeout(follow,335)
  }
@@ -93,7 +95,7 @@ export function Story147(p:Props){
     {Array.from({length:Math.ceil(shown.length/(home?3:compact?2:5))},(_,r)=>{
      const cols=home?3:compact?2:5
      return <div className="plank147" key={r}>{shown.slice(r*cols,(r+1)*cols).map(b=>
-      <article key={b.key} className="volume147" data-pull={pull===b.key}>
+      <article key={b.key} className="volume147" data-return={returned===b.key} data-pull={pull===b.key}>
        <a href={'#/code/'+b.key} title={b.title} aria-label={'เปิดหนังสือ '+b.title} onClick={e=>open(e,b.key)}>
         <img className="cover147" src={art(b.art)} alt="" draggable={false}/>
         <span className="label147"><span>{b.title}</span></span>
