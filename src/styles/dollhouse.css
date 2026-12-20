@@ -166,3 +166,52 @@ body.inside134{overflow:hidden}
 body.inside134 main.pc-page,body.inside134 .moon134{animation:none!important;transform:none!important;filter:none!important;isolation:auto!important;position:static!important}
 body.inside134 .moon-window{position:fixed;inset:0;z-index:99999;border-radius:0;width:100%;height:100%;max-width:none;aspect-ratio:auto}
 body.inside134 :is(.pc-links,.topbar,.basket-fab,.dh-foot){display:none!important}
+/* The embroidered lining · V135 */
+body[data-theme]:has(.moon134){
+ --thread135:#c38084;--lining135:#fff8ee;--wash135:#fff4e964;
+ background:linear-gradient(var(--wash135),var(--wash135)),url('/juju-quilt.webp') center top/340px 340px repeat,#f9ded9!important;
+}
+body[data-theme=night]:has(.moon134){--wash135:#351329ba;--thread135:#bf8995;--lining135:#38212d;background-color:#301a26!important}
+body[data-theme]:has(.moon134) .topbar{background:var(--lining135)!important;box-shadow:0 3px 10px #4d142733!important;border:0!important;border-radius:0 0 18px 18px!important;padding-inline:12px!important}
+body:not(.inside134) .moon134{
+ position:relative;isolation:isolate;margin:25px auto 70px;padding:26px clamp(24px,3vw,42px) 40px;
+ border-radius:34px;background:repeating-linear-gradient(90deg,transparent 0 2px,#92665e07 2px 3px),var(--lining135);
+ box-shadow:0 3px 1px #ab6a75,0 12px 30px #45152744,inset 0 0 12px #a25e4b22}
+.moon134::before{content:"";position:absolute;inset:8px;border:1.5px dashed var(--thread135);border-radius:27px;pointer-events:none;z-index:-1}
+body.inside134 .moon134::before{display:none}
+body:not(.inside134) .moon134 .moon-intro{margin-bottom:22px}
+body:not(.inside134) .moon134 .moon-window{box-shadow:0 0 0 2px #ffe8cd,0 0 0 4px #b17761,0 0 0 7px #eed0bf,0 8px 18px #5c27352b}
+@media(max-width:760px){
+ body[data-theme]:has(.moon134){background-size:auto,220px 220px!important}
+ body:not(.inside134) .moon134{margin:20px auto 106px;padding:16px 14px 22px;border-radius:22px}
+ .moon134::before{inset:5px;border-radius:17px}
+ body:not(.inside134) .moon134 .moon-window{box-shadow:0 0 0 2px #ffe8cd,0 0 0 3px #bd806c,0 5px 12px #421b2926}
+ .moon134 .moon-controls{flex-wrap:wrap;gap:4px}
+ .moon134 .moon-controls button{padding-inline:8px}
+ .moon134 .moon-rooms{gap:6px}
+ .moon134 .moon-rooms a{padding:10px 8px;font-size:14px}
+ .moon134 .dh-links134{gap:10px}
+}
+@media(max-width:760px){body:not(.inside134) .moon134{margin-top:47px}body[data-theme]:has(.moon134){background-position:center top,center 54px!important}}
+/* V136 — continuous rightward drift, one repeat per cycle */
+@keyframes jujuQuilt136{
+ from{transform:translate3d(0,0,0)}
+ to{transform:translate3d(var(--tile136),0,0)}
+}
+@media(prefers-reduced-motion:no-preference){
+ body[data-theme]:has(.moon134){
+  --tile136:340px;--top136:0px;--speed136:34s;
+  isolation:isolate;background-image:none!important
+ }
+ body[data-theme]:has(.moon134)::before{
+  content:""!important;display:block!important;position:fixed!important;
+  inset:0 0 0 calc(-2 * var(--tile136))!important;width:auto!important;height:auto!important;
+  z-index:-1!important;pointer-events:none!important;opacity:1!important;filter:none!important;
+  background:linear-gradient(var(--wash135),var(--wash135)),url('/juju-quilt.webp') center var(--top136)/var(--tile136) var(--tile136) repeat!important;
+  animation:jujuQuilt136 var(--speed136) linear infinite!important
+ }
+ body[data-theme]:is(.calm,.inside134,.quiltPaused):has(.moon134)::before{animation-play-state:paused!important}
+ @media(max-width:760px){
+  body[data-theme]:has(.moon134){--tile136:220px;--top136:54px;--speed136:22s}
+ }
+}
