@@ -73,16 +73,16 @@ export function Workspace95({scope,vault,go}:{scope:string;vault:Vault;go:(s:str
  const single=tab===0&&peek?pieces[peek]?.pack:undefined;
  const onList=Object.entries(pieces).filter(([k,p])=>(!filter||filter===p.slot)&&p.pack.name.toLowerCase().includes(search.trim().toLowerCase()));
  return createPortal(<div className="desk95" ref={root} role="dialog" aria-modal="true" aria-label="โต๊ะประจำบอท">
- <header><button onClick={()=>go('#/vault')}>‹ ตู้</button>
+ <header><button onClick={()=>go('#/vault')}>‹ ตู้</button><strong className="dh-work">ห้องตัวละคร</strong>
  <select aria-label="เปิดบอท" value={id} onChange={e=>load(e.target.value)}><option value="">บอทใหม่</option>{Object.entries(outfits).map(([k,o])=><option key={k} value={k}>{o.name}</option>)}</select>
  <button onClick={()=>load('')} aria-label="สร้างบอทใหม่">＋</button>
  <button className="jelly" onClick={()=>store()}>บันทึก</button></header>
  <div className="w95body">
- <aside data-mini={mini}>
+ <aside data-mini={mini}><small className="dh-sign">THE FITTING MIRROR　·　{draft.name||"ตัวละครใหม่"}</small>
  <div className="w95row"><button onClick={()=>fold(!mini)}>{mini?'เปิดพรีวิว':'ย่อพรีวิว'}</button>
  {single?<button onClick={()=>view('')}>กลับไปดูทั้งชุด</button>:<><select aria-label="รอบพรีวิว" value={Math.min(round,draft.rounds)} onChange={e=>turn(+e.target.value)}>{Array.from({length:draft.rounds},(_,i)=><option key={i} value={i+1}>รอบ {i+1} / {draft.rounds}</option>)}</select>
  <button onClick={()=>turn(Math.min(round,draft.rounds)%draft.rounds+1)}>ถัดไป ›</button></>}</div>
- {!mini&&(single?<VaultPreview pack={single}/>:result.preview?result.preview.sample.trim()?<VaultPreview pack={result.preview} allowEvents={events}/>:<div className="w95empty">ยังไม่มีการ์ดในรอบนี้</div>:<div className="w95empty">{draft.items.length?result.error:'♡ เลือกงานด้านล่างเพื่อดูฉากของบอท'}</div>)}
+ {!mini&&(single?<VaultPreview pack={single}/>:result.preview?result.preview.sample.trim()?<VaultPreview pack={result.preview} allowEvents={events}/>:<div className="w95empty">ยังไม่มีการ์ดในรอบนี้</div>:<div className="w95empty">{draft.items.length?result.error:'เปิดลิ้นชักชิ้นงานแล้วเลือกของตกแต่งให้ตัวละคร'}</div>)}
  </aside>
  <section>
  <nav>{tabs.map((t,i)=><button key={t} aria-pressed={tab===i} onClick={()=>{view("");page(i)}}>{t}</button>)}</nav>
@@ -91,7 +91,7 @@ export function Workspace95({scope,vault,go}:{scope:string;vault:Vault;go:(s:str
  {tab===0&&<>
  {selected.some(x=>x.slot==='event')&&<label><input type="checkbox" checked={events} onChange={()=>{view('');enable(!events)}}/> จำลองเหตุการณ์ที่ผ่าน · อาจโหลดภาพ</label>}
  <label>ชื่อบอทหรือชุด<input maxLength={80} placeholder="เช่น คชา · คืนฝนตก" value={draft.name} onChange={e=>patch({name:e.target.value})}/></label>
- <div className="w95row"><b>เลือกแล้ว {draft.items.length} ชิ้น</b>
+ <div className="w95row"><b>บนโต๊ะ {draft.items.length} ชิ้น</b>
  <label>รอบสรุป <select value={draft.rounds} onChange={e=>{turn(1);patch({rounds:+e.target.value})}}>{[1,2,3,4,5,6,7,8].map(n=><option key={n}>{n}</option>)}</select></label></div>
  {draft.items.map((k,i)=><div key={k} className="w95row"><span>{pieces[k]?.pack.name||'ไม่พบชิ้นงาน'}</span>
  <button aria-label="เลื่อนขึ้น" disabled={!i} onClick={()=>{const items=draft.items.slice();items.splice(i,1);items.splice(i-1,0,k);patch({items})}}>↑</button>

@@ -162,6 +162,10 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  {tab===10&&!pack&&<p>{result.error}</p>}
  {tab===10&&pack&&<details open><summary>พรอมต์กำกับ Footer · {pack.tags.length} แท็ก · {pack.regex_rules.length} Regex</summary>
  <textarea className="field" readOnly rows={7} value={pack.prompt}/>
- <button className="btn-glass" onClick={async()=>{try{await navigator.clipboard.writeText(pack.prompt);tell('คัดลอกแล้ว')}catch{tell('เลือกข้อความในช่องพรอมต์เพื่อคัดลอก')}}}>คัดลอกพรอมต์</button></details>}
+ <button className="btn-glass" onClick={async()=>{try{await navigator.clipboard.writeText(pack.prompt);tell('คัดลอกแล้ว')}catch{tell('เลือกข้อความในช่องพรอมต์เพื่อคัดลอก')}}}>คัดลอกพรอมต์</button>
+ <details><summary>ข้อความทดสอบหน้าตา · แยกจากพรอมต์</summary>
+ <p>ใช้ในช่องตัวอย่างข้อความตัวละครเพื่อตรวจหน้าตาก่อนเล่น ไม่ต้องวางไว้ในคำสั่งบอท</p>
+ <textarea className="field" readOnly rows={4} value={pack.sample}/>
+ <button className="btn-glass" onClick={async()=>{try{await navigator.clipboard.writeText(pack.sample);tell('คัดลอกข้อความทดสอบแล้ว')}catch{tell('เลือกข้อความทดสอบเพื่อคัดลอก')}}}>คัดลอกข้อความทดสอบ</button></details></details>}
  </div></section>
 }

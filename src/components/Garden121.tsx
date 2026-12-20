@@ -6,7 +6,7 @@ import type {Release} from '../utils/community100';
 import {VaultPreview} from './VaultPreview';
 
 export function GardenIcon(){
- return <img className="garden-icon121" alt="" width="34" height="34" src="https://ik.imagekit.io/j9dsvnt8i/4FC7537D-86ED-4486-99D9-AF2B40ECE034.png" onError={e=>{e.currentTarget.hidden=true}}/>;
+ return <span aria-hidden="true" className="garden-icon121">🌷</span>;
 }
 
 export function GardenPreview({entry,pack,category}:{entry:Release;category?:string;pack?:Piece['pack']}){

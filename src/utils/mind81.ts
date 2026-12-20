@@ -23,6 +23,16 @@ export {rooms}
 export const palettes=themes;
 export const start81={title:'ห้องลับในใจ',person:'',tone:'',photo:'',prefix:'jumi',font:'mali',palette:0,fold:true,keys:['mask','inner','tell','draft']};
 export type Mind=typeof start81 & {book108?:Book};
+// Sample dialogue belongs in the preview, never in the roleplay instructions.
+export function footerSchema130(sample:string){
+ return sample.split(/(<\/?[a-zA-Z0-9_]+>|\[[^\]]+\])/g).map((piece,index)=>{
+  if(index%2===0)return piece.trim()?'◇':piece
+  if(!piece.startsWith('['))return piece
+  const split=piece.indexOf(':')
+  if(split<0)return piece
+  return piece.slice(0,split+1)+piece.slice(split+1,-1).split('|').map(()=>'◇').join('|')+']'
+ }).join('')
+}
 export function mind(s:Mind,board:Board=empty82,phone:Phone83=off83,social:Social84=off84,wallet:Wallet85=off85,chat:Chat86=off86,life:Life87=off87,design:Design=base88){
  const p=s.prefix;
  if(!/^[a-z][a-z0-9]{1,9}$/.test(p))throw Error('Prefix ใช้ a–z ขึ้นต้น ตามด้วยตัวอักษรเล็กหรือตัวเลข รวม 2–10 ตัว');
@@ -70,9 +80,17 @@ export function mind(s:Mind,board:Board=empty82,phone:Phone83=off83,social:Socia
  const feed=social84(p,social,tone(3));
  const [,bg,accent,ink]=palettes[s.palette];
  const art=design.art?art128(p,design.art,bg,accent,ink,design.motion):undefined
- const mobile=phone83(p,phone,tone(4),art?.app);
- const dock=art&&mobile.sample?art.dock:''
+ const launcher=art||(!design.art&&phone.ids.length?art128(p,0,bg,accent,ink,0):undefined)
+ const mobile=phone83(p,phone,tone(4),launcher?.app);
+ const dock=launcher&&mobile.sample?launcher.dock:''
  if(dock){
+  if(!art&&launcher)mobile.css+=launcher.dockCss
+  const width=design.art===2?'48%':phone.ids.length===1?'98%':phone.ids.length===2?'48%':phone.ids.length===3?'31%':'23%'
+  const tile='.'+p+'-box .'+p+'-app'
+  mobile.css+='.'+p+'-box .'+p+'-apps{display:block !important;text-align:center !important;width:100% !important;}'+
+   tile+'{display:inline-block !important;vertical-align:top !important;box-sizing:border-box !important;width:'+width+' !important;max-width:'+width+' !important;margin:3px 0.5% !important;padding:2px 0 !important;background:transparent !important;text-align:center !important;}'+
+   tile+'[open]{display:block !important;width:100% !important;max-width:100% !important;margin:5px 0 !important;}'+
+   tile+' summary{display:block !important;padding:0 !important;list-style:none !important;white-space:normal !important;overflow-wrap:anywhere !important;}'
   mobile.sample='<'+p+'_dock>'+mobile.sample+'</'+p+'_dock>'
   mobile.prompt+='\nคงแท็ก '+p+'_dock ครอบรายการแอปตามตัวอย่าง'
  }
@@ -125,10 +143,14 @@ export function mind(s:Mind,board:Board=empty82,phone:Phone83=off83,social:Socia
  }
  if(art)for(const r of gauges.rules)r.replacement=r.replacement.replace('class="'+p+'-fill" style="width:$1% !important;"></span>','class="'+p+'-fill" style="width:$1% !important;"><span class="'+p+'-shine"></span></span>')
  const prompt=['ท้ายฉากของ '+(s.person||'{{char}}')+' หลังบทบรรยายทุกเทิร์น ก่อนส่วนสรุปถ้ามี',
- 'ส่งหนึ่งบรรทัดต่อเนื่องตามตัวอย่าง ครบทุกแท็กตามลำดับ ปิดทุกคู่ ห้ามใส่แท็กหรือเครื่องหมายคำพูดในค่า เขียนสั้นช่องละหนึ่งวลี เว้นแต่ระบุไว้',
- 'เขียนจากสิ่งที่ตัวละครรับรู้เท่านั้น ผู้เล่นอ่านได้แต่คนในเรื่องไม่ได้ยินความคิดนี้ ห้ามสวมบทผู้เล่น ปรับตามเหตุการณ์จริง ห้ามคัดลอกตัวอย่าง',
- album.prompt,s.tone?'น้ำเสียง '+s.tone:'',...design.order.map(i=>groups[i].prompt),sample].filter(Boolean).join('\n');
+ 'ส่งหนึ่งบรรทัดต่อเนื่องตามผัง ครบทุกแท็กตามลำดับ ปิดทุกคู่ ห้ามใส่แท็กหรือเครื่องหมายคำพูดในค่า เขียนสั้นช่องละหนึ่งวลี เว้นแต่ระบุไว้',
+ 'เขียนจากสิ่งที่ตัวละครรับรู้เท่านั้น ผู้เล่นอ่านได้แต่คนในเรื่องไม่ได้ยินความคิดนี้ ห้ามสวมบทผู้เล่น ปรับตามเหตุการณ์จริง ใช้ข้อมูลในฉากปัจจุบัน',
+ album.prompt,s.tone?'น้ำเสียง '+s.tone:'',...design.order.map(i=>groups[i].prompt.replaceAll('ตามตัวอย่าง','ตามผัง')),
+ 'ผังท้ายฉาก · แทน ◇ ทุกจุดด้วยค่าตามลำดับช่องด้านบน ใช้ข้อความสั้นตามเหตุการณ์ ห้ามส่ง ◇ จริง คงชื่อแท็กและตัวคั่น ปิดทุกวงเล็บและแท็กให้ครบ',
+ footerSchema130(sample)].filter(Boolean).join('\n');
  const pack:RubiiStylePackV1={format:'rubii-style-pack',version:1,name:s.title+(s.person?' · '+s.person:''),by:'immajuju',intro:hidden.sample?'Footer · Secret Life Room':inbox.sample?'Footer · Secret Chat Room':cash.sample?'Footer · Money Room':feed.sample?'Footer · Social Room':mobile.sample?'Footer · Phone Room':'Footer · Mind Room',tags,css:css+gauges.css+mobile.css+feed.css+cash.css+inbox.css+hidden.css+(art?.css||'')+extra+album.css,sample,prompt,regex_rules:[...album.rules,...gauges.rules,...mobile.rules,...feed.rules,...cash.rules,...inbox.rules,...hidden.rules]};
+ pack.css+='.'+p+'-box summary{list-style:none !important;}.'+p+'-box summary::-webkit-details-marker{display:none !important;}.'+p+'-box summary::marker{content:"" !important;}.'+p+'-sum{display:block !important;}'
+ if(art)pack.regex_rules.unshift({id:makeRubiiPackId(),name:p+'-art129',scope:'display',target:'character',enabled:true,expression:'/'+art.ornament+'/g',replacement:art.illustration})
  const classes=new Map<string,string>()
  function finish(key:string,html:string){
   const a=items[key]

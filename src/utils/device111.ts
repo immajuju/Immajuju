@@ -84,7 +84,7 @@ export function build111(d:Device111,p:string,id='device'){
     const key=base+tab.key+'app'
     const top='<span class="'+c+'-icon" style="background:'+x.accent+' !important;">'+tab.icon+'</span><span class="'+c+'-name">'+tab.title+'</span>'
     const ping=tab.key==='radar'?'<span class="'+x.s+'-ping"></span>':''
-    panels.push({key,title:tab.title,html:'<details '+(a.open?'open ':'')+'class="'+c+'-app"><summary class="'+c+'-tap">'+top+'</summary><div class="'+x.s+'-sheet">'+ping+'$1</div></details>'})
+    panels.push({key,title:tab.title,html:'<details '+(a.open?'open="open" ':'')+'class="'+c+'-app"><summary class="'+c+'-tap">'+top+'</summary><div class="'+x.s+'-sheet">'+ping+'$1</div></details>'})
     tokens.push('<'+key+'>')
     lines.push('คงแท็ก '+key+' ครอบ '+tab.title)
     tab.rows.forEach((r,i)=>{
@@ -99,7 +99,7 @@ export function build111(d:Device111,p:string,id='device'){
   if(a.daily113?.enabled){
    const scope=c+'-rich'+a.id,tagName=base+a.id+'app'
    const top='<span class="'+c+'-icon" style="background:'+def[3]+' !important;">'+a.icon+'</span><span class="'+c+'-name">'+a.title+'</span>'
-   const html='<details '+(a.open?'open ':'')+'class="'+c+'-app"><summary class="'+c+'-tap">'+top+'</summary><div class="'+scope+'-sheet">$1</div></details>'
+   const html='<details '+(a.open?'open="open" ':'')+'class="'+c+'-app"><summary class="'+c+'-tap">'+top+'</summary><div class="'+scope+'-sheet">$1</div></details>'
    panels.push({key:tagName,title:a.title,html})
    const panel=dailyPanel113(a,scope,def[3],cell)
    extraCss+=panel.css
@@ -116,7 +116,7 @@ export function build111(d:Device111,p:string,id='device'){
   if(a.social112?.enabled){
    const data=a.social112,scope=c+'-rich'+a.id,tagName=base+a.id+'app'
    const top='<span class="'+c+'-icon" style="background:'+def[3]+' !important;">'+a.icon+'</span><span class="'+c+'-name">'+a.title+'</span>'
-   const html='<details '+(a.open?'open ':'')+'class="'+c+'-app"><summary class="'+c+'-tap">'+top+'</summary><div class="'+scope+'-album">$1</div></details>'
+   const html='<details '+(a.open?'open="open" ':'')+'class="'+c+'-app"><summary class="'+c+'-tap">'+top+'</summary><div class="'+scope+'-album">$1</div></details>'
    panels.push({key:tagName,title:a.title,html})
    extraCss+=css112(scope,a)
    tokens.push('<'+tagName+'>')
@@ -136,7 +136,7 @@ export function build111(d:Device111,p:string,id='device'){
    return '<span class="'+c+'-entry"><span class="'+c+'-who">$'+n+'</span><span class="'+c+'-msg">$'+(n+1)+'</span><span class="'+c+'-meta">$'+(n+2)+'</span></span>'
   }).join('')
   const title='<span class="'+c+'-icon" style="background:'+def[3]+' !important;">'+a.icon+'</span><span class="'+c+'-name">'+a.title+'</span>'
-  const html='<details '+(a.open?'open ':'')+'class="'+c+'-app"><summary class="'+c+'-tap">'+title+'</summary><div class="'+c+'-content'+(a.compact?' '+c+'-compact':'')+'">'+rows+'</div></details>'
+  const html='<details '+(a.open?'open="open" ':'')+'class="'+c+'-app"><summary class="'+c+'-tap">'+title+'</summary><div class="'+c+'-content'+(a.compact?' '+c+'-compact':'')+'">'+rows+'</div></details>'
   push(a.id,Array(a.rows.length*3).fill(cell).join('\\|'),a.rows.flat(),html)
   lines.push(base+a.id+' · '+a.title+' · '+def.slice(4,7).join(' | ')+' ทำซ้ำ '+a.rows.length+' รายการตามลำดับ · '+(a.policy?policies111[a.policy]:def[10])+' '+a.note)
  }
@@ -144,7 +144,7 @@ export function build111(d:Device111,p:string,id='device'){
  const bottom=['━━━━','◁　○　□','◀　♡　▶','◇','♡','▣　▤　▣','────','','○',''][d.skin]
  const shell='<div class="'+c+'"><span class="'+c+'-top">'+top+'</span><div class="'+c+'-screen">$1</div><span class="'+c+'-bottom">'+bottom+'</span></div>'
  const title='<span class="'+c+'-title">📱 '+d.title+'</span>'
- const template=d.fold?'<details '+(d.open?'open ':'')+'class="'+c+'-outer"><summary>'+title+' ▾</summary>'+shell+'</details>':'<div class="'+c+'-outer">'+title+shell+'</div>'
+ const template=d.fold?'<details '+(d.open?'open="open" ':'')+'class="'+c+'-outer"><summary>'+title+' ▾</summary>'+shell+'</details>':'<div class="'+c+'-outer">'+title+shell+'</div>'
  const wall=d.wall?'linear-gradient(#00000022,#00000022),url("'+d.wall+'") center / cover':bg
  const dot=d.skin===5?'0':d.skin===4?'18px':'12px'
  const width=['','100%','47%','30%'][d.cols]
@@ -155,13 +155,18 @@ export function build111(d:Device111,p:string,id='device'){
  style('','display:block;width:100%;max-width:358px;box-sizing:border-box;margin:8px auto;padding:'+(d.skin===9?'0':'9px')+';color:'+ink+';-webkit-text-fill-color:'+ink+';background:'+wall+';border:'+border+';border-radius:'+radius+';'+font+(d.skin===7?'backdrop-filter:blur(12px);':'')+(d.skin===3?'box-shadow:inset 0 0 15px #d0a45133;':''))+
  style('-top','display:block;text-align:center;font-size:11px;color:'+accent+';line-height:1.3')+
  style('-bottom','display:block;text-align:center;font-weight:700;font-size:12px;margin-top:5px;'+(d.skin===2?'border-top:5px double #a364ae;padding:12px;background:#fff0fb;border-radius:10px;':''))+
- style('-screen','display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:flex-start;gap:6px;min-width:0')+
- style('-status','display:flex;align-items:center;justify-content:space-between;flex:0 0 100%;box-sizing:border-box;font-weight:700;font-size:12px;padding:6px 9px;background:'+card+';border-radius:'+dot)+
- style('-app','box-sizing:border-box;min-width:0;flex:1 1 '+width+';max-width:100%;background:'+card+';color:'+ink+';-webkit-text-fill-color:'+ink+';border-radius:'+dot+';margin:0;padding:7px;'+(d.skin===5?'border:2px solid #364b2b;':''))+
- style('-app[open]','flex:1 0 100%;width:100%')+
- style('-tap','display:flex;align-items:center;justify-content:'+(d.cols===1?'flex-start':'center')+';flex-direction:'+(d.cols===1?'row':'column')+';gap:5px;text-align:center;min-height:40px')+
+ style('-screen','display:block;width:100%;text-align:center;min-width:0')+
+ style('-screen p','display:contents;margin:0;padding:0')+
+ style('-screen br','display:none')+
+ style('-outer summary::-webkit-details-marker','display:none')+
+ style('-outer summary::marker','content:""')+
+ style('-outer > summary','display:block')+
+ style('-status','display:flex;align-items:center;justify-content:space-between;width:100%;white-space:nowrap;box-sizing:border-box;font-weight:700;font-size:12px;padding:6px 9px;background:'+card+';border-radius:'+dot)+
+ style('-screen .'+c+'-app','display:inline-block;vertical-align:top;text-align:left;box-sizing:border-box;min-width:0;width:'+width+';max-width:'+width+';background:'+card+';color:'+ink+';-webkit-text-fill-color:'+ink+';border-radius:'+dot+';margin:3px '+(d.cols===1?'0':'1%')+';padding:6px;'+(d.skin===5?'border:2px solid #364b2b;':''))+
+ style('-screen .'+c+'-app[open]','display:block;width:100%;max-width:100%;margin:4px 0')+
+ style('-tap','display:flex;list-style:none;padding:0;margin:0;align-items:center;justify-content:'+(d.cols===1?'flex-start':'center')+';flex-direction:'+(d.cols===1?'row':'column')+';gap:5px;text-align:center;min-height:40px')+
  style('-app[open] > summary','flex-direction:row;justify-content:flex-start')+
- style('-icon','display:inline-flex;justify-content:center;align-items:center;border-radius:'+dot+';width:34px;height:34px;color:#ffffff;-webkit-text-fill-color:#ffffff;font-size:18px;font-weight:700')+
+ style('-icon','flex-shrink:0;display:inline-flex;justify-content:center;align-items:center;border-radius:'+dot+';width:34px;height:34px;color:#ffffff;-webkit-text-fill-color:#ffffff;font-size:18px;font-weight:700')+
  style('-name','font-size:12px;font-weight:700;overflow-wrap:anywhere;max-width:100%')+
  style('-entry','display:flex;flex-direction:column;padding:8px 3px;border-top:1px solid '+accent+'44;gap:3px;line-height:1.5')+
  style('-who','font-size:12px;font-weight:700;color:'+accent+';-webkit-text-fill-color:'+accent)+style('-msg','font-size:14px')+

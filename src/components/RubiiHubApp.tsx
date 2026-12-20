@@ -1,3 +1,4 @@
+import {Dollhouse,StickerBook,RoomPath} from './Dollhouse'
 import {isFooter119} from '../utils/link119'
 import {displayText} from '../utils/dialogText';
 import {HubUpdate,StarField,newsTitle,rememberUpdate,unseen} from './HubUpdate';
@@ -1432,7 +1433,7 @@ export default function RubiiHubApp({
   initialProfile = null,
   initialHash = '#/',
 }: RubiiHubProps) {
-  const [theme, setTheme] = useState<'night' | 'day'>(()=>{try{return localStorage.getItem('pc-v66-theme')==='day'?'day':'night'}catch{return 'night'}});
+  const [theme, setTheme] = useState<'night' | 'day'>(()=>{try{return localStorage.getItem('pc-v66-theme')==='night'?'night':'day'}catch{return 'day'}});
   const [calm, setCalm] = useState<boolean>(false);
   const [authUserId] = useState<string | null>(initialUser?.id ?? null);
   const vault=useVault(authUserId);
@@ -1486,7 +1487,7 @@ export default function RubiiHubApp({
   const [requests, setRequests] = useState<RequestBoardItem[]>([]);
   const [notifs, setNotifs] = useState<NotificationItem[]>([]);
   const [isHydrating, setIsHydrating] = useState<boolean>(true);
-  const [newsOpen,setNewsOpen]=useState(unseen);
+  const [newsOpen,setNewsOpen]=useState(false);
   const closeNews=()=>{rememberUpdate();setNewsOpen(false)};
   const [notifOpen, setNotifOpen] = useState<boolean>(false);
   const [acctOpen, setAcctOpen] = useState<boolean>(false);
@@ -1891,15 +1892,6 @@ export default function RubiiHubApp({
     }, 2800);
   };
 
-  useEffect(()=>{
-    try{
-      if(newsOpen)return;
-      const k='pc-welcome-'+(authUserId||'guest');
-      if(sessionStorage.getItem(k))return;
-      sessionStorage.setItem(k,'1');
-      addToast(authUserId?'ยินดีต้อนรับกลับค่ะ ♡':'ยินดีต้อนรับสู่คลังของจู ♡','ok','welcome');
-    }catch{}
-  },[authUserId,newsOpen]);
   // Sync theme and calm mode to document.body
   useEffect(() => {
     document.body.dataset.theme = theme;
@@ -2039,7 +2031,8 @@ export default function RubiiHubApp({
 
   const activeNavKey = useMemo(() => {
     const p0 = routeParts[0];
-    if (!p0 || p0 === 'library' || p0 === 'code') return 'lib';
+    if(!p0)return 'home';
+    if (p0 === 'library' || p0 === 'code') return 'lib';
     if (p0 === 'vault') return 'vault';
     if (p0 === 'sticker-box') return 'sticker-box';
     if (p0 === 'submit') return 'submit';
@@ -2129,7 +2122,7 @@ export default function RubiiHubApp({
     setCodes((prev) => prev.filter((c) => c.slug !== slug));
     setConfirmDeleteSlug(null);
     addToast('🗑 ลบโค้ดออกจากห้องสมุดเรียบร้อยแล้ว', 'info','delete');
-    navigateTo('#/');
+    navigateTo('#/library/codes');
   };
 
   const toggleBulkSelectSlug = (slug: string) => {
@@ -3080,7 +3073,7 @@ export default function RubiiHubApp({
         </details>
 
         </>}
-        <h2 className="pc-title"><PearlIcon name="library"/> คลังโค้ด</h2>
+        <div className="dh-caption"><a href="#/" onClick={e=>navigateTo('#/',e)}>‹ กลับบ้าน</a><span>{garden?'THE ROSE GARDEN':'THE PATTERN LIBRARY'}</span></div><h1 className="dh-heading">{garden?'สวนผลงาน':'ห้องสมุดโค้ด'}</h1>
         <nav id="library-tabs121" className="garden-tabs121" aria-label="เลือกคลังผลงาน">
           <a href="#/library/codes" aria-current={!garden?'page':undefined} onClick={e=>navigateTo('#/library/codes',e)}>คลังโค้ด</a>
           <a href="#/library/garden" aria-current={garden?'page':undefined} onClick={e=>navigateTo('#/library/garden',e)}><GardenIcon/>สวนผลงาน</a>
@@ -3227,7 +3220,7 @@ export default function RubiiHubApp({
             style={{ width: '110px', margin: '0 auto 10px' }}
           />
           <h1 className="cute">ไม่พบโค้ดนี้ในคลัง</h1>
-          <a className="jelly" href="#/" onClick={(e) => navigateTo('#/', e)}>
+          <a className="jelly" href="#/library/codes" onClick={(e) => navigateTo('#/library/codes', e)}>
             ← กลับคลังโค้ด
           </a>
         </section>
@@ -3537,7 +3530,7 @@ export default function RubiiHubApp({
             marginTop: '14px',
           }}
         >
-          <a className="btn-glass sm" href="#/" onClick={(e) => navigateTo('#/', e)}>
+          <a className="btn-glass sm" href="#/library/codes" onClick={(e) => navigateTo('#/library/codes', e)}>
             ← กลับคลังโค้ด
           </a>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -6885,7 +6878,7 @@ export default function RubiiHubApp({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span className="badge admin">2. หน้าหลักของผู้พัฒนา (จู · immajuju)</span>
+            <span className="badge admin">ห้องของจู · immajuju</span>
             <span className="small muted">
               ห้องทำงานของจู รวมประกาศอัปเดต แท็กบ้าน #immajuju ช่องทางเมคเฟรน และกติกากลางของเว็บคับ
             </span>
@@ -6963,7 +6956,7 @@ export default function RubiiHubApp({
               {CONTACT_INFO.homeLines.join('\n')}
             </p>
             <div className="cta-row" style={{ justifyContent: 'flex-start' }}>
-              <a className="jelly" href="#/" onClick={(e) => navigateTo('#/', e)}>
+              <a className="jelly" href="#/library/codes" onClick={(e) => navigateTo('#/library/codes', e)}>
                 📚 ไปคลังโค้ด (เทสในรูบี้แล้ว)
               </a>
               <a className="btn-glass" href="#/u/ju" onClick={(e) => navigateTo('#/u/ju', e)}>
@@ -6997,7 +6990,7 @@ export default function RubiiHubApp({
 
         <div className="sec-head">
           <h2 className="sec-title">📌 ผลงานปักหมุดของจู (เทสในรูบี้แล้วทุกชิ้น)</h2>
-          <a className="btn-glass sm" href="#/" onClick={(e) => navigateTo('#/', e)}>
+          <a className="btn-glass sm" href="#/library/codes" onClick={(e) => navigateTo('#/library/codes', e)}>
             ดูคลังทั้งหมด →
           </a>
         </div>
@@ -8064,7 +8057,8 @@ export default function RubiiHubApp({
   const renderMainRoute = () => {
     const p0 = routeParts[0];
     const p1 = routeParts[1];
-    if (!p0 || p0==='library') return renderCatalogView();
+    if (!p0) return <Dollhouse go={navigateTo}/>;
+    if (p0==='library') return renderCatalogView();
     if (p0 === 'code' && p1) return renderCodeDetailView(p1);
     if (p0 === 'submit') return renderSubmitView();
     if (p0 === 'doctor') return renderCodeDoctorView();
@@ -8089,7 +8083,7 @@ export default function RubiiHubApp({
         addToast('เก็บบทพูดเข้าตู้แล้ว ♡','ok','save');
       }catch(e){addToast((e as Error).message,'err')}
     }}/>;
-    if (p0 === 'sticker-box' && p1!=='header') return <StudioMenu go={navigateTo}/>;
+    if (p0 === 'sticker-box' && p1!=='header') return <StickerBook go={navigateTo}/>;
     if (p0 === 'sticker-box') return <StickerBoxBuilder vault={vault} go={navigateTo} key={authUserId||"guest"} uid={authUserId} onVault={pack=>{
       try{
         checkRubii(readPack(pack));
@@ -8148,7 +8142,7 @@ export default function RubiiHubApp({
 
   return (
     <>
-      <StarField/>
+      
       {newsOpen&&<HubUpdate close={closeNews}/>}
       {/* Sticky Top Header */}
       <div className="wrap">
@@ -8162,7 +8156,7 @@ export default function RubiiHubApp({
             <img src="/pearl/welcome.webp" alt="" loading="eager" />
             <span>
               <b>immajuju</b>
-              <small>Rubii Code Hub</small>
+              <small>Dollhouse</small>
             </span>
           </a>
 
@@ -8173,7 +8167,7 @@ export default function RubiiHubApp({
               aria-current={activeNavKey === 'ju' ? 'page' : undefined}
               title="หน้าหลักจู (ผู้พัฒนา)"
             >
-              บ้านจู
+              รู้จักจู
             </a>
           </nav>
 
@@ -8404,13 +8398,14 @@ export default function RubiiHubApp({
       )}
 
       {/* Main Content Container */}
-      <main key={hash} className="wrap enter pc-page" tabIndex={-1}>
+      <main key={hash} data-room={routeParts[0]||"house"} className="wrap enter pc-page" tabIndex={-1}>
+        <RoomPath path={routeParts} go={navigateTo}/>
         <React.Suspense fallback={<p role="status">กำลังเปิดสตูดิโอ…</p>}>{renderMainRoute()}</React.Suspense>
       </main>
 
       {/* SECTION E — FOOTER (with ASSET 02 Little Black Goat, lace divider, Pinyon Script signature) */}
       <footer
-        className="wrap"
+        className="wrap dh-foot"
         style={{
           padding: '28px 16px 44px',
           textAlign: 'center',
@@ -8473,7 +8468,7 @@ export default function RubiiHubApp({
             {CONTACT_INFO.footerTh}
           </p>
           <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center' }}>
-            <a href="#/" onClick={(e) => navigateTo('#/', e)} style={{ textDecoration: 'underline' }}>
+            <a href="#/library/codes" onClick={(e) => navigateTo('#/library/codes', e)} style={{ textDecoration: 'underline' }}>
               คลังโค้ด
             </a>
             <span>·</span>
@@ -8499,7 +8494,7 @@ export default function RubiiHubApp({
       {/* Floating Magic Combo Basket Pill */}
       <button
         type="button"
-        className="basket-fab" data-empty={!basketSlugs.size}
+        hidden={!basketSlugs.size&&!['library','code'].includes(routeParts[0])} className="basket-fab" data-empty={!basketSlugs.size}
         onClick={() => setBasketOpen(true)}
         aria-label="เปิดตะกร้าเวทมนตร์รวมโค้ดหลายชิ้น"
       >
