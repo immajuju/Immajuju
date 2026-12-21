@@ -13,7 +13,6 @@ body .book151 .title140 h1{font-size:clamp(25px,3.2vw,40px)}
 .rain151{width:100%;height:clamp(120px,min(18vw,21vh),238px);object-fit:cover;border-radius:24px;box-shadow:0 0 0 2px #f3c590;margin-top:-14px}
 .book151 .lines140{gap:1px}
 .book151 .lines140 button.line140{min-height:44px;font-size:clamp(14px,1.52vw,19px);position:relative;padding-block:0;border-radius:24px}
-.book151 .l-dialog i{display:none}
 .book151 .l-dialog img,.book151 .line140 img{width:40px;height:40px;object-fit:contain}
 .book151 .l-dialog span span{padding:5px 16px;background:linear-gradient(#fff4f2,#ffc7d2);border-color:#ee93ab}
 .book151 .lines140 .l-design{background:none;border:none;box-shadow:none;color:var(--type)}
@@ -82,4 +81,16 @@ body:has(.book151) :is(.topnav,.dock) a[href="#/sticker-box"]{background:linear-
 }
 body[data-theme]:has(.book151) .topbar .topnav a[aria-current]{background:linear-gradient(#ed5475,#a10730)!important;color:white!important;border-radius:24px;box-shadow:inset 0 0 0 2px #ffda91!important}
 .actions151 span img{border-radius:50%;object-fit:cover;width:62px}
-.book151 .right140 button:nth-child(2) img{clip-path:inset(3% 0 0)}
+
+/* The transparent die cuts already include an opaque white vinyl edge. */
+.book151 .right140 img,.flight151{object-fit:contain;object-position:center}
+.book151 .banner151{aspect-ratio:3.74/1}
+.book151 :is(.rain151,.banner151)[src$="train.webp"]{object-position:50% 50%}
+@media(min-width:760px) and (max-width:960px){
+ body[data-theme]:has(.book151) .topbar{gap:5px!important;padding-inline:6px!important}
+ body[data-theme]:has(.book151) .topbar .brand .logo139{width:106px!important}
+ body[data-theme]:has(.book151) .topbar .topnav{flex-wrap:wrap;overflow:visible}
+ body[data-theme]:has(.book151) .topbar .topnav a{padding-inline:5px!important}
+ body[data-theme]:has(.book151) .topbar .top-actions{gap:3px}
+ body[data-theme]:has(.book151) .topbar .acct-name{display:none}
+}

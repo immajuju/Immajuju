@@ -232,10 +232,12 @@ export function StickerBook({go}:{go:Go}){
   }
  }
  const s=scenes140[scene]
+ const train='/juju-v1511/train.webp'
+ const artAlt=scene?'จูกับน้องแพะรอรถไฟเที่ยวสุดท้ายที่สถานี':'จูกับน้องแพะอ่านหนังสือด้วยกันในห้องสมุด'
  const fx=<svg aria-hidden="true" width="50" height="30" viewBox="0 0 50 30" fill="currentColor">{scene?<><path d="M14 21V6L35 2V18H32V7L17 10V21Z"/><ellipse cx="11" cy="22" rx="6" ry="4"/><ellipse cx="29" cy="19" rx="6" ry="4"/></>:<g stroke="currentColor" fill="none" strokeLinecap="round"><path d="M12 4L8 13M24 2L19 15M36 9L33 16M46 2L43 9"/><ellipse cx="19" cy="23" rx="15" ry="3"/><ellipse cx="19" cy="23" rx="6" ry="1"/></g>}</svg>
  const preview=[
   <><img src="/juju-v138/03-studio/status.webp" alt=""/>{s.time}　•　{s.place}</>,
-  <><img src={menu139+'juju.webp'} alt=""/><span><i>Juju ✧</i><span>{s.line}</span></span></>,
+  <><img src={menu139+'juju.webp'} alt=""/><span><span>{s.line}</span></span></>,
   <>{fx}{s.sound}{fx}</>,
   <><img src={menu139+'mail.webp'} alt=""/>{s.event}</>,
   <><span aria-hidden="true">♥</span><span><span style={{width:s.heart+'%'}}/></span>{s.heart}%</>,
@@ -243,7 +245,7 @@ export function StickerBook({go}:{go:Go}){
  ]
  return <section ref={album} className="atelier139 album140 book151" data-page={page}>
  <div className="title140"><h1>สมุดสะสมสติ๊กเกอร์ DIY</h1><img alt="" src={art140+'bow.webp'}/></div>
- <img className="banner151" alt="จูกับน้องแพะอ่านหนังสือด้วยกัน" src="/juju-v151/banner.webp"/>
+ <img className="banner151" alt={artAlt} src={scene?train:'/juju-v151/banner.webp'}/>
  <div className="tabs140">{['ฉากตัวอย่าง','แผ่นสติ๊กเกอร์'].map((label,i)=><button key={label} aria-pressed={page===i} onClick={()=>flip(i)}>{label}</button>)}</div>
  <div className="cover140">
  {['tl','tr','bl','br'].map(pos=><img key={pos} className={'gold140 '+pos} alt="" src={art140+'corner.webp'}/>)}
@@ -252,13 +254,13 @@ export function StickerBook({go}:{go:Go}){
  <div className="leaf140 left140">
  <h2><label htmlFor="scene140">ฉากตัวอย่าง</label></h2>
  <select id="scene140" value={scene} onChange={e=>{setScene(+e.target.value);remember140('scene',+e.target.value)}}>{scenes140.map(({title},i)=><option value={i} key={i}>{title}</option>)}</select>
- <img className="rain151" src="/juju-v151/rain.webp" alt=""/>
+ <img className="rain151" src={scene?train:'/juju-v151/rain.webp'} alt={artAlt}/>
  <div className="lines140" key={scene}>
  {tools.map(([id,name],i)=><button key={id} className={'line140 l-'+id+(i===stuck?' stuck151':'')} aria-label={'แต่ง'+name} onClick={()=>{if(!motion.current)go('#/sticker-box/'+id)}}>{preview[i]}{i===stuck&&<span className="pearls151" aria-hidden="true">{[0,1,2,3,4,5,6,7].map(n=><i key={n} style={{'--angle':n*45+'deg'} as React.CSSProperties}/>)}</span>}</button>)}
  </div></div>
  <div className="leaf140 right140">
  <h2>แผ่นสติ๊กเกอร์</h2>
- <nav aria-label="แผ่นสติ๊กเกอร์">{tools.map(([id,name],i)=><button key={id} onClick={e=>peel(i,e.currentTarget)}><img alt="" src={'/juju-v151/'+id+'.webp'}/><span>{name}</span></button>)}</nav>
+ <nav aria-label="แผ่นสติ๊กเกอร์">{tools.map(([id,name],i)=><button key={id} onClick={e=>peel(i,e.currentTarget)}><img alt="" src={'/juju-v1511/'+id+'.webp'}/><span>{name}</span></button>)}</nav>
  </div>
  </div>
  <div className="actions151"><span><img src="/juju-v150/goat.webp" alt=""/>แตะชิ้นที่อยากแต่ง</span>
