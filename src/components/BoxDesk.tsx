@@ -6,16 +6,17 @@ import {makeScene} from '../utils/dialogStudio';
 import {combine} from '../utils/vaultPack';
 import {downloadRubiiStylePackJson as download,type RubiiStylePackV1} from '../utils/rubiiStylePack';
 
-type Props={uid?:string|null;code:string;restore:(s:string)=>void;title:string;pack:RubiiStylePackV1;
+type Props={back:()=>void;rename:(s:string)=>void;name:string;uid?:string|null;code:string;restore:(s:string)=>void;title:string;pack:RubiiStylePackV1;
  pin:()=>void;compare:boolean;toggle:()=>void;hasBefore:boolean;theme:(ink:string,tint:string,font:string)=>void;
  colors:string[];fonts:string[];blocked:boolean};
-export function BoxDesk({uid,code,restore,title,pack,pin,compare,toggle,hasBefore,theme,colors,fonts,blocked}:Props){
+export function BoxDesk({back,rename,name,uid,code,restore,title,pack,pin,compare,toggle,hasBefore,theme,colors,fonts,blocked}:Props){
  const {rows,status,draft,save,retry}=useProjects(code,uid,title);
  const items=Object.entries(rows).sort(([,a],[,b])=>b.at-a.at);
  const boxes=items.filter(([,x])=>x.kind.endsWith('กล่อง'));
  const dialogs=items.filter(([,x])=>!x.trash&&(x.kind==='งาน'||x.kind==='ร่าง'));
  const last=boxes.find(([k,x])=>x.kind==='ร่างกล่อง'&&!x.trash&&k!==draft);
  const [label,set]=useState(''),[folder,group]=useState(''),[msg,say]=useState(''),[source,select]=useState('');
+ useEffect(()=>{if(!msg)return;const timer=setTimeout(()=>say(''),3500);return ()=>clearTimeout(timer)},[msg]);
  const modal=useRef<HTMLDialogElement>(null);
  const history=useRef({past:[] as string[],now:code,future:[] as string[]});
  const [,refresh]=useState(0);
@@ -52,15 +53,22 @@ export function BoxDesk({uid,code,restore,title,pack,pin,compare,toggle,hasBefor
   const result=combine(title||'ธีมคู่',[{slot:'status',pack},{slot:'dialog',pack:built.pack}],4,{level:'Balanced',notes:'',budget:0});
   download(result.pack,result.pack.name);
  }
- return <div className="ju77">
- <button disabled={!!code&&!h.past.length} onClick={()=>jump(true)}>↶ ย้อน</button>
- <button disabled={!h.future.length} onClick={()=>jump(false)}>↷ ทำซ้ำ</button>
- <button onClick={()=>{say('');retry();modal.current?.showModal()}}>โปรเจกต์ · ธีมคู่</button>
+ return <>
+ <header className="head153"><button onClick={back}>‹ <span>สมุดสติ๊กเกอร์</span></button>
+ <h1>ห้องออกแบบกล่องสถานะ</h1><button className="ruby153" disabled={!code} onClick={()=>run(project)}>บันทึก</button></header>
+ <div className="ju77">
+ <input aria-label="ชื่อผลงาน" placeholder={title} maxLength={80} value={name} onChange={e=>{rename(e.target.value);set('')}}/>
+ <button aria-label="ย้อนกลับหนึ่งขั้น" disabled={!!code&&!h.past.length} onClick={()=>jump(true)}>↶</button>
+ <button aria-label="ทำซ้ำ" disabled={!h.future.length} onClick={()=>jump(false)}>↷</button>
+ <button aria-label="โปรเจกต์และธีมคู่" onClick={()=>{say('');retry();modal.current?.showModal()}}>⋯</button>
+ {hasBefore&&<button aria-pressed={compare} onClick={toggle}>{compare?'หลัง':'ก่อน'}</button>}
+ {msg&&<output>{msg}</output>}
+ <dialog className="jp75" ref={modal}><div className="jd-form">
+ <div className="jd-mode-line"><b>โปรเจกต์ · ธีมคู่</b><button onClick={()=>modal.current?.close()}>ปิด ×</button></div>
  <button onClick={pin}>จำภาพ</button>{hasBefore&&<button aria-pressed={compare} onClick={toggle}>{compare?'ดูหลังแต่ง':'ดูก่อนแต่ง'}</button>}
  {!draft&&last&&<button onClick={()=>open(last[0])}>กู้ร่างล่าสุด</button>}
  <small role="status">{code?status:'เซฟร่างไม่ได้ · ตรวจ URL ภาพหรือขนาดสูตร'}</small>
- <dialog className="jp75" ref={modal}><div className="jd-form">
- <div className="jd-mode-line"><b>กล่องสถานะ · V77</b><button onClick={()=>modal.current?.close()}>ปิด ×</button></div>
+ 
  <small>{status} · ร่างเก็บแยกจากงานที่ตั้งชื่อ ย้ายเครื่องด้วยไฟล์ .box.json</small>
  <input className="field" aria-label="ชื่อโปรเจกต์กล่อง" value={label} maxLength={80} placeholder={title||'ชื่อกล่อง'} onChange={e=>set(e.target.value)}/>
  <input className="field" aria-label="โฟลเดอร์" placeholder="โฟลเดอร์บอท" value={folder} maxLength={60} onChange={e=>group(e.target.value)}/>
@@ -82,5 +90,5 @@ export function BoxDesk({uid,code,restore,title,pack,pin,compare,toggle,hasBefor
  <small>{x.kind} · {x.folder||'ทั่วไป'}</small><b>{x.title}<small>{new Date(x.at).toLocaleString('th-TH')}</small></b>
  <div className="jd-pills">{!t&&<><button onClick={()=>open(k)}>เปิด</button><button onClick={()=>run(()=>save({...x,kind:'กล่อง',title:x.title+' สำเนา'}))}>สำเนา</button></>}
  <button onClick={()=>run(()=>{if(t||confirm('ย้ายไปถังขยะ?'))save({...x,trash:!t},k)})}>{t?'กู้คืน':'ทิ้ง'}</button></div></article>)}</details>)}
- </div></dialog></div>
+ </div></dialog></div></>
 }

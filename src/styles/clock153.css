@@ -1,0 +1,226 @@
+body:has(.clock153){overflow:hidden}
+body:has(.clock153) :is(.topbar,.dock){display:none}
+body .ju-sb-page.clock153{
+ --ink:#65182c;--cream:linear-gradient(#fffdf6,#ffe1cb);--ruby:linear-gradient(#f95c79,#be0835 60%,#96042d);--edge:inset 0 0 0 2px #fff3ce,0 2px 0 #bd6737,0 4px 8px #82132842;
+ position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;gap:0;margin:0;max-width:none;width:100%;height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden;
+ background:repeating-linear-gradient(90deg,#ffc8c4,#ffdcd3 18px,#ffbbb9 20px,#ffcfca 35px);color:var(--ink);font:600 clamp(15px,1.7vw,21px)/1.25 Juju,sans-serif
+}
+body[data-theme=night] .clock153{background:linear-gradient(#432444cf,#764567bc),url(/juju-quilt.webp) center/cover}
+.clock153>*{width:min(100%,max(1060px,134dvh),1560px)}
+.clock153 :is(.head153,.foot153,.ju77,.ju-tools){display:flex;align-items:center;justify-content:center;gap:8px;margin:0;flex:none}
+.clock153 .head153{background:var(--cream);border:2px solid #da944b;box-shadow:var(--edge);border-radius:32px;padding:2px;justify-content:space-between}
+.clock153 .head153 h1{margin:0;font:700 clamp(17px,3vw,32px)/1.2 Juju,sans-serif;color:var(--ink)}
+body .clock153 :is(.head153,.foot153,.ju77,.ed-tabs,.ed-bar,.quick153,.ed-canvas,.ju-tools)>button,body .clock153 .ed-bar button,.clock153 .ju77>input,.clock153 .quick153 button{
+ background:var(--cream);border:1px solid #d38c3a;color:var(--ink);box-shadow:var(--edge);border-radius:32px;padding:3px 15px;font:inherit;min-height:44px;cursor:pointer;white-space:nowrap
+}
+body .clock153 :is(.head153,.foot153,.quick153) .ruby153,body .clock153 .ed-sticker :is(.ed-tabs,.ed-bar) button[aria-pressed=true]{background:var(--ruby);color:white}
+.clock153 .ju77{padding:4px;flex-wrap:nowrap}
+.clock153 .ju77>input{width:min(44%,310px);text-align:center;cursor:text;font-size:16px}
+.clock153 .ju77 output,.clock153>p[role=alert]{position:absolute;top:15%;z-index:15;padding:12px;border-radius:14px;background:#fff1e2;color:#861638;width:fit-content}
+.clock153 .foot153{padding:6px;gap:12px}
+.clock153 .foot153 button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:22%}
+.clock153 .foot153 img{height:35px}
+body .clock153 .ed-desk.ed-sticker{flex:1;min-height:0;margin:0;gap:1px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.5fr) minmax(0,1fr);max-width:none}
+body .clock153 .ed-sticker.ed-large{grid-template-rows:minmax(0,1fr)}
+body .clock153 .ed-sticker.ed-mini{grid-template-rows:100px minmax(0,1fr)}
+body .clock153 .ed-sticker[data-typing]{height:var(--typing-height);position:fixed;top:var(--typing-offset);z-index:6;grid-template-rows:minmax(0,1fr) minmax(0,3fr);background:#ffdad7}
+.clock153 .ed-sticker .ed-view,.clock153 .ed-sticker .ed-tools{position:relative;background:transparent;border:0;padding:0;gap:0;box-shadow:none;border-radius:0}
+.clock153 .ed-sticker .ed-canvas{position:relative;background:#fff4eb}
+.clock153 .ed-sticker .ed-bar{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);z-index:3;background:var(--cream);border:2px solid #d48939;border-radius:30px;box-shadow:var(--edge);padding:1px;font-size:clamp(12px,1.45vw,18px)}
+.clock153 .ed-sticker .ed-bar button{min-height:40px;padding:1px 10px;box-shadow:none;border:0}
+.clock153 .ed-sticker .ed-sizes{position:absolute;left:calc(50% + min(45vw,59dvh,665px));transform:translateX(-100%);bottom:0}
+.clock153 .ed-sticker .ed-sizes button{border:1px solid #ce8146}
+.clock153 .ed-sticker .ed-canvas .actual153{position:absolute;top:3%;right:2%;z-index:2;font-size:14px}
+.clock153 .ed-sticker .ed-canvas iframe{height:calc(100% - 56px);align-self:start}
+.clock153[data-art=true] .ed-split iframe,.clock153:not([data-art=true]) .stage153,.clock153 :is(.ed-mini,.ed-large) :is(.stage153,.actual153){display:none}
+.stage153,.scene153,.lamp153{position:absolute;inset:0;container-type:size}
+.scene153{background:url(/juju-v153/room.webp) center/100% 100%}
+.stage153[data-room=dark] .scene153{filter:brightness(.53) hue-rotate(-22deg)}
+.stage153[data-room=wallpaper] .scene153{background-image:url(/juju-quilt.webp);background-size:cover}
+.lamp153{background:radial-gradient(ellipse 7% 20% at 9% 39%,#fffbc1aa,transparent),radial-gradient(ellipse 7% 20% at 91% 39%,#fffbc1aa,transparent);animation:lamp153 1s both}
+.stage153[data-ready=false] .lamp153{animation:none;opacity:0}
+.stage153[data-ready=false] .scene153{filter:brightness(.57)}
+.stage153[data-ready=true] .scene153{animation:dawn153 .85s}
+.gear153{position:absolute;left:14%;top:39%;font:normal min(6cqw,15cqh)/1 serif;color:#ffc965;text-shadow:0 1px 1px #581d12;animation:spin153 18s linear infinite}
+.right153{left:auto;right:14%;animation-direction:reverse}
+.ju153,.goat153{position:absolute;bottom:0;width:min(19%,52cqh);aspect-ratio:1;left:4%;background:url(/juju-v153/ju.webp) center/contain;z-index:1;pointer-events:none}
+.goat153{left:auto;right:5%;background-image:url(/juju-v153/goat.webp);width:min(17%,47cqh)}
+.ju153:after,.goat153:after{content:'';position:absolute;inset:0;background:inherit;transform-origin:76% 75%;clip-path:polygon(66% 53%,95% 49%,94% 70%,74% 74%);animation:key153 3.7s infinite}
+.goat153:after{clip-path:polygon(48% 38%,80% 41%,72% 59%,49% 58%);transform-origin:50% 48%;animation:ear153 4s infinite}
+.face153{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(58%,160cqh);height:57%;border:3px solid #da8a3a;border-radius:6cqh;box-shadow:0 0 0 3px #ffebbd,0 0 0 5px #e58468,0 5px 16px #7d152e96,inset 0 0 12px #fb5c77;container-type:size;isolation:isolate}
+.face153:before,.face153:after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+.face153:before{background:radial-gradient(ellipse,#fff8f4eb 17%,#fff7e47a 65%,transparent);border:4px double #f9bd82;z-index:-1}
+.face153:after{background:linear-gradient(113deg,transparent 43%,#fffcf5be,transparent 56%) 120% 0/330% 100%;animation:shine153 .86s both}
+.face153 button{position:absolute;color:inherit;line-height:1.25;font-family:Juju,sans-serif;font-weight:700;padding:0;border:0;background:none;cursor:pointer;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.face153 .bow153{position:absolute;top:-24%;left:39%;width:22%;height:39%;object-fit:contain}
+.face153 .watch153{background:url(/juju-v1511/header.webp) center/contain no-repeat;width:min(32%,100cqh);aspect-ratio:1;top:51%;left:16%;transform:translate(-50%,-50%)}
+.watch153 span{position:absolute;top:36%;left:29%;width:42%;aspect-ratio:1;border-radius:100%;background:radial-gradient(#fffdf4,#ffe2ae);container-type:inline-size;color:#8e2433}
+.watch153 :is(b,i){position:absolute;inset:0;margin:auto;font:bold 14cqw/1 Georgia;width:18%;height:14%}
+.watch153 i{height:25%;top:auto;bottom:50%;width:5%;background:#882338;transform-origin:center bottom;border-radius:50%}
+.watch153 i+i{height:33%;width:4%}
+.watch153 i:last-child{width:2%;height:42%;background:#df3850;animation:spin153 60s linear infinite}
+.face153 .time153{left:33%;top:6%;width:42%;height:34%;font:bold min(10cqw,30cqh)/1 Georgia}
+.time153 small{font-size:42%;vertical-align:middle}
+.place153{position:absolute;left:32%;width:46%;top:40%;height:24%;display:flex;gap:2px}
+.place153 button{position:relative;min-width:0;background:#fff8ed;border:1px solid #e8a26a;border-radius:40px;color:#64142c;padding:0 1.4%;font-size:min(3cqw,10cqh)}
+.face153 .portrait153{right:0;bottom:3%;width:23%;height:91%;border-radius:25%}
+.portrait153 img{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom}
+.face153 .gauge153{left:33%;width:46%;bottom:4%;height:33%;text-align:left;font-size:min(3.2cqw,12cqh)}
+.gauge153 span{display:flex;align-items:center;gap:5px}
+.gauge153 u{flex:1;background:#fff0e0;border:1px solid #ce8b52;border-radius:50px;height:8cqh;overflow:hidden}
+.gauge153 i{display:block;height:100%;background:repeating-linear-gradient(115deg,#ee265f,#ff8aa1 9px,#ec245b 18px);border-radius:inherit;animation:fill153 .85s both;transform-origin:left}
+.quick153{color:var(--ink);border-radius:24px;background:#fff2e8;border:3px double #bf7040}
+.quick153 input{display:block;margin:12px auto;font-size:16px}
+.quick153::backdrop{background:#37132c88}
+body .clock153 .ed-sticker .ed-tabs{background:linear-gradient(#ffdab4,#fff7e8,#ffc6aa);border-block:2px solid #cc7f3e;padding:4px 6%;gap:2%;display:flex}
+body .clock153 .ed-sticker .ed-tabs button{flex:1;font-size:clamp(14px,1.85vw,22px);padding:0;display:block}
+.clock153 .ed-tabs svg{display:none}
+body .clock153 .ed-sticker .ed-sheet{animation:drawer153 .34s ease-out;background:#fff3ee;color:#5f233d;padding:10px 5%;border:2px solid #db8b55;border-radius:14px;scrollbar-width:thin}
+body .clock153 .ed-sticker .ed-sheet:has(.ju-studio){background:url(/juju-v152/tray.webp) center/100% 100% no-repeat,#ffccc4;border:none;clip-path:polygon(3.2% 0,96.8% 0,99.8% 78%,99.8% 94%,98% 99%,2% 99%,.2% 94%,.2% 78%);padding:0 8% 25px;container-type:size}
+.clock153 .ed-sheet .ju-studio{padding:0;background:none;border:none}
+.clock153 .ju-studio>.ju-tools:first-child{height:23cqh;min-height:44px;margin:0;justify-content:center;gap:4%}
+.clock153 .ju-studio>.ju-tools:first-child :is(h2,button){background:var(--cream);padding:3px 16px;min-height:34px;line-height:1.3;color:var(--ink);font-size:clamp(14px,1.65vw,21px);box-shadow:var(--edge);border:1px solid #cd8445;border-radius:36px;margin:0}
+.clock153 .ju-studio>.ju-tools+small{display:none}
+.clock153 .ju-studio .palette124{padding:0;margin:0;background:none;border:0}
+.swatches153{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28cqh 2%;padding:7cqh 0 5cqh}
+.swatches153 button{position:relative;background:#fff2e7;border-radius:18px;border:2px solid #c57d42;box-shadow:var(--edge);padding:4px;cursor:pointer;height:max(60cqh,104px);transition:transform .24s}
+.swatches153 button[aria-pressed=true]{transform:translateY(-5px);outline:3px solid #d51c44}
+.swatches153 button[aria-pressed=true]:after{content:'✓';position:absolute;right:-5px;top:-10px;background:#79a630;color:white;border-radius:50%;border:2px solid white;width:26px;line-height:26px;font-size:20px}
+.swatches153 span{display:flex;height:100%;border:3px double;border-radius:14px;align-items:center;justify-content:center;gap:4px;box-shadow:inset 0 0 12px #94302e42}
+.swatches153 button:nth-child(-n+3) span{background:repeating-linear-gradient(90deg,#fff7 0 12px,transparent 12px 24px),repeating-linear-gradient(#fff7 0 12px,transparent 12px 24px),#f59bb1!important}
+.swatches153 button:nth-child(2) span{background-color:#be9dd9!important}
+.swatches153 button:nth-child(3) span{background-color:#90c6f4!important}
+.swatches153 button:nth-child(4) span{background:radial-gradient(#fcd482 1px,transparent 2px) 0 0/20px 20px,#231d51!important}
+.swatches153 img{position:absolute;top:-19%;height:45%;max-width:55%;object-fit:contain}
+.swatches153 button:nth-child(2) img{filter:hue-rotate(-65deg)}
+.swatches153 button:nth-child(3) img{filter:hue-rotate(-137deg)}
+.swatches153 button:nth-child(4) img{filter:hue-rotate(-115deg) brightness(.53)}
+.swatches153 b{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);background:#fff5e7;border:1px solid #df9655;color:#661e27;white-space:nowrap;border-radius:22px;padding:1px 7%;font:bold clamp(13px,1.6vw,20px)/1.24 Georgia}
+.swatches153 i{border-radius:50%;border:2px solid white;width:min(18%,15cqh);aspect-ratio:1;box-shadow:inset 0 3px 6px #fffb,0 2px 4px #6506236e}
+.clock153 .ju-studio>:nth-child(n+4){background:#fff4eb;border-radius:16px;padding:10px;color:var(--ink)}
+@keyframes spin153{to{transform:rotate(360deg)}}
+@keyframes lamp153{from{opacity:0}70%{opacity:1}}
+@keyframes dawn153{from{filter:brightness(.57)}}
+@keyframes drawer153{from{transform:translateY(-15px);opacity:.35}}
+@keyframes shine153{to{background-position:-20% 0}}
+@keyframes fill153{from{transform:scaleX(0)}}
+@keyframes key153{34%,48%{transform:rotate(0)}40%{transform:rotate(9deg)}44%{transform:rotate(-6deg)}}
+@keyframes ear153{50%,66%{transform:rotate(0)}55%,62%{transform:rotate(-13deg)}58%{transform:rotate(5deg)}}
+@media(max-width:680px){
+ body .clock153 .ed-sticker.ed-split{grid-template-rows:minmax(0,1.06fr) minmax(0,1fr)}
+ .clock153 .head153 span{display:none}
+ body .clock153 .head153 button,body .clock153 .ju77>button{min-width:42px;padding:1px 8px}
+ .clock153 .head153 h1{font-size:clamp(16px,5vw,24px)}
+ .scene153{background-size:130% 100%}
+ .face153{width:85%;height:min(51%,45cqw);top:41%}
+ .face153 .watch153{left:17%;top:43%;width:35%}
+ .face153 .time153{font-size:min(11cqw,24cqh);height:27%;top:8%}
+ .place153{flex-direction:column;left:36%;width:36%;top:35%;height:39%;align-items:stretch}
+ .place153 button{flex:1;font-size:min(3.5cqw,8.8cqh)}
+ .face153 .gauge153{display:flex;align-items:center;gap:2%;left:6%;width:88%;height:20%;font-size:min(4cqw,9cqh)}
+ .gauge153 span+span{flex:1}
+ .face153 .portrait153{width:28%;height:69%;bottom:23%}
+ .ju153,.goat153{width:min(25%,30cqh);left:1%}
+ .goat153{left:auto;right:0}
+ .gear153{left:5%;top:8%}.right153{left:auto;right:5%}
+ body .clock153 .ed-sticker .ed-tabs{padding:3px 1%;gap:3px}
+ body .clock153 .ed-sticker .ed-tabs button{font-size:clamp(10px,3.25vw,15px)}
+ body .clock153 .ed-sticker .ed-bar button{font-size:12px;padding:0 5px}
+ .clock153 .ed-sticker .ed-bar{bottom:5%}
+ .clock153 .ed-sticker .ed-options{gap:0}
+ .clock153 .ed-sticker .ed-sizes{left:calc(50% - 48vw);transform:none;bottom:calc(50dvh - 90px)}
+ .clock153 .ed-sticker .ed-canvas .actual153{top:1%;font-size:12px;padding:0 8px}
+ .clock153 .ed-sticker .ed-bar{position:static;transform:none;align-self:center;margin:3px}
+ .clock153 .ed-sticker .ed-view{flex-direction:column-reverse}
+ .clock153 .ed-sticker .ed-sizes{top:1%;left:2%;bottom:auto;z-index:3}
+ .clock153 .ed-sticker .ed-canvas iframe{height:100%}
+ .clock153 .ed-sticker .ed-canvas{overflow:visible}
+ .swatches153{grid-template-columns:repeat(2,minmax(0,1fr));gap:8cqh 5%;padding:5cqh 0}
+ .swatches153 button{height:max(32cqh,80px)}
+ .swatches153 i{width:16%}
+ .clock153 .ju-studio>.ju-tools:first-child{height:17cqh}
+ .clock153 .ju-studio>.ju-tools:first-child :is(h2,button){font-size:14px;padding:2px 12px}
+ .clock153 .foot153 button{flex:1;padding:0 6px}
+}
+@media(max-height:540px){
+ body .clock153 .ed-sticker.ed-split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ .clock153 .ju77,.clock153 .foot153{padding:1px}
+ .clock153 .ed-sticker .ed-sizes{left:100%;bottom:calc(100% + 3px)}
+ .swatches153{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 5%}
+ body .clock153 .ed-sticker .ed-tabs button{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){body .clock153 *,body .clock153 :is(:before,:after){animation:none!important;transition:none!important}}
+body.calm .clock153 *,body.calm .clock153 *:before,body.calm .clock153 *:after{animation:none!important;transition:none!important}
+body:has(.clock153) .dh-foot{display:none}
+body .clock153 .ed-desk.ed-sticker{max-height:none!important;height:auto;flex:1 1 0!important}
+body .clock153 .ed-sticker .ed-tools,body .clock153 .ed-sticker .ed-view{max-height:none!important;height:auto!important}
+body .clock153 .ed-sticker .ed-sheet:has(.ju-studio){padding-bottom:0}
+body .clock153 .ed-desk.ed-sticker[data-typing]{height:var(--typing-height)}
+@media(max-width:680px){
+ .swatches153{gap:7cqh 5%;padding:5cqh 0}
+ .swatches153 button{height:max(28cqh,78px)}
+}
+body .ju-sb-page.clock153{padding-bottom:env(safe-area-inset-bottom,0px)!important}
+body[data-theme] .ju-sb-page.clock153 .ed-sticker .ed-tools{background:transparent;border:0;box-shadow:none;border-radius:0}
+body[data-theme] .ju-sb-page.clock153 .ed-sticker .ed-tabs{padding:4px 5%;gap:1.5%;background:linear-gradient(#ffdab4,#fff7e8,#ffc6aa)}
+body[data-theme] .ju-sb-page.clock153 .ed-sticker .ed-tabs button{min-height:44px;font:700 clamp(15px,1.75vw,21px)/1.1 Juju,sans-serif;border-radius:30px;white-space:nowrap}
+body[data-theme] .ju-sb-page.clock153 .ed-sticker .ed-tabs button[aria-pressed=true]{background:var(--ruby);box-shadow:var(--edge);color:white}
+body .clock153 .ed-sheet>.ju-studio{gap:0}
+.clock153 .ju-studio .palette124{margin-bottom:16px}
+.swatches153 button{height:max(53cqh,88px)}
+.swatches153 i{background-image:radial-gradient(circle at 36% 24%,white,transparent 30%,#fff3 70%)!important}
+.clock153 .gear153{height:1em;width:1em;filter:drop-shadow(0 1px 1px #943f12);font-size:min(4cqw,13cqh)}
+.clock153 .ed-sticker .ed-sizes{bottom:calc(100% + min(31dvh,36vw));left:calc(50% - min(47vw,60dvh));transform:none}
+.clock153 .ed-sticker:not(.ed-split) .ed-sizes{bottom:0;left:calc(100% + 10px)}
+.clock153 .face153 .portrait153 img{object-fit:cover;object-position:50% 15%}
+.clock153 .face153 .portrait153{width:21%;height:78%}
+.clock153 .face153 .gauge153{width:44%}
+.clock153 .face153:before{background:radial-gradient(ellipse,#fff8f4eb 17%,#fff7e47a 65%,transparent)}
+.clock153 .face153[data-dark=true]:before{background:#1c133ca6}
+.clock153 .actual153,.clock153 .ed-sizes{pointer-events:auto}
+@media(max-width:680px){
+ body[data-theme] .ju-sb-page.clock153 .ed-sticker .ed-tabs{padding:4px 1%;gap:1%}
+ body[data-theme] .ju-sb-page.clock153 .ed-sticker .ed-tabs button{font-size:clamp(10px,3.3vw,16px)}
+ .clock153 .ed-sticker.ed-desk .ed-sizes{bottom:auto;left:1%;top:1%}
+ .clock153 .face153 .gauge153{width:88%}
+ .clock153 .face153 .portrait153{width:26%;height:64%}
+ .clock153 .face153 .watch153{width:31%;top:42%}
+ .clock153 .face153 .time153{left:30%}
+ .clock153 .face153 .place153{left:33%;width:39%}
+ .swatches153 button{height:max(28cqh,78px)}
+ .clock153 .ed-sticker.ed-split .stage153{bottom:-48px}
+ .clock153 .ed-sticker.ed-split .ed-bar{margin:2px}
+ .clock153 .ed-sticker.ed-split:has(.stage153) .ed-bar{max-width:64%}
+ .clock153 .stage153 .ju153,.clock153 .stage153 .goat153{bottom:6%;width:24%}
+ .clock153 .stage153 .ju153{left:-1%}
+ .clock153 .stage153 .goat153{right:-1%}
+}
+@media(min-width:681px){
+ body .clock153 .ed-sticker .ed-bar{position:static;transform:none;padding:0;border:0;min-height:0;height:0}
+ body .clock153 .ed-sticker .ed-options{position:absolute;z-index:2;bottom:4%;left:50%;transform:translateX(-50%);background:var(--cream);border:2px solid #d48939;border-radius:30px;box-shadow:var(--edge)}
+ body .clock153 .ed-sticker.ed-desk .ed-sizes{top:3%;left:2%;bottom:auto;z-index:3}
+}
+/* Give the real Rubii frame a clear hit area below the view buttons. */
+.clock153[data-art=false] .ed-sticker.ed-split .ed-canvas,.clock153 .ed-large .ed-canvas{padding-top:52px}
+@media(min-width:681px) and (max-aspect-ratio:1/1){
+ .clock153 .stage153 .face153{width:74%;height:36cqw;top:44%}
+ .clock153 .stage153 .scene153{background-size:135% 100%}
+ .clock153 .stage153 .gear153{left:6%;top:36%}
+ .clock153 .stage153 .right153{left:auto;right:6%}
+ .clock153 .stage153 :is(.ju153,.goat153){width:24%}
+ .clock153 .stage153 .ju153{left:1%}
+ .clock153 .stage153 .goat153{right:1%}
+ .clock153 .stage153 .portrait153{height:70%}
+ .clock153 .swatches153 button{height:min(50cqh,23vw)}
+ .clock153 .swatches153{padding-top:10cqh}
+}
+@media(max-width:680px) and (max-height:790px){
+ .clock153 .swatches153 button{height:max(26cqh,68px)}
+ .clock153 .swatches153{gap:6cqh 4%;padding-top:4cqh}
+ .clock153 .swatches153 b{font-size:12px;bottom:5%}
+ .clock153 .swatches153 i{width:14%}
+}
+@media(max-width:680px){
+ .clock153 .stage153 .place153 button{font-size:min(3.85cqw,9.3cqh)}
+ .clock153 .stage153 .gauge153{font-size:min(4.25cqw,10cqh)}
+}

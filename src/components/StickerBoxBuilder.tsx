@@ -1,3 +1,5 @@
+import {createPortal} from 'react-dom'
+import {Clock153,samples153} from './Clock153'
 import '../styles/atelier124.css';
 import {Link119} from './Link119'
 import {Studio118,Starter118} from './Studio118'
@@ -153,25 +155,26 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
   const [catalogPreviewId, setCatalogPreviewId] = useState<StickerPartId | null>(null);
   const [expandedStickerId, setExpandedStickerId] = useState<StickerPartId | null>(null);
   const [movedId,setMovedId]=useState<StickerPartId|null>(null);
+  const [real,showReal]=useState(false)
   const [tool,setTool]=useState(0);
   const [styleTab,setStyleTab]=useState(0);
   const appearanceOpen=tool===3 && styleTab===2;
   const [installMethod, setInstallMethod] = useState<InstallMethod>('none');
 
-  const [boxTitle, setBoxTitle] = useState<string>('🎀 DIARY NOTE · บันทึกความรู้สึก');
+  const [boxTitle, setBoxTitle] = useState<string>('คชา · คืนฝนตก');
   const [cornerEmoji, setCornerEmoji] = useState<string>('✿');
-  const [stickers, setStickers] = useState<StickerPartConfig[]>(INITIAL_VERIFIED_STICKERS);
+  const [stickers, setStickers] = useState<StickerPartConfig[]>(()=>INITIAL_VERIFIED_STICKERS.map(st=>({...st,enabled:!!samples153[st.id],sampleValue:samples153[st.id]??st.sampleValue,label:st.id==='moodBar'?'ความสัมพันธ์':st.label})));
   const [stickerCategory, setStickerCategory] = useState<'all' | StickerPartCategory>('all');
-  const [surfaceId, setSurfaceId] = useState<SurfaceThemeConfig['id']>('vintage-paper');
-  const [accentColor, setAccentColor] = useState<string>('#e67aa5');
-  const [secondaryColor, setSecondaryColor] = useState<string>('#c084fc');
+  const [surfaceId, setSurfaceId] = useState<SurfaceThemeConfig['id']>('pastel-cream');
+  const [accentColor, setAccentColor] = useState<string>('#aa305a');
+  const [secondaryColor, setSecondaryColor] = useState<string>('#973e80');
   const [borderKind, setBorderKind] = useState<BorderKind>('solid');
   const [borderWidth, setBorderWidth] = useState<number>(1.5);
-  const [borderColor, setBorderColor] = useState<string>('#e67aa5');
+  const [borderColor, setBorderColor] = useState<string>('#eb87ad');
   const [glowSize, setGlowSize] = useState<number>(0);
-  const [glowColor, setGlowColor] = useState<string>('#e67aa5');
+  const [glowColor, setGlowColor] = useState<string>('#eb87ad');
   const [transparentBox, setTransparentBox] = useState<boolean>(false);
-  const [bgPatternId, setBgPatternId] = useState<string>('');
+  const [bgPatternId, setBgPatternId] = useState<string>('coq-strawberry-milk');
   const [patternPickerOpen, setPatternPickerOpen] = useState<boolean>(false);
   const [patternQuery,findPattern]=useState("")
   const [patternCat, setPatternCat] = useState<'all' | BgPatternCategory>('all');
@@ -198,7 +201,7 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
 
   const [density,setDensity] = useState<'compact'|'normal'|'airy'>('normal');
   const [collapsible,setCollapsible] = useState(false);
-  const [room,setRoom] = useState<'dark'|'light'|'wallpaper'>('dark');
+  const [room,setRoom] = useState<'dark'|'light'|'wallpaper'>('light');
   const [recipeName,setRecipeName] = useState('');
   const [recipeCode,setRecipeCode] = useState('');
   const [saved,setSaved] = useState<{name:string;code:string}[]>([]);
@@ -804,22 +807,9 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
     }
   };
 
-  return (
-    <div className="ju-sb-page">
-      {/* COMPACT HEADER — start editing immediately from the top */}
-      <div className="ju-sb-hero glass pearl">
-        <div className="ju-sb-hero-copy">
-          <h1 className="cute ju-sb-title"><PearlIcon name="stickers"/> กล่องสถานะ</h1>
-          <p className="muted ju-sb-subtitle">
-            {VERIFIED_BOX_SHELLS.length+forms.length} แบบ · {INITIAL_VERIFIED_STICKERS.length} สติ๊กเกอร์
-          </p>
-        </div>
-        <button type="button" className="btn-glass sm" onClick={onBackHome}>
-          ← เลือกตู้
-        </button>
-      </div>
-
-      <BoxDesk uid={uid} code={snapshot} restore={restore} title={packNameCustom||boxTitle} pack={generated.rubiiPack}
+  return createPortal(
+    <div className="ju-sb-page clock153" data-art={tool===0&&!compare&&!real} data-room={room}>
+      <BoxDesk back={onBackHome} name={packNameCustom} rename={setPackNameCustom} uid={uid} code={snapshot} restore={restore} title={packNameCustom||boxTitle} pack={generated.rubiiPack}
        blocked={!!error109||!!error108||fontCount>8} colors={[accentColor,secondaryColor]} fonts={[headingFontId,splitFontMode?bodyFontId:headingFontId]}
        theme={(a,b,f)=>{setAccentColor(a);setSecondaryColor(b);setBorderColor(a);setHeadingFontId(f);setBodyFontId(f);setSplitFontMode(false)}}
        pin={()=>{pin(generated.previewSrcDoc);toggle(false);onNotify('จำภาพแล้ว · กดดูก่อนแต่งเพื่อเปรียบเทียบ','ok')}} compare={compare} hasBefore={!!before} toggle={()=>toggle(!compare)}/>
@@ -830,10 +820,18 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
         icons={['M12 3a9 9 0 1 0 0 18c5 0-2-6 4-6 8 0 6-12-4-12Z M7 11h.5M10 7h.5M15 8h.5','M4 5h16v14H4z M4 10h16M10 10v9','M14 21H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v6l-7 7V17a3 3 0 0 1 3-3h4 M8 9h.2M14 9h.2M9 13q2 2 4 0','M4 7h4m4 0h8M4 17h8m4 0h4M8 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M12 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0','M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16']}
         tabs={['ลุค','ทรง / ชื่อ','สติ๊กเกอร์','แต่งเพิ่ม','รับโค้ด']}
         bar={<div className="ed-options" role="group" aria-label="พื้นหลังห้องจำลอง">
-          {(['dark','light','wallpaper'] as const).map((id,i)=><button type="button" key={id}
-            aria-pressed={room===id} onClick={()=>setRoom(id)}>{['มืด','สว่าง','วอลเปเปอร์'][i]}</button>)}
+          {(['light','dark','wallpaper'] as const).map((id,i)=><button type="button" key={id}
+            aria-pressed={room===id} onClick={()=>setRoom(id)}>{['☀ สว่าง','☾ มืด','▧ วอลเปเปอร์'][i]}</button>)}
         </div>}
-        preview={<StickerFrame onPick={id=>{
+        preview={<>
+        {tool===0&&!compare&&<button className="actual153" onClick={()=>showReal(!real)}>{real?'ดูนาฬิกา':'ดูผลจริง'}</button>}
+        <Clock153 items={activeStickers} room={room} dark={activeBgPattern?.tone==="dark"} size={density} theme={bgPatternId} ink={accentColor}
+         pattern={{background:activeBgPattern?.background||'#fff1ec',backgroundSize:activeBgPattern?.backgroundSize}}
+         portrait={error108?undefined:book108.albums.filter(a=>a.on).map(a=>a.rows.find(r=>r.on&&r.code===a.preview&&r.url)||a.rows.find(r=>r.on&&r.url)).find(Boolean)?.url}
+         change={(st,v)=>patchItem(st,{sampleValue:v})}
+         album={()=>{setTool(2);requestAnimationFrame(()=>{const d=document.querySelector<HTMLDetailsElement>('.ed-sticker details.alb108');if(d){d.open=true;d.scrollIntoView({block:'start'})}})}}
+        />
+        <StickerFrame onPick={id=>{
           if(compare){toggle(false);return}
           const part=activeStickers.find(s=>s.id===id);
           if(!part)return;
@@ -843,28 +841,29 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
             input?.focus({preventScroll:true});
             input?.scrollIntoView({block:'nearest'});
           });
-        }} focusId={tool===2?(movedId ?? (addStickerOpen?catalogPreviewId:expandedStickerId)):null} key={shellId} doc={compare?before:generated.previewSrcDoc}/>}>
+        }} focusId={tool===2?(movedId ?? (addStickerOpen?catalogPreviewId:expandedStickerId)):null} key={shellId} doc={compare?before:generated.previewSrcDoc}/></>}>
           <section className="ju-sb-soft-panel ju-studio">
-            <Starter118 restore={restore} snapshot={snapshot}/>
+
             <div className="ju-tools">
               <h2 className="cute ju-sb-sec-title">เลือกธีมที่ชอบ</h2>
               <button type="button" className="jelly sm" onClick={shuffleLook}>✧ สุ่มธีม</button>
             </div>
             {activeBgPattern && !transparentBox && !bgImageUrl && <small aria-live="polite">ลายที่ใช้ · {activeBgPattern.name}</small>}
             <section className="palette124">
-              <div className="ju-looks" aria-label="ธีมสำเร็จรูป">
-                {STICKER_LOOKS.map(look=>{
+              <div className="swatches153" aria-label="ธีมสำเร็จรูป">
+                {[0,8,4,6,1,2,3,5,7,9,10,11].map(index=>{const look=STICKER_LOOKS[index];
                   const [name,id,a,b,c]=look;
                   const pat=getBgPatternById(id)!;
                   return <button type="button" key={id} onClick={()=>applyLook(look)}
                     aria-pressed={bgPatternId===id && !bgImageUrl && !transparentBox}>
-                    <span style={{background:pat.background,backgroundSize:pat.backgroundSize,borderColor:c}}>
+                    <span style={{background:pat.background,backgroundSize:pat.backgroundSize,borderColor:c}}><img alt="" src="/juju-v138/02-brand/bow.webp"/>
                       <i style={{background:a}}/><i style={{background:b}}/><i style={{background:c}}/>
-                    </span>{name}
+                    </span><b>{name}</b>
                   </button>
                 })}
               </div>
             </section>
+            <Starter118 restore={restore} snapshot={snapshot}/>
             <strong className="density124">ระยะห่างในกล่อง</strong>
             <div className="ju-choices" aria-label="ขนาดกล่อง" role="group">
               {(['compact','normal','airy'] as const).map((id,i)=><button type="button" key={id}
@@ -2139,6 +2138,10 @@ export const StickerBoxBuilder: React.FC<StickerBoxBuilderProps> = ({
             )}
         </section>
       </EditDesk>
-    </div>
+      <footer className="foot153">
+       <button disabled={!!error109||!!error108||fontCount>8} onClick={()=>onVault(generated.rubiiPack)}><img alt="" src="/juju-v138/01-menu/vault.webp"/> เก็บเข้าตู้</button>
+       <button className="ruby153" disabled={!!error109||!!error108||fontCount>8} onClick={()=>{const file=downloadRubiiStylePackJson(generated.rubiiPack,generated.rubiiPackFilename);onNotify('ดาวน์โหลด '+file,'ok')}}>⤓ ส่งออก JSON</button>
+      </footer>
+    </div>,document.body
   );
 };

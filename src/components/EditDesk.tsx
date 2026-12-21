@@ -29,7 +29,7 @@ export function EditDesk({preview,bar,tabs,icons,children,active,onTab,kind='',t
   const panels=React.Children.toArray(children);
   const align=()=>{
     const el=area.current;
-    if(!el||kind==='wizard')return;
+    if(!el||kind==='wizard'||el.closest('.clock153'))return;
     const r=el.getBoundingClientRect();
     const dock=document.querySelector('.dock')?.getBoundingClientRect();
     const top=(document.querySelector('.topbar')?.getBoundingClientRect().bottom||66)+8;

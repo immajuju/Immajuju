@@ -1,3 +1,4 @@
+import {useRoomReady} from './useRoomReady'
 import React,{useEffect,useState,useMemo,useRef} from 'react';
 import {createPortal} from 'react-dom';
 import type {Vault} from '../lib/vault';
@@ -45,6 +46,7 @@ function Mascots(){
 const blank=():Outfit=>({name:'',items:[],rounds:4});
 const tabs=['ชิ้นงาน','ธีม','ตัวละคร','พรอมต์','ประวัติ'];
 export function Workspace95({scope,vault,go,launch=[]}:{launch?:string[];scope:string;vault:Vault;go:(s:string)=>void}){
+ const ready152=useRoomReady("/juju-v152/room.webp")
  const {pieces,outfits}=vault;
  const [panel,openPanel]=useState(false)
  const [burst,celebrate]=useState(0)
@@ -173,7 +175,7 @@ export function Workspace95({scope,vault,go,launch=[]}:{launch?:string[];scope:s
  <input aria-label="ชื่อบอทหรือชุด" value={draft.name} maxLength={80} placeholder="ตั้งชื่อบอทหรือชุด" onChange={e=>patch({name:e.target.value})}/>
  <label title="เลือกชุดที่บันทึกไว้">▾<select aria-label="เปิดบอท" value={id} onChange={e=>load(e.target.value)}><option value="">บอทใหม่</option>{Object.entries(outfits).map(([k,o])=><option key={k} value={k}>{o.name}</option>)}</select></label>
  <button onClick={()=>{load('');root.current?.querySelector<HTMLInputElement>('.name152 input')?.focus()}} aria-label="สร้างบอทใหม่" >＋</button></div>
- <aside className="mirror152" data-working={Boolean(single||draft.items.length)} aria-label="กระจกพรีวิว">
+ <aside className="mirror152" data-ready={ready152} data-working={Boolean(single||draft.items.length)} aria-label="กระจกพรีวิว">
  {!folded&&<>
  <div className="room152"/><div className="lights152" aria-hidden="true"/>
  <div className="glass152">

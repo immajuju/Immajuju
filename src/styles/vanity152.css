@@ -195,3 +195,6 @@ body.calm .hearts152,.vanity152[data-still=true] .hearts152{display:none}
  .vanity152 .drawers152{min-height:165px}
  .vanity152 .home152{background:#f9acb5;clip-path:none}
 }
+.mirror152[data-ready=false] :is(.room152,.lights152),.mirror152[data-ready=false]:after{animation:none!important}
+.mirror152[data-ready=false] .room152{filter:brightness(.52)}
+.mirror152[data-ready=false] .lights152,.mirror152[data-ready=false]:after{opacity:0}
