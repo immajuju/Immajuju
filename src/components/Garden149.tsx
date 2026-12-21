@@ -42,12 +42,19 @@ export function Garden149(p:Props){
  const dialog=useRef<HTMLDialogElement>(null)
  const [active,setActive]=useState<Release>()
  const [phase,setPhase]=useState<'idle'|'lift'|'open'|'lower'>('idle')
+ // A tap during the return animation belongs to the next dome.
+ const pending=useRef<Release['id']|null>(null)
  const [happy,smile]=useState(0)
  const start=Math.max(0,Math.min(p.page-1,p.pages-3))
  const finish=React.useCallback(()=>{
   if(phase==='lift')setPhase('open')
-  if(phase==='lower'){setActive(undefined);setPhase('idle')}
- },[phase])
+  if(phase==='lower'){
+   const next=!p.loading&&!p.error?p.items.find(r=>r.id===pending.current):undefined
+   pending.current=null
+   setActive(next)
+   setPhase(next?'lift':'idle')
+  }
+ },[phase,p.items,p.loading,p.error])
  function dismiss(){
   const node=dialog.current
   if(node?.open)node.close()
@@ -92,7 +99,8 @@ export function Garden149(p:Props){
      const user=p.users[r.author_id]
      return <article key={r.id} className={'dome149 '+r.slot+' '+(active?.id===r.id?phase:'')}>
       <button data-private={!r.remix} aria-haspopup="dialog" aria-label={'เปิด '+r.title+' · '+(r.remix?'Remix':'ใช้ส่วนตัว')} onClick={()=>{
-       if(phase==='idle'){setActive(r);setPhase('lift')}
+       if(phase==='lower')pending.current=r.id
+       else if(phase==='idle'){setActive(r);setPhase('lift')}
       }}>
        <img src={root+art[r.slot]+'.webp'} alt=""/>
        <span className="lid149" onAnimationEnd={e=>{

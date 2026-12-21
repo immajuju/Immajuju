@@ -2,6 +2,7 @@ import React,{useState,useEffect,useRef} from 'react'
 import '../styles/dollhouse.css'
 import '../styles/atelier139.css'
 import '../styles/album140.css'
+import '../styles/album151.css'
 import '../styles/moon144.css'
 const menu139='/juju-v138/01-menu/'
 const roomIcons=['stickers','sewing','character','vault','library','garden','mail','juju']
@@ -168,7 +169,68 @@ function remember140(k:string,v:number){
 }
 export function StickerBook({go}:{go:Go}){
  const [scene,setScene]=useState(()=>read140('scene'))
- const [page,setPage]=useState(()=>read140('page'))
+ const [page,setPage]=useState(()=>{try{return sessionStorage.getItem('book151-page')==='0'?0:1}catch{return 1}})
+ const album=useRef<HTMLElement>(null)
+ const motion=useRef<Animation|null>(null)
+ const [stuck,setStuck]=useState(-1)
+ useEffect(()=>()=>{motion.current?.cancel()},[])
+ const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('calm')
+ function flip(i:number){
+  if(motion.current||i===page)return
+  setPage(i)
+  try{sessionStorage.setItem('book151-page',String(i))}catch{}
+ }
+ async function peel(i:number,button:HTMLButtonElement){
+  if(motion.current)return
+  const root=album.current!
+  const url='#/sticker-box/'+tools[i][0]
+  if(calm()||!button.animate){go(url);return}
+  const icon=button.querySelector('img')!
+  const from=icon.getBoundingClientRect()
+  const fly=icon.cloneNode() as HTMLImageElement
+  Object.assign(fly.style,{top:from.top+'px',left:from.left+'px',width:from.width+'px',height:from.height+'px'})
+  fly.className='flight151'
+  document.body.append(fly)
+  icon.style.opacity='.18'
+  const mobile=matchMedia('(max-width:760px)').matches
+  const play=async(node:Element,frames:Keyframe[],ms:number)=>{
+   const a=node.animate(frames,{duration:ms,easing:'ease-in-out',fill:'forwards'})
+   motion.current=a
+   await a.finished
+   if(!root.isConnected)throw Error('left album')
+  }
+  try{
+   const lift='translateY(-18px) rotate(-12deg) scale(1.1)'
+   await play(fly,[{transform:'none',clipPath:'polygon(0 0,100% 0,100% 100%,74% 100%,0 100%)'},{transform:'perspective(250px) rotateX(28deg) rotate(-8deg)',clipPath:'polygon(0 0,100% 0,100% 70%,74% 100%,0 100%)'},{transform:lift,clipPath:'polygon(0 0,100% 0,100% 100%,74% 100%,0 100%)'}],180)
+   if(mobile){
+    setPage(0)
+    await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))
+    if(!root.isConnected)return
+   }
+   const target=root.querySelectorAll<HTMLElement>('.line140')[i]
+   // Use the final position on the paper even while the mobile leaf is turning.
+   const cover=root.querySelector<HTMLElement>('.cover140')!
+   const to=cover.getBoundingClientRect()
+   to.width=target.offsetWidth
+   to.height=target.offsetHeight
+   for(let el:HTMLElement|null=target;el&&el!==cover;el=el.offsetParent as HTMLElement|null){
+    to.x+=el.offsetLeft+(el.offsetParent?.clientLeft||0)
+    to.y+=el.offsetTop+(el.offsetParent?.clientTop||0)
+   }
+   const dx=to.left+to.width*.14-from.left-from.width/2,dy=to.top+to.height/2-from.top-from.height/2
+   const dest='translate('+dx+'px,'+dy+'px)'
+   await play(fly,[{transform:lift},{transform:'translate('+dx*.5+'px,'+(dy*.5-35)+'px) rotate(10deg) scale(.78)'},{transform:dest+' scale(.34)'}],330)
+   setStuck(i)
+   await play(fly,[{transform:dest+' scale(.34)'},{transform:dest+' scale(.44)'},{transform:dest+' scale(.32)',opacity:.2}],285)
+   go(url)
+  }catch{if(root.isConnected)go(url)}
+  finally{
+   fly.remove()
+   icon.style.opacity=''
+   motion.current=null
+   if(root.isConnected){setStuck(-1);setPage(page)}
+  }
+ }
  const s=scenes140[scene]
  const fx=<svg aria-hidden="true" width="50" height="30" viewBox="0 0 50 30" fill="currentColor">{scene?<><path d="M14 21V6L35 2V18H32V7L17 10V21Z"/><ellipse cx="11" cy="22" rx="6" ry="4"/><ellipse cx="29" cy="19" rx="6" ry="4"/></>:<g stroke="currentColor" fill="none" strokeLinecap="round"><path d="M12 4L8 13M24 2L19 15M36 9L33 16M46 2L43 9"/><ellipse cx="19" cy="23" rx="15" ry="3"/><ellipse cx="19" cy="23" rx="6" ry="1"/></g>}</svg>
  const preview=[
@@ -179,9 +241,10 @@ export function StickerBook({go}:{go:Go}){
   <><span aria-hidden="true">♥</span><span><span style={{width:s.heart+'%'}}/></span>{s.heart}%</>,
   <><img src="/juju-v138/03-studio/memory.webp" alt=""/>รอบที่ 4 · {s.memo}</>
  ]
- return <section className="atelier139 album140" data-page={page}>
- <div className="title140"><h1>ตู้สติ๊กเกอร์</h1><span className="thread139" aria-hidden="true"><img src={art140+'bow.webp'} alt=""/></span><a href="#/" onClick={e=>go('#/',e)}>‹　กลับบ้าน</a></div>
- <div className="tabs140">{['ฉากตัวอย่าง','แผ่นสติ๊กเกอร์'].map((label,i)=><button key={label} aria-pressed={page===i} onClick={()=>{setPage(i);remember140('page',i)}}>{label}</button>)}</div>
+ return <section ref={album} className="atelier139 album140 book151" data-page={page}>
+ <div className="title140"><h1>สมุดสะสมสติ๊กเกอร์ DIY</h1><img alt="" src={art140+'bow.webp'}/></div>
+ <img className="banner151" alt="จูกับน้องแพะอ่านหนังสือด้วยกัน" src="/juju-v151/banner.webp"/>
+ <div className="tabs140">{['ฉากตัวอย่าง','แผ่นสติ๊กเกอร์'].map((label,i)=><button key={label} aria-pressed={page===i} onClick={()=>flip(i)}>{label}</button>)}</div>
  <div className="cover140">
  {['tl','tr','bl','br'].map(pos=><img key={pos} className={'gold140 '+pos} alt="" src={art140+'corner.webp'}/>)}
  <div className="spine140"  aria-hidden="true">{[1,2,3,4,5].map(n=><span key={n}/>)}</div>
@@ -189,16 +252,17 @@ export function StickerBook({go}:{go:Go}){
  <div className="leaf140 left140">
  <h2><label htmlFor="scene140">ฉากตัวอย่าง</label></h2>
  <select id="scene140" value={scene} onChange={e=>{setScene(+e.target.value);remember140('scene',+e.target.value)}}>{scenes140.map(({title},i)=><option value={i} key={i}>{title}</option>)}</select>
+ <img className="rain151" src="/juju-v151/rain.webp" alt=""/>
  <div className="lines140" key={scene}>
- {tools.map(([id,name],i)=><button key={id} className={'line140 l-'+id} aria-label={'แต่ง'+name} onClick={()=>go('#/sticker-box/'+id)}>{preview[i]}</button>)}
+ {tools.map(([id,name],i)=><button key={id} className={'line140 l-'+id+(i===stuck?' stuck151':'')} aria-label={'แต่ง'+name} onClick={()=>{if(!motion.current)go('#/sticker-box/'+id)}}>{preview[i]}{i===stuck&&<span className="pearls151" aria-hidden="true">{[0,1,2,3,4,5,6,7].map(n=><i key={n} style={{'--angle':n*45+'deg'} as React.CSSProperties}/>)}</span>}</button>)}
  </div></div>
  <div className="leaf140 right140">
- <h2>เลือกชิ้นที่อยากแต่ง</h2>
- <nav aria-label="แผ่นสติ๊กเกอร์">{tools.map(([id,name,icon])=><button key={id} onClick={()=>go('#/sticker-box/'+id)}><img alt="" src={'/juju-v138/03-studio/'+icon+'.webp'}/><span>{name}</span></button>)}</nav>
+ <h2>แผ่นสติ๊กเกอร์</h2>
+ <nav aria-label="แผ่นสติ๊กเกอร์">{tools.map(([id,name],i)=><button key={id} onClick={e=>peel(i,e.currentTarget)}><img alt="" src={'/juju-v151/'+id+'.webp'}/><span>{name}</span></button>)}</nav>
  </div>
  </div>
- <div className="moon-controls"><div className="hint139"><img src={menu139+'assistant.webp'} alt=""/><span>แตะส่วนที่อยากแก้ในฉาก</span><span>เลือกสติ๊กเกอร์เพื่อเริ่มแต่ง</span></div>
- <button className="crew139" onClick={()=>go('#/vault')}>เปิดตู้ของฉัน</button><button className="walk134" onClick={()=>go('#/vault/workspace')}>จัดชุดประจำบอท</button></div>
+ <div className="actions151"><span><img src="/juju-v150/goat.webp" alt=""/>แตะชิ้นที่อยากแต่ง</span>
+ <button onClick={()=>go('#/vault')}><img alt="" src={menu139+'vault.webp'}/>เปิดตู้ของฉัน</button><button onClick={()=>go('#/vault/workspace')}><img alt="" src="/juju-v150/key.webp"/>จัดชุดประจำบอท</button></div>
  <details className="dh-more"><summary>เครื่องมือท้ายฉากเพิ่มเติม</summary><nav>{Object.entries({aurora:'Aurora',footer:'ห้องลับในใจ',phone:'โทรศัพท์',social:'โซเชียล',money:'การเงิน',secret:'ความลับ',life:'ชีวิตประจำวัน'}).map(([id,label])=><a key={id} href={'#/sticker-box/'+id} onClick={e=>go('#/sticker-box/'+id,e)}>{label}</a>)}</nav></details>
  </section>
 }
