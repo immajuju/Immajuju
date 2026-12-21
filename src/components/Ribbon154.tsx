@@ -42,6 +42,24 @@ export function Ribbon154({children,active,change,room,setRoom,preview,mirror,ro
  const panes=React.Children.toArray(children)
  const nav=[-1,8,1,6,7]
  const page=nav.includes(active)?active:1
+ const strip=useRef<HTMLDivElement>(null)
+ function move(dir:number){
+  const rail=strip.current
+  if(!rail)return
+  rail.scrollBy({left:dir*(rail.children[1].getBoundingClientRect().left-rail.children[0].getBoundingClientRect().left),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ }
+ React.useLayoutEffect(()=>{
+  const rail=strip.current
+  if(!rail||large)return
+  const reveal=()=>{
+   const el=rail.querySelector<HTMLElement>('[aria-pressed=true]')
+   if(el&&rail.scrollWidth>rail.clientWidth)rail.scrollLeft+=el.getBoundingClientRect().left-rail.getBoundingClientRect().left-6
+  }
+  reveal()
+  const observer=new ResizeObserver(reveal)
+  observer.observe(rail)
+  return ()=>observer.disconnect()
+ },[page,large,role,v.frame])
  return <div ref={root} className="atelier154 ed-sticker" data-large={large} data-room={room} data-simple={simple}>
   <div className="stage154">
    <Friends154/>
@@ -63,10 +81,10 @@ export function Ribbon154({children,active,change,room,setRoom,preview,mirror,ro
      <button key={k} onClick={()=>k==='story'?narrate():select(k)} aria-pressed={role===k}>
       <img alt="" src={base+i+'.webp'}/><b>{k==='story'?'บรรยาย':titles[k]}</b>
      </button>)}</div>:
-    <div className="shapes154">{(Object.keys(frames) as Frame[]).map(k=>
+    <div className="track155"><button aria-label="เลื่อนทรงไปซ้าย" onClick={()=>move(-1)}>‹</button><div ref={strip} className="shapes154">{(Object.keys(frames) as Frame[]).map(k=>
      <button key={k} aria-pressed={v.frame===k} onClick={()=>edit(k)} aria-label={frames[k]}>
       <span data-frame={k}>{k==='soft'&&<img alt="" src={bow}/>} {k==='inline'?'“คิดถึงนะ”':'คิดถึงนะ'}</span><b>{frames[k]}</b>
-     </button>)}</div>}
+     </button>)}</div><button aria-label="เลื่อนทรงไปขวา" onClick={()=>move(1)}>›</button></div>}
    </section>}
    {!simple&&<div className="ed-sheet" key={active}>
      {page===1&&<div className="meta154"><span className="roll154" key={v.tint+v.ink} style={{color:v.tint}}/> {meta}</div>}

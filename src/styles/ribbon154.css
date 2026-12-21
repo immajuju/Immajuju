@@ -198,3 +198,14 @@ body .ribbon154 .save154>button.btn-glass{min-height:44px!important}
 @media(max-height:540px) and (orientation:landscape){
  .ribbon154 .top154:has(.save154>button:nth-child(2))~.project154{width:48%;left:19%}
 }
+
+.track155>button{display:none}
+@media(max-width:700px),(max-height:540px) and (orientation:landscape){
+ .track155{display:flex;align-items:center;padding-inline:2%}
+ .track155>button{display:block;flex:none;width:44px;height:44px;border:3px double #bc7329;border-radius:50%;background:var(--ivory);color:var(--wine);font:bold 28px/1 serif}
+ .track155 .shapes154{width:auto;min-width:0;flex:1;scroll-padding:6px}
+ .ribbon154 .track155 .shapes154 button{flex-basis:max(46%,118px)}
+}
+@media(min-width:701px) and (orientation:portrait){
+ .ribbon154 .stage154 .mirror154{width:86%;left:7%;top:16%;height:60%}
+}
