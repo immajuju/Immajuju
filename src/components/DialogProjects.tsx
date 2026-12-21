@@ -39,12 +39,12 @@ export function DialogProjects({uid,p,load,v,apply,copy,locks,lock,pin}:Props){
    else{download(file);say('ดาวน์โหลดแล้ว ส่งไฟล์นี้ให้เพื่อนได้เลย')}
   }catch(e){if((e as Error).name!=='AbortError')say('แชร์ไม่ได้ ลองดาวน์โหลดสำรอง')}
  }
- return <><button className="btn-glass sm" onClick={()=>{say('');display(true);ref.current?.showModal();run(refresh);retry()}}>โปรเจกต์</button>
- <small role="status">{status}</small>
+ return <><button className="btn-glass sm" onClick={()=>{say('');display(true);ref.current?.showModal();run(refresh);retry()}}>บันทึก</button>
+ 
  {recover&&!draft&&<button className="btn-glass sm" onClick={()=>{try{restore(recover[1])}catch{display(true);ref.current?.showModal();say('เปิดร่างไม่ได้')}}}>กู้ร่างล่าสุด</button>}
  <dialog onClose={()=>display(false)} className="jp75" ref={ref} aria-label="โปรเจกต์บทพูด"><div className="jd-form">
- <div className="jd-mode-line"><b>โปรเจกต์ · V76</b><button onClick={close}>ปิด ×</button></div>
- <small>เก็บทั้งฉาก Char / User และ NPC {p.cast.people.length} คน รวมชื่อสำรอง รูปผ่านลิงก์ อารมณ์ และข้อความทดลอง</small>
+ <div className="jd-mode-line"><b>บันทึกและเปิดโปรเจกต์</b><button onClick={close}>ปิด ×</button></div>
+ <small role="status">{status}</small><small>เก็บทั้งฉาก Char / User และ NPC {p.cast.people.length} คน รวมชื่อสำรอง รูปผ่านลิงก์ อารมณ์ และข้อความทดลอง</small>
  <input className="field" aria-label="ชื่อที่บันทึก" placeholder={p.name||'ตั้งชื่อ'} value={label} maxLength={80} onChange={e=>set(e.target.value)}/>
  <input className="field" placeholder="โฟลเดอร์บอท · เว้นว่างได้" aria-label="โฟลเดอร์บอท" maxLength={60} value={folder} onChange={e=>group(e.target.value)}/>
  <div className="jd-two"><button className="jelly sm" onClick={()=>run(()=>save(false))}>เซฟโปรเจกต์</button><button className="btn-glass sm" onClick={()=>run(()=>download())}>ดาวน์โหลดสำรอง</button></div>

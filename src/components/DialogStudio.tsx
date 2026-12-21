@@ -6,7 +6,8 @@ import {trios102} from '../data/dialogDuets';
 import {DialogCast,TrioShelf} from './DialogCast';
 import {Profile,DuetShelf} from './DialogProfile';
 import {DialogMood} from './DialogMood';
-import {EditDesk} from './EditDesk';
+import {createPortal} from 'react-dom';
+import {Ribbon154,Mirror154} from './Ribbon154';
 import {FontLibrary,Library,Palette} from './DialogChoices';
 import {FONTS} from '../data/fonts';
 import {downloadRubiiStylePackJson,type RubiiStylePackV1} from '../utils/rubiiStylePack';
@@ -50,8 +51,17 @@ function ChatFrame({doc,side}:{doc:string;side:Speaker}){
 }
 
 type Props={uid?:string|null;standalone?:boolean;go:Go;save:(p:RubiiStylePackV1)=>void;notify:(msg:string,kind:'ok'|'err')=>void};
+function ribbonProject():Project{
+ const p=fresh()
+ p.name='คชา · คืนฝนตก'
+ Object.assign(p.scene.talk.character,{speaker:'คชา',ink:'#75172f',tint:'#fb8aad',opacity:70})
+ Object.assign(p.scene.talk.user,{speaker:'คุณ',ink:'#3b2352',tint:'#98caff',opacity:72})
+ p.cast.guest.v.ink='#582484'
+ p.custom={character:'“ฝนยังตกอยู่เลยนะ”',user:'“งั้นอยู่ต่ออีกนิดนะ”'}
+ return p
+}
 export function DialogStudio({uid,go,save,notify,standalone}:Props){
- const [history,send]=React.useReducer(step,{past:[],now:fresh(),future:[]} as History);
+ const [history,send]=React.useReducer(step,{past:[],now:ribbonProject(),future:[]} as History);
  const {scene,cast,name,custom}=history.now;
  const update=(scene:Project['scene'])=>send({scene});
  const setCast=(cast:Project['cast'])=>send({cast});
@@ -67,7 +77,7 @@ export function DialogStudio({uid,go,save,notify,standalone}:Props){
  const [target,choose]=useState<Role102>('character')
  const [skip,omit]=useState<Role102[]>([])
  const [selected,pick]=useState(0)
- const [room,setRoom]=useState(0)
+ const [room,setRoom]=useState(1)
  const [shelf,switchShelf]=useState(0)
  const [feeling,pickFeeling]=useState(0)
  const [repeat,replay]=useState(0)
@@ -83,8 +93,8 @@ export function DialogStudio({uid,go,save,notify,standalone}:Props){
  const linked=!npc&&enabled.includes(other)&&!!syncs[mode]
  const exporting=tab===7
  const kept=enabled.filter(k=>!skip.includes(k))
- const output=exporting&&kept.length?kept:enabled
- const filtered=subset102(scene,cast,output)
+ const output=kept.length?kept:enabled
+ const filtered=subset102(scene,cast,exporting?output:enabled)
  const {pack,quota,error}=useMemo(()=>makeScene(filtered.scene,name,filtered.cast),[scene,name,cast,output.join()])
  const labels={character:'Char',user:'User',npc:'NPC'}
  function focus(k:Role102){
@@ -92,7 +102,7 @@ export function DialogStudio({uid,go,save,notify,standalone}:Props){
  }
  function changeMode(m:Mode){
   selectMode(m);overview(false);switchShelf(0)
-  if(tab>=6||tab<0)show(0)
+  if(tab>=5||tab<0)show(0)
  }
  const last=useRef<Partial<Record<Speaker,Mode[]>>>({})
  function include(k:Role102,on:boolean){
@@ -128,9 +138,9 @@ export function DialogStudio({uid,go,save,notify,standalone}:Props){
  const npcSamples=actors.map(a=>npcLine(a,a!==cast.guest))
  const demo=sceneLines(scene)
  const lines=custom||{...demo,character:[demo.character,...npcSamples].filter(Boolean).join('\n')}
- const only=sceneLines(scene,mode)
+ const only=mode==='talk'&&custom?custom:sceneLines(scene,mode)
  const preview=exporting?{...sceneLines(filtered.scene),character:[sceneLines(filtered.scene).character,...(filtered.cast.on?npcSamples:[])].filter(Boolean).join('\n')}
-  :tab===6||tab===-1||full&&tab!==4?lines
+  :tab===6||tab===-1||tab===8||full&&tab!==4?{...lines,character:cast.on&&!lines.character.includes('<npc_dialog>')?[lines.character,...npcSamples].join('\n'):lines.character}
   :npc?{character:npcLine(tab===4?{...npc,line:feelings[feeling].sample}:npc,npc!==cast.guest),user:''}
   :{character:pair.character.enabled?(tab===4?feelingLine(scene,mode,'character',feeling):only.character):'',user:pair.user.enabled?(tab===4?feelingLine(scene,mode,'user',feeling):only.user):''}
  const doc=useMemo(()=>chatDoc(pack,preview,room),[pack,preview.character,preview.user,room])
@@ -152,29 +162,51 @@ export function DialogStudio({uid,go,save,notify,standalone}:Props){
  const background=current.frame==='inline'?(room===1?'#fff7f9':'#251f31'):(rgb[0]*.299+rgb[1]*.587+rgb[2]*.114>145?'#241e30':'#fffafd');
  const ratio=Math.min(...[current.ink,...current.extra].map(c=>contrast(c,background)));
  function apply(style:Voice){edit({...style,enabled:v.enabled})}
- return <div className="ju-sb-page jd-page" onChangeCapture={()=>toggle(false)}>
-  <div className="ju-sb-hero glass pearl">
-     {npc?<b>NPC · บทพูดตัวประกอบ</b>:<select className="jd-channel"  aria-label="เลือกประเภทข้อความ" value={mode} onChange={e=>changeMode(e.target.value as Mode)}>
+ const separated=output.length!==enabled.length
+ const finalPack=useMemo(()=>{
+  if(exporting||!separated)return {pack,error}
+  const subset=subset102(scene,cast,output)
+  return makeScene(subset.scene,name,subset.cast)
+ },[pack,error,exporting,separated,scene,cast,name,output.join()])
+ function selectRole(k:Role102){
+  if(!enabled.includes(k))include(k,true)
+  else if(k!=='npc'&&!scene.talk[k].enabled)update({...scene,talk:{...scene.talk,[k]:{...scene.talk[k],enabled:true}}})
+  focus(k);selectMode('talk');show(8)
+ }
+ const rows=speakers.filter(k=>scene.talk[k].enabled).map(k=>({id:k as Role102,v:scene.talk[k],line:lines[k].replace(/<npc_dialog>.*?<\/npc_dialog>/g,'').replace(/[“”「」]/g,'').trim()||demo[k]}))
+ if(npc)rows.splice(0,rows.length,{id:'npc',v:npc.v,line:npc.line})
+ const meta=npc?<b>บทพูด NPC</b>:<select className="jd-channel" aria-label="เลือกประเภทข้อความ" value={mode} onChange={e=>changeMode(e.target.value as Mode)}>
       {modes.map(m=><option key={m} value={m}>{channel[m].sign} {channel[m].title} · {speakers.filter(k=>scene[m][k].enabled).length}/2</option>)}
-    </select>}
-    {standalone?<small>V102 · immajuju</small>:<button className="btn-glass sm" onClick={()=>go('#/sticker-box')}>← เลือกตู้</button>}
-  </div>
-  <div className="jp-tools">
-    <button className="btn-glass" disabled={!history.past.length} onClick={()=>{send('undo');toggle(false)}}>↶ ย้อน</button>
-    <button className="btn-glass" disabled={!history.future.length} onClick={()=>{send('redo');toggle(false)}}>↷ ทำซ้ำ</button>
+    </select>
+ const changeTab=(n:number)=>{
+  if(n===-1||n===8){selectMode('talk');overview(false)}
+  show(n);toggle(false)
+ }
+ return createPortal(<div className="ju-sb-page jd-page ribbon154" onChangeCapture={()=>toggle(false)}>
+  <header className="top154">
+   {!standalone?<button aria-label="กลับสมุดสติ๊กเกอร์" onClick={()=>go('#/sticker-box')}>‹ <span>สมุดสติ๊กเกอร์</span></button>:<span/>}
+   <h1>ห้องออกแบบบทพูด</h1>
+   <div className="save154">
     <DialogProjects uid={uid} p={history.now} v={current} locks={locks} lock={lock} apply={apply}
      copy={npc||!enabled.includes(other)?undefined:g=>setPair({...pair,[other]:transfer(pair[other],v,[g])})}
      load={p=>{send(p);pick(p.cast.people.length);last.current={};omit([]);focus(enabled102(p.scene,p.cast)[0]);show(-1);setSyncs({});pin('');toggle(false);notify('เปิดโปรเจกต์แล้ว','ok')}}
      pin={()=>{pin(doc);toggle(false);notify('เก็บภาพก่อนแต่งแล้ว','ok')}}/>
-    {before&&<button className="btn-glass" aria-pressed={compare} onClick={()=>toggle(!compare)}>{compare?'ดูหลังแต่ง':'ดูก่อนแต่ง'}</button>}
-    {ratio<4.5&&<small>⚠ {current.speaker} อาจอ่านยาก · สีพื้นประมาณ {ratio.toFixed(1)}:1</small>}
+   </div>
+  </header>
+  <div className="project154">
+   <input aria-label="ชื่อโปรเจกต์บทพูด" value={name} placeholder="ชื่อชิ้นงาน" maxLength={80} onChange={e=>rename(e.target.value)}/>
+   <button aria-label="ย้อนกลับหนึ่งขั้น" disabled={!history.past.length} onClick={()=>{send('undo');toggle(false)}}>↶</button>
+   <button aria-label="ทำซ้ำ" disabled={!history.future.length} onClick={()=>{send('redo');toggle(false)}}>↷</button>
+   {before&&<button aria-pressed={compare} onClick={()=>toggle(!compare)}>{compare?'หลัง':'ก่อน'}</button>}
   </div>
-  <EditDesk title="แต่งบทพูด" kind="sticker" active={tab<5?tab+1:tab} onTab={i=>{show(i<=5?i-1:i);toggle(false)}} tabs={['00 ฝั่ง','แบบ','แต่ง','สี','ฟอนต์','อารมณ์','ลอง','รับโค้ด']}
-   bar={<div className="ed-options">{['กลางคืน','กลางวัน','วอลเปเปอร์'].map((x,i)=>
-    <button key={x} aria-pressed={room===i} onClick={()=>setRoom(i)}>{x}</button>)}</div>}
+  <Ribbon154 active={tab} change={changeTab} room={room} setRoom={setRoom} compare={compare}
+   meta={<>{meta}{ratio<4.5&&<small>⚠ สีอาจอ่านยาก</small>}</>}
+   role={role} v={v} select={selectRole} edit={frame=>{edit({frame,variant:0,enabled:true});toggle(false)}}
+   narrate={()=>{changeTab(6);requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>('.ribbon154 .ed-sheet textarea')?.focus())}}
+   mirror={rows.length?<Mirror154 rows={rows} room={room} select={k=>{focus(k);changeTab(k==='npc'?1:6);requestAnimationFrame(()=>{const fields=document.querySelectorAll<HTMLTextAreaElement>('.ribbon154 .ed-sheet textarea');fields[k==='user'?fields.length-1:0]?.focus()})}}/>:<div className="real154"><ChatFrame doc={doc} side={side}/></div>}
    preview={<ChatFrame key={repeat} side={side} doc={compare?before:doc}/>}>
    <section className="jd-form start102">
-    <b>00 · เลือกฝั่งที่อยากแต่ง</b>
+    <b>เลือกฝั่งที่เปิดใช้งาน</b>
     <small>ติ๊กได้หลายฝั่ง แล้วแตะชื่อเพื่อเริ่มทีละคน ปิดฝั่งอื่นได้โดยเก็บลุคไว้</small>
     {roles102.map((k,i)=><div className="pick102" key={k}>
       <input type="checkbox" aria-label={'ใช้ '+labels[k]} checked={enabled.includes(k)} disabled={enabled.length===1&&enabled.includes(k)} onChange={e=>include(k,e.target.checked)}/>
@@ -236,6 +268,8 @@ export function DialogStudio({uid,go,save,notify,standalone}:Props){
       both={npc||!enabled.includes(other)?undefined:emotions=>{setPair({character:{...pair.character,emotions},user:{...pair.user,emotions}});notify('คัดลอกอารมณ์ให้ทั้งคู่แล้ว','ok')}}/>}
    </section>
    <section className="jd-form">
+     <b>ทดลองบทพูดและคำบรรยาย</b>
+     <small>พิมพ์คำบรรยายนอกเครื่องหมายคำพูด เช่น เขายิ้ม “ฝนหยุดแล้ว” คำบรรยายจะแสดงเป็นข้อความปกติ</small>
      {cast.on&&<small>ใส่บทพูด NPC ในช่องบอทด้วย {'<npc_dialog>บทพูด</npc_dialog>'} เท่านั้น</small>}
      {speakers.filter(k=>enabled.includes(k)||k==='character'&&cast.on).map(k=><label key={k}>{k==='character'&&cast.on?'บอท / NPC':title[k]}
        <textarea className="field" rows={3} onFocus={()=>choose(k)} value={lines[k]} maxLength={2000} onChange={e=>typeLines({...lines,[k]:e.target.value})}/></label>)}
@@ -249,12 +283,12 @@ export function DialogStudio({uid,go,save,notify,standalone}:Props){
    <section className="jd-form">
      <b>รับโค้ดเฉพาะฝั่งที่เลือก</b>
      <div className="jd-pills">{roles102.map(k=><label key={k} className="jd-check"><input type="checkbox" aria-label={'ส่งออก '+labels[k]} checked={output.includes(k)} disabled={!enabled.includes(k)||output.length===1&&output.includes(k)} onChange={e=>omit(e.target.checked?skip.filter(x=>x!==k):[...skip,k])}/>{labels[k]}</label>)}</div>
-     <small>เปิดฝั่งเพิ่มที่ 00 · ตัวเลือกนี้ใช้กับ JSON ตู้ของฉัน พรอมต์ และโค้ดแยก</small>
+     <small>เปิดฝั่งเพิ่มที่ ผู้พูด › จัดการฝั่ง · ตัวเลือกนี้ใช้กับ JSON ตู้ของฉัน พรอมต์ และโค้ดแยก</small>
      <label>ชื่อชิ้นงาน<input className="field" value={name} maxLength={80} onChange={e=>rename(e.target.value)}/></label>
      <small>Display Regex · {pack.regex_rules.length} กฎ · ฟอนต์ {quota}/8 กฎ</small>
      {modes.map(m=>speakers.some(k=>filtered.scene[m][k].enabled)&&<button key={m} className="jd-recap" onClick={()=>{choose(speakers.find(k=>filtered.scene[m][k].enabled)!);changeMode(m)}}>{channel[m].title} · {speakers.filter(k=>filtered.scene[m][k].enabled).map(k=>(k==='user'?'User':'Char')+' '+(m==='talk'?marks[scene.hush[k].enabled?1:filtered.scene[m][k].mark]:channel[m].sign)).join(' / ')} ›</button>)}
      {modes.some(m=>speakers.some(k=>filtered.scene[m][k].enabled&&filtered.scene[m][k].emotions?.enabled))&&<small>เปิดอารมณ์ · {modes.flatMap(m=>speakers.filter(k=>filtered.scene[m][k].enabled&&filtered.scene[m][k].emotions?.enabled).map(k=>channel[m].title+' '+(k==='user'?'User':'Char'))).join(' / ')}</small>}
-     <small>เลือกประเภทจากเมนูด้านบนเพื่อเพิ่มกฎ แล้วเปิดใช้ฝั่งที่ต้องการ</small>
+     <small>เลือกประเภทจากแต่งเพิ่มเพื่อเพิ่มกฎ แล้วเปิดใช้ฝั่งที่ต้องการ</small>
      {error&&<p role="alert">{error}</p>}
      {!standalone&&<button className="jelly" disabled={!!error} onClick={()=>save(pack)}>💾 เก็บเข้าตู้ของฉัน</button>}
      <div className="jd-two"><button className="btn-glass sm" disabled={!!error} onClick={()=>{downloadRubiiStylePackJson(pack,pack.name);notify('สร้างไฟล์บทพูดแล้ว','ok')}}>ดาวน์โหลด .json</button>
@@ -268,6 +302,11 @@ export function DialogStudio({uid,go,save,notify,standalone}:Props){
        <button className="btn-glass sm" onClick={()=>copy(pack.css)}>คัดลอก CSS กลาง</button><textarea className="field" readOnly value={pack.css}/>
      </details>}
    </section>
-  </EditDesk>
- </div>
+  </Ribbon154>
+  <footer className="foot154">
+   {separated&&<small>{output.map(k=>labels[k]).join(' + ')}</small>}
+   {!standalone&&<button disabled={!!finalPack.error} onClick={()=>save(finalPack.pack)}><img alt="" src="/juju-v138/01-menu/vault.webp"/> เก็บเข้าตู้</button>}
+   <button disabled={!!finalPack.error} onClick={()=>{downloadRubiiStylePackJson(finalPack.pack,finalPack.pack.name);notify('สร้างไฟล์บทพูดแล้ว','ok')}}>⤓ ส่งออก JSON</button>
+  </footer>
+ </div>,document.body)
 }

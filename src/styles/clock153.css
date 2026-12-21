@@ -224,3 +224,42 @@ body .clock153 .ed-sheet>.ju-studio{gap:0}
  .clock153 .stage153 .place153 button{font-size:min(3.85cqw,9.3cqh)}
  .clock153 .stage153 .gauge153{font-size:min(4.25cqw,10cqh)}
 }
+/* V154 · touch sizing, landscape carousel, longer wind-up */
+@keyframes wind154{0%,15%,80%,100%{transform:none}35%,65%{transform:rotate(16deg)}50%{transform:rotate(-9deg)}}
+.clock153 .ju153:after{animation:wind154 3.2s ease-in-out infinite}
+@media(max-width:680px),(max-height:540px){
+ .clock153 .stage153 .face153{height:clamp(186px,52vw,60cqh);top:46%}
+ .clock153 .stage153 .time153{top:0;min-height:44px;height:24%}
+ .clock153 .stage153 .place153{top:25%;height:50%;gap:1px}
+ .clock153 .stage153 .place153 button,.clock153 .stage153 .gauge153{min-width:44px;min-height:44px}
+ .clock153 .stage153 .gauge153{bottom:0;height:24%}
+ .clock153 .stage153 :is(.ju153,.goat153){z-index:0}
+ .clock153 .stage153 .face153{z-index:1}
+}
+@media(max-height:540px) and (orientation:landscape){
+ body .clock153 .ed-desk.ed-sticker.ed-split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ .clock153 .stage153 .face153{width:88%;height:146px;top:48%}
+ .clock153 .stage153 .time153{left:28%;width:47%;font-size:28px}
+ .clock153 .stage153 .place153{left:26%;width:53%;height:44px;top:34%;flex-direction:row}
+ .clock153 .stage153 .place153 button{font-size:12px;flex:auto}
+ .clock153 .stage153 .gauge153{left:8%;width:84%;display:flex;align-items:center;font-size:14px;gap:4px}
+ .clock153 .stage153 .gauge153 span+span{flex:1}
+ .clock153 .stage153 .watch153{left:13%;top:37%;width:25%}
+ .clock153 .stage153 .portrait153{bottom:28%;width:21%;height:66%}
+ .clock153 .ed-sticker.ed-split .stage153{bottom:0}
+ body[data-theme] .ju-sb-page.clock153 .ed-sticker .ed-tabs{padding:3px;gap:3px}
+ body[data-theme] .ju-sb-page.clock153 .ed-sticker .ed-tabs button{font-size:12px}
+ body .clock153 .ed-sticker .ed-options{bottom:0}
+ .clock153 .ed-sticker .ed-bar button{padding:0 4px}
+ .clock153 .swatches153{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 8px 10px}
+ .clock153 .swatches153 button{flex:0 0 42%;height:max(78px,50cqh);scroll-snap-align:start}
+ .clock153 .swatches153 b{font-size:12px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ body .clock153 .head153{justify-content:space-between}
+ body .clock153 .head153 span,body .clock153 .head153 h1{display:none}
+ body .clock153 .ju77{position:absolute;left:19%;width:62%;top:env(safe-area-inset-top);padding:3px 0;z-index:6}
+ body .clock153 .ju77 button{padding:2px 8px}
+ body .clock153 .ju77 input{min-width:0}
+ .clock153 .stage153 .face153{height:clamp(146px,55cqh,200px);top:49%}
+}
