@@ -94,3 +94,9 @@ body .locket161{background:linear-gradient(#ffadad,#fff0dc 55%,#f58096)}
  .locket161[data-mode=read] :is(.ju161,.goat161){width:18%}
  .locket161[data-mode=read] .ju161{left:0}
 }
+
+/* Sparkles live on the rim. Never mask the readable preview. */
+.locket161 .glint161{position:absolute;z-index:2;top:-12px;left:50%;transform:translateX(-50%);color:#fff6ab;white-space:pre;font:20px/1.2 serif;text-shadow:0 0 3px #bf2844,0 0 7px #ff942b;pointer-events:none;animation:glow161 .85s ease-in-out infinite alternate}
+.glint161 i{display:inline-block;color:#ff346b;font-style:normal;text-shadow:0 0 2px white,0 0 6px white;animation:pulse161 .85s infinite}
+.locket161[data-mode=full] .glint161{top:0}
+@keyframes glow161{from{opacity:.65;letter-spacing:1px}to{opacity:1;letter-spacing:4px}}

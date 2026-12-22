@@ -1,4 +1,5 @@
 import React,{useState} from 'react'
+import {Preview161,usePreview161} from './Preview161'
 import {rooms} from '../data/thoughts108'
 import '../styles/music155.css'
 import '../styles/locket161.css'
@@ -14,6 +15,7 @@ const labels=['หัวข้อ','ตัวละคร','ดีไซน์',
 const pages=Math.ceil(rooms.length/4)
 
 export default function Locket161(p:Props){
+ const preview=usePreview161(p.doc)
  const [page,turn]=useState(0)
  const [mode,set]=useState<'idle'|'read'|'edit'|'full'|'closed'>('idle')
  const live=['read','edit','full'].includes(mode)
@@ -32,7 +34,7 @@ export default function Locket161(p:Props){
      </button>
      {live&&<div className="case161">
       <div className="wing161"/><div className="wing161 right161"/>
-      {p.doc?<iframe title="Live Preview ห้องลับในใจ" sandbox="" referrerPolicy="no-referrer" srcDoc={p.doc}/>:<p role="alert">{p.feedback}</p>}
+      {p.doc?<Preview161 {...preview}/>:<p role="alert">{p.feedback}</p>}
      </div>}
      {mode==='closed'&&<div className="kiss161" aria-hidden="true">♡　♥　♡</div>}
     </div>
