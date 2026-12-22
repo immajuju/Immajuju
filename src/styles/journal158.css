@@ -92,3 +92,12 @@
  .journal158 .leaf158:first-child{padding-right:8px}
  .journal158 .leaf158:nth-child(2){padding-left:8px}
 }
+.journal158 .jv-preview{position:relative;min-height:145px;background:#fff2de}
+.journal158 .jv-preview .loading159{position:absolute;inset:0;display:grid;place-items:center;color:#75122a;background:#fff2de;font-size:1em;z-index:1}
+.journal158 dialog.reading159{width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0;overscroll-behavior:contain;padding:env(safe-area-inset-top) 4% env(safe-area-inset-bottom);color:#6c1229}
+.journal158 .reading159>button{margin:8px auto;flex:none}
+.journal158 dialog.reading159[open]{display:flex;flex-direction:column;overflow:hidden}
+.reading159 article{margin:0 auto;min-height:0;overflow:auto;overscroll-behavior:contain;width:100%;max-width:700px;text-align:left;overflow-wrap:anywhere;font-size:clamp(18px,2.5vw,24px);padding-bottom:36px}
+.reading159 article p{margin:8px 0;padding:7px 0;border-bottom:1px dashed #daae8a;line-height:1.65}
+.journal158 .reading159 article h2{margin-top:20px;font-size:1.15em}
+.journal158 .reading159 article h1{text-align:center;font-size:1.35em}

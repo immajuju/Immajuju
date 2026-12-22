@@ -265,7 +265,7 @@ export function StickerBook({go}:{go:Go}){
  </div>
  <div className="actions151"><span><img src="/juju-v150/goat.webp" alt=""/>แตะชิ้นที่อยากแต่ง</span>
  <button onClick={()=>go('#/vault')}><img alt="" src={menu139+'vault.webp'}/>เปิดตู้ของฉัน</button><button onClick={()=>go('#/vault/workspace')}><img alt="" src="/juju-v150/key.webp"/>จัดชุดประจำบอท</button></div>
- <details className="dh-more"><summary>เครื่องมือท้ายฉากเพิ่มเติม</summary><nav>{Object.entries({aurora:'Aurora',footer:'ห้องลับในใจ',phone:'โทรศัพท์',social:'โซเชียล',money:'การเงิน',secret:'ความลับ',life:'ชีวิตประจำวัน'}).map(([id,label])=><a key={id} href={'#/sticker-box/'+id} onClick={e=>go('#/sticker-box/'+id,e)}>{label}</a>)}</nav></details>
+ <button className="dh-more launch159" onClick={()=>go("#/sticker-box/tools")}><img src="/juju-v159/lock.webp" alt="" width="32"/>เครื่องมือท้ายฉากเพิ่มเติม　›</button>
  </section>
 }
 export function RoomPath({path,go}:{path:string[],go:Go}){

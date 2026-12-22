@@ -1,13 +1,14 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {checkRubii,type Piece} from '../utils/vaultPack';
 
-export function VaultPreview({pack,expand=true,allowEvents=false,thumbnail=false,ivory=false,stagger=false,glass=false}:{pack:Piece['pack'];expand?:boolean;allowEvents?:boolean;thumbnail?:boolean;ivory?:boolean;stagger?:boolean;glass?:boolean}){
+export function VaultPreview({pack,expand=true,allowEvents=false,thumbnail=false,ivory=false,stagger=false,glass=false,loadingHint=false}:{pack:Piece['pack'];expand?:boolean;allowEvents?:boolean;thumbnail?:boolean;ivory?:boolean;stagger?:boolean;glass?:boolean;loadingHint?:boolean}){
+  const [ready,loaded]=useState(false);
   const [revealed,reveal]=useState('');
   const hidden=pack.tags.some(t=>t.name.endsWith('_event')&&(!pack.sample.trim()||pack.sample.toLowerCase().includes('<'+t.name.toLowerCase()+'>')))&&!allowEvents&&revealed!==pack.tags.map(t=>t.id).join('.');
   const ref=useRef<HTMLDivElement>(null);
   const [doc,setDoc]=useState<string|null>('');
   useEffect(()=>{
-    setDoc('');if(hidden)return;
+    loaded(false);setDoc('');if(hidden)return;
     let worker:Worker|undefined;
     let timer:number;
     const stop=()=>{worker?.terminate();window.clearTimeout(timer)};
@@ -33,7 +34,8 @@ export function VaultPreview({pack,expand=true,allowEvents=false,thumbnail=false
   },[pack,expand,hidden,ivory,stagger,glass]);
   if(hidden)return <button className="btn-glass" onClick={()=>reveal(pack.tags.map(t=>t.id).join('.'))}>แสดงการ์ดเหตุการณ์ · อาจโหลดภาพ</button>;
   return <div ref={ref} className="jv-preview">
-    {doc?<iframe tabIndex={thumbnail?-1:undefined} title={'พรีวิว '+pack.name} sandbox="" referrerPolicy="no-referrer" srcDoc={doc}/>:
-      doc===null?<p>{thumbnail?"เปิดดูรายละเอียดเพื่อดูตัวอย่าง":pack.sample||'แสดงตัวอย่างไม่ได้'}</p>:'กำลังเตรียมพรีวิว…'}
+    {loadingHint&&doc!==null&&!ready&&<div className="loading159" role="status">กำลังเตรียมพรีวิว…</div>}
+    {doc?<iframe onLoad={loadingHint?()=>loaded(true):undefined} tabIndex={thumbnail?-1:undefined} title={'พรีวิว '+pack.name} sandbox="" referrerPolicy="no-referrer" srcDoc={doc}/>:
+      doc===null?<p>{thumbnail?"เปิดดูรายละเอียดเพื่อดูตัวอย่าง":pack.sample||'แสดงตัวอย่างไม่ได้'}</p>:loadingHint?null:'กำลังเตรียมพรีวิว…'}
   </div>
 }

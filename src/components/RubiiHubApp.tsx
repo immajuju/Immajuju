@@ -1423,6 +1423,7 @@ const LazyLiveCover = React.memo(function LazyLiveCover({
 
 const Mind81=React.lazy(()=>import('./Mind81').then(m=>({default:m.Mind81})));
 const EventStudio=React.lazy(()=>import('./EventStudio').then(m=>({default:m.EventStudio})));
+const Drawer159=React.lazy(()=>import("./Drawer159"));
 const MemoryStudio=React.lazy(()=>import('./MemoryStudio').then(m=>({default:m.MemoryStudio})));
 const SoundStudio=React.lazy(()=>import('./SoundStudio').then(m=>({default:m.SoundStudio})));
 const MyVault=React.lazy(()=>import('./MyVault').then(m=>({default:m.MyVault})));
@@ -7938,6 +7939,7 @@ export default function RubiiHubApp({
     if (p0 === 'vault') return <Treasure143 key={authUserId||'guest'} users={users} vault={vault} uid={authUserId} codes={codes} saved={savedSlugs}
       manager={(piece,outfit)=><MyVault initialPiece={piece} initialOutfit={outfit} react={(text,pose)=>addToast(text,'ok',pose)} share={authUserId?shareVaultPiece:undefined} vault={vault} go={navigateTo}/>}/>;
 
+    if(p0==='sticker-box' && p1==='tools')return <Drawer159 go={navigateTo}/>;
     if(p0==='sticker-box' && p1==='phone')return <Mind81 scope={authUserId||"guest"} mobile key={'phone-'+(authUserId||'guest')} vault={vault} go={navigateTo}/>;
     if(p0==='sticker-box' && p1==='social')return <Mind81 scope={authUserId||"guest"} feed key={'social-'+(authUserId||'guest')} vault={vault} go={navigateTo}/>;
     if(p0==='sticker-box' && p1==='money')return <Mind81 scope={authUserId||"guest"} money key={'money-'+(authUserId||'guest')} vault={vault} go={navigateTo}/>;

@@ -31,7 +31,7 @@ export function MemoryStudio({vault,go,uid}:{vault:Vault;go:(path:string)=>void;
  const [tab,select]=useState(0),[offset,shift]=useState(0),[msg,tell]=useState('')
  const [round,turn]=useState(s.rounds),[sequence,replay]=useState(0)
  const drawer=React.useRef<HTMLDivElement>(null),modal=React.useRef<HTMLDialogElement>(null)
- const [zoom,show]=useState(false)
+ const [zoom,show]=useState<'read'|'preview'|null>(null)
  const active=[true,...options.map(k=>s[k])]
  const opened=tab===3,final=round===s.rounds
  function patch(v:Partial<Config>){
@@ -66,7 +66,7 @@ export function MemoryStudio({vault,go,uid}:{vault:Vault;go:(path:string)=>void;
  }
  const count=pad92(round)+' / '+pad92(s.rounds)
  const caption=(i:number)=>i===5?s.custom:s.rows[i].label===default92.rows[i].label?topics[i]:s.rows[i].label
- const rendered=preview?<VaultPreview pack={preview} expand={false} ivory/>:<p role="alert">{result.error}</p>
+ const rendered=preview?<VaultPreview pack={preview} expand={false} ivory loadingHint/>:<p role="alert">{result.error}</p>
  return <section className="music155 journal158">
  <div className="cab155">
  <header><button aria-label="กลับสมุดสติ๊กเกอร์" onClick={()=>go('#/sticker-box')}>‹ <span>สมุดสติ๊กเกอร์</span></button>
@@ -104,7 +104,8 @@ export function MemoryStudio({vault,go,uid}:{vault:Vault;go:(path:string)=>void;
  <div className="timeline158">{Array.from({length:s.rounds},(_,i)=><button key={i} className={round===i+1?'ruby':''} aria-pressed={round===i+1} onClick={()=>turn(i+1)}>{pad92(i+1)}</button>)}</div>
  <div className="row155"><button disabled={s.rounds===1} onClick={()=>turn(s.rounds-1)}>รอบก่อนสรุป</button>
  <button onClick={()=>{turn(1);replay(x=>x+1)}}>เริ่มรอบใหม่</button>
- <button onClick={()=>{show(true);modal.current?.showModal()}}>ดูพรีวิวจริง</button></div></>}
+ <button onClick={()=>{show("preview");modal.current?.showModal()}}>ดูพรีวิวจริง</button>
+ {final&&pack&&<button className="ruby" onClick={()=>{show('read');modal.current?.showModal()}}>อ่านเต็มจอ</button>}</div></>}
  {[1,2,4].includes(tab)&&<div className="mind81 mem92 settings158"><div className="m81-edit">
  {tab===1&&<>
  <label>สรุปทุก<select className="field" value={s.rounds} onChange={e=>{patch({rounds:+e.target.value})}}>{[1,2,3,4,5,6,7,8].map(n=><option key={n} value={n}>{n} รอบ</option>)}</select></label>
@@ -149,7 +150,11 @@ export function MemoryStudio({vault,go,uid}:{vault:Vault;go:(path:string)=>void;
  <button className="ruby" disabled={!pack} onClick={()=>pack&&download(pack,pack.name)}>ส่งออก JSON</button></footer>
  <small role="status">{result.error||msg||(opened&&final?'เลื่อนอ่านแต่ละหน้าได้ · ข้อมูลตัวอย่าง':'บันทึกร่างในเครื่อง · พรีวิวใช้เหตุการณ์ตัวอย่าง')}</small>
  </div>
- <dialog ref={modal} onClose={()=>show(false)} onClick={e=>{if(e.target===modal.current)modal.current.close()}}>
- <button onClick={()=>modal.current?.close()}>ปิดพรีวิว</button>{zoom&&rendered}</dialog>
+ <dialog ref={modal} className={zoom==="read"?"reading159":""} onClose={()=>show(null)} onClick={e=>{if(e.target===modal.current)modal.current.close()}}>
+ <button onClick={()=>modal.current?.close()}>{zoom==='read'?'ปิดโหมดอ่าน':'ปิดพรีวิว'}</button>
+ {zoom==='preview'&&rendered}
+ {zoom==='read'&&<article><h1>{s.title} · {count}</h1><h2>{caption(0)}</h2>
+ {values('line').map((line,i)=><p key={i}>{line}</p>)}
+ {options.map((k,i)=>s[k]&&<section key={k}><h2>{caption(i+1)}</h2><p>{values(k)[0]}</p></section>)}</article>}</dialog>
  </section>
 }

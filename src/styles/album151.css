@@ -94,3 +94,5 @@ body[data-theme]:has(.book151) .topbar .topnav a[aria-current]{background:linear
  body[data-theme]:has(.book151) .topbar .top-actions{gap:3px}
  body[data-theme]:has(.book151) .topbar .acct-name{display:none}
 }
+
+.album140 button.launch159{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px auto;width:min(96%,580px);min-height:54px;padding:6px;border:3px double #d98a46;background:linear-gradient(#ff5278,#b3023b);color:white;font:600 18px Juju,sans-serif;cursor:pointer}
