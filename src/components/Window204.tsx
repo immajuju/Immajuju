@@ -24,27 +24,17 @@ const shortcuts=[
  ['mail','จดหมาย','requests'],['profile','ห้องของจู','ju']
 ] as const
 
-// Keep keyboard / screen-reader activation. A drag or a layout shift never launches the game.
-export function useGameTap(open:Props['open']){
- const down=useRef<{x:number;y:number;top:number;left:number;scroll:number}|null>(null)
- return {
-  onPointerDown(e:React.PointerEvent<HTMLButtonElement>){
-   const {top,left}=e.currentTarget.getBoundingClientRect()
-   down.current=e.isPrimary && e.button===0 ? {top,left,x:e.clientX,y:e.clientY,scroll:window.scrollY} : null
-  },
-  onPointerCancel(){down.current=null},
-  onClick(e:React.MouseEvent<HTMLButtonElement>){
-   const r=e.currentTarget.getBoundingClientRect(), a=down.current
-   down.current=null
-   if(e.detail && 'PointerEvent' in window && (!a || Math.abs(a.scroll-window.scrollY)>6 ||
-      Math.hypot(r.top-a.top,r.left-a.left)>9 || Math.hypot(e.clientX-a.x,e.clientY-a.y)>16))return
-   open(r)
-  }
+// Native hash fallback, including touch and accessibility clicks without pointerdown.
+function gameLink(open:Props['open']){
+ return (e:React.MouseEvent<HTMLAnchorElement>)=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button>0)return
+  e.preventDefault()
+  open(e.currentTarget.getBoundingClientRect())
  }
 }
 
 function Preview({night,still,open}:Pick<Props,'night'|'open'>&{still:boolean}){
- const launch=useGameTap(open)
+ const launch=gameLink(open)
  const ref=useRef<HTMLCanvasElement>(null)
  const [render,setRender]=useState<ReturnType<typeof makeScene>|null>(null)
  const [visible,setVisible]=useState(true)
@@ -81,18 +71,18 @@ function Preview({night,still,open}:Pick<Props,'night'|'open'>&{still:boolean}){
    loop(performance.now())
    return ()=>cancelAnimationFrame(frame)
  },[render,visible,still,night,failed])
- return <button type="button" className="win204-view" aria-label="ขยายบ้านจิ๋วเพื่อเข้าเกม" {...launch}>
+ return <a href="#/play" draggable={false} className="win204-view" aria-label="ขยายบ้านจิ๋วเพื่อเข้าเกม" onClick={launch}>
   <img src="/juju200/scenes/home-ipad.webp" alt="" fetchPriority="high"/>
   <canvas ref={ref} width={1448} height={1086} hidden={!render||failed} aria-hidden="true"/>
   <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3h7v7m0-7-7 7M3 14v7h7m-7 0 7-7"/></svg></span>
- </button>
+ </a>
 }
 
 export default function Window204(p:Props){
  const media='(prefers-reduced-motion: reduce)'
  const [reduced,setReduced]=useState(()=>matchMedia(media).matches)
  const frame=useRef<HTMLDivElement>(null)
- const enter=useGameTap(()=>p.open(frame.current!.getBoundingClientRect()))
+ const enter=gameLink(()=>p.open(frame.current!.getBoundingClientRect()))
  useEffect(()=>{
    const query=matchMedia(media)
    const update=()=>setReduced(query.matches)
@@ -132,7 +122,7 @@ export default function Window204(p:Props){
      <button className="win204-pause" aria-label={reduced?'ลดการเคลื่อนไหวตามระบบ':still?'เล่นต่อ':'พักการเคลื่อนไหว'} disabled={reduced} onClick={p.pause}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d={still?'M6 3v18l14-9Z':'M5 4h5v16H5Zm9 0h5v16h-5Z'}/></svg>
      </button>
-     <button className="win204-enter" {...enter}>เข้าไปเดินเล่น <span aria-hidden="true">↗</span></button>
+     <a href="#/play" draggable={false} className="win204-enter" onClick={enter}>เข้าไปเดินเล่น <span aria-hidden="true">↗</span></a>
     </div>
    </div>
    <nav className="win204-rooms" aria-label="ทางลัดทั้งแปดห้อง">{shortcuts.map((_,i)=>room(i))}</nav>

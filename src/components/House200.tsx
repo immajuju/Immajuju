@@ -50,10 +50,28 @@ export default function House200(p: Props) {
     w: innerWidth,
     h: innerHeight
   });
-  const fit = fitHouse(size.w, size.h);
-  const {portrait:phone, title, home, width, height, scale} = fit;
-  const [progress, setProgress] = useState({done:0,total:0});
   const [phase, setPhase] = useState<'title' | 'opening' | 'home'>(p.visited.current ? 'home' : 'title');
+  const exploring=phase==='home'
+  const phone=size.h>size.w
+  // One PC world, never swap rooms or scale down according to phone width.
+  const fit = exploring ? fitHouse(1448,1086) : fitHouse(size.w, size.h);
+  const {title, home, width, height} = fit;
+  const scale=exploring ? Math.max(1024/width, size.h/height,size.w/width) : fit.scale;
+  const viewport=useRef<HTMLDivElement>(null)
+  const [hint,hintVisible]=useState(true)
+  React.useLayoutEffect(()=>{
+    const el=viewport.current
+    if(!el||!exploring)return
+    el.scrollLeft=(el.scrollWidth-el.clientWidth)/2
+    el.scrollTop=(el.scrollHeight-el.clientHeight)/2
+  },[exploring,size.w,size.h])
+  useEffect(()=>{
+    if(!exploring)return
+    hintVisible(true)
+    const timer=setTimeout(()=>hintVisible(false),3800)
+    return ()=>clearTimeout(timer)
+  },[exploring])
+  const [progress, setProgress] = useState({done:0,total:0});
   const [state, status] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [sound, setSound] = useState(getSound),
     [attempt, retry] = useState(0);
@@ -91,7 +109,7 @@ export default function House200(p: Props) {
     const timer = setTimeout(() => {
       if (live) {live=false;status('failed');}
     }, 15000);
-    loadArt(phone,(done:number,total:number)=>{if(live)setProgress({done,total})}).then(images => {
+    loadArt(phone,(done:number,total:number)=>{if(live)setProgress({done,total})},null,phone).then(images => {
       if (!live) return;
       setArt({phone,images});
       status('ready');
@@ -192,6 +210,8 @@ export default function House200(p: Props) {
   </svg><span>ออกจากบ้าน<small>กลับหน้าเว็บ</small></span>
  </button>
  <div className="j200-space" ref={holder}>
+ <div ref={viewport} className={exploring?'walk201-world':'walk201-title'} tabIndex={exploring?0:undefined}
+  onPointerDown={()=>hintVisible(false)} aria-label={exploring?'บ้านจู ปัดเพื่อสำรวจ':undefined}>
  <div className="j200-stage" style={{
         width: width * scale,
         height: height * scale
@@ -212,6 +232,10 @@ export default function House200(p: Props) {
    {link('stickers', tab(1))}{link('vault', tab(2))}{link('mail', tab(3))}
   </nav>}
  </div>
+ </div>
+ {exploring&&state==='ready'&&<>
+ <button className="walk201-map" onClick={show}>เมนูห้อง</button>
+ {hint&&<span className="walk201-help">↔ ปัดดูรอบบ้าน ↕</span>}</>}
  {state !== 'ready' && <section className="j203-load" data-still={still||state==='failed'} aria-label="เปิดบ้านจู">
    <div className="j203-paper">
     <img className="j203-logo" src="/juju200/ui/logo.webp" alt="immajuju" />

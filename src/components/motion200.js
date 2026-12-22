@@ -1,8 +1,9 @@
 // Canvas timeline shared with the approved V200.1 preview. All time values in seconds.
 import L from './scene200.json';
-export async function loadArt(phone, report = () => {}, windowScene = null) {
+export async function loadArt(phone, report = () => {}, windowScene = null, wideHome = false) {
   const key = phone ? 'mobile' : 'ipad';
   const scenes = windowScene ? [windowScene] : [L['title-' + key], L['home-' + key]];
+  if(wideHome && phone && !windowScene)scenes.push(L['home-ipad']);
   const paths = new Set(windowScene ? ["air/petal.png","air/butterfly.png","cast/goat-run2.png"] : ['air/curtain.png', 'air/petal.png', 'air/butterfly.png', 'cast/ju-smile.png', 'cast/goat-run2.png', 'cast/goat-land.png']);
   for (const scene of scenes) {
     paths.add(scene.base);
