@@ -1,0 +1,111 @@
+.letter157 .stage157{background-image:url(/juju-v157/room.webp)}
+.letter157[data-night=true] .stage157{background-image:linear-gradient(#29144370,#36164888),url(/juju-v157/room.webp)}
+.scene157{position:absolute;inset:0;max-width:310cqh;margin:auto;pointer-events:none}
+.scene157>*,.scene157 img,.closed157 div{position:absolute}
+.scene157 img{inset:0;width:100%;height:100%;max-width:none}
+.writer157,.goat157{bottom:4%;left:3%;width:23%;aspect-ratio:477/383;max-height:56%}
+.goat157{left:auto;right:4%;width:21%;aspect-ratio:441/323;transform-origin:bottom}
+.writer157 img:first-child{clip-path:polygon(0 0,100% 0,100% 30%,76% 41%,68% 67%,59% 86%,66% 86%,82% 56%,100% 56%,100% 100%,0 100%)}
+.pen157{clip-path:polygon(59% 86%,70% 60%,74% 42%,98% 30%,94% 46%,77% 63%,62% 86%);transform-origin:65% 76%;animation:write157 2.2s ease-in-out infinite}
+.goat157 img:first-child{clip-path:polygon(0 0,100% 0,100% 38%,64% 38%,54% 49%,59% 68%,76% 68%,78% 45%,100% 45%,100% 100%,0 100%)}
+.ear157{clip-path:polygon(52% 38%,68% 38%,78% 52%,78% 65%,57% 69%,52% 55%);transform-origin:54% 47%;animation:ear157 3.2s ease-in-out infinite}
+.goat157{animation:carry157 3.2s infinite ease-in-out}
+.desk157{width:48%;left:26%;height:55%;bottom:2%}
+.cabinet157{clip-path:inset(47% 0 0)}
+.roll157{clip-path:inset(0 0 51%);transform-origin:50% 50%}
+.closed157{width:31%;height:48%;top:6%;left:34.5%;transform-origin:bottom}
+.closed157 div{top:17%;left:14%;width:72%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(15px,min(3cqw,8cqh),36px)}
+.closed157 img.seal157{width:21%;height:33%;left:39.5%;top:53%}
+.scene157 img.ribbon157{inset:-2% auto auto 43%;width:14%;height:21%;object-fit:contain}
+.letter157 .play155{bottom:5%;padding:0}
+.letter157 .play155 button{min-width:0;padding:0 1.4em}
+.scene157 img:is(.flap157,.pocket157){inset:5% auto auto 23%;height:80%;width:54%;display:none}
+.flap157{transform-origin:center 63%}
+.pocket157{clip-path:polygon(0% 57%,50% 86%,100% 57%,100% 100%,0 100%)}
+.page157{display:none;left:27%;width:46%;top:6%;height:69%;padding:2% 3% 3%;border:6px double #d59748;border-radius:20px;background:linear-gradient(115deg,#ffead1,#fffdf5,#ffe6c7);box-shadow:inset 0 0 20px #d7885444,0 3px 7px #6b1d34aa;overflow:hidden;font-size:clamp(14px,min(2cqw,7cqh),28px)}
+.page157 h2,.line157,.bar157 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.letter157 .page157 h2{font-size:1.17em}
+.line157{text-align:left;border-bottom:1px solid #bf7b5244;padding:2px 0;animation:ink157 .48s backwards}
+.bar157{display:flex;align-items:center;gap:5px;margin-top:3px}
+.bar157 span{max-width:42%}
+.bar157 div{flex:1;border-radius:2em;background:#fcd1b3;border:2px solid #da9847;overflow:hidden;height:.85em}
+.bar157 i{display:block;border-radius:inherit;height:100%;background:repeating-linear-gradient(115deg,#fa7b9b,#d71052 14px,#ed4074 16px);animation:fill157 .88s 1.36s backwards;transform-origin:left}
+.letter157[data-night=true] .page157{background:linear-gradient(120deg,#35213f,#613753);color:#fff7dd}
+.letter157[data-night=true] .page157 h2{color:#ffdbb6}
+.scene157[data-opened=true] .seal157{animation:wax157 .56s both}
+.scene157[data-opened=true] .roll157{animation:roll157 .55s .22s both}
+.scene157[data-opened=true] .desk157,.scene157[data-opened=true] .closed157{opacity:0;animation:fade157 .38s .45s backwards}
+.scene157[data-opened=true] img:is(.flap157,.pocket157){display:block;animation:unfold157 .6s .49s backwards}
+.scene157[data-opened=true] .page157{display:flex;flex-direction:column;justify-content:center;animation:paper157 .55s .83s backwards}
+.scene157[data-opened=true] .ribbon157{top:-3%}
+.letter157 .stage157:has([data-opened=true]) .play155{bottom:1%}
+.letter157 .pane155{animation:drawer157 .35s both}
+.letter157 .cards155 img{width:auto;max-width:95%}
+.letter157 .trial157{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px auto}
+.letter157 .trial157 button{flex-direction:row;height:clamp(82px,55cqh,190px);gap:3px;background:linear-gradient(#fff9ef,#ffdac4)}
+.letter157 .trial157 img{max-width:43%;height:88%}
+.letter157 .trial157 span{border:none;padding:0;background:none}
+.letter157[data-edit=true] .scene157{visibility:hidden}
+.letter157[data-edit=true] .stage157{flex:.75;min-height:162px}
+.live157{margin:auto;position:relative;width:min(96%,720px);height:100%;background:#fff6eb;border:4px double #e49a46;border-radius:16px;overflow:auto}
+.letter157 :is(.live157,dialog) iframe{display:block;margin:0;border:0;width:100%;height:calc(100% - 46px)}
+.letter157 dialog{width:min(94%,820px);height:89dvh;padding:4px;border:5px double #ce853a;border-radius:24px;background:#fff2e4;color:#602132}
+.letter157 dialog::backdrop{background:#31172dc4}
+.letter157 .edit157{margin:auto;display:block;padding:4px;text-align:left;color:#65213b;max-width:950px;overflow-wrap:anywhere}
+.letter157 .edit157 .m81-edit{padding:9px;background:#fff4ed;border-radius:15px;gap:8px}
+.letter157 .edit157 :is(button,summary,input,select,textarea){max-width:100%;min-height:44px;scroll-margin:8px}
+.letter157 .edit157 .m81-edit label{display:block}
+.letter157 .edit157 .m81-edit input[type=checkbox]{min-height:22px;vertical-align:middle}
+.letter157 .edit157 fieldset{min-width:0}
+.letter157 .edit157 button[aria-pressed=true]{outline:2px solid #ca1e51}
+.letter157 .edit157 .row155 button{padding:4px 9px}
+.letter157 .edit157 input[type=range]{width:100%}
+.letter157 [role=status]{max-height:50px;overflow:auto}
+@keyframes write157{0%,100%{transform:rotate(-3deg)}20%,60%{transform:rotate(5deg) translateX(-1%)}40%,80%{transform:rotate(-5deg) translateY(-1%)}}
+@keyframes ear157{0%,35%,62%,100%{transform:none}45%,56%{transform:rotate(-14deg)}}
+@keyframes carry157{50%{transform:rotate(3deg) translateY(-2%)}}
+@keyframes wax157{55%{filter:brightness(2) drop-shadow(0 0 12px #ffcf4a);transform:scale(1.1)}}
+@keyframes roll157{to{transform:scaleY(.05)}}
+@keyframes fade157{from{opacity:1}to{opacity:0}}
+@keyframes unfold157{from{opacity:0;transform:perspective(900px) rotateX(-84deg) scale(.7)}}
+@keyframes paper157{from{opacity:0;transform:translateY(40%) scaleY(.3)}}
+@keyframes ink157{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes fill157{from{transform:scaleX(0)}}
+@keyframes drawer157{from{opacity:.2;transform:translateY(24px)}}
+@media(max-aspect-ratio:1/1){
+ .desk157{width:68%;left:16%;height:48%;bottom:7%}
+ .closed157{width:53%;left:23.5%;height:43%;top:9%}
+ .closed157 div{font-size:4cqw}
+ .writer157,.goat157{width:25%;bottom:2%;left:0;z-index:2}
+ .goat157{left:auto;right:0}
+ .scene157 img.ribbon157{width:22%;left:39%;top:0}
+ .scene157 img:is(.flap157,.pocket157){left:7%;width:86%;top:6%;height:76%}
+ .page157{left:12%;width:76%;top:6%;height:64%;padding:4% 4% 8%;font-size:3.5cqw}
+ .letter157 .play155{bottom:11%}
+}
+@media(max-width:700px){
+ .letter157 h1{font-size:clamp(14px,4.75vw,23px)}
+ .letter157 .play155 button{font-size:14px;padding-inline:8px}
+ .letter157 .choose155{font-size:1em}
+ .letter157 .trial157 button{flex-direction:column;height:clamp(98px,58cqh,165px)}
+ .letter157 .trial157 img{max-width:86%;min-height:0}
+ .letter157 .trial157 span{font-size:clamp(13px,3.6vw,16px)}
+ .letter157 .page157{font-size:clamp(14px,4.2cqw,20px)}
+ .letter157 .edit157 .switch89{display:grid;grid-template-columns:1fr}
+}
+.scene157 img.stamp157{display:none;inset:60% auto auto 43%;width:14%;height:21%;object-fit:fill}
+.scene157[data-opened=true] .stamp157{display:block;animation:unfold157 .6s .49s backwards}
+.letter157 .bar157 i:before{content:'♥';display:block;text-align:left;color:#ad1640;line-height:.75}
+.letter157 .edit157 .m81-edit input[type=checkbox]{min-width:22px}
+.letter157 .edit157 .m81-edit input[type=checkbox],.letter157 .edit157 .m81-edit input[type=radio]{margin:0 7px;vertical-align:middle}
+.letter157 .cards155{gap:8px}
+.letter157 .cards155 button{min-width:0;overflow:visible}
+.letter157 .scene157[data-opened=true] .page157{padding-bottom:5%}
+@media(max-aspect-ratio:1/1){
+ .scene157 img.stamp157{left:39%;top:58%;width:22%;height:21%}
+ .letter157 .scene157[data-opened=true] .page157{padding-bottom:10%}
+}
+@media(max-width:700px){
+ .letter157 .scene157[data-opened=true] .page157{padding-bottom:9%}
+ .letter157 .trial157 button{height:clamp(98px,55cqh,152px)}
+}

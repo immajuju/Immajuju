@@ -1,3 +1,4 @@
+import {Letter157} from './Letter157'
 import {Assistant90} from './Assistant90';
 import {review90} from '../utils/assistant90';
 import {displayText} from '../utils/dialogText';
@@ -30,7 +31,7 @@ import {downloadRubiiStylePackJson} from '../utils/rubiiStylePack';
 
 export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=false,lifeMode=false,studio=false,scope='guest'}:{scope?:string;studio?:boolean;lifeMode?:boolean;secret?:boolean;money?:boolean;feed?:boolean;mobile?:boolean;vault:Vault;go:(s:string)=>void}){
  const [trial,simulate]=useState('');
- const firstTab=studio?0:lifeMode?8:secret?7:money?6:feed?5:mobile?4:2;
+ const firstTab=studio?-1:lifeMode?8:secret?7:money?6:feed?5:mobile?4:2;
  const storageKey='immajuju.draft89.'+scope;
  const [tab,tabSet]=useState(firstTab);
  const [message,tell]=useState(''),[dark,night]=useState(false),[size,resize]=useState(1);
@@ -40,8 +41,8 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
   const recipe:Recipe88=[studio?{...start81,title:'เรื่องหลังฉาก',prefix:'juft',keys:['mask','inner']}:lifeMode?{...start81,title:'ชีวิตลับ',prefix:'jusl',keys:[]}:secret?{...start81,title:'กล่องข้อความ',prefix:'jusc',keys:[]}:money?{...start81,title:'กระเป๋าของฉัน',prefix:'juba',keys:[]}:feed?{...start81,title:'บันทึกบนฟีด',prefix:'juso',keys:[]}:mobile?{...start81,title:'มือถือส่วนตัว',prefix:'juph',keys:[]}:start81,empty82,mobile?full83:studio?{...off83,ids:['search']}:off83,feed?full84:off84,{...off85,enabled:money},secret?full86:off86,lifeMode?full87:off87,base88];
   if(studio){
    recipe[0]={...recipe[0],palette:9,font:'krub',fold:false}
-   recipe[1]={...empty82,gauges:[gauges82[2],gauges82[3]]}
-   recipe[2]=full83
+   recipe[1]={...empty82,gauges:[{...gauges82[3],start:"76"}]}
+   recipe[2]=off83
    recipe[7]={...base88,art:1,motion:1,order:[6,5,4,1,2,3,0]}
   }
   const initial:History89={past:[],future:[],now:{recipe,id:''}};
@@ -100,23 +101,10 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  },[pack,active,s,social,html,wallet,chat,life,design,board,phone,trial,tab]);
  const doc=pack?'<style>'+pack.css+'</style><style>body{margin:10px;background:'+(dark?'#292437':'#f6eaf1')+'}</style>'+preview:'';
  const input=(key:'title'|'person'|'tone'|'photo'|'prefix',label:string,maxLength=45)=><label>{label}<input className="field" maxLength={maxLength} value={s[key]} onChange={e=>patch({[key]:e.target.value})}/></label>;
- return <section ref={root} className="mind81 studio89">
- <header><button className="btn-glass" onClick={()=>go('#/sticker-box')}>‹ ตู้สติ๊กเกอร์</button><button className="jelly" onClick={()=>go('#/sticker-box/aurora')}>แบบสำเร็จ Aurora 03</button><button className="btn-glass" onClick={()=>go('#/vault')}>ตู้ของฉัน ›</button></header>
- <aside className="glass" data-preview={size}>
- <header><button aria-label="ย้อนกลับ" disabled={!history.past.length} onClick={()=>travel(false)}>↶</button>
- <button aria-label="ทำซ้ำ" disabled={!history.future.length} onClick={()=>travel(true)}>↷</button>
- <button aria-label="สุ่มธีมเข้าคู่" onClick={()=>apply(theme89(recipe,(s.palette+1+Math.floor(Math.random()*(themes.length-1)))%themes.length))}>🎲 ธีม</button>
- <button className="btn-glass" aria-label="ขนาดพรีวิว" onClick={()=>resize((size+1)%3)}>{['ปกติ','ขยาย','ย่อ'][size]}</button><button className="btn-glass" onClick={()=>night(!dark)}>{dark?'☀ สว่าง':'☾ มืด'}</button></header>
- <div className="switch89"><select className="field focus84" aria-label="เลือกหมวด Footer" value={tab} onChange={e=>open(+e.target.value)}>{tabs89.map((label,n)=><option key={label} value={n}>{label}</option>)}</select><select className="field focus84" aria-label="เลือกส่วนพรีวิว" value={trial?-2:active} onChange={e=>{simulate('');focusOn(+e.target.value)}}>{trial&&<option value={-2}>รอบจำลอง</option>}
+ const selectors=<> <div className="switch89"><select className="field focus84" aria-label="เลือกหมวด Footer" value={tab} onChange={e=>open(+e.target.value)}>{tabs89.map((label,n)=><option key={label} value={n}>{label}</option>)}</select><select className="field focus84" aria-label="เลือกส่วนพรีวิว" value={trial?-2:active} onChange={e=>{simulate('');focusOn(+e.target.value)}}>{trial&&<option value={-2}>รอบจำลอง</option>}
  <option value={-1}>พรีวิวทั้งหมด</option>{sectionNames.map((name,j)=>enabled[[5,4,6][j]]&&<option key={name} value={j+15}>{name}</option>)}{!!life.search110?.length&&<option value={18}>ดูเฉพาะค้นตัว</option>}{lifeSections.map(({title},j)=>life.enabled[j]&&<option key={title} value={j+8}>ดูเฉพาะ {title}</option>)}{chats86.map((name,j)=>chat.enabled[j]&&<option key={j} value={j+5}>ดูเฉพาะ {name}</option>)}{wallet.enabled&&<option value={4}>ดูเฉพาะบัญชี</option>}{sections84.map((x,i)=>social.enabled[i]&&<option key={i} value={i}>ดูเฉพาะ {x}</option>)}</select></div>
- {pack?<iframe title="พรีวิวท้ายฉาก" sandbox="" referrerPolicy="no-referrer" srcDoc={doc}/>:<p role="alert">{result.error}</p>}
- <header><button className="btn-glass" disabled={!pack} onClick={()=>{if(pack)try{vault.save({slot:'footer',pack});tell('เก็บเข้าตู้แล้ว ♡')}catch(e){tell((e as Error).message)}}}>💾 เก็บเข้าตู้</button>
- <button className="btn-glass" aria-label="ตรวจ Footer" onClick={()=>open(11)}>ตรวจ{notes.length?' '+notes.length:'งาน'}</button>
- <button className="jelly" disabled={!pack} onClick={()=>pack&&downloadRubiiStylePackJson(pack,pack.name)}>ส่งออก .json</button></header>
- <small role="status">{message||saved}</small></aside>
- <div className="glass m81-edit">
- <nav className="icons89" aria-label="หมวด Footer">{tabs89.map((label,n)=><button key={label} aria-pressed={n===tab} onClick={()=>open(n)}>{label}</button>)}</nav>
- {(tab===0||tab===9)&&<section style={{background:'#fff6fc',color:'#522d4d',padding:12,borderRadius:18,margin:'10px 0'}}>
+</>
+ const tools=<> {(tab===0||tab===9)&&<section style={{background:'#fff6fc',color:'#522d4d',padding:12,borderRadius:18,margin:'10px 0'}}>
  <div style={{fontWeight:700}}>ลายเส้นและองค์ประกอบ</div>
  <div style={{display:'flex',gap:5,marginTop:8}}>{directions.map((label,i)=><button key={label} aria-label={label} type="button" aria-pressed={(design.art||0)===i} onClick={()=>replace(7,{...design,art:i})} style={{flex:1,minWidth:0,padding:3,borderRadius:12,fontSize:12,background:'#fff',color:'#522d4d',border:(design.art||0)===i?'2px solid #994681':'2px solid #f0dfe9'}}>
  <span style={{display:'flex',alignItems:'center',justifyContent:'center',borderRadius:8,height:39,overflow:'hidden',color:'#fff',background:['#a08da9','#302761','#ffe9cd','#562851'][i]}} dangerouslySetInnerHTML={{__html:i?scene128(i):'♡'}}/>{label}</button>)}</div>
@@ -167,5 +155,31 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  <p>ใช้ในช่องตัวอย่างข้อความตัวละครเพื่อตรวจหน้าตาก่อนเล่น ไม่ต้องวางไว้ในคำสั่งบอท</p>
  <textarea className="field" readOnly rows={4} value={pack.sample}/>
  <button className="btn-glass" onClick={async()=>{try{await navigator.clipboard.writeText(pack.sample);tell('คัดลอกข้อความทดสอบแล้ว')}catch{tell('เลือกข้อความทดสอบเพื่อคัดลอก')}}}>คัดลอกข้อความทดสอบ</button></details></details>}
+</>
+ if(studio)return <Letter157 tab={tab} open={open} recipe={recipe} enabled={enabled} title={s.title} rename={title=>patch({title})}
+  undo={()=>travel(false)} redo={()=>travel(true)} canUndo={!!history.past.length} canRedo={!!history.future.length}
+  dark={dark} night={night} doc={doc} feedback={result.error||message||saved} selectors={selectors} go={go}
+  save={()=>{try{localStorage.setItem(storageKey,JSON.stringify(history.now));tell('บันทึกร่างท้ายฉากในเครื่องแล้ว')}catch{tell('บันทึกไม่ได้ ตรวจพื้นที่คงเหลือ')}}}
+  store={()=>{if(pack)try{vault.save({slot:'footer',pack});tell('เก็บเข้าตู้แล้ว ♡')}catch(e){tell((e as Error).message)}}}
+  download={()=>pack&&downloadRubiiStylePackJson(pack,pack.name)}
+  shuffle={()=>apply(theme89(recipe,(s.palette+1+Math.floor(Math.random()*(themes.length-1)))%themes.length))}>
+  {tools}
+ </Letter157>
+ return <section ref={root} className="mind81 studio89">
+ <header><button className="btn-glass" onClick={()=>go('#/sticker-box')}>‹ ตู้สติ๊กเกอร์</button><button className="jelly" onClick={()=>go('#/sticker-box/aurora')}>แบบสำเร็จ Aurora 03</button><button className="btn-glass" onClick={()=>go('#/vault')}>ตู้ของฉัน ›</button></header>
+ <aside className="glass" data-preview={size}>
+ <header><button aria-label="ย้อนกลับ" disabled={!history.past.length} onClick={()=>travel(false)}>↶</button>
+ <button aria-label="ทำซ้ำ" disabled={!history.future.length} onClick={()=>travel(true)}>↷</button>
+ <button aria-label="สุ่มธีมเข้าคู่" onClick={()=>apply(theme89(recipe,(s.palette+1+Math.floor(Math.random()*(themes.length-1)))%themes.length))}>🎲 ธีม</button>
+ <button className="btn-glass" aria-label="ขนาดพรีวิว" onClick={()=>resize((size+1)%3)}>{['ปกติ','ขยาย','ย่อ'][size]}</button><button className="btn-glass" onClick={()=>night(!dark)}>{dark?'☀ สว่าง':'☾ มืด'}</button></header>
+ {selectors}
+ {pack?<iframe title="พรีวิวท้ายฉาก" sandbox="" referrerPolicy="no-referrer" srcDoc={doc}/>:<p role="alert">{result.error}</p>}
+ <header><button className="btn-glass" disabled={!pack} onClick={()=>{if(pack)try{vault.save({slot:'footer',pack});tell('เก็บเข้าตู้แล้ว ♡')}catch(e){tell((e as Error).message)}}}>💾 เก็บเข้าตู้</button>
+ <button className="btn-glass" aria-label="ตรวจ Footer" onClick={()=>open(11)}>ตรวจ{notes.length?' '+notes.length:'งาน'}</button>
+ <button className="jelly" disabled={!pack} onClick={()=>pack&&downloadRubiiStylePackJson(pack,pack.name)}>ส่งออก .json</button></header>
+ <small role="status">{message||saved}</small></aside>
+ <div className="glass m81-edit">
+ <nav className="icons89" aria-label="หมวด Footer">{tabs89.map((label,n)=><button key={label} aria-pressed={n===tab} onClick={()=>open(n)}>{label}</button>)}</nav>
+ {tools}
  </div></section>
 }
