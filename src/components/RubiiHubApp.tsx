@@ -3,6 +3,7 @@ import {Sew145} from './Sew145'
 import {Story147} from './Story147'
 import {Letters143,Treasure143,LetterText} from './Rooms143'
 import "../styles/house146.css"
+import Window204 from './Window204'
 import House200 from './House200'
 import {Dollhouse,StickerBook,RoomPath} from './Dollhouse'
 import {isFooter119} from '../utils/link119'
@@ -2043,9 +2044,21 @@ export default function RubiiHubApp({
     return clean.split('/').filter(Boolean);
   }, [hash]);
 
-  const atHouse = !routeParts[0]
-  const seenHouse = useRef(!atHouse)
-  useEffect(()=>{if(!atHouse)seenHouse.current=true},[atHouse])
+  const atHouse = !routeParts[0] || routeParts[0]==='play'
+  const seenHouse = useRef(false)
+  const windowBounds=useRef<DOMRect|null>(null)
+  const minimizeGame=useCallback(()=>{
+    if(window.history.state?.window204) window.history.back()
+    else navigateTo('#/')
+  },[navigateTo])
+  useEffect(()=>{
+    if(routeParts[0]!=='play')return
+    function escapeGame(e:KeyboardEvent){
+      if(e.key==='Escape'&&!document.querySelector('dialog[open],[role="dialog"]'))minimizeGame()
+    }
+    window.addEventListener('keydown',escapeGame)
+    return ()=>window.removeEventListener('keydown',escapeGame)
+  },[hash,minimizeGame])
   const useDollhouseNav = ['code','requests','vault','ju','submit'].includes(routeParts[0]) || routeParts[0]==='library' || !routeParts[0] || (routeParts[0]==='sticker-box' && !routeParts[1])
   const activeNavKey = useMemo(() => {
     const p0 = routeParts[0];
@@ -7924,7 +7937,18 @@ export default function RubiiHubApp({
   const renderMainRoute = () => {
     const p0 = routeParts[0];
     const p1 = routeParts[1];
-    if (!p0) return <House200 visited={seenHouse} go={navigateTo} night={theme==='night'} toggle={()=>setTheme(theme==='night'?'day':'night')}
+    if (!p0) return <Window204 go={navigateTo} night={theme==='night'} toggle={()=>setTheme(theme==='night'?'day':'night')}
+      calm={calm} pause={()=>setCalm(!calm)}
+      open={bounds=>{
+        windowBounds.current=bounds
+        seenHouse.current=false
+        navigateTo('#/play')
+        if(window.location.hash==='#/play')window.history.replaceState({window204:true},'')
+      }}
+      account={()=>{setNotifOpen(false);currentUser?setAcctOpen(!acctOpen):navigateTo('#/login')}}
+      notifications={()=>{setAcctOpen(false);setNotifOpen(!notifOpen)}}
+      basket={()=>setBasketOpen(true)} news={()=>setNewsOpen(true)} count={basketSlugs.size} unread={unreadNotifCount}/>
+    if (p0==='play') return <House200 minimize={minimizeGame} bounds={windowBounds.current} visited={seenHouse} go={navigateTo} night={theme==='night'} toggle={()=>setTheme(theme==='night'?'day':'night')}
       calm={calm} pause={()=>setCalm(!calm)} account={()=>currentUser?setAcctOpen(true):navigateTo('#/login')}
       notifications={()=>setNotifOpen(true)} basket={()=>setBasketOpen(true)} news={()=>setNewsOpen(true)} count={basketSlugs.size} unread={unreadNotifCount}/>
     if (p0==='ju'&&!p1) return <Dollhouse personal={p0==='ju'} go={navigateTo} news={()=>setNewsOpen(true)} hub={{

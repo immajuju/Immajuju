@@ -14,6 +14,8 @@ const rooms = {
 } as const;
 type Room = keyof typeof rooms;
 type Props = {
+  minimize:()=>void;
+  bounds:DOMRect|null;
   go: (url: string, e?: React.MouseEvent) => void;
   visited: React.MutableRefObject<boolean>;
   night: boolean;
@@ -175,8 +177,17 @@ export default function House200(p: Props) {
     x: dock.x + i * dock.w / 4,
     w: dock.w / 4
   });
+  // Centre the return button between the left-hand room labels even on short displays.
+  const sewing=home.layers.find(o=>o.file==='ui/sew.png')!
+  const books=home.layers.find(o=>o.file==='ui/library.png')!
+  const gapY=(sewing.y+sewing.h/2+books.y+books.h/2)/2
+  const minTop='calc(50% + '+((gapY-height/2)*scale)+'px)'
+  const rect=p.bounds
+  const openingStyle=rect&&!still ? {
+    '--j204-from':'inset('+[rect.top,innerWidth-rect.right,innerHeight-rect.bottom,rect.left].map(v=>Math.max(0,v)+'px').join(' ')+' round 26px)'
+  } as React.CSSProperties : undefined
   const percent = progress.total ? Math.floor(100*progress.done/progress.total) : 0;
-  return <div className="j200" data-night={p.night && phase === 'home'}>
+  return <div className="j200" style={openingStyle} data-expand={!!openingStyle} data-night={p.night && phase === 'home'}>
  <div className="j200-space" ref={holder}>
  <div className="j200-stage" style={{
         width: width * scale,
@@ -221,6 +232,9 @@ export default function House200(p: Props) {
    </div>
  </section>}
  </div>
+ <button className="win204-min" style={{top:minTop}} aria-label="ย่อกลับหน้าบ้าน" title="ย่อกลับหน้าบ้าน" onClick={p.minimize}>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10h-7V3m0 7 7-7M10 21v-7H3m7 0-7 7"/></svg>
+ </button>
  <dialog className="j200-card" ref={menu} aria-label="เมนูบ้านจู" onClick={e => {
       if (e.target === menu.current) menu.current.close();
     }}>
