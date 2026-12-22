@@ -38,7 +38,36 @@ export function SoundStudio({scope,vault,go}:{scope:string;vault:Vault;go:(path:
  const tag='<'+key+'>'+a.text.trim()+'</'+key+'>'
  const pale=parseInt(a.color.slice(1,3),16)*.3+parseInt(a.color.slice(3,5),16)*.6+parseInt(a.color.slice(5),16)*.1>164
  const style={'--tempo':a.speed+'ms','--conduct':Math.max(280,a.speed)+'ms','--from':effect[5],'--to':effect[6],'--ink':a.color,'--size':a.size/17,'--face':font.bodyFontFamily.replace(' !important','')} as React.CSSProperties
- function wind(){lift(true);replay(r=>r+1);change(2)}
+ // Decode the same DOM images that will be revealed, including on a cold cache.
+ const box=React.useRef<HTMLDivElement>(null)
+ const [ready,mark]=useState<'loading'|'ready'|'failed'>('loading')
+ const [pending,queue]=useState(false)
+ const [attempt,retry]=useState(0)
+ const part=(name:string)=>art+name+'.webp'+(attempt?'?retry='+attempt:'')
+ useEffect(()=>{
+  let active=true
+  const images=Array.from(box.current!.querySelectorAll<HTMLImageElement>('img[data-part]'))
+  Promise.all(images.map(img=>img.decode())).then(()=>{
+   if(active)mark('ready')
+  }).catch(()=>{
+   if(active){mark('failed');queue(false)}
+  })
+  return ()=>{active=false}
+ },[attempt])
+ useEffect(()=>{
+  if(pending&&ready==='ready'){
+   queue(false);lift(true);replay(r=>r+1);change(2)
+  }
+ },[pending,ready])
+ function playAgain(){
+  box.current?.querySelector('.inside155')?.getAnimations({subtree:true}).forEach(animation=>{animation.currentTime=0})
+  replay(r=>r+1)
+ }
+ function wind(){
+  if(open){playAgain();change(2);return}
+  if(ready==='failed'){mark('loading');retry(n=>n+1)}
+  queue(true)
+ }
  function restore(back:boolean){
   const stack=back?history:next
   if(!stack.length)return
@@ -62,20 +91,24 @@ export function SoundStudio({scope,vault,go}:{scope:string;vault:Vault;go:(path:
  <div className="set155">
  <img className="ju" alt="" src={art+'ju.webp'}/>
  <img key={'goat'+repeat} className="goat" alt="" src={art+'goat.webp'}/>
- <div className="box155">
- <img className="mirror" alt="" src={art+'mirror.webp'}/>
- <img className="base" alt="" src={art+'base.webp'}/>
- <img className="lid" alt="" src={art+'lid.webp'}/>
- {open&&<div className="inside155" key={repeat}>
- <div className="drum"><img alt="" src={art+'drum.webp'}/></div>
- <img className="doll" alt="" src={art+'doll.webp'}/>
- {['♪','♫','♬','♪'].map((n,j)=><i key={j} aria-hidden="true" style={{left:[4,34,76,92][j]+'%',animationDelay:j*.52+'s'}}>{n}</i>)}
- </div>}
- <button key={'key'+repeat} className="key" aria-label="หมุนกุญแจ" onClick={wind}><img alt="" src={art+'key.webp'}/></button>
+ <div className="box155" ref={box}>
+ <img className="mirror" alt="" data-part="" loading="eager" src={part('mirror')}/>
+ <img className="base" alt="" data-part="" loading="eager" src={part('base')}/>
+ <img className="lid" alt="" data-part="" loading="eager" src={part('lid')}/>
+ <div className="inside155" aria-hidden="true">
+ <div className="drum"><img alt="" data-part="" loading="eager" src={part('drum')}/></div>
+ <img className="doll" alt="" data-part="" loading="eager" src={part('doll')}/>
+ {['♪','♫','♬','♪'].map((n,j)=><i key={j} aria-hidden="true" style={{left:[4,34,76,92][j]+'%',animationDelay:.84+j*.52+'s'}}>{n}</i>)}
+ </div>
+ <button disabled={pending} key={'key'+repeat} className="key" aria-label="หมุนกุญแจ" onClick={wind}><img alt="" src={art+'key.webp'}/></button>
  <div className="plaque155" data-heart={i===2&&a.on&&a.text.length<8}>{sample}</div>
+ {open&&<div className="play155 face155"><button onClick={playAgain}>↻ เล่นซ้ำ</button><button onClick={()=>lift(false)}>ปิดกล่อง</button></div>}
  </div>
  </div>
- <div className="play155">{open?<><button onClick={()=>replay(r=>r+1)}>↻ เล่นซ้ำ</button><button onClick={()=>lift(false)}>ปิดกล่อง</button></>:<button className="ruby" onClick={wind}><img alt="" width="24" src="/juju-v155/key.webp"/> ไขลานเปิดกล่อง</button>}</div>
+ {!open&&<div className="play155" aria-live="polite">
+ {pending?<button onClick={()=>queue(false)}>กำลังโหลด · ยกเลิก</button>:
+ <button className="ruby" onClick={wind}><img alt="" width="24" src="/juju-v155/key.webp"/> {ready==='failed'?'โหลดรูปไม่สำเร็จ · ลองอีกครั้ง':'ไขลานเปิดกล่อง'}</button>}
+ </div>}
  </div>
  <nav aria-label="เครื่องมือเสียง">{['เอฟเฟกต์','ข้อความ','จังหวะ','ธีม','รับโค้ด'].map((t,j)=><button key={t} aria-pressed={tab===j} onClick={()=>change(j)}>{t}</button>)}</nav>
  <div className="drawer155" ref={shelf}>
