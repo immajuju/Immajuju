@@ -1,0 +1,130 @@
+.j200 .pins204,
+.visit204 {
+  position: absolute;
+  background: #fff8eaf7;
+  color: #653628;
+  border: 1px solid #f9d0a6;
+  box-shadow: 0 3px 12px #44202144;
+  border-radius: 24px;
+  font:
+    17px JuWindow,
+    sans-serif;
+}
+.j200 .pins204 {
+  bottom: 20px;
+  left: 12px;
+  width: 46px;
+  height: 46px;
+  font-size: 24px;
+  color: #ae5051;
+  cursor: pointer;
+}
+.j200 .pins204[aria-pressed="false"] {
+  opacity: 0.68;
+  color: #69555b;
+}
+.j200 .pins204 ~ .tip203 {
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 132px);
+  text-align: center;
+  font-size: 14px;
+}
+.visit204 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(94%, 390px);
+  bottom: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 10px;
+}
+.visit204 div {
+  flex: 1;
+  line-height: 1.15;
+}
+.visit204 small {
+  display: block;
+  font-size: 13px;
+  color: #93554c;
+}
+.visit204 img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+}
+.visit204 a,
+.visit204 button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 24px;
+  border: 1px solid #dbb68c;
+  color: #653628;
+  background: #fff8ea;
+  cursor: pointer;
+  font: inherit;
+  font-size: 22px;
+}
+.visit204 a {
+  font-size: 16px;
+  text-decoration: none;
+  background: linear-gradient(#fff1e6, #ffb8b3);
+  padding: 0 13px;
+}
+.j200[data-night="true"] :is(.visit204, .pins204) {
+  background: #422e3af5;
+  color: #fff5df;
+}
+.j200[data-night="true"] .visit204 small {
+  color: #ffc5b7;
+}
+.j200-card button.route204 {
+  display: flex;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 5px;
+  padding: 6px 8px;
+  font:
+    16px JuWindow,
+    sans-serif;
+}
+.route204 img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+.direct204 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.direct204 input {
+  accent-color: #964747;
+  width: 18px;
+  height: 18px;
+}
+@media (max-width: 360px) {
+  .visit204 img {
+    display: none;
+  }
+  .route204 img {
+    width: 24px;
+    height: 24px;
+  }
+  .j200-card button.route204 {
+    font-size: 14px;
+  }
+}
+@media (max-height: 510px) {
+  .visit204 {
+    bottom: 10px;
+    width: min(calc(100% - 150px), 390px);
+  }
+}

@@ -60,7 +60,13 @@ export async function art203(progress) {
     }),
   );
 }
-export function world(canvas, [D, N, duo, crew], settings, preview = false) {
+export function world(
+  canvas,
+  [D, N, duo, crew],
+  settings,
+  preview = false,
+  onVisit = null,
+) {
   const c = canvas.getContext("2d", { alpha: false });
   let t = 0,
     frame = 0,
@@ -85,14 +91,48 @@ export function world(canvas, [D, N, duo, crew], settings, preview = false) {
     goal = null,
     next = 0;
   const contacts = new Map();
+  const rooms = [
+    ["sew", 705, 220, "sewing"],
+    ["doll", 1052, 226, "mirror"],
+    ["profile", 1253, 242, "bed"],
+    ["library", 651, 442, "library"],
+    ["stickers", 809, 455, "stitch"],
+    ["vault", 1209, 439, "bake"],
+    ["garden", 1482, 421, "glass"],
+    ["mail", 1806, 570, "post"],
+  ].map(([key, x, y, stop]) => ({ key, x, y, stop, pos: null }));
+  let selected = null,
+    arrived = false;
+  function visitRoom(key) {
+    const r = rooms.find((room) => room.key === key);
+    if (!onVisit || !r) return;
+    selected = r;
+    arrived = false;
+    onVisit(key, false);
+    recenter();
+    walk(r.stop === "sewing" ? snap([627, 379]).point : nodes[r.stop]);
+  }
+  function dismiss() {
+    if (!selected) return;
+    selected = null;
+    arrived = false;
+    ju.path = [];
+    goat.path = [];
+    goal = null;
+    onVisit(null, false);
+    wake();
+  }
   // Classify the viewport, never the much smaller home-page canvas.
   let phone = false;
   const touch = matchMedia("(pointer: coarse)");
   function fit() {
     const cover = Math.max(w / 1922, h / 818);
     // Fixed framing: camera scale does not depend on the actors' separation.
-    const close = preview ? Math.min(w / 442, h / 293)
-      : w <= h ? Math.min(w / 343, h / 693) : h / 354;
+    const close = preview
+      ? Math.min(w / 442, h / 293)
+      : w <= h
+        ? Math.min(w / 343, h / 693)
+        : h / 354;
     s = Math.max(cover, phone ? close : 0) * zoom;
     cx = clamp(cx, w / 2 / s, 1922 - w / 2 / s);
     cy = clamp(cy, h / 2 / s, 818 - h / 2 / s);
@@ -103,7 +143,8 @@ export function world(canvas, [D, N, duo, crew], settings, preview = false) {
     w = canvas.clientWidth;
     h = canvas.clientHeight;
     if (!w || !h) return;
-    const mobile = Math.min(innerWidth, innerHeight) <= 540 &&
+    const mobile =
+      Math.min(innerWidth, innerHeight) <= 540 &&
       (touch.matches || innerWidth <= 540);
     if (mobile !== phone) {
       phone = mobile;
@@ -152,20 +193,28 @@ export function world(canvas, [D, N, duo, crew], settings, preview = false) {
       // For a short tap, keep the goat nearby on the same walkway.
       const choices = [goat.at, ju.at];
       for (const sign of [-1, 1]) {
-        for (const [dx, dy] of [[128, 0], [0, 108]]) {
-          choices.push(snap([point[0] + sign * dx, point[1] + sign * dy]).point);
+        for (const [dx, dy] of [
+          [128, 0],
+          [0, 108],
+        ]) {
+          choices.push(
+            snap([point[0] + sign * dx, point[1] + sign * dy]).point,
+          );
         }
       }
       function score(n) {
-        let length = 0, prev = point;
+        let length = 0,
+          prev = point;
         for (const step of route(point, n)) {
           length += dist(prev, step);
           prev = step;
         }
         return Math.abs(length - 126) + 0.4 * dist(goat.at, n);
       }
-      const buddy = choices.filter(n => dist(point,n) <= 143)
-        .map(n => ({n, cost: score(n)})).sort((a,b) => a.cost-b.cost)[0];
+      const buddy = choices
+        .filter((n) => dist(point, n) <= 143)
+        .map((n) => ({ n, cost: score(n) }))
+        .sort((a, b) => a.cost - b.cost)[0];
       goat.path = route(goat.at, buddy?.n || ju.at);
       wake();
       return;
@@ -227,19 +276,29 @@ export function world(canvas, [D, N, duo, crew], settings, preview = false) {
       wait = 1.2;
     }
     move(ju, still ? Infinity : dt * (automatic ? 115 : 160));
-    const pace = phone ? (automatic ? 115 : dist(ju.at, goat.at) > 130 ? 205 : 160)
-      : (automatic ? 125 : 183);
+    const pace = phone
+      ? automatic
+        ? 115
+        : dist(ju.at, goat.at) > 130
+          ? 205
+          : 160
+      : automatic
+        ? 125
+        : 183;
     move(goat, still ? Infinity : dt * pace);
     if (!ju.path.length) goal = null;
     if (following) {
       const tight = dist(ju.at, goat.at) < (w / s) * 0.72;
-      const offset = clamp((goat.at[0] - ju.at[0]) / 2,
-        -Math.max(0, w / s / 2 - 95), Math.max(0, w / s / 2 - 95));
+      const offset = clamp(
+        (goat.at[0] - ju.at[0]) / 2,
+        -Math.max(0, w / s / 2 - 95),
+        Math.max(0, w / s / 2 - 95),
+      );
       const target = phone
         ? [ju.at[0] + offset, preview ? 569 : ju.at[1] - (w > h ? 102 : 116)]
         : preview
-        ? [956 + 90 * sin(t * 0.28), 409]
-        : [tight ? (ju.at[0] + goat.at[0]) / 2 : ju.at[0], ju.at[1] - 116];
+          ? [956 + 90 * sin(t * 0.28), 409]
+          : [tight ? (ju.at[0] + goat.at[0]) / 2 : ju.at[0], ju.at[1] - 116];
       const a = still || t < 0.025 ? 1 : 1 - Math.exp(-dt * (phone ? 13 : 7));
       cx += (target[0] - cx) * a;
       cy += (target[1] - cy) * a;
@@ -540,6 +599,61 @@ export function world(canvas, [D, N, duo, crew], settings, preview = false) {
     dirty = false;
     update(dt, still);
     paint(night);
+    if (!preview && onVisit) {
+      const pins = settings.current.pins;
+      c.save();
+      c.setTransform(ratio, 0, 0, ratio, 0, 0);
+      for (const r of rooms) {
+        const x = (r.x - left) * s,
+          y = (r.y - top) * s;
+        r.pos = null;
+        if (
+          !pins ||
+          x < 17 ||
+          x > w - 17 ||
+          y < 66 ||
+          y > h - 65 ||
+          (selected && selected !== r)
+        )
+          continue;
+        r.pos = [x, y];
+        c.save();
+        c.translate(x, y);
+        const pulse = 0.5 + 0.5 * sin(t * 2.6 + r.x);
+        c.fillStyle = "rgba(255,236,167," + (0.16 + 0.21 * pulse) + ")";
+        c.beginPath();
+        c.arc(0, 0, 19 + pulse * 3, 0, 7);
+        c.fill();
+        c.shadowColor = "#66301688";
+        c.shadowBlur = 6;
+        c.shadowOffsetY = 2;
+        c.fillStyle = "#fff6df";
+        c.beginPath();
+        c.arc(0, 0, 13, 0, 7);
+        c.fill();
+        c.shadowBlur = 0;
+        c.shadowOffsetY = 0;
+        c.strokeStyle = "#b67753";
+        c.lineWidth = 1.2;
+        c.stroke();
+        c.beginPath();
+        for (let i = 0; i < 8; i++) {
+          let a = (i * Math.PI) / 4,
+            l = i % 2 ? 3.2 : 9;
+          c.lineTo(l * cos(a), l * sin(a));
+        }
+        c.closePath();
+        c.fillStyle = "#c67366";
+        c.fill();
+        c.restore();
+      }
+      c.restore();
+
+      if (selected && !goal && !goat.path.length && !arrived) {
+        arrived = true;
+        onVisit(selected.key, true);
+      }
+    }
     if (!still) frame = requestAnimationFrame(loop);
   }
   function visibility() {
@@ -591,8 +705,21 @@ export function world(canvas, [D, N, duo, crew], settings, preview = false) {
     contacts.delete(e.pointerId);
     if (!q || e.type !== "pointerup" || q.drag || dist(pt(e), q.start) > 8)
       return;
+    const hit =
+      settings.current.pins &&
+      rooms.find(
+        (r) =>
+          r.pos && hypot(r.pos[0] - q.start[0], r.pos[1] - q.start[1]) < 29,
+      );
+    if (hit) {
+      visitRoom(hit.key);
+      return;
+    }
     const target = snap([left + q.start[0] / s, top + q.start[1] / s]);
-    if (target.d < 86) walk(target.point);
+    if (target.d < 86) {
+      dismiss();
+      walk(target.point);
+    }
   }
   function wheel(e) {
     e.preventDefault();
@@ -639,6 +766,8 @@ export function world(canvas, [D, N, duo, crew], settings, preview = false) {
   return {
     wake,
     recenter,
+    visitRoom,
+    dismiss,
     dispose() {
       active = false;
       cancelAnimationFrame(frame);

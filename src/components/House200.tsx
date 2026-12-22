@@ -3,6 +3,7 @@ import { art203, world } from "./world203";
 import { chime } from "./motion200";
 import "../styles/play203.css";
 import "../styles/house200.css";
+import "../styles/rooms204.css";
 const rooms = {
   sew: ["ห้องตัดเย็บ", "submit"],
   doll: ["ห้องตัวละคร", "vault/workspace"],
@@ -50,7 +51,12 @@ export default function House200(p: Props) {
   );
   const still = reduced || p.calm;
   const scene = useRef<ReturnType<typeof world> | null>(null);
-  const settings = useRef({ night: p.night, still });
+  const [visit, setVisit] = useState<{ key: Room; arrived: boolean } | null>(
+    null,
+  );
+  const [pins, setPins] = useState(true);
+  const [direct, setDirect] = useState(false);
+  const settings = useRef({ night: p.night, still, pins: playing && pins });
   useEffect(() => {
     const mq = matchMedia("(prefers-reduced-motion: reduce)");
     const change = () => reduce(mq.matches);
@@ -58,9 +64,9 @@ export default function House200(p: Props) {
     return () => mq.removeEventListener("change", change);
   }, []);
   useEffect(() => {
-    settings.current = { night: p.night, still };
+    settings.current = { night: p.night, still, pins: playing && pins };
     scene.current?.wake();
-  }, [p.night, still]);
+  }, [p.night, still, playing, pins]);
   useEffect(() => {
     let live = true;
     status("loading");
@@ -77,7 +83,14 @@ export default function House200(p: Props) {
     })
       .then((images) => {
         if (!live) return;
-        scene.current = world(canvas.current!, images, settings);
+        scene.current = world(
+          canvas.current!,
+          images,
+          settings,
+          false,
+          (key: Room | null, arrived: boolean) =>
+            setVisit(key ? { key, arrived } : null),
+        );
         status("ready");
       })
       .catch(fail)
@@ -96,6 +109,7 @@ export default function House200(p: Props) {
     scene.current?.recenter();
   }
   function replay() {
+    scene.current?.dismiss();
     play(false);
     p.visited.current = false;
   }
@@ -107,6 +121,21 @@ export default function House200(p: Props) {
     setSound(!sound);
   }
   function link(key: Room) {
+    if (state === "ready" && playing && !direct)
+      return (
+        <button
+          key={key}
+          className="route204"
+          data-room={key}
+          onClick={() => {
+            menu.current?.close();
+            scene.current?.visitRoom(key);
+          }}
+        >
+          <img src={"/juju204/" + key + ".webp"} alt="" />
+          {rooms[key][0]}
+        </button>
+      );
     const [label, path] = rooms[key],
       url = "#/" + path;
     return (
@@ -204,9 +233,40 @@ export default function House200(p: Props) {
               >
                 ◎
               </button>
-              <div className="tip203">
-                แตะพื้นเพื่อเดิน · ลากเพื่อสำรวจ · กางนิ้วเพื่อซูม
-              </div>
+              <button
+                className="pins204"
+                aria-label="แสดงดาวทางเข้าห้อง"
+                aria-pressed={pins}
+                onClick={() => setPins(!pins)}
+              >
+                ✦
+              </button>
+              {visit && (
+                <section className="visit204">
+                  <img src={"/juju204/" + visit.key + ".webp"} alt="" />
+                  <div role="status">
+                    <small>{visit.arrived ? "ถึงแล้ว" : "กำลังเดินไป"}</small>
+                    <strong>{rooms[visit.key][0]}</strong>
+                  </div>
+                  {visit.arrived && (
+                    <a
+                      href={"#/" + rooms[visit.key][1]}
+                      onClick={(e) => p.go("#/" + rooms[visit.key][1], e)}
+                    >
+                      เข้าห้อง
+                    </a>
+                  )}
+                  <button
+                    aria-label="ยกเลิกการเลือกห้อง"
+                    onClick={() => scene.current?.dismiss()}
+                  >
+                    ×
+                  </button>
+                </section>
+              )}
+              {!visit && (
+                <div className="tip203">แตะดาวเพื่อไปห้อง · ลากเพื่อสำรวจ</div>
+              )}
             </>
           ) : (
             <section className="title203">
@@ -302,6 +362,16 @@ export default function House200(p: Props) {
             ×
           </button>
           <h2>บ้านของจู</h2>
+          {playing && state === "ready" && (
+            <label className="direct204">
+              <input
+                type="checkbox"
+                checked={direct}
+                onChange={(e) => setDirect(e.target.checked)}
+              />
+              เข้าห้องทันทีโดยไม่ต้องเดิน
+            </label>
+          )}
           <button onClick={act(p.minimize)}>← ออกจากบ้าน · กลับหน้าเว็บ</button>
           <div>{(Object.keys(rooms) as Room[]).map((k) => link(k))}</div>
           <div>
