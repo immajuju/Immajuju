@@ -87,15 +87,32 @@ export function makeScene(C, I, fit) {
       g.translate(-W * (.5 + (m ? 0 : .193) * b), -H * (.5 - (m ? .113 : .13) * b));
     }
     g.drawImage(I[scene.base], 0, -scene.cut, W, scene.originalHeight);
-    if (night && home) {
-      g.fillStyle = 'rgba(44,36,111,.42)';
-      g.fillRect(0, 0, W, H);
-      for (const x of [.32, .67]) for (const y of m ? [.36, .56] : [.35, .59]) {
-        const light = g.createRadialGradient(W * x, H * y, 1, W * x, H * y, W * .22);
-        light.addColorStop(0, 'rgba(255,196,92,.35)');
-        light.addColorStop(1, 'rgba(255,181,111,0)');
-        g.fillStyle = light;
-        g.fillRect(0, 0, W, H);
+    // Cool, moonlit garden with a separate pool of warm light for each room.
+    // Never apply a global hue shift to the characters, ribbon or interface.
+    if (night) {
+      const sky=g.createLinearGradient(0,0,0,H);
+      sky.addColorStop(0,'rgba(24,44,99,.75)');
+      sky.addColorStop(.32,'rgba(45,58,117,.39)');
+      sky.addColorStop(.7,'rgba(49,54,102,.34)');
+      sky.addColorStop(1,'rgba(25,46,85,.63)');
+      g.fillStyle=sky;
+      g.fillRect(0,0,W,H);
+      function glow(x,y,r,color){
+        const halo=g.createRadialGradient(x,y,0,x,y,r);
+        halo.addColorStop(0,color);
+        halo.addColorStop(1,'rgba(255,189,87,0)');
+        g.fillStyle=halo;
+        g.fillRect(x-r,y-r,r*2,r*2);
+      }
+      if(home){
+        const mx=W*(m ? .77 : .854),my=(m?244:145)-scene.cut;
+        glow(mx,my,92,'rgba(255,234,168,.56)');
+        g.fillStyle='#fff4cf';
+        g.beginPath();g.arc(mx,my,m?26:32,0,2*pi);g.fill();
+        for(const x of [.32,.67])for(const y of (m ? [.37,.56] : [.35,.59])){
+          glow(W*x,scene.originalHeight*y-scene.cut,W*.22,
+            'rgba(255,192,93,'+(.42+.048*sin(t*2.1+x*12+y*3))+')');
+        }
       }
     }
     if (!home) {
@@ -127,6 +144,7 @@ export function makeScene(C, I, fit) {
         s = 1,
         u = 1,
         ay = .5;
+      if (n === 'ui/logo') continue; // top left is reserved for the exit
       if (n.startsWith('air/ribbon')) {
         ribbon(t, home, dx, dy);
         continue;
@@ -165,12 +183,25 @@ export function makeScene(C, I, fit) {
       }
       art(n, x, y, w, h, r, s, s, .5, ay);
     }
-    let b = t * .81;
-    art('air/butterfly', W * (home ? .81 : .21) + 66 * sin(b), H * (home ? .74 : .65) + 38 * sin(2 * b), 68, 54, .32 * sin(b), .25 + .75 * Math.abs(sin(10 * t)), 1);
-    for (let i = 0; i < 12; i++) {
-      let p = (t * .081 + i * .382) % 1,
-        x = W * ((i * .731 + .18) % 1) + 61 * sin(i + p * 7);
-      art('air/petal', x, (H + 110) * p - 55, 15 + i % 4 * 5, 15 + i % 4 * 5, i + t, .78 + .22 * sin(t + i), 1);
+    if(night){
+      g.save();
+      g.shadowColor='#ffc336';g.shadowBlur=10;
+      for(let i=0;i<23;i++){
+        const x=W*((i*.618+.075)%1)+22*sin(t*.56+i);
+        const y=H*(.1+.79*((i*.387)%1))+28*sin(t*.78+5*i);
+        g.globalAlpha=.54+.4*sin(t*1.8+i*4);
+        g.fillStyle='#fff7af';
+        g.beginPath();g.arc(x,y,2+i%3,0,2*pi);g.fill();
+      }
+      g.restore();
+    }else{
+      let b = t * .81;
+      art('air/butterfly', W * (home ? .81 : .21) + 66 * sin(b), H * (home ? .74 : .65) + 38 * sin(2 * b), 68, 54, .32 * sin(b), .25 + .75 * Math.abs(sin(10 * t)), 1);
+      for (let i = 0; i < 12; i++) {
+        let p = (t * .081 + i * .382) % 1,
+          x = W * ((i * .731 + .18) % 1) + 61 * sin(i + p * 7);
+        art('air/petal', x, (H + 110) * p - 55, 15 + i % 4 * 5, 15 + i % 4 * 5, i + t, .78 + .22 * sin(t + i), 1);
+      }
     }
     g.restore();
   }

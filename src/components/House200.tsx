@@ -177,17 +177,20 @@ export default function House200(p: Props) {
     x: dock.x + i * dock.w / 4,
     w: dock.w / 4
   });
-  // Centre the return button between the left-hand room labels even on short displays.
-  const sewing=home.layers.find(o=>o.file==='ui/sew.png')!
-  const books=home.layers.find(o=>o.file==='ui/library.png')!
-  const gapY=(sewing.y+sewing.h/2+books.y+books.h/2)/2
-  const minTop='calc(50% + '+((gapY-height/2)*scale)+'px)'
   const rect=p.bounds
   const openingStyle=rect&&!still ? {
     '--j204-from':'inset('+[rect.top,innerWidth-rect.right,innerHeight-rect.bottom,rect.left].map(v=>Math.max(0,v)+'px').join(' ')+' round 26px)'
   } as React.CSSProperties : undefined
   const percent = progress.total ? Math.floor(100*progress.done/progress.total) : 0;
-  return <div className="j200" style={openingStyle} data-expand={!!openingStyle} data-night={p.night && phase === 'home'}>
+  return <div className="j200" style={openingStyle} data-expand={!!openingStyle} data-night={p.night}>
+ <button className="exit201" aria-label="ออกจากบ้าน กลับหน้าเว็บ" onClick={p.minimize}>
+  <svg viewBox="0 0 58 52" aria-hidden="true">
+   <path d="M20 26H3m8-8-8 8 8 8" fill="none" stroke="#834126" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
+   <path d="M25 47V18a14 14 0 0 1 28 0v29Z" fill="#ed959a" stroke="#a55637" strokeWidth="3"/>
+   <path d="M32 9v35m7-38v38m7-35v35" stroke="#ffc5a8" strokeWidth="2"/>
+   <circle cx="47" cy="29" r="3" fill="#ffdf65" stroke="#ad5c1b"/>
+  </svg><span>ออกจากบ้าน<small>กลับหน้าเว็บ</small></span>
+ </button>
  <div className="j200-space" ref={holder}>
  <div className="j200-stage" style={{
         width: width * scale,
@@ -201,11 +204,11 @@ export default function House200(p: Props) {
    <button className="j200-hit" aria-label="เสียงกล่องดนตรี" aria-pressed={sound} style={pos(box('audio'))} onClick={mute}>{!sound && <i />}</button>
   </>}
   {state === 'ready' && phase === 'home' && <nav aria-label="บ้านตุ๊กตา">
-   <button className="j200-hit" aria-label="เมนูทั้งหมดและบัญชี" style={pos(box('logo'))} onClick={show} />
+
    <button className="j200-hit" aria-label={p.night ? 'เปิดกลางวัน' : 'เปิดกลางคืน'} style={pos(box('sun'))} onClick={p.toggle} />
    {link('mail', box('mail'))}{link('profile', box('profile'))}
    {(['sew', 'doll', 'library', 'garden'] as Room[]).map(k => link(k, box(k)))}
-   <button className="j200-hit" aria-label="หน้าบ้าน เปิดเมนูห้อง" style={pos(tab(0))} onClick={show} />
+   <button className="j200-hit" aria-label="เมนูทั้งหมดและบัญชี" style={pos(tab(0))} onClick={show} />
    {link('stickers', tab(1))}{link('vault', tab(2))}{link('mail', tab(3))}
   </nav>}
  </div>
@@ -232,13 +235,10 @@ export default function House200(p: Props) {
    </div>
  </section>}
  </div>
- <button className="win204-min" style={{top:minTop}} aria-label="ย่อกลับหน้าบ้าน" title="ย่อกลับหน้าบ้าน" onClick={p.minimize}>
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10h-7V3m0 7 7-7M10 21v-7H3m7 0-7 7"/></svg>
- </button>
  <dialog className="j200-card" ref={menu} aria-label="เมนูบ้านจู" onClick={e => {
       if (e.target === menu.current) menu.current.close();
     }}>
-  <section><button className="j200-close" onClick={act(() => {})} aria-label="ปิด">×</button><h2>บ้านของจู</h2>
+  <section><button className="j200-close" onClick={act(() => {})} aria-label="ปิด">×</button><h2>บ้านของจู</h2><button onClick={act(p.minimize)}>← ออกจากบ้าน · กลับหน้าเว็บ</button>
    <div>{(Object.keys(rooms) as Room[]).map(k => link(k))}</div>
    <div><button onClick={act(p.account)}>บัญชีของฉัน</button><button onClick={act(p.notifications)}>แจ้งเตือน ({p.unread})</button>
    <button onClick={act(p.basket)}>ตะกร้า ({p.count})</button><button onClick={act(p.news)}>ข่าวบ้านจู</button>

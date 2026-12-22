@@ -1920,6 +1920,9 @@ export default function RubiiHubApp({
   // Preserve scroll positions per route so returning from /code/:slug lands right back where the user scrolled
   const scrollPosByHashRef = useRef<Record<string, number>>({});
   const currentHashRef = useRef<string>(hash);
+  React.useLayoutEffect(() => {
+    if (hash === '#/') window.scrollTo({top:scrollPosByHashRef.current['#/'] || 0,behavior:'instant'})
+  },[hash]);
   useEffect(() => {
     currentHashRef.current = hash;
   }, [hash]);
@@ -1928,6 +1931,11 @@ export default function RubiiHubApp({
     if (typeof window === 'undefined') return;
     if (!leavingHash.startsWith('#/code/')) {
       scrollPosByHashRef.current[leavingHash] = window.scrollY || window.pageYOffset || 0;
+    }
+    // No animated jumps underneath a finger when returning to the shortcut grid.
+    if (nextHash === '#/' || leavingHash === '#/' || nextHash === '#/play') {
+      window.scrollTo({ top: nextHash === '#/' ? scrollPosByHashRef.current['#/'] || 0 : 0, behavior: 'instant' });
+      return;
     }
     const savedY = scrollPosByHashRef.current[nextHash];
     if (!nextHash.startsWith('#/code/') && leavingHash.startsWith('#/code/') && typeof savedY === 'number' && savedY > 0) {
@@ -1988,6 +1996,8 @@ export default function RubiiHubApp({
     const syncFromLocation = () => {
       const leavingHash = currentHashRef.current || '#/';
       const nextHash = window.location.hash || '#/';
+      // Safari can emit both popstate and hashchange for one traversal.
+      if (nextHash === leavingHash) return;
       currentHashRef.current = nextHash;
       setHash(nextHash);
       setNotifOpen(false);
@@ -2049,7 +2059,11 @@ export default function RubiiHubApp({
   const windowBounds=useRef<DOMRect|null>(null)
   const minimizeGame=useCallback(()=>{
     if(window.history.state?.window204) window.history.back()
-    else navigateTo('#/')
+    else {
+      // Direct entry to /play has no in-app predecessor.
+      window.history.replaceState(null, '', '#/')
+      navigateTo('#/')
+    }
   },[navigateTo])
   useEffect(()=>{
     if(routeParts[0]!=='play')return
