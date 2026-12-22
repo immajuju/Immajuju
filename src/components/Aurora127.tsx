@@ -15,7 +15,8 @@ export default function Aurora({vault,scope,go}:{vault:Vault;scope:string;go:(s:
  })
  const [tab,page]=useState(0),[msg,tell]=useState(''),[view,focus]=useState(0)
  const {pack,error}=useMemo(()=>build(d),[d])
- const html=useMemo(()=>render(pack),[pack])
+ const html=useMemo(()=>render(pack).replace(/src="URL_(CHIBI|IG_POST|ALBUM_[123]|FB_POST_[12])"/g,
+  (_,slot)=>'src="/juju-v160/'+(slot==='CHIBI'?'ju':'globe')+'.webp"'),[pack])
  useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(d))}catch{tell('บันทึกร่างไม่ได้ กรุณาดาวน์โหลด JSON')}} ,[d,key])
  function change(p:Partial<Draft>){set({...d,...p});tell('')}
  function update(k:'values'|'pics'|'colors',i:number,v:string){const a=d[k].slice();a[i]=v;change({[k]:a})}
@@ -24,7 +25,7 @@ export default function Aurora({vault,scope,go}:{vault:Vault;scope:string;go:(s:
   for(let i=7;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
   change({order})
  }
- const doc=`<!doctype html><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https:; style-src 'unsafe-inline' https:; font-src https:; base-uri 'none'; form-action 'none'"><style>${pack.css} body{margin:0 6px 50px;background:#151123;color:white} @media(prefers-reduced-motion:reduce){.gs-wrap.gs-wrap,.gs-wrap.gs-wrap *{animation:none!important}} .gs-wrap.gs-wrap{margin:6px auto!important}.gs-portrait:has(img[src^="URL_"]){background:radial-gradient(circle at 35% 25%,#ffc7d8,#8756b8)!important;display:grid!important;place-items:center}.gs-portrait:has(img[src^="URL_"]):after{content:'♡';font-size:32px}</style>${html}`
+ const doc=`<!doctype html><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https:; style-src 'unsafe-inline' https:; font-src https:; base-uri 'none'; form-action 'none'"><style>${pack.css} body{margin:0 6px 50px;background:#151123;color:white} @media(prefers-reduced-motion:reduce){.gs-wrap.gs-wrap,.gs-wrap.gs-wrap *{animation:none!important}} .gs-wrap.gs-wrap{margin:6px auto!important}.gs-portrait:has(img[src^="URL_"]){background:radial-gradient(circle at 35% 25%,#ffc7d8,#8756b8)!important;display:grid!important;place-items:center}.gs-portrait:has(img[src^="URL_"]):after{content:'♡';font-size:32px}</style>${html}`
  function preview(frame:HTMLIFrameElement){
   const doc=frame.contentDocument
   if(!doc)return

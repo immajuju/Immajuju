@@ -1,3 +1,4 @@
+import Locket161 from './Locket161'
 import {Letter157} from './Letter157'
 import {Assistant90} from './Assistant90';
 import {review90} from '../utils/assistant90';
@@ -31,6 +32,7 @@ import {downloadRubiiStylePackJson} from '../utils/rubiiStylePack';
 
 export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=false,lifeMode=false,studio=false,scope='guest'}:{scope?:string;studio?:boolean;lifeMode?:boolean;secret?:boolean;money?:boolean;feed?:boolean;mobile?:boolean;vault:Vault;go:(s:string)=>void}){
  const [trial,simulate]=useState('');
+ const locket=!(mobile||feed||money||secret||lifeMode||studio);
  const firstTab=studio?-1:lifeMode?8:secret?7:money?6:feed?5:mobile?4:2;
  const storageKey='immajuju.draft89.'+scope;
  const [tab,tabSet]=useState(firstTab);
@@ -82,7 +84,7 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  const {pack,html}=result;
  const notes=useMemo(()=>pack?review90(recipe,pack,vault.outfits[id]?.master):[],[pack,id,vault.outfits]);
  const images=settings(vault.outfits[id]?.master).assets?.filter(a=>a.on)||[];
- const active=(focus===18?life.search110?.length:focus>=15?enabled[[5,4,6][focus-15]]:focus>=8?life.enabled[focus-8]:focus>=5?chat.enabled[focus-5]:focus===4?wallet.enabled:social.enabled[focus])?focus:-1;
+ const active=locket?-1:(focus===18?life.search110?.length:focus>=15?enabled[[5,4,6][focus-15]]:focus>=8?life.enabled[focus-8]:focus>=5?chat.enabled[focus-5]:focus===4?wallet.enabled:social.enabled[focus])?focus:-1;
  const preview=useMemo(()=>{
   if(pack&&trial&&tab===11){
    let text=trial;
@@ -124,8 +126,10 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  {tab===4&&<PhonePanel initial phone={phone} change={v=>{replace(2,v);focusOn(16)}}/>}
  {(tab===4||tab===2)&&phone.ids.some(x=>x==='unsent'&&s.keys.includes('draft')||x==='journal'&&s.keys.includes('diary'))&&<small>มีหัวข้อคล้ายกันในห้องลับและมือถือ ลองปิดหัวข้อซ้ำเพื่อย่อข้อความ</small>}
  {tab===3&&<Emotion82 prefix={s.prefix} b={board} change={v=>{replace(1,v);focusOn(15)}} images={images}/>}
- {tab===2&&<>
+ {(tab===2||locket&&tab===1)&&<>
  <Album108 ruleCount={pack?.regex_rules.length} book={s.book108} owner={s.person} prefix={s.prefix} targets={rooms.filter(([k])=>s.keys.includes(k)).map(([k,v])=>[k,v])} images={images} set={book108=>patch({book108})}/>
+ </>}
+ {tab===2&&!locket&&<>
  <h2>ความคิดและความรู้สึก · {s.keys.length} / {rooms.length}</h2>
  <small>เลือกหัวข้อที่อยากอ่าน พรีวิวกางไว้ให้แต่ง แตะชื่อกล่องเพื่อพับ</small>
  <div className="m81-list">{rooms.map(([key,label])=><button className="btn-glass" key={key} aria-pressed={s.keys.includes(key)} onClick={()=>patch({keys:s.keys.includes(key)?s.keys.filter(k=>k!==key):[...s.keys,key]})}>{s.keys.includes(key)?'✓ ':'＋ '}{label}</button>)}</div>
@@ -156,6 +160,12 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  <textarea className="field" readOnly rows={4} value={pack.sample}/>
  <button className="btn-glass" onClick={async()=>{try{await navigator.clipboard.writeText(pack.sample);tell('คัดลอกข้อความทดสอบแล้ว')}catch{tell('เลือกข้อความทดสอบเพื่อคัดลอก')}}}>คัดลอกข้อความทดสอบ</button></details></details>}
 </>
+ if(locket)return <Locket161 tab={tab} open={open} go={go} doc={doc} feedback={result.error||message||saved}
+  selected={s.keys} toggle={key=>patch({keys:s.keys.includes(key)?s.keys.filter(k=>k!==key):[...s.keys,key]})}
+  undo={()=>travel(false)} redo={()=>travel(true)} canUndo={!!history.past.length} canRedo={!!history.future.length}
+  night={()=>night(!dark)} dark={dark} tabs={tabs89}
+  store={()=>{if(pack)try{vault.save({slot:'footer',pack});tell('เก็บเข้าตู้แล้ว ♡')}catch(e){tell((e as Error).message)}}}
+  download={()=>pack&&downloadRubiiStylePackJson(pack,pack.name)}>{tools}</Locket161>
  if(studio)return <Letter157 tab={tab} open={open} recipe={recipe} enabled={enabled} title={s.title} rename={title=>patch({title})}
   undo={()=>travel(false)} redo={()=>travel(true)} canUndo={!!history.past.length} canRedo={!!history.future.length}
   dark={dark} night={night} doc={doc} feedback={result.error||message||saved} selectors={selectors} go={go}

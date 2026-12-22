@@ -1,0 +1,96 @@
+body .locket161{background:linear-gradient(#ffadad,#fff0dc 55%,#f58096)}
+.locket161 header{background:linear-gradient(#fff8e5,#ffcead);border:4px double #bd6529}
+.locket161 h1:before,.locket161 h1:after{content:"❀";color:#d6225e;margin:0 .6em}
+.locket161 .stage155{background:url(/juju-v159/room.webp) center/cover;perspective:1200px}
+.theatre161{position:relative;margin:auto;height:calc(100% - 47px);width:min(100%,250cqh);display:grid;place-items:center}
+.ju161,.goat161{position:absolute;width:min(24%,62cqh);bottom:0;transform-origin:50% 95%;filter:drop-shadow(0 5px 4px #51032766)}
+.ju161{left:3%}
+.ju161 img:first-child{width:100%;display:block}
+.ju161 img+img{position:absolute;width:24%;left:87%;top:21%;transform-origin:10% 90%;animation:wave161 2.7s infinite ease-in-out}
+.goat161{right:2%;animation:nod161 3s infinite}
+.locket161 button.heart161{position:relative;aspect-ratio:1;width:min(43%,100cqh - 47px);border:0;padding:0;background:none;box-shadow:none;opacity:1}
+.heart161 img{width:100%;display:block}
+.heart161 i,.heart161 span{position:absolute;left:50%;top:9%;translate:-50% -50%;color:#ffea92;font:normal min(4cqh,2vw) serif;text-shadow:0 0 6px #fff;animation:pulse161 1.6s infinite}
+.heart161 span{top:41%;font-size:min(8cqh,4vw);color:white;animation:orbit161 4s infinite linear;text-shadow:0 0 10px gold}
+.actions161{position:absolute;bottom:2px;inset-inline:0;display:flex;justify-content:center;gap:6px}
+.locket161 .actions161 button{padding:0 1.5em}
+.locket161 .drawer155{background:linear-gradient(#f83b6266,#ff98a588),url(/juju-v152/tray.webp) center/cover}
+.locket161 .choose155 :is(h2,span){background:#ffe6c9;border-radius:22px;padding:3px 15px;border:2px solid #cb7037;font-size:1em}
+.gems161{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1%;padding:3px 5%;animation:rise155 .3s both}
+.locket161 .gems161 button{height:max(110px,100cqh - 65px);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:19px;background:linear-gradient(145deg,#fff4d9,#ffafad 55%,#ffead5);padding:5px 2px;font-size:clamp(14px,1.6vw,21px)}
+.gems161 img{min-height:0;flex:1;width:88%;object-fit:contain;filter:drop-shadow(0 3px 2px #9e302d55);transition:transform .28s}
+.locket161 .gems161 [aria-pressed=true]{border-color:#e41957;box-shadow:inset 0 0 0 3px #ffdc78,0 4px 7px #95132a66}
+.gems161 [aria-pressed=true] img{transform:translateY(-5px) scale(1.05)}
+.gems161 [aria-pressed=true]:after{content:'✓';position:absolute;top:0;right:0;border-radius:50%;width:1.45em;background:#489834;color:white;border:2px solid #fff395}
+.locket161 footer button{width:auto;padding:0 5%;min-width:44px}
+.locket161 footer button[aria-label]{padding:0}
+.note161{font-size:14px;background:#ffe9de;border-radius:22px}
+.locket161 .pane155{background:#ffede2;text-align:left;overflow-wrap:anywhere}
+.locket161 .pane155 *{max-width:100%}
+.locket161[data-live=true] .heart161{visibility:hidden}
+.locket161[data-live=true] .ju161 img+img{animation:unlock161 .65s both}
+.locket161[data-live=true] :is(.ju161,.goat161){width:16%}
+.case161{position:absolute;inset:3% 21%;background:linear-gradient(130deg,#fff3b4,#dd8335,#fffabe,#fc9d49);border:5px double #aa441e;border-radius:48px;box-shadow:0 5px 16px #610b1b88;padding:10px;perspective:1200px;animation:reveal161 .55s both}
+.case161 iframe{height:100%;width:100%;border:4px dotted #fff9df;border-radius:34px;background:#fff3ec;display:block}
+.wing161{position:absolute;inset:0 50% 0 0;transform-origin:left center;background:radial-gradient(ellipse,#fff6de,#ffb5ad 62%,#fed474);border:6px double #df812a;border-radius:50% 0 0 50%;pointer-events:none;animation:hinge161 .75s .1s both ease-in-out}
+.wing161:after{content:"";position:absolute;inset:6%;background:url(/juju-v161/1.webp) center/65% auto no-repeat;border:5px dotted ivory;border-radius:inherit}
+.right161{inset:0 0 0 50%;transform-origin:right center;--angle:108deg;border-radius:0 50% 50% 0}
+.kiss161{position:absolute;font-size:45px;color:#ff2774;text-shadow:0 0 4px white;animation:kiss161 1s both;pointer-events:none}
+.locket161[data-mode=closed] .heart161{animation:shut161 .4s}
+.locket161[data-mode=full] :is(header,.wing161,.goat161,.ju161){display:none}
+.locket161[data-mode=full] .case161{inset:0;border-radius:15px;padding:0}
+.locket161[data-mode=full] .cab155{width:100%;min-height:0}
+@keyframes wave161{50%{transform:rotate(-23deg)}}
+@keyframes nod161{18%,43%{transform:rotate(4deg) scaleY(.94)}30%,55%{transform:none}}
+@keyframes pulse161{30%,60%{scale:1.45}45%{scale:1}}
+@keyframes orbit161{from{transform:rotate(0) translateY(-28cqh)}to{transform:rotate(360deg) translateY(-28cqh)}}
+@keyframes unlock161{50%{transform:rotate(100deg) scale(1.3)}}
+@keyframes reveal161{from{opacity:0;scale:.45}}
+@keyframes hinge161{to{transform:rotateY(var(--angle,-108deg))}}
+@keyframes kiss161{to{transform:translateY(-120px);opacity:0}}
+@keyframes shut161{from{transform:scale(1.22) rotateY(65deg)}}
+@media(max-width:700px){
+ .locket161 h1{font-size:1.1em}
+ .locket161 h1:before,.locket161 h1:after{display:none}
+ .locket161 .cab155{min-height:715px}
+ .locket161 .drawer155{min-height:270px}
+ .locket161 .choose155 :is(h2,span){padding:3px 6px;font-size:14px}
+ .gems161{grid-template-columns:1fr 1fr;gap:4px;padding:2px 3%}
+ .locket161 .gems161 button{height:max(97px,50cqh - 31px)}
+ .locket161 footer button,.locket161 .actions161 button{padding:0 8px;font-size:14px}
+ .locket161 button.heart161{width:min(54%,100cqh - 47px);align-self:start;margin-top:4px}
+ .ju161,.goat161{width:28%}
+ .ju161{left:0}
+ .goat161{right:0}
+ .case161{inset:2% 5%;padding:4px;border-radius:25px}
+ .case161 iframe{border-radius:18px}
+ .locket161[data-live=true] :is(.ju161,.goat161){z-index:1;width:11%;bottom:-2%;pointer-events:none}
+ .note161{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.locket161 :is(.kiss161,.wing161){display:none}}
+.locket161 .choose155{justify-content:center;gap:2%}
+.locket161 .choose155 button{flex:none}
+.locket161 .choose155 span{white-space:nowrap}
+.locket161[data-live=true] :is(.ju161,.goat161){z-index:2;pointer-events:none}
+.locket161 .wing161{top:11%;bottom:11%;width:40%;--angle:-114deg}
+.locket161 .right161{left:auto;--angle:114deg}
+.case161:before{content:"♥";position:absolute;top:-13px;left:50%;transform:translateX(-50%);z-index:1;background:radial-gradient(#ff78a0,#ab002a);color:#ffe18b;border:3px double #ffdb72;border-radius:50%;width:1.6em;text-align:center;pointer-events:none}
+.locket161[data-mode=full] .case161:before{display:none}
+@supports(offset-path:polygon(0 0,100% 0,50% 100%)){
+ .heart161 span{top:0;left:0;translate:none;offset-rotate:0deg;offset-path:polygon(50% 23%,65% 17%,76% 19%,84% 26%,87% 37%,84% 47%,76% 56%,50% 78%,24% 56%,16% 47%,13% 37%,16% 26%,24% 19%,35% 17%);animation:pearl161 4.8s linear infinite}
+}
+@keyframes pearl161{to{offset-distance:100%}}
+@media(min-width:701px) and (orientation:portrait){
+ .locket161 .stage155{flex:1.85}
+ .locket161 .gems161 button{height:clamp(128px,100cqh - 66px,29vw)}
+ .locket161 .drawer155:has(.gems161){flex:none;height:calc(29vw + 76px)}
+ .locket161[data-live=true] .case161{inset:5% 15%}
+ .locket161[data-mode=full] .case161{inset:0}
+}
+@media(max-width:700px){
+ .locket161 .choose155{gap:3px}
+ .locket161 .choose155 span{padding:3px}
+ .locket161[data-mode=read] .case161{bottom:7%}
+ .locket161[data-mode=read] :is(.ju161,.goat161){width:18%}
+ .locket161[data-mode=read] .ju161{left:0}
+}
