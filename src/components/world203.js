@@ -85,8 +85,15 @@ export function world(canvas, [D, N, duo, crew], settings, preview = false) {
     goal = null,
     next = 0;
   const contacts = new Map();
+  // Classify the viewport, never the much smaller home-page canvas.
+  let phone = false;
+  const touch = matchMedia("(pointer: coarse)");
   function fit() {
-    s = Math.max(w / 1922, h / 818) * zoom;
+    const cover = Math.max(w / 1922, h / 818);
+    // Fixed framing: camera scale does not depend on the actors' separation.
+    const close = preview ? Math.min(w / 442, h / 293)
+      : w <= h ? Math.min(w / 343, h / 693) : h / 354;
+    s = Math.max(cover, phone ? close : 0) * zoom;
     cx = clamp(cx, w / 2 / s, 1922 - w / 2 / s);
     cy = clamp(cy, h / 2 / s, 818 - h / 2 / s);
     left = cx - w / 2 / s;
@@ -96,6 +103,15 @@ export function world(canvas, [D, N, duo, crew], settings, preview = false) {
     w = canvas.clientWidth;
     h = canvas.clientHeight;
     if (!w || !h) return;
+    const mobile = Math.min(innerWidth, innerHeight) <= 540 &&
+      (touch.matches || innerWidth <= 540);
+    if (mobile !== phone) {
+      phone = mobile;
+      if (automatic && !t && phone) {
+        ju.at = snap([834, 650]).point;
+        goat.at = snap([834 + (preview ? 177 : 140), 665]).point;
+      }
+    }
     ratio = Math.min(
       devicePixelRatio || 1,
       preview ? 1.25 : 2,
@@ -117,6 +133,43 @@ export function world(canvas, [D, N, duo, crew], settings, preview = false) {
     goal = point;
     following = true;
     ju.path = route(ju.at, point);
+    if (phone) {
+      // Share the route on long trips. Two independent shortest paths can
+      // go around opposite sides of the garden and split the pair.
+      const trail = [ju.at, ...ju.path];
+      let remaining = 126;
+      for (let i = trail.length - 1; i > 0; i--) {
+        const d = dist(trail[i], trail[i - 1]);
+        if (d >= remaining) {
+          const stop = mix(trail[i], trail[i - 1], remaining / d);
+          const path = [...trail.slice(1, i), stop];
+          goat.path = [...route(goat.at, path[0]), ...path.slice(1)];
+          wake();
+          return;
+        }
+        remaining -= d;
+      }
+      // For a short tap, keep the goat nearby on the same walkway.
+      const choices = [goat.at, ju.at];
+      for (const sign of [-1, 1]) {
+        for (const [dx, dy] of [[128, 0], [0, 108]]) {
+          choices.push(snap([point[0] + sign * dx, point[1] + sign * dy]).point);
+        }
+      }
+      function score(n) {
+        let length = 0, prev = point;
+        for (const step of route(point, n)) {
+          length += dist(prev, step);
+          prev = step;
+        }
+        return Math.abs(length - 126) + 0.4 * dist(goat.at, n);
+      }
+      const buddy = choices.filter(n => dist(point,n) <= 143)
+        .map(n => ({n, cost: score(n)})).sort((a,b) => a.cost-b.cost)[0];
+      goat.path = route(goat.at, buddy?.n || ju.at);
+      wake();
+      return;
+    }
     const options = Object.values(nodes).filter(
       (n) => dist(point, n) > 98 && dist(point, n) < 184,
     );
@@ -162,19 +215,32 @@ export function world(canvas, [D, N, duo, crew], settings, preview = false) {
         ["pathWest", "start"],
         ["start", "pathEast"],
       ][next++ % 3];
-      ju.path = route(ju.at, nodes[a]);
-      goat.path = route(goat.at, nodes[b]);
+      if (phone) {
+        const x = a === "pathWest" ? 715 : a === "start" ? 900 : 1150;
+        const gap = preview ? 177 : 140;
+        ju.path = route(ju.at, snap([x, 670]).point);
+        goat.path = route(goat.at, snap([x + gap, 670]).point);
+      } else {
+        ju.path = route(ju.at, nodes[a]);
+        goat.path = route(goat.at, nodes[b]);
+      }
       wait = 1.2;
     }
     move(ju, still ? Infinity : dt * (automatic ? 115 : 160));
-    move(goat, still ? Infinity : dt * (automatic ? 125 : 183));
+    const pace = phone ? (automatic ? 115 : dist(ju.at, goat.at) > 130 ? 205 : 160)
+      : (automatic ? 125 : 183);
+    move(goat, still ? Infinity : dt * pace);
     if (!ju.path.length) goal = null;
     if (following) {
       const tight = dist(ju.at, goat.at) < (w / s) * 0.72;
-      const target = preview
+      const offset = clamp((goat.at[0] - ju.at[0]) / 2,
+        -Math.max(0, w / s / 2 - 95), Math.max(0, w / s / 2 - 95));
+      const target = phone
+        ? [ju.at[0] + offset, preview ? 569 : ju.at[1] - (w > h ? 102 : 116)]
+        : preview
         ? [956 + 90 * sin(t * 0.28), 409]
         : [tight ? (ju.at[0] + goat.at[0]) / 2 : ju.at[0], ju.at[1] - 116];
-      const a = still || t < 0.025 ? 1 : 1 - Math.exp(-dt * 7);
+      const a = still || t < 0.025 ? 1 : 1 - Math.exp(-dt * (phone ? 13 : 7));
       cx += (target[0] - cx) * a;
       cy += (target[1] - cy) * a;
       fit();
@@ -562,6 +628,7 @@ export function world(canvas, [D, N, duo, crew], settings, preview = false) {
       canvas.addEventListener(name, fn, { passive: false });
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
+  window.addEventListener("resize", resize);
   const watch = new IntersectionObserver(([entry]) => {
     active = entry.isIntersecting;
     visibility();
@@ -576,6 +643,7 @@ export function world(canvas, [D, N, duo, crew], settings, preview = false) {
       active = false;
       cancelAnimationFrame(frame);
       observer.disconnect();
+      window.removeEventListener("resize", resize);
       watch.disconnect();
       document.removeEventListener("visibilitychange", visibility);
       for (const [name, fn] of Object.entries(listeners))
