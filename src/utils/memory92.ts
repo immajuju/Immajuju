@@ -6,7 +6,7 @@ export const notes103=[['promise','คำสัญญา','จะกลับม
 export const default92={name:'สมุดท้ายฉาก',prefix:'rs',rounds:4,theme:0,bond:true,thread:true,open:false,title:'บันทึกท้ายฉาก',icon:'✧',promise:false,remember:false,other:false,custom:'',paper:paper103(0),instructions:'',fold:true,
  rows:['','♡ พัฒนาการความสัมพันธ์','◇ ปมค้างคา','คำสัญญา','จุดสำคัญที่ต้องจำ',''].map(label=>({label,color:'',size:0}))};
 export const advice103='สรุปสั้น ๆ ตามเหตุการณ์จริง รักษาลำดับเวลาและมุมมองของตัวละคร แยกข้อเท็จจริงออกจากการคาดเดา ถ้าไม่มีหลักฐานให้เขียน ไม่มี';
-const story=['เจอตั๋วรถไฟในกระเป๋า','ชาเดินกลับมาที่ชานชาลา','ทั้งคู่หลบฝนใต้หลังคา','ชาขอโทษเรื่องเมื่อวาน','ประกาศเลื่อนเวลาเดินรถ','ชาแบ่งหูฟังให้หนึ่งข้าง','เพลงเก่าดังขึ้นอีกครั้ง','รถไฟจอดที่ชานชาลา'];
+const story=['เจอตั๋วรถไฟในกระเป๋า','คชาเดินกลับมาที่ชานชาลา','ทั้งคู่หลบฝนใต้หลังคา','คชาขอโทษเรื่องเมื่อวาน','ประกาศเลื่อนเวลาเดินรถ','คชาแบ่งหูฟังให้หนึ่งข้าง','เพลงเก่าดังขึ้นอีกครั้ง','รถไฟจอดที่ชานชาลา'];
 export function template92(p:string,n:number,bond:boolean,thread:boolean,clock=true,extras:string[]=[],instructions=''){
  const tick=clock?'<'+p+'_turn>'+pad92(n)+'</'+p+'_turn>':'';
  const card='<'+p+'_book>'+story.slice(0,n).map((v,i)=>'<'+p+'_line>'+pad92(i+1)+' · '+v+'</'+p+'_line>').join('')+
