@@ -61,7 +61,7 @@ export function usePreview161(doc:string){
   pending:urls.some(url=>faces[url]===undefined)}
 }
 
-export function Preview161({html,pending}:{html:string;pending:boolean}){
+export function Preview161({html,pending,title='Live Preview ห้องลับในใจ'}:{html:string;pending:boolean;title?:string}){
  const [opening,setOpening]=useState(true)
  const [waiting,setWaiting]=useState(true)
  useEffect(()=>{
@@ -70,7 +70,7 @@ export function Preview161({html,pending}:{html:string;pending:boolean}){
   return ()=>{clearTimeout(intro);clearTimeout(limit)}
  },[])
  return <>
-  <iframe title="Live Preview ห้องลับในใจ" sandbox="" referrerPolicy="no-referrer" srcDoc={html}/>
+  <iframe title={title} sandbox="" referrerPolicy="no-referrer" srcDoc={html}/>
   {(opening||(pending&&waiting))&&<span className="glint161" aria-hidden="true">✦ <i>♥</i> ✦</span>}
  </>
 }

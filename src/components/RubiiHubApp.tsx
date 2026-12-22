@@ -3,6 +3,7 @@ import {Sew145} from './Sew145'
 import {Story147} from './Story147'
 import {Letters143,Treasure143,LetterText} from './Rooms143'
 import "../styles/house146.css"
+import House200 from './House200'
 import {Dollhouse,StickerBook,RoomPath} from './Dollhouse'
 import {isFooter119} from '../utils/link119'
 import {displayText} from '../utils/dialogText';
@@ -2042,6 +2043,9 @@ export default function RubiiHubApp({
     return clean.split('/').filter(Boolean);
   }, [hash]);
 
+  const atHouse = !routeParts[0]
+  const seenHouse = useRef(!atHouse)
+  useEffect(()=>{if(!atHouse)seenHouse.current=true},[atHouse])
   const useDollhouseNav = ['code','requests','vault','ju','submit'].includes(routeParts[0]) || routeParts[0]==='library' || !routeParts[0] || (routeParts[0]==='sticker-box' && !routeParts[1])
   const activeNavKey = useMemo(() => {
     const p0 = routeParts[0];
@@ -7920,7 +7924,10 @@ export default function RubiiHubApp({
   const renderMainRoute = () => {
     const p0 = routeParts[0];
     const p1 = routeParts[1];
-    if (!p0 || (p0==='ju'&&!p1)) return <Dollhouse personal={p0==='ju'} go={navigateTo} news={()=>setNewsOpen(true)} hub={{
+    if (!p0) return <House200 visited={seenHouse} go={navigateTo} night={theme==='night'} toggle={()=>setTheme(theme==='night'?'day':'night')}
+      calm={calm} pause={()=>setCalm(!calm)} account={()=>currentUser?setAcctOpen(true):navigateTo('#/login')}
+      notifications={()=>setNotifOpen(true)} basket={()=>setBasketOpen(true)} news={()=>setNewsOpen(true)} count={basketSlugs.size} unread={unreadNotifCount}/>
+    if (p0==='ju'&&!p1) return <Dollhouse personal={p0==='ju'} go={navigateTo} news={()=>setNewsOpen(true)} hub={{
       items:codes.map(c=>({slug:c.slug,title:c.title,author:users[c.author]?.name||'',category:CODE_TYPES[c.type]?.label||c.type,desc:c.desc||''})),
       loading:isHydrating,seed:codes===INITIAL_CODES,news:newsTitle,user:authUserId?currentUser?.name||'สมาชิก':'',
       pieces:Object.keys(vault.pieces).length,outfits:Object.keys(vault.outfits).length
@@ -8020,6 +8027,7 @@ export default function RubiiHubApp({
       
       {newsOpen&&<HubUpdate close={closeNews}/>}
       {/* Sticky Top Header */}
+      {!atHouse&&(
       <div className="wrap">
         <header className="topbar">
           <a
@@ -8140,7 +8148,7 @@ export default function RubiiHubApp({
             )}
           </div>
         </header>
-      </div>
+      </div>)}
 
       {/* Account Dropdown Popover (when logged in) */}
       {acctOpen && currentUser && (
@@ -8275,12 +8283,13 @@ export default function RubiiHubApp({
       )}
 
       {/* Main Content Container */}
-      <main key={hash} data-room={routeParts[0]||"house"} className="wrap enter pc-page" tabIndex={-1}>
-        {!['requests','vault','ju','submit'].includes(routeParts[0])&&<RoomPath path={routeParts} go={navigateTo}/>}
+      <main key={hash} data-room={routeParts[0]||"house"} className={atHouse?"house200-main":"wrap enter pc-page"} tabIndex={-1}>
+        {!atHouse&&!['requests','vault','ju','submit'].includes(routeParts[0])&&<RoomPath path={routeParts} go={navigateTo}/>}
         <React.Suspense fallback={<p role="status">กำลังเปิดสตูดิโอ…</p>}>{renderMainRoute()}</React.Suspense>
       </main>
 
       {/* SECTION E — FOOTER (with ASSET 02 Little Black Goat, lace divider, Pinyon Script signature) */}
+      {!atHouse&&<>
       <footer
         className="wrap dh-foot"
         style={{
@@ -8384,6 +8393,7 @@ export default function RubiiHubApp({
       <nav className="dock" aria-label="แถบเมนูด้านล่างบนมือถือ">{sections.map(([name,label,url,key])=><a key={key} href={url} onClick={e=>navigateTo(url,e)} aria-current={activeNavKey===key?'page':undefined}>{useDollhouseNav?<img className="nav139" alt="" src={'/juju-v138/01-menu/'+({studio:'home',stickers:'stickers',vault:'vault',library:'library',requests:'mail'}[name])+'.webp'}/>:<PearlIcon name={name}/>}{label}</a>)}
       </nav>
 
+      </>}
       {/* Magic Combo Basket Modal (Multi-Code CSS & Prompt Merger) */}
       {basketOpen && (
         <div className="modal" role="dialog" aria-modal="true" aria-label="ตะกร้าเวทมนตร์รวมโค้ด">

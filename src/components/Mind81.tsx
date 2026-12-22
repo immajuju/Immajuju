@@ -1,3 +1,4 @@
+import Handset162 from './Handset162'
 import Locket161 from './Locket161'
 import {Letter157} from './Letter157'
 import {Assistant90} from './Assistant90';
@@ -84,7 +85,7 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  const {pack,html}=result;
  const notes=useMemo(()=>pack?review90(recipe,pack,vault.outfits[id]?.master):[],[pack,id,vault.outfits]);
  const images=settings(vault.outfits[id]?.master).assets?.filter(a=>a.on)||[];
- const active=locket?-1:(focus===18?life.search110?.length:focus>=15?enabled[[5,4,6][focus-15]]:focus>=8?life.enabled[focus-8]:focus>=5?chat.enabled[focus-5]:focus===4?wallet.enabled:social.enabled[focus])?focus:-1;
+ const active=mobile&&enabled[4]&&tab===4?16:locket?-1:(focus===18?life.search110?.length:focus>=15?enabled[[5,4,6][focus-15]]:focus>=8?life.enabled[focus-8]:focus>=5?chat.enabled[focus-5]:focus===4?wallet.enabled:social.enabled[focus])?focus:-1;
  const preview=useMemo(()=>{
   if(pack&&trial&&tab===11){
    let text=trial;
@@ -121,7 +122,7 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  {tab===7&&<SecretPanel initial value={chat} change={(v,index)=>{if(index!==undefined)focusOn(index<0?-1:index+5);replace(5,v)}}/>}
  {tab===6&&<MoneyPanel initial value={wallet} change={v=>{focusOn(v.enabled?4:-1);replace(4,v)}}/>}
  {tab===5&&<SocialPanel initial images={images} value={social} change={v=>{const k=v.enabled.findIndex((x,i)=>x&&!social.enabled[i]);focusOn(k>=0?k:v.enabled[focus]?focus:v.enabled.indexOf(true));replace(3,v)}}/>}
- {tab===4&&<Phone111 prefix={s.prefix} device={phone.device||first111()} on={!!phone.show111}
+ {tab===4&&<Phone111 initialOpen={mobile} prefix={s.prefix} device={phone.device||first111()} on={!!phone.show111}
  set={device=>{replace(2,{...phone,device});focusOn(16)}} toggle={show111=>{replace(2,{...phone,show111,device:phone.device||first111()});focusOn(16)}}/>}
  {tab===4&&<PhonePanel initial phone={phone} change={v=>{replace(2,v);focusOn(16)}}/>}
  {(tab===4||tab===2)&&phone.ids.some(x=>x==='unsent'&&s.keys.includes('draft')||x==='journal'&&s.keys.includes('diary'))&&<small>มีหัวข้อคล้ายกันในห้องลับและมือถือ ลองปิดหัวข้อซ้ำเพื่อย่อข้อความ</small>}
@@ -160,6 +161,11 @@ export function Mind81({vault,go,mobile=false,feed=false,money=false,secret=fals
  <textarea className="field" readOnly rows={4} value={pack.sample}/>
  <button className="btn-glass" onClick={async()=>{try{await navigator.clipboard.writeText(pack.sample);tell('คัดลอกข้อความทดสอบแล้ว')}catch{tell('เลือกข้อความทดสอบเพื่อคัดลอก')}}}>คัดลอกข้อความทดสอบ</button></details></details>}
 </>
+ if(mobile)return <Handset162 tab={tab} open={open} go={go} doc={doc} feedback={result.error||message||saved}
+  phone={phone} change={next=>replace(2,next)} tabs={tabs89} dark={dark} night={()=>night(!dark)}
+  undo={()=>travel(false)} redo={()=>travel(true)} canUndo={!!history.past.length} canRedo={!!history.future.length}
+  store={()=>{if(pack)try{vault.save({slot:'footer',pack});tell('เก็บเข้าตู้แล้ว ♡')}catch(e){tell((e as Error).message)}}}
+  download={()=>pack&&downloadRubiiStylePackJson(pack,pack.name)}>{tools}</Handset162>
  if(locket)return <Locket161 tab={tab} open={open} go={go} doc={doc} feedback={result.error||message||saved}
   selected={s.keys} toggle={key=>patch({keys:s.keys.includes(key)?s.keys.filter(k=>k!==key):[...s.keys,key]})}
   undo={()=>travel(false)} redo={()=>travel(true)} canUndo={!!history.past.length} canRedo={!!history.future.length}

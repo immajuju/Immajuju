@@ -1,0 +1,569 @@
+{
+  "title-mobile": {
+    "width": 863,
+    "height": 1823,
+    "base": "scenes/title-mobile.png",
+    "layers": [
+      {
+        "file": "air/shadow.png",
+        "x": 140,
+        "y": 1246,
+        "w": 286,
+        "h": 66,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "air/shadow.png",
+        "x": 451,
+        "y": 1140,
+        "w": 365,
+        "h": 97,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "air/ribbon-title-mobile.png",
+        "x": 0,
+        "y": 0,
+        "w": 863,
+        "h": 1823,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "cast/ju.png",
+        "x": 420,
+        "y": 860,
+        "w": 410,
+        "h": 455,
+        "pivot": [
+          0.5,
+          0.9
+        ]
+      },
+      {
+        "file": "cast/goat-jump.png",
+        "x": 154,
+        "y": 1017,
+        "w": 274,
+        "h": 267,
+        "pivot": [
+          0.5,
+          0.9
+        ]
+      },
+      {
+        "file": "ui/title.png",
+        "x": 94,
+        "y": 0,
+        "w": 660,
+        "h": 437,
+        "pivot": [
+          0.5,
+          0
+        ]
+      },
+      {
+        "file": "ui/start.png",
+        "x": 141,
+        "y": 1437,
+        "w": 581,
+        "h": 172,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "ui/audio.png",
+        "x": 746,
+        "y": 40,
+        "w": 89,
+        "h": 89,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      }
+    ]
+  },
+  "title-ipad": {
+    "width": 1448,
+    "height": 1086,
+    "base": "scenes/title-ipad.png",
+    "layers": [
+      {
+        "file": "air/shadow.png",
+        "x": 639,
+        "y": 935,
+        "w": 295,
+        "h": 62,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "air/shadow.png",
+        "x": 994,
+        "y": 809,
+        "w": 393,
+        "h": 92,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "air/ribbon-title-ipad.png",
+        "x": 0,
+        "y": 0,
+        "w": 1448,
+        "h": 1086,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "cast/ju.png",
+        "x": 930,
+        "y": 520,
+        "w": 398,
+        "h": 440,
+        "pivot": [
+          0.5,
+          0.9
+        ]
+      },
+      {
+        "file": "cast/goat-jump.png",
+        "x": 662,
+        "y": 683,
+        "w": 258,
+        "h": 275,
+        "pivot": [
+          0.5,
+          0.9
+        ]
+      },
+      {
+        "file": "ui/title-wide.png",
+        "x": 36,
+        "y": 0,
+        "w": 600,
+        "h": 418,
+        "pivot": [
+          0.5,
+          0
+        ]
+      },
+      {
+        "file": "ui/start.png",
+        "x": 145,
+        "y": 455,
+        "w": 410,
+        "h": 122,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "ui/audio.png",
+        "x": 1340,
+        "y": 30,
+        "w": 86,
+        "h": 86,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      }
+    ]
+  },
+  "home-mobile": {
+    "width": 863,
+    "height": 1823,
+    "base": "scenes/home-mobile.png",
+    "layers": [
+      {
+        "file": "cast/roof-bow.png",
+        "x": 245,
+        "y": 175,
+        "w": 328,
+        "h": 187,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "cast/sewing.png",
+        "x": 173,
+        "y": 575,
+        "w": 175,
+        "h": 195,
+        "pivot": [
+          0.5,
+          0.9
+        ]
+      },
+      {
+        "file": "cast/squirrel.png",
+        "x": 134,
+        "y": 900,
+        "w": 66,
+        "h": 80,
+        "pivot": [
+          0.5,
+          0.9
+        ]
+      },
+      {
+        "file": "cast/penguin.png",
+        "x": 223,
+        "y": 991,
+        "w": 89,
+        "h": 110,
+        "pivot": [
+          0.5,
+          0.9
+        ]
+      },
+      {
+        "file": "cast/baker.png",
+        "x": 553,
+        "y": 929,
+        "w": 95,
+        "h": 144,
+        "pivot": [
+          0.5,
+          0.9
+        ]
+      },
+      {
+        "file": "air/shadow.png",
+        "x": 325,
+        "y": 1295,
+        "w": 246,
+        "h": 61,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "air/ribbon-home-mobile.png",
+        "x": 0,
+        "y": 0,
+        "w": 863,
+        "h": 1823,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "cast/goat-run1.png",
+        "x": 335,
+        "y": 1125,
+        "w": 218,
+        "h": 204,
+        "pivot": [
+          0.5,
+          0.9
+        ]
+      },
+      {
+        "file": "ui/logo.png",
+        "x": 28,
+        "y": 22,
+        "w": 362,
+        "h": 144,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "ui/sun.png",
+        "x": 488,
+        "y": 54,
+        "w": 99,
+        "h": 99,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "ui/mail.png",
+        "x": 605,
+        "y": 53,
+        "w": 101,
+        "h": 101,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "ui/profile.png",
+        "x": 723,
+        "y": 47,
+        "w": 115,
+        "h": 115,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "ui/sew.png",
+        "x": 45,
+        "y": 466,
+        "w": 251,
+        "h": 71,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "ui/doll.png",
+        "x": 566,
+        "y": 470,
+        "w": 256,
+        "h": 70,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "ui/library.png",
+        "x": 15,
+        "y": 815,
+        "w": 235,
+        "h": 74,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "ui/garden.png",
+        "x": 603,
+        "y": 807,
+        "w": 250,
+        "h": 73,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "ui/dock.png",
+        "x": 14,
+        "y": 1622,
+        "w": 835,
+        "h": 160,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      }
+    ]
+  },
+  "home-ipad": {
+    "width": 1448,
+    "height": 1086,
+    "base": "scenes/home-ipad.png",
+    "layers": [
+      {
+        "file": "cast/sewing.png",
+        "x": 359,
+        "y": 277,
+        "w": 198,
+        "h": 207,
+        "pivot": [
+          0.5,
+          0.9
+        ]
+      },
+      {
+        "file": "cast/squirrel.png",
+        "x": 325,
+        "y": 504,
+        "w": 72,
+        "h": 87,
+        "pivot": [
+          0.5,
+          0.9
+        ]
+      },
+      {
+        "file": "cast/penguin.png",
+        "x": 427,
+        "y": 616,
+        "w": 91,
+        "h": 102,
+        "pivot": [
+          0.5,
+          0.9
+        ]
+      },
+      {
+        "file": "cast/baker.png",
+        "x": 1000,
+        "y": 560,
+        "w": 92,
+        "h": 133,
+        "pivot": [
+          0.5,
+          0.9
+        ]
+      },
+      {
+        "file": "air/shadow.png",
+        "x": 651,
+        "y": 838,
+        "w": 215,
+        "h": 53,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "air/ribbon-home-ipad.png",
+        "x": 0,
+        "y": 0,
+        "w": 1448,
+        "h": 1086,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "cast/goat-run1.png",
+        "x": 665,
+        "y": 701,
+        "w": 180,
+        "h": 169,
+        "pivot": [
+          0.5,
+          0.9
+        ]
+      },
+      {
+        "file": "ui/logo.png",
+        "x": 32,
+        "y": 15,
+        "w": 300,
+        "h": 120,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "ui/sun.png",
+        "x": 1113,
+        "y": 32,
+        "w": 90,
+        "h": 90,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "ui/mail.png",
+        "x": 1224,
+        "y": 32,
+        "w": 90,
+        "h": 90,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "ui/profile.png",
+        "x": 1333,
+        "y": 32,
+        "w": 90,
+        "h": 90,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "ui/sew.png",
+        "x": 140,
+        "y": 207,
+        "w": 246,
+        "h": 70,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "ui/doll.png",
+        "x": 993,
+        "y": 208,
+        "w": 275,
+        "h": 76,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "ui/library.png",
+        "x": 60,
+        "y": 500,
+        "w": 225,
+        "h": 71,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "ui/garden.png",
+        "x": 1186,
+        "y": 488,
+        "w": 246,
+        "h": 72,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "file": "ui/dock.png",
+        "x": 263,
+        "y": 922,
+        "w": 924,
+        "h": 139,
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      }
+    ]
+  }
+}

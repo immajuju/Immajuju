@@ -11,7 +11,7 @@ const sets=[
  ['สายโซเชียล','ig','fb','gallery','line'],
  ['เรื่องส่วนตัว','notes','search','ai','bank','shop']
 ]
-export function Phone111({device:d,on,set,toggle,prefix,id='device'}:{device:Device111;on:boolean;set:(d:Device111)=>void;toggle:(v:boolean)=>void;prefix:string;id?:string}){
+export function Phone111({device:d,on,set,toggle,prefix,id='device',initialOpen=false}:{initialOpen?:boolean;device:Device111;on:boolean;set:(d:Device111)=>void;toggle:(v:boolean)=>void;prefix:string;id?:string}){
  const [message,tell]=useState('')
  function save(){
   const url=URL.createObjectURL(new Blob([JSON.stringify({format:'immajuju-phone111',device:d},null,2)],{type:'application/json'}))
@@ -42,7 +42,7 @@ export function Phone111({device:d,on,set,toggle,prefix,id='device'}:{device:Dev
  }
  let count=0,err='',sample='',prompt=''
  try{const out=build111(d,prefix,id);sample=out.sample;prompt=out.prompt;count=out.rules.length}catch(e){err=(e as Error).message}
- return <details className="alb108 phone111"><summary>📱 Phone Studio · {on?d.title+' · '+d.apps.length+' แอป':'เพิ่มโทรศัพท์'}</summary>
+ return <details className="alb108 phone111" open={initialOpen}><summary>📱 Phone Studio · {on?d.title+' · '+d.apps.length+' แอป':'เพิ่มโทรศัพท์'}</summary>
  <label><input type="checkbox" checked={on} onChange={e=>toggle(e.target.checked)}/> แสดงเครื่องนี้ในกล่อง</label>
  {on&&<>
  <div className="tools108">

@@ -1,0 +1,21 @@
+body:has(.j200){padding:0!important;margin:0!important;overflow:hidden;background:#ffeedb!important}
+body:has(.j200)::before,body:has(.j200)::after{display:none}
+.j200{position:fixed;inset:0;height:100vh;height:100dvh;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:radial-gradient(#fff9df,#eedac3);color:#683b29;isolation:isolate}
+.j200[data-night=true]{background:radial-gradient(#554266,#282038)}
+.j200-space{height:100%;display:grid;place-items:center;position:relative;overflow:hidden}
+.j200-stage{position:relative;box-shadow:0 0 45px #65371020}
+.j200 canvas{display:block;width:100%;height:100%;max-width:none}
+.j200 .j200-hit{position:absolute;display:block;transform:translate(-50%,-50%);min-width:44px;min-height:44px;background:transparent;border:0;box-shadow:none;outline-offset:0;border-radius:100px;margin:0;padding:0;touch-action:manipulation;cursor:pointer}
+.j200 .j200-hit:focus-visible{outline:3px solid #ac4927}
+.j200 .j200-hit:active{background:#ffedd447}
+.j200-hit i{display:block;background:#7a3318;width:65%;height:3px;margin:auto;transform:rotate(-45deg)}
+.j200-card{border:2px solid #dab18d;border-radius:26px;background:#fff6e7;color:#653629;text-align:center;box-shadow:0 9px 32px #633d3333;margin:auto;padding:0;max-width:min(92vw,430px);max-height:88dvh;overflow:auto}
+.j200-space>.j200-card{position:absolute;padding:16px}
+.j200-card::backdrop{background:#46312b77}
+.j200-card section{padding:15px}
+.j200-card h2{margin:5px 0 15px;color:#743e32;font-size:22px}
+.j200-card section>div{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px}
+.j200-card button,.j200-card a{display:grid;place-items:center;border:1px solid #dfbf99;border-radius:16px;min-height:44px;background:#fffdf3;color:#643929;font:inherit;font-size:15px;text-decoration:none;cursor:pointer;padding:5px}
+.j200-card section>div:first-of-type a,.j200-space>.j200-card button{background:#ffe0dc}
+.j200-space>.j200-card button{width:100%;margin-top:10px}
+.j200-card .j200-close{position:absolute;top:9px;right:10px;width:44px;font-size:24px}
