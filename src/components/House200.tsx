@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
+import { cast, portrait } from "./lives205";
+import "../styles/lives205.css";
 import { art203, world } from "./world203";
 import { chime } from "./motion200";
 import "../styles/play203.css";
@@ -41,7 +43,7 @@ function getSound() {
 export default function House200(p: Props) {
   const canvas = useRef<HTMLCanvasElement>(null),
     menu = useRef<HTMLDialogElement>(null);
-  const [progress, setProgress] = useState({ done: 0, total: 4 });
+  const [progress, setProgress] = useState({ done: 0, total: 5 });
   const [state, status] = useState<"ready" | "loading" | "failed">("loading");
   const [attempt, retry] = useState(0),
     [sound, setSound] = useState(getSound);
@@ -54,9 +56,19 @@ export default function House200(p: Props) {
   const [visit, setVisit] = useState<{ key: Room; arrived: boolean } | null>(
     null,
   );
+  const [friend, setFriend] = useState<{
+    id: number;
+    tracking: boolean;
+  } | null>(null);
+  const worker = cast.find((row) => row[0] === friend?.id);
   const [pins, setPins] = useState(true);
   const [direct, setDirect] = useState(false);
-  const settings = useRef({ night: p.night, still, pins: playing && pins });
+  const settings = useRef({
+    night: p.night,
+    still,
+    playing,
+    pins: playing && pins,
+  });
   useEffect(() => {
     const mq = matchMedia("(prefers-reduced-motion: reduce)");
     const change = () => reduce(mq.matches);
@@ -64,13 +76,18 @@ export default function House200(p: Props) {
     return () => mq.removeEventListener("change", change);
   }, []);
   useEffect(() => {
-    settings.current = { night: p.night, still, pins: playing && pins };
+    settings.current = {
+      night: p.night,
+      still,
+      playing,
+      pins: playing && pins,
+    };
     scene.current?.wake();
   }, [p.night, still, playing, pins]);
   useEffect(() => {
     let live = true;
     status("loading");
-    setProgress({ done: 0, total: 4 });
+    setProgress({ done: 0, total: 5 });
     const fail = () => {
       if (live) {
         live = false;
@@ -90,6 +107,7 @@ export default function House200(p: Props) {
           false,
           (key: Room | null, arrived: boolean) =>
             setVisit(key ? { key, arrived } : null),
+          setFriend,
         );
         status("ready");
       })
@@ -110,6 +128,7 @@ export default function House200(p: Props) {
   }
   function replay() {
     scene.current?.dismiss();
+    scene.current?.clearFriend();
     play(false);
     p.visited.current = false;
   }
@@ -264,8 +283,35 @@ export default function House200(p: Props) {
                   </button>
                 </section>
               )}
-              {!visit && (
-                <div className="tip203">แตะดาวเพื่อไปห้อง · ลากเพื่อสำรวจ</div>
+              {friend && worker && !visit && (
+                <div className="life205">
+                  <span role="status">
+                    {worker[1]} · {worker[p.night ? 3 : 2]}
+                  </span>
+                  <button
+                    aria-pressed={friend.tracking}
+                    onClick={() => scene.current?.toggleFollow()}
+                  >
+                    <i aria-hidden="true" style={portrait(friend.id)} />
+                    <svg
+                      width="21"
+                      height="21"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <circle cx="4" cy="10" r="2.4" />
+                      <circle cx="9" cy="5" r="2.5" />
+                      <circle cx="15" cy="5" r="2.5" />
+                      <circle cx="20" cy="10" r="2.4" />
+                      <path d="M5 18Q12 3 19 18Q20 23 12 21Q4 23 5 18" />
+                    </svg>
+                    {friend.tracking ? "หยุดตาม" : "ติดตาม"}
+                  </button>
+                </div>
+              )}
+              {!visit && !friend && (
+                <div className="tip203">แตะเพื่อนเพื่อติดตาม · แตะดาวไปห้อง</div>
               )}
             </>
           ) : (
@@ -374,6 +420,21 @@ export default function House200(p: Props) {
           )}
           <button onClick={act(p.minimize)}>← ออกจากบ้าน · กลับหน้าเว็บ</button>
           <div>{(Object.keys(rooms) as Room[]).map((k) => link(k))}</div>
+          {playing && state === "ready" && (
+            <details className="friends205">
+              <summary>ตามหาเพื่อนทั้ง 11 ตัว</summary>
+              {cast.map(([id, name]) => (
+                <button
+                  key={id}
+                  data-friend={id}
+                  onClick={act(() => scene.current?.react(id, true))}
+                >
+                  <i style={portrait(id)} />
+                  {name}
+                </button>
+              ))}
+            </details>
+          )}
           <div>
             <button onClick={act(p.account)}>บัญชีของฉัน</button>
             <button onClick={act(p.notifications)}>แจ้งเตือน ({p.unread})</button>

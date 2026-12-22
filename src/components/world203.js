@@ -1,4 +1,5 @@
 import routes from "./routes203.json";
+import { cast, furniture, bubble } from "./lives205";
 const { sin, cos, PI, hypot } = Math,
   T = 2 * PI;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -51,21 +52,22 @@ export function route(from, to) {
 export async function art203(progress) {
   let done = 0;
   return Promise.all(
-    ["day", "night", "duo", "crew"].map(async (key) => {
+    ["day", "night", "duo", "crew", "quiet"].map(async (key) => {
       const image = new Image();
-      image.src = "/juju203/" + key + ".webp";
+      image.src = (key === "quiet" ? "/juju205/" : "/juju203/") + key + ".webp";
       await image.decode();
-      progress(++done, 4);
+      progress(++done, 5);
       return image;
     }),
   );
 }
 export function world(
   canvas,
-  [D, N, duo, crew],
+  [D, N, duo, crew, quiet],
   settings,
   preview = false,
   onVisit = null,
+  onFriend = null,
 ) {
   const c = canvas.getContext("2d", { alpha: false });
   let t = 0,
@@ -103,7 +105,56 @@ export function world(
   ].map(([key, x, y, stop]) => ({ key, x, y, stop, pos: null }));
   let selected = null,
     arrived = false;
+  const positions = new Map();
+  let friend = null,
+    tracking = false,
+    effect = null,
+    since = -100,
+    timeout,
+    greeting = null,
+    greeted = -10;
+  function notify() {
+    onFriend?.(friend == null ? null : { id: friend, tracking });
+  }
+  function clearFriend() {
+    clearTimeout(timeout);
+    effect = null;
+    greeting = null;
+    if (friend != null) {
+      friend = null;
+      tracking = false;
+      notify();
+    }
+  }
+  function react(id, track = false) {
+    if (!onFriend || !cast.some((a) => a[0] === id)) return;
+    dismiss();
+    clearFriend();
+    friend = id;
+    // Leave the reader and embroiderer visible by walking around their seats.
+    if (automatic && (id === 6 || id === 10)) {
+      const x = id === 6 ? 839 : 692;
+      ju.path = route(ju.at, snap([x, 660]).point);
+      goat.path = route(goat.at, snap([id === 6 ? 968 : 934, 670]).point);
+      wait = 5;
+    }
+    tracking = track;
+    following = false;
+    since = t;
+    if (track) returning = false;
+    notify();
+    wake();
+  }
+  function toggleFollow() {
+    if (friend == null) return;
+    tracking = !tracking;
+    following = false;
+    returning = false;
+    notify();
+    wake();
+  }
   function visitRoom(key) {
+    clearFriend();
     const r = rooms.find((room) => room.key === key);
     if (!onVisit || !r) return;
     selected = r;
@@ -165,6 +216,7 @@ export function world(
     wake();
   }
   function recenter() {
+    clearFriend();
     following = true;
     returning = true;
     wake();
@@ -252,11 +304,28 @@ export function world(
       fit();
     }
     if (!still) t += dt;
+    const nocturnal = settings.current.night && !preview;
+    const pausing = automatic && greeting?.near && t - greeted < 1.1;
+    if (pausing) ju.dir = positions.get(greeting.id).x < ju.at[0] ? -1 : 1;
+    if (!preview && automatic && still) {
+      ju.at = snap([
+        friend === 6 || (friend !== 10 && nocturnal) ? 839 : 692,
+        660,
+      ]).point;
+      goat.at = snap([
+        friend === 6 || (friend !== 10 && nocturnal) ? 968 : 934,
+        670,
+      ]).point;
+      ju.path = [];
+      goat.path = [];
+    }
     if (
       !still &&
       automatic &&
       !ju.path.length &&
       !goat.path.length &&
+      friend !== 6 &&
+      friend !== 10 &&
       (wait -= dt) <= 0
     ) {
       const [a, b] = [
@@ -264,7 +333,11 @@ export function world(
         ["pathWest", "start"],
         ["start", "pathEast"],
       ][next++ % 3];
-      if (phone) {
+      if (nocturnal) {
+        const x = next % 2 ? 820 : 919;
+        ju.path = route(ju.at, snap([x, 660]).point);
+        goat.path = route(goat.at, snap([x + 130, 675]).point);
+      } else if (phone) {
         const x = a === "pathWest" ? 715 : a === "start" ? 900 : 1150;
         const gap = preview ? 177 : 140;
         ju.path = route(ju.at, snap([x, 670]).point);
@@ -273,9 +346,16 @@ export function world(
         ju.path = route(ju.at, nodes[a]);
         goat.path = route(goat.at, nodes[b]);
       }
-      wait = 1.2;
+      wait = nocturnal ? 5 : 1.2;
     }
-    move(ju, still ? Infinity : dt * (automatic ? 115 : 160));
+    move(
+      ju,
+      still
+        ? Infinity
+        : pausing
+          ? 0
+          : dt * (automatic ? (nocturnal ? 60 : 115) : 160),
+    );
     const pace = phone
       ? automatic
         ? 115
@@ -287,7 +367,32 @@ export function world(
         : 183;
     move(goat, still ? Infinity : dt * pace);
     if (!ju.path.length) goal = null;
-    if (following) {
+    if (
+      !preview &&
+      !still &&
+      t - greeted > 5 &&
+      !selected &&
+      !friend &&
+      (ju.path.length || goat.path.length)
+    ) {
+      for (const [id, pos] of positions) {
+        const near = dist(ju.at, [pos.x, pos.y]) < 96;
+        if (near || dist(goat.at, [pos.x, pos.y]) < 124) {
+          greeting = { id, near };
+          greeted = t;
+          break;
+        }
+      }
+    }
+    if (tracking && positions.has(friend)) {
+      const pos = positions.get(friend),
+        a = still ? 1 : 1 - Math.exp(-dt * 6);
+      // A small push-in also lets wide screens follow characters near the edges.
+      if (!phone && zoom < 1.32) zoom += (1.32 - zoom) * a;
+      cx += (pos.x - cx) * a;
+      cy += (pos.y - pos.height * 0.65 - cy) * a;
+      fit();
+    } else if (following) {
       const tight = dist(ju.at, goat.at) < (w / s) * 0.72;
       const offset = clamp(
         (goat.at[0] - ju.at[0]) / 2,
@@ -306,6 +411,8 @@ export function world(
     }
   }
   function paint(night) {
+    const hush =
+      night && !preview && (automatic || (!selected && ju.at[0] < 1000));
     const bg = night ? N : D,
       local = 12 * (1 - Math.abs(1 - ((t / 12) % 2)));
     c.setTransform(
@@ -318,6 +425,42 @@ export function world(
     );
     c.drawImage(bg, 0, 0);
     function sp(r, phase, x, y, h, j = 0, tilt = 0, stretch = 1, dir = 1) {
+      if (r >= 4 && !preview) {
+        const active =
+          friend === r ? t - since : greeting?.id === r ? t - greeted : 99;
+        const rest = (t + r * 3) % 18 > 15,
+          play = (t + r * 3) % 18 < 2;
+        if (active < 2.6) {
+          const beat = sin((active * PI) / 2.6);
+          tilt += beat * 0.14 * sin(active * (3 + (r % 5)));
+          j +=
+            beat *
+            (r === 11 ? 19 : r === 4 ? 5 : 9) *
+            Math.abs(sin(active * ((r % 4) + 3)));
+          phase += active * ((r % 4) + 1) * 0.4;
+          if (r === 4) tilt -= 0.19 * beat;
+          if (r === 5) stretch += 0.07 * beat;
+          if (r === 8) phase += 0.35 * beat;
+          if (r === 9) tilt -= 0.15 * beat;
+          if (r === 10 && !night) j += 12 * beat;
+          if (r === 13) tilt += 0.1 * sin(16 * active) * beat;
+          if (r === 14) tilt -= 0.17 * beat;
+          if (r === 15) j += 11 * beat;
+          if (r === 12) y += (night ? 1 : -1) * beat * 18;
+          if (r === 11) x += beat * 22 * sin(active * 3);
+        } else if (rest) {
+          phase = 0;
+          tilt += 0.045 * sin(t * 2);
+        } else if (play) {
+          j += 3 * (1 - cos(T * t));
+        }
+        if (night && r === 6) {
+          phase = 0.5;
+          tilt = 0.07 + 0.025 * sin(t * 1.8);
+          j = 0;
+        }
+        positions.set(r, { x, y: y - j, height: h });
+      }
       if (
         x < left - h ||
         x > left + w / s + h ||
@@ -439,7 +582,7 @@ export function world(
     sp(13, t * 0.57, 1280, 544, 115, 0, 0.021 * sin(t * 3.6));
     c.drawImage(bg, 1210, 532, 134, 23, 1210, 532, 134, 23);
     sp(14, t * 0.22, 1582, 637, 103);
-    if (cos(T * t * 0.22) < -0.28)
+    if (cos(T * t * 0.22) < -0.28 || (friend === 14 && t - since < 2))
       for (let j = 0; j < 6; j++) {
         let f = (t * 2.3 + j / 6) % 1;
         dot(1544 - 18 * f, 607 + 27 * f * f, 1.65, "#d6faff");
@@ -461,6 +604,14 @@ export function world(
       0,
       0.04 * sin(t * 2),
     );
+    if (!preview && effect) {
+      const [ex, ey] = effect;
+      for (let i = 0; i < 6; i++) {
+        const a = (i * T) / 6 + t * 0.6;
+        glow(ex + 38 * cos(a), ey + 26 * sin(a), 12, 0.62);
+        dot(ex + 38 * cos(a), ey + 26 * sin(a), 2, "#fff9c5");
+      }
+    }
     if (goal) {
       c.strokeStyle = "#fff2c1";
       c.lineWidth = 3;
@@ -468,10 +619,66 @@ export function world(
       c.ellipse(...goal, 19 + 3 * sin(t * 7), 8, 0, 0, T);
       c.stroke();
     }
+    // Satin ribbon, anchored to the running goat, with a loose trailing tail.
+    if (!preview && !night && automatic && goat.at[1] > 620) {
+      const [x, y] = goat.at,
+        dir = goat.dir;
+      const g = (t * 1.28) % 1,
+        u = clamp((g - 0.14) / 0.78, 0, 1);
+      const lift = goat.path.length
+        ? 4 * u * (1 - u) * (37 + 14 * sin(t * 2.2))
+        : 0;
+      c.save();
+      c.translate(x, y - 87 - lift);
+      c.scale(dir, 1);
+      c.lineCap = "round";
+      for (const [width, color] of [
+        [12, "#bb6061"],
+        [10, "#ed949e"],
+        [4, "#ffbdbe"],
+      ]) {
+        c.beginPath();
+        c.moveTo(59, 2);
+        c.bezierCurveTo(-60, 55, -106, -64 + 23 * sin(t * 5), -164, 1);
+        c.quadraticCurveTo(-183, 20, -205, 8 + 13 * sin(t * 4));
+        c.lineWidth = width;
+        c.strokeStyle = color;
+        c.stroke();
+      }
+      c.restore();
+    }
     for (const actor of [goat, ju].sort((a, b) => a.at[1] - b.at[1])) {
       const [x, y] = actor.at,
-        moving = actor.path.length > 0;
+        moving =
+          actor.path.length > 0 &&
+          !(actor === ju && automatic && greeting?.near && t - greeted < 1.1);
       const scale = 0.66 + 0.34 * clamp((y - 592) / 70, 0, 1);
+      c.save();
+
+      if (hush && !moving && y > 620) {
+        const kid = actor === goat,
+          size = kid ? 160 : 182;
+        c.save();
+        c.translate(x, y);
+        c.fillStyle = "#65302036";
+        c.beginPath();
+        c.ellipse(0, 0, size * 0.28, 6, 0, 0, T);
+        c.fill();
+        c.drawImage(
+          quiet,
+          kid ? 512 : 0,
+          0,
+          512,
+          512,
+          -size / 2,
+          -size * (kid ? 0.95 : 0.99) + sin(t * 2),
+          size,
+          size,
+        );
+        c.restore();
+        c.restore();
+        continue;
+      }
       if (actor === goat) {
         const g = (t * 1.28) % 1,
           air = clamp((g - 0.14) / 0.78, 0, 1);
@@ -505,6 +712,7 @@ export function world(
           stairs ? -actor.dir : actor.dir,
         );
       }
+      c.restore();
     }
     // Repaint only the foreground wood from the matching day/night plate.
     function railing(path, posts) {
@@ -604,8 +812,18 @@ export function world(
       c.save();
       c.setTransform(ratio, 0, 0, ratio, 0, 0);
       for (const r of rooms) {
-        const x = (r.x - left) * s,
-          y = (r.y - top) * s;
+        const x = (r.x - left) * s;
+        let y = (r.y - top) * s;
+        // Keep door targets away from the moving workers.
+        for (const pos of positions.values()) {
+          if (
+            Math.abs(x - (pos.x - left) * s) < pos.height * s * 0.39 + 19 &&
+            Math.abs(y - (pos.y - top - pos.height * 0.5) * s) <
+              pos.height * s * 0.43 + 19
+          ) {
+            y = (pos.y - top - pos.height) * s - 22;
+          }
+        }
         r.pos = null;
         if (
           !pins ||
@@ -654,6 +872,44 @@ export function world(
         onVisit(selected.key, true);
       }
     }
+    if (settings.current.playing && !preview) {
+      c.save();
+      c.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const draw = (x, y, icon) => {
+        x = (x - left) * s;
+        y = (y - top) * s;
+        if (x < 0 || x > w || y < 0 || y > h) return;
+        bubble(
+          c,
+          clamp(x + 15, 36, w - 36),
+          clamp(y - 36 + 2 * sin(t * 3), 89, h - 103),
+          icon,
+          t,
+          night,
+        );
+      };
+      const chosen =
+        friend ?? (t - greeted < 2 ? greeting?.id : null) ?? (night ? 6 : 10);
+      const pos = positions.get(chosen);
+      if (!selected && effect) draw(...effect);
+      else if (
+        !selected &&
+        pos &&
+        (friend || night || t - greeted < 2 || (automatic && t % 10 < 4))
+      ) {
+        const row = cast.find((item) => item[0] === chosen);
+        draw(pos.x, pos.y - pos.height * 0.94, row[night ? 5 : 4]);
+      }
+      if (
+        !selected &&
+        !friend &&
+        !effect &&
+        t - greeted < 1.6 &&
+        greeting?.near
+      )
+        draw(ju.at[0], ju.at[1] - 168, "♡");
+      c.restore();
+    }
     if (!still) frame = requestAnimationFrame(loop);
   }
   function visibility() {
@@ -675,6 +931,10 @@ export function world(
   function transform(a, b, f) {
     const x = left + a[0] / s,
       y = top + a[1] / s;
+    if (tracking) {
+      tracking = false;
+      notify();
+    }
     returning = false;
     zoom = clamp(zoom * f, 1, 2.5);
     following = false;
@@ -714,6 +974,42 @@ export function world(
     if (hit) {
       visitRoom(hit.key);
       return;
+    }
+    if (settings.current.playing && onFriend) {
+      const [px, py] = q.start;
+      let best = Infinity,
+        id = null;
+      for (const [key, pos] of positions) {
+        const dx = px - (pos.x - left) * s,
+          dy = py - (pos.y - top - pos.height * 0.48) * s;
+        const d = hypot(
+          dx / Math.max(24, pos.height * 0.46 * s),
+          dy / Math.max(24, pos.height * 0.54 * s),
+        );
+        if (d < 1.05 && d < best) {
+          id = key;
+          best = d;
+        }
+      }
+      if (id != null) {
+        react(id, tracking && friend === id);
+        return;
+      }
+      clearFriend();
+      wake();
+      for (const [x, y, r, icon] of furniture) {
+        if (
+          hypot(px - (x - left) * s, py - (y - top) * s) < Math.max(22, r * s)
+        ) {
+          dismiss();
+          effect = [x, y, icon];
+          timeout = setTimeout(() => {
+            effect = null;
+            wake();
+          }, 2400);
+          return;
+        }
+      }
     }
     const target = snap([left + q.start[0] / s, top + q.start[1] / s]);
     if (target.d < 86) {
@@ -768,7 +1064,11 @@ export function world(
     recenter,
     visitRoom,
     dismiss,
+    react,
+    toggleFollow,
+    clearFriend,
     dispose() {
+      clearTimeout(timeout);
       active = false;
       cancelAnimationFrame(frame);
       observer.disconnect();
