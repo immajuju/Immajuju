@@ -113,6 +113,42 @@ export function world(
     timeout,
     greeting = null,
     greeted = -10;
+  // Count actual foreground time only after BOTH walkers have arrived.
+  const host = preview ? null : canvas.closest?.(".j200");
+  const menu = host?.querySelector("dialog");
+  let idleStart = null;
+  const interacted = () => {
+    idleStart = null;
+  };
+  const inputEvents = ["pointerdown", "pointerup", "wheel", "keydown", "click"];
+  function resumeAfterIdle(ms, still) {
+    if (
+      preview ||
+      !settings.current.playing ||
+      still ||
+      selected ||
+      tracking ||
+      contacts.size ||
+      menu?.open ||
+      ju.path.length ||
+      goat.path.length ||
+      (automatic && !friend)
+    ) {
+      idleStart = null;
+      return;
+    }
+    idleStart ??= ms;
+    if (ms - idleStart < 12000) return;
+    idleStart = null;
+    clearFriend();
+    automatic = true;
+    wait = 0;
+    // A viewer who panned away keeps control of the camera.
+  }
+  function libraryPair(id) {
+    if (phone) return id === 6 ? [810, 927] : [708, 927];
+    return id === 6 ? [839, 968] : [692, 934];
+  }
   function notify() {
     onFriend?.(friend == null ? null : { id: friend, tracking });
   }
@@ -128,14 +164,15 @@ export function world(
   }
   function react(id, track = false) {
     if (!onFriend || !cast.some((a) => a[0] === id)) return;
+    interacted();
     dismiss();
     clearFriend();
     friend = id;
     // Leave the reader and embroiderer visible by walking around their seats.
     if (automatic && (id === 6 || id === 10)) {
-      const x = id === 6 ? 839 : 692;
+      const [x, buddy] = libraryPair(id);
       ju.path = route(ju.at, snap([x, 660]).point);
-      goat.path = route(goat.at, snap([id === 6 ? 968 : 934, 670]).point);
+      goat.path = route(goat.at, snap([buddy, 670]).point);
       wait = 5;
     }
     tracking = track;
@@ -147,6 +184,7 @@ export function world(
   }
   function toggleFollow() {
     if (friend == null) return;
+    interacted();
     tracking = !tracking;
     following = false;
     returning = false;
@@ -164,6 +202,7 @@ export function world(
     walk(r.stop === "sewing" ? snap([627, 379]).point : nodes[r.stop]);
   }
   function dismiss() {
+    interacted();
     if (!selected) return;
     selected = null;
     arrived = false;
@@ -184,7 +223,7 @@ export function world(
       : w <= h
         ? Math.min(w / 343, h / 693)
         : h / 354;
-    s = Math.max(cover, phone ? close : 0) * zoom;
+    s = Math.max(cover, Math.max(cover, phone ? close : 0) * zoom);
     cx = clamp(cx, w / 2 / s, 1922 - w / 2 / s);
     cy = clamp(cy, h / 2 / s, 818 - h / 2 / s);
     left = cx - w / 2 / s;
@@ -194,6 +233,7 @@ export function world(
     w = canvas.clientWidth;
     h = canvas.clientHeight;
     if (!w || !h) return;
+    interacted();
     const mobile =
       Math.min(innerWidth, innerHeight) <= 540 &&
       (touch.matches || innerWidth <= 540);
@@ -216,12 +256,14 @@ export function world(
     wake();
   }
   function recenter() {
+    interacted();
     clearFriend();
     following = true;
     returning = true;
     wake();
   }
   function walk(point) {
+    interacted();
     automatic = false;
     goal = point;
     following = true;
@@ -297,7 +339,7 @@ export function world(
   function update(dt, still) {
     if (returning) {
       zoom = still ? 1 : 1 + (zoom - 1) * Math.exp(-dt * 6);
-      if (zoom < 1.002) {
+      if (Math.abs(zoom - 1) < 0.002) {
         zoom = 1;
         returning = false;
       }
@@ -308,14 +350,11 @@ export function world(
     const pausing = automatic && greeting?.near && t - greeted < 1.1;
     if (pausing) ju.dir = positions.get(greeting.id).x < ju.at[0] ? -1 : 1;
     if (!preview && automatic && still) {
-      ju.at = snap([
-        friend === 6 || (friend !== 10 && nocturnal) ? 839 : 692,
-        660,
-      ]).point;
-      goat.at = snap([
-        friend === 6 || (friend !== 10 && nocturnal) ? 968 : 934,
-        670,
-      ]).point;
+      const [x, buddy] = libraryPair(
+        friend === 6 || (friend !== 10 && nocturnal) ? 6 : 10,
+      );
+      ju.at = snap([x, 660]).point;
+      goat.at = snap([buddy, 670]).point;
       ju.path = [];
       goat.path = [];
     }
@@ -389,8 +428,49 @@ export function world(
         a = still ? 1 : 1 - Math.exp(-dt * 6);
       // A small push-in also lets wide screens follow characters near the edges.
       if (!phone && zoom < 1.32) zoom += (1.32 - zoom) * a;
-      cx += (pos.x - cx) * a;
-      cy += (pos.y - pos.height * 0.65 - cy) * a;
+      let targetX = pos.x,
+        targetY = pos.y - pos.height * 0.65;
+      if (phone || friend === 6 || friend === 10) {
+        // Keep the companion group in view without resizing the world or
+        // following Ju across the map when a distant worker is selected.
+        const library = friend === 6 || friend === 10;
+        const closeBy =
+          Math.abs(ju.at[0] - pos.x) < 260 &&
+          Math.abs(goat.at[0] - pos.x) < 315 &&
+          Math.abs(ju.at[1] - pos.y) < 170 &&
+          Math.abs(goat.at[1] - pos.y) < 170;
+        const scaleBase = Math.max(
+          w / 1922,
+          h / 818,
+          w <= h ? Math.min(w / 343, h / 693) : h / 354,
+        );
+        const desiredScale = Math.max(
+          w / 1922,
+          h / 818,
+          Math.min(w / 396, h / 440),
+        );
+        if (phone) zoom += (Math.min(1, desiredScale / scaleBase) - zoom) * a;
+        else if (zoom > 1.32) zoom += (1.32 - zoom) * a;
+        if (library && (automatic || closeBy)) {
+          const [jx, gx] = automatic
+            ? libraryPair(friend)
+            : [ju.at[0], goat.at[0]];
+          const lo = Math.min(pos.x - pos.height * 0.5, jx - 72, gx - 80);
+          const hi = Math.max(pos.x + pos.height * 0.5, jx + 72, gx + 80);
+          const slack = Math.max(
+            0,
+            w /
+              (2 *
+                (phone ? desiredScale : Math.max(w / 1922, h / 818) * 1.32)) -
+              pos.height * 0.55 -
+              12,
+          );
+          targetX = clamp((lo + hi) / 2, pos.x - slack, pos.x + slack);
+          targetY = pos.y - 16;
+        }
+      }
+      cx += (targetX - cx) * a;
+      cy += (targetY - cy) * a;
       fit();
     } else if (following) {
       const tight = dist(ju.at, goat.at) < (w / s) * 0.72;
@@ -805,6 +885,7 @@ export function world(
     const dt = last ? Math.min(0.055, (ms - last) / 1000) : 0.016;
     last = ms;
     dirty = false;
+    resumeAfterIdle(ms, still);
     update(dt, still);
     paint(night);
     if (!preview && onVisit) {
@@ -913,6 +994,7 @@ export function world(
     if (!still) frame = requestAnimationFrame(loop);
   }
   function visibility() {
+    interacted();
     last = 0;
     contacts.clear();
     wake();
@@ -922,6 +1004,7 @@ export function world(
     return [e.clientX - rect.left, e.clientY - rect.top];
   }
   function down(e) {
+    interacted();
     if (e.button !== 0 || contacts.size >= 2) return;
     const p = pt(e);
     contacts.set(e.pointerId, { p, start: p, drag: false });
@@ -929,6 +1012,7 @@ export function world(
     if (contacts.size === 2) contacts.forEach((q) => (q.drag = true));
   }
   function transform(a, b, f) {
+    interacted();
     const x = left + a[0] / s,
       y = top + a[1] / s;
     if (tracking) {
@@ -936,7 +1020,7 @@ export function world(
       notify();
     }
     returning = false;
-    zoom = clamp(zoom * f, 1, 2.5);
+    zoom = clamp(zoom * f, Math.min(zoom, 1), 2.5);
     following = false;
     fit();
     cx = x + (w / 2 - b[0]) / s;
@@ -977,11 +1061,21 @@ export function world(
     }
     if (settings.current.playing && onFriend) {
       const [px, py] = q.start;
+      // The shelf and the chef overlap at the hat. Split their shared
+      // hit area at the midpoint between the two targets in scene space.
+      const shelf = furniture.find(([x, y]) => x === 1304 && y === 448);
+      const wx = left + px / s,
+        wy = top + py / s;
       let best = Infinity,
         id = null;
       for (const [key, pos] of positions) {
         const dx = px - (pos.x - left) * s,
           dy = py - (pos.y - top - pos.height * 0.48) * s;
+        if (key === 13 && shelf) {
+          const ds = hypot(wx - shelf[0], wy - shelf[1]);
+          if (ds < Math.max(22 / s, shelf[2]) && ds < hypot(dx, dy) / s)
+            continue;
+        }
         const d = hypot(
           dx / Math.max(24, pos.height * 0.46 * s),
           dy / Math.max(24, pos.height * 0.54 * s),
@@ -1049,6 +1143,8 @@ export function world(
   if (!preview)
     for (const [name, fn] of Object.entries(listeners))
       canvas.addEventListener(name, fn, { passive: false });
+  for (const event of inputEvents)
+    host?.addEventListener(event, interacted, true);
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   window.addEventListener("resize", resize);
@@ -1069,6 +1165,8 @@ export function world(
     clearFriend,
     dispose() {
       clearTimeout(timeout);
+      for (const event of inputEvents)
+        host?.removeEventListener(event, interacted, true);
       active = false;
       cancelAnimationFrame(frame);
       observer.disconnect();
