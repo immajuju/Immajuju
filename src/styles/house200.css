@@ -19,3 +19,39 @@ body:has(.j200)::before,body:has(.j200)::after{display:none}
 .j200-card section>div:first-of-type a,.j200-space>.j200-card button{background:#ffe0dc}
 .j200-space>.j200-card button{width:100%;margin-top:10px}
 .j200-card .j200-close{position:absolute;top:9px;right:10px;width:44px;font-size:24px}
+
+/* V200.3 • loading card uses the same two running poses as the garden. */
+.j203-load{
+ position:absolute;inset:0;overflow:auto;display:flex;align-items:safe center;justify-content:center;
+ background:radial-gradient(ellipse at 50% 32%,#fffdf0 5%,#ffefd8 57%,#f5d2b8);
+ padding:14px;box-sizing:border-box;
+}
+.j203-paper{
+ box-sizing:border-box;text-align:center;width:min(100%,440px);padding:clamp(14px,4vw,32px);
+ border-radius:38px;border:2px solid #d8aa75;outline:1px dashed #d3a27e;outline-offset:-9px;
+ background:linear-gradient(145deg,#fffef4,#fff2e2);box-shadow:0 16px 42px #9b61392b,inset 0 0 20px #e4b28239;
+ color:#733e2b;
+}
+.j203-logo{display:block;margin:auto;width:min(65%,210px)}
+.j203-trail{position:relative;margin:12px 47px 0;height:90px}
+.j203-runner{
+ position:absolute;bottom:0;width:92px;height:86px;margin-left:-46px;
+ transition:left .24s ease-out;animation:run203 .46s ease-in-out infinite;
+}
+.j203-runner img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.j203-runner img:last-child{animation:step203 .46s steps(1) infinite}
+.j203-runner img:nth-child(2){animation:step203 .46s steps(1) infinite reverse}
+.j203-runner svg{position:absolute;top:25%;right:10%;width:103%;height:64%;transform-origin:95% 16%;animation:satin203 .75s ease-in-out infinite alternate}
+.j203-paper{overflow:hidden}
+.j203-track{height:13px;padding:3px;border-radius:20px;background:#f4dfc7;border:1px solid #c89666;box-shadow:inset 0 2px 4px #9a583c29;box-sizing:content-box}
+.j203-track span{display:block;height:100%;border-radius:20px;background:linear-gradient(#ffccca,#e68b95 60%,#df787f);transition:width .24s ease-out}
+.j203-paper p{margin:13px 0 10px;font-size:17px;color:#733e2b}
+.j203-paper b{display:inline-block;min-width:3em;font-variant-numeric:tabular-nums}
+.j203-paper button{font:inherit;min-height:44px;color:#663127;background:#ffdfd9;padding:6px 20px;cursor:pointer;border-radius:32px;border:1px solid #d79481}
+@keyframes run203{0%,100%{transform:translateY(0) rotate(1deg)}50%{transform:translateY(-9px) rotate(-4deg)}}
+@keyframes step203{0%{opacity:1}50%,100%{opacity:0}}
+@keyframes satin203{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+.j203-load[data-still=true] *{animation:none!important;transition:none!important}
+.j203-load[data-still=true] .j203-runner img:last-child{display:none}
+@media(prefers-reduced-motion:reduce){.j203-load *{animation:none!important;transition:none!important}.j203-runner img:last-child{display:none}}
+@media(max-height:450px){.j203-paper{padding:13px 24px}.j203-logo{width:125px}.j203-paper p{margin:4px}.j203-trail{margin-top:0}}

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import layout from './scene200.json';
+import { fitHouse } from './fit203';
 import { loadArt, makeScene, chime } from './motion200';
 import '../styles/house200.css';
 const rooms = {
@@ -48,21 +48,16 @@ export default function House200(p: Props) {
     w: innerWidth,
     h: innerHeight
   });
-  const phone = size.w / size.h < .68;
-  const title = layout[phone ? 'title-mobile' : 'title-ipad'],
-    home = layout[phone ? 'home-mobile' : 'home-ipad'];
-  const {
-      width,
-      height
-    } = title,
-    scale = Math.min(size.w / width, size.h / height);
+  const fit = fitHouse(size.w, size.h);
+  const {portrait:phone, title, home, width, height, scale} = fit;
+  const [progress, setProgress] = useState({done:0,total:0});
   const [phase, setPhase] = useState<'title' | 'opening' | 'home'>(p.visited.current ? 'home' : 'title');
   const [state, status] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [sound, setSound] = useState(getSound),
     [attempt, retry] = useState(0);
   const [reduced, reduce] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [paused, pause] = useState(document.hidden);
-  const [paint, setPaint] = useState<ReturnType<typeof makeScene> | null>(null);
+  const [art, setArt] = useState<{phone:boolean; images:Awaited<ReturnType<typeof loadArt>>} | null>(null);
   const origin = useRef(performance.now()),
     hit = useRef(p.visited.current ? -5 : Infinity);
   const still = reduced || p.calm;
@@ -90,17 +85,16 @@ export default function House200(p: Props) {
   useEffect(() => {
     let live = true;
     status('loading');
-    setPaint(null);
+    setArt(null);
     const timer = setTimeout(() => {
-      if (live) status('failed');
+      if (live) {live=false;status('failed');}
     }, 15000);
-    loadArt(phone).then(images => {
+    loadArt(phone,(done:number,total:number)=>{if(live)setProgress({done,total})}).then(images => {
       if (!live) return;
-      const render = makeScene(canvas.current!, images, phone);
-      setPaint(() => render);
+      setArt({phone,images});
       status('ready');
     }).catch(() => {
-      if (live) status('failed');
+      if (live) {live=false;status('failed');}
     }).finally(() => clearTimeout(timer));
     return () => {
       live = false;
@@ -108,7 +102,10 @@ export default function House200(p: Props) {
     };
   }, [phone, attempt]);
   useEffect(() => {
-    if (!paint || paused || state !== 'ready') return;
+    if (!art || art.phone!==phone || paused || state !== 'ready') return;
+    let paint:ReturnType<typeof makeScene>;
+    try { paint=makeScene(canvas.current!,art.images,fit) }
+    catch {status('failed');return}
     let id = 0,
       last = -100;
     function tick(ms: number) {
@@ -131,7 +128,7 @@ export default function House200(p: Props) {
     }
     tick(performance.now());
     return () => cancelAnimationFrame(id);
-  }, [paint, state, phase, paused, still, p.night, p.visited]);
+  }, [art, size.w, size.h, state, phase, paused, still, p.night, p.visited]);
   function start() {
     if (hit.current !== Infinity) return;
     if (sound) chime();
@@ -178,6 +175,7 @@ export default function House200(p: Props) {
     x: dock.x + i * dock.w / 4,
     w: dock.w / 4
   });
+  const percent = progress.total ? Math.floor(100*progress.done/progress.total) : 0;
   return <div className="j200" data-night={p.night && phase === 'home'}>
  <div className="j200-space" ref={holder}>
  <div className="j200-stage" style={{
@@ -200,10 +198,28 @@ export default function House200(p: Props) {
    {link('stickers', tab(1))}{link('vault', tab(2))}{link('mail', tab(3))}
   </nav>}
  </div>
- {state !== 'ready' && <div className="j200-card" role="status">
-  {state === 'loading' ? 'กำลังเปิดบ้านจู…' : <>โหลดภาพไม่ครบ <button onClick={() => retry(attempt + 1)}>ลองอีกครั้ง</button></>}
-  <button onClick={show}>เลือกห้องได้เลย</button>
- </div>}
+ {state !== 'ready' && <section className="j203-load" data-still={still||state==='failed'} aria-label="เปิดบ้านจู">
+   <div className="j203-paper">
+    <img className="j203-logo" src="/juju200/ui/logo.webp" alt="immajuju" />
+    <div className="j203-trail" aria-hidden="true">
+      <div className="j203-runner" style={{left:percent+'%'}}>
+        <svg viewBox="0 0 250 75" preserveAspectRatio="none">
+         <defs><linearGradient id="jujuSatin"><stop stopColor="#ffc8cb"/><stop offset=".5" stopColor="#e4838c"/><stop offset="1" stopColor="#ffd4c7"/></linearGradient></defs>
+         <path d="M3 60 C70 6 92 92 161 38 Q218 -5 245 13" fill="none" stroke="url(#jujuSatin)" strokeWidth="10"/>
+         <path d="M3 60 C70 6 92 92 161 38 Q218 -5 245 13" fill="none" stroke="#fff5df" strokeWidth="1.5"/>
+        </svg>
+        <img src="/juju200/cast/goat-run1.webp" alt=""/>
+        <img src="/juju200/cast/goat-run2.webp" alt=""/>
+      </div>
+    </div>
+    <div className="j203-track" role="progressbar" aria-label="ภาพที่โหลดเสร็จ" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+     <span style={{width:percent+'%'}}/>
+    </div>
+    {state==='loading' ? <p>กำลังเปิดบ้านจู… <b>{percent}%</b></p> :
+     <p role="alert">โหลดภาพไม่ครบ <button onClick={()=>retry(attempt+1)}>ลองอีกครั้ง</button></p>}
+    <button onClick={show}>เลือกห้องได้เลย</button>
+   </div>
+ </section>}
  </div>
  <dialog className="j200-card" ref={menu} aria-label="เมนูบ้านจู" onClick={e => {
       if (e.target === menu.current) menu.current.close();

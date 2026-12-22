@@ -1,6 +1,6 @@
 // Canvas timeline shared with the approved V200.1 preview. All time values in seconds.
 import L from './scene200.json';
-export async function loadArt(phone) {
+export async function loadArt(phone, report = () => {}) {
   const key = phone ? 'mobile' : 'ipad';
   const scenes = [L['title-' + key], L['home-' + key]];
   const paths = new Set(['air/curtain.png', 'air/petal.png', 'air/butterfly.png', 'cast/ju-smile.png', 'cast/goat-run2.png', 'cast/goat-land.png']);
@@ -10,19 +10,18 @@ export async function loadArt(phone) {
       file
     } of scene.layers) if (!file.includes('ribbon')) paths.add(file);
   }
+  let done = 0;
+  report(0,paths.size);
   return Object.fromEntries(await Promise.all(Array.from(paths, async path => {
     const img = new Image();
     img.src = '/juju200/' + path.replace('.png', '.webp');
     await img.decode();
+    report(++done,paths.size);
     return [path, img];
   })));
 }
-export function makeScene(C, I, m) {
-  const key = m ? 'mobile' : 'ipad',
-    T = L['title-' + key],
-    D = L['home-' + key],
-    W = T.width,
-    H = T.height;
+export function makeScene(C, I, fit) {
+  const {portrait:m, title:T, home:D, width:W, height:H, goatLift} = fit;
   const g = C.getContext('2d', {
       alpha: false
     }),
@@ -47,14 +46,15 @@ export function makeScene(C, I, m) {
   function ribbon(t, home, dx, dy) {
     let [x, y, b, c] = home ? m ? [523, 1205, 30, 1400] : [820, 768, 470, 841] : m ? [392, 1107, 0, 1250] : [888, 772, 418, 990];
     x += dx;
-    y += dy;
+    y += dy - (home ? D.cut+goatLift : T.cut);
+    c -= home ? D.cut+goatLift : T.cut;
     let q = sin(4 * t) * 24;
     g.save();
     g.beginPath();
     g.moveTo(b, c);
     g.bezierCurveTo(b + 103, c - 79 + q, x - 225, y + 171 - q, x - 133, y + 84 + q);
     g.bezierCurveTo(x - 86, y + 40 + q, x - 82, y - 42, x, y);
-    if (home) g.quadraticCurveTo(x + 58, y + 7, x + 50 + q, y + 69);else g.quadraticCurveTo(x + 40, y - 38, m ? 462 : 980, m ? 1107 : 766);
+    if (home) g.quadraticCurveTo(x + 58, y + 7, x + 50 + q, y + 69);else g.quadraticCurveTo(x + 40, y - 38, m ? 462 : 980, m ? 1107-T.cut : 766);
     let grad = g.createLinearGradient(b, c, x, y);
     ['#ffc2a7', '#da7071', '#ffdfce', '#eb8988', '#ffcebe', '#e78282'].forEach((v, i) => grad.addColorStop(i / 5, v));
     for (let [w, col] of [[home ? 16 : 25, '#af584b'], [home ? 14 : 23, grad], [2, '#ffe4d6']]) {
@@ -86,7 +86,7 @@ export function makeScene(C, I, m) {
       g.scale(z, z);
       g.translate(-W * (.5 + (m ? 0 : .193) * b), -H * (.5 - (m ? .113 : .13) * b));
     }
-    g.drawImage(I[scene.base], 0, 0, W, H);
+    g.drawImage(I[scene.base], 0, -scene.cut, W, scene.originalHeight);
     if (night && home) {
       g.fillStyle = 'rgba(44,36,111,.42)';
       g.fillRect(0, 0, W, H);
@@ -106,7 +106,7 @@ export function makeScene(C, I, m) {
       for (let i = 0; i < 3; i++) {
         g.strokeStyle = 'rgba(255,254,239,' + (.26 + .14 * sin(t * 2 + i)) + ')';
         let x = (m ? 88 : 275) + i * 30,
-          y = m ? 972 : 642;
+          y = m ? 972-T.cut : 642;
         g.beginPath();
         g.moveTo(x, y);
         g.bezierCurveTo(x + 48 * sin(t + i), y - 58, x - 38, y - 77, x + 21 * sin(t * 2 + i), y - 130);
@@ -189,7 +189,8 @@ export function makeScene(C, I, m) {
       g.strokeStyle = 'rgba(255,255,244,' + (1 - p) + ')';
       g.lineWidth = 7;
       g.beginPath();
-      g.arc(m ? 433 : 350, m ? 1523 : 516, 13 + p * 97, 0, 2 * pi);
+      const start=T.layers.find(layer=>layer.file==="ui/start.png");
+      g.arc(start.x+start.w/2,start.y+start.h/2, 13 + p * 97, 0, 2 * pi);
       g.stroke();
     }
   }
