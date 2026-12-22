@@ -1,0 +1,256 @@
+{
+  "size": [
+    1922,
+    818
+  ],
+  "origin": "top-left",
+  "units": "px",
+  "anchor": "feet",
+  "start": "start",
+  "nodes": {
+    "tea": [
+      274,
+      423
+    ],
+    "bridgeWest": [
+      363,
+      401
+    ],
+    "door": [
+      486,
+      386
+    ],
+    "dress": [
+      553,
+      378
+    ],
+    "sewing": [
+      712,
+      380
+    ],
+    "cutting": [
+      827,
+      379
+    ],
+    "landing": [
+      945,
+      377
+    ],
+    "mirror": [
+      1060,
+      378
+    ],
+    "bed": [
+      1240,
+      378
+    ],
+    "topStep": [
+      942,
+      396
+    ],
+    "curve": [
+      879,
+      443
+    ],
+    "turn": [
+      883,
+      481
+    ],
+    "midStep": [
+      925,
+      517
+    ],
+    "lowStep": [
+      938,
+      552
+    ],
+    "foot": [
+      945,
+      600
+    ],
+    "library": [
+      652,
+      611
+    ],
+    "reading": [
+      714,
+      610
+    ],
+    "stitch": [
+      811,
+      606
+    ],
+    "kitchen": [
+      1120,
+      614
+    ],
+    "bake": [
+      1242,
+      615
+    ],
+    "pot": [
+      1310,
+      618
+    ],
+    "doorGlass": [
+      1426,
+      624
+    ],
+    "glass": [
+      1554,
+      635
+    ],
+    "garden": [
+      1618,
+      624
+    ],
+    "post": [
+      1801,
+      636
+    ],
+    "fork": [
+      1718,
+      632
+    ],
+    "stream": [
+      1817,
+      576
+    ],
+    "corner": [
+      1826,
+      535
+    ],
+    "eastArch": [
+      1710,
+      503
+    ],
+    "hydrangea": [
+      1631,
+      520
+    ],
+    "start": [
+      955,
+      669
+    ],
+    "pathWest": [
+      778,
+      648
+    ],
+    "pathEast": [
+      1175,
+      678
+    ],
+    "edge": [
+      1293,
+      657
+    ],
+    "right": [
+      1393,
+      638
+    ]
+  },
+  "paths": [
+    {
+      "kind": "bridge",
+      "nodes": [
+        "tea",
+        "bridgeWest",
+        "door"
+      ]
+    },
+    {
+      "kind": "floor",
+      "nodes": [
+        "door",
+        "dress",
+        "sewing",
+        "cutting",
+        "landing",
+        "mirror",
+        "bed"
+      ]
+    },
+    {
+      "kind": "stairs",
+      "nodes": [
+        "landing",
+        "topStep",
+        "curve",
+        "turn",
+        "midStep",
+        "lowStep",
+        "foot"
+      ]
+    },
+    {
+      "kind": "floor",
+      "nodes": [
+        "library",
+        "reading",
+        "stitch",
+        "foot",
+        "kitchen",
+        "bake",
+        "pot",
+        "right",
+        "doorGlass",
+        "glass",
+        "garden",
+        "fork",
+        "post"
+      ]
+    },
+    {
+      "kind": "floor",
+      "nodes": [
+        "reading",
+        "pathWest",
+        "start",
+        "pathEast",
+        "edge",
+        "right"
+      ]
+    },
+    {
+      "kind": "floor",
+      "nodes": [
+        "foot",
+        "start"
+      ]
+    },
+    {
+      "kind": "floor",
+      "nodes": [
+        "fork",
+        "stream",
+        "corner"
+      ]
+    },
+    {
+      "kind": "bridge",
+      "nodes": [
+        "corner",
+        "eastArch",
+        "hydrangea"
+      ]
+    }
+  ],
+  "stops": [
+    "tea",
+    "dress",
+    "sewing",
+    "cutting",
+    "mirror",
+    "bed",
+    "library",
+    "reading",
+    "stitch",
+    "kitchen",
+    "bake",
+    "glass",
+    "garden",
+    "post",
+    "hydrangea",
+    "start"
+  ]
+}
