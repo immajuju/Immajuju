@@ -138,8 +138,13 @@ export function draw206(c, id, u, atlas, sp, glow, ju, goat, lamp, at, still) {
       break;
     case "pet":
       pose(0, x, y, 228);
-      for (let i = 0; i < 3; i++)
-        icon(x + 10 + i * 19, y - 179 - i * 14 + beat * 5, "♥", 17 + i * 3);
+      for (let i = 0; i < 3; i++) {
+        const rise = still ? 0.42 : (u / 1.65 + i / 3) % 1;
+        c.save();
+        c.globalAlpha *= still ? 1 : Math.sin(pi * rise);
+        icon(x + 10 + i * 19 + beat * 3, y - 166 - rise * 48, "♥", 17 + i * 3);
+        c.restore();
+      }
       break;
     case "quilt":
       pose(1, 736, 609, 207);

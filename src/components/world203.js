@@ -1194,7 +1194,7 @@ export function world(
       start: p,
       drag: false,
       actor: actorAt(p),
-      since: performance.now(),
+      stroke: false,
     };
     contacts.set(e.pointerId, q);
     if (q.actor && contacts.size === 1 && settings.current.playing)
@@ -1205,7 +1205,18 @@ export function world(
         }
       }, 540);
     canvas.setPointerCapture(e.pointerId);
-    if (contacts.size === 2) contacts.forEach((q) => (q.drag = true));
+    if (contacts.size === 2) {
+      // Both fingers remain camera-only until lifted, including after a hold.
+      for (const finger of contacts.values()) {
+        if (finger.done) {
+          stopEvent();
+          wake();
+        }
+        finger.drag = true;
+        finger.done = false;
+        finger.stroke = false;
+      }
+    }
   }
   function transform(a, b, f) {
     stopEvent();
@@ -1230,21 +1241,20 @@ export function world(
     const q = contacts.get(e.pointerId);
     if (!q) return;
     const p = pt(e);
-    if (!q.drag && dist(q.start, p) < 7) return;
-    if (
-      q.actor === "goat" &&
-      !q.drag &&
-      contacts.size === 1 &&
-      !q.done &&
-      dist(q.start, p) < 55 &&
-      performance.now() - q.since > 115
-    ) {
+    const distance = dist(q.start, p);
+    if (!q.drag && distance < 7) return;
+    // Wait for release before committing a short stroke. Keep the original
+    // anchor so a longer drag catches up, even if the hold already fired.
+    if (!q.drag && q.actor === "goat" && settings.current.playing &&
+        contacts.size === 1 && distance < 36) {
       clearTimeout(hold);
-      q.done = true;
-      touchActor("goat", "pet");
+      q.stroke = true;
+      q.p = p;
       return;
     }
-    if (q.done) return;
+    if (q.stroke) q.p = q.start;
+    q.stroke = false;
+    q.done = false;
     q.drag = true;
     const other = [...contacts.values()].find((k) => k !== q);
     if (other)
@@ -1258,11 +1268,18 @@ export function world(
   }
   function up(e) {
     const q = contacts.get(e.pointerId);
+    if (!q) return;
     clearTimeout(hold);
+    const released = e.type === "pointerup";
+    const distance = released ? dist(pt(e), q.start) : 0;
+    if (released && !q.drag && distance >= 7) pan(e);
     contacts.delete(e.pointerId);
-    if (q?.done) return;
-    if (!q || e.type !== "pointerup" || q.drag || dist(pt(e), q.start) > 8)
+    if (!released || q.drag || q.done) return;
+    if (q.stroke && settings.current.playing) {
+      touchActor("goat", "pet");
       return;
+    }
+    if (distance > 8) return;
     const hit =
       settings.current.pins &&
       rooms.find(
