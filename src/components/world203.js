@@ -1,3 +1,4 @@
+import { scenes, objects, draw206 } from "./actions206";
 import routes from "./routes203.json";
 import { cast, furniture, bubble } from "./lives205";
 const { sin, cos, PI, hypot } = Math,
@@ -52,18 +53,21 @@ export function route(from, to) {
 export async function art203(progress) {
   let done = 0;
   return Promise.all(
-    ["day", "night", "duo", "crew", "quiet"].map(async (key) => {
+    ["day", "night", "duo", "crew", "quiet", "lives"].map(async (key) => {
       const image = new Image();
-      image.src = (key === "quiet" ? "/juju205/" : "/juju203/") + key + ".webp";
+      image.src =
+        key === "lives"
+          ? "/juju206/lives.webp"
+          : (key === "quiet" ? "/juju205/" : "/juju203/") + key + ".webp";
       await image.decode();
-      progress(++done, 5);
+      progress(++done, 6);
       return image;
     }),
   );
 }
 export function world(
   canvas,
-  [D, N, duo, crew, quiet],
+  [D, N, duo, crew, quiet, atlas],
   settings,
   preview = false,
   onVisit = null,
@@ -146,8 +150,89 @@ export function world(
     // A viewer who panned away keeps control of the camera.
   }
   function libraryPair(id) {
-    if (phone) return id === 6 ? [810, 927] : [708, 927];
+    if (phone) return id === 6 ? [810, 927] : [708, 903];
     return id === 6 ? [839, 968] : [692, 934];
+  }
+  let event = null,
+    lamp = null,
+    randomAt = 17,
+    lastTap = 0,
+    lastActor = null,
+    hold,
+    finish;
+  function stopEvent() {
+    clearTimeout(finish);
+    if (event) {
+      following = event.follow;
+      if (event.focus) returning = true;
+      event = null;
+    }
+  }
+  function playScene(id, focus = true, at = null) {
+    stopEvent();
+    dismiss();
+    clearFriend();
+    interacted();
+    const info = scenes.find((a) => a[0] === id);
+    if (id === "lamp") lamp = !lamp;
+    const center = info?.slice(2) ?? at ?? ju.at;
+    event = {
+      id,
+      start: t,
+      follow: following,
+      focus,
+      center,
+      at: at ?? (id === "pet" ? [860, 664] : center),
+      night: settings.current.night,
+    };
+    if (focus) returning = false;
+    randomAt = t + 22;
+    finish = setTimeout(() => {
+      stopEvent();
+      wake();
+    }, 4500);
+    wake();
+  }
+  function actorAt([px, py]) {
+    for (const [name, obj] of [
+      ["goat", goat],
+      ["ju", ju],
+    ]) {
+      const k = obj.at[1] < 600 ? 0.66 : 1;
+      if (
+        hypot(
+          (left + px / s - obj.at[0]) / (65 * k),
+          (top + py / s - obj.at[1] + 80 * k) / (74 * k),
+        ) < 1
+      )
+        return name;
+    }
+  }
+  function touchActor(name, kind) {
+    const now = performance.now(),
+      twice = lastActor === name && now - lastTap < 600;
+    lastActor = name;
+    lastTap = now;
+    if (name === "goat" && kind === "pet") {
+      const v = clamp(
+        goat.at[0],
+        left + Math.min(125, w / s / 2),
+        left + w / s - Math.min(125, w / s / 2),
+      );
+      playScene("pet", false, [v, goat.at[1]]);
+    } else
+      playScene(
+        name === "ju"
+          ? kind === "hold"
+            ? "love"
+            : twice
+              ? "pout"
+              : "wave"
+          : twice
+            ? "tongue"
+            : "jump",
+        false,
+      );
   }
   function notify() {
     onFriend?.(friend == null ? null : { id: friend, tracking });
@@ -163,6 +248,8 @@ export function world(
     }
   }
   function react(id, track = false) {
+    stopEvent();
+    clearTimeout(hold);
     if (!onFriend || !cast.some((a) => a[0] === id)) return;
     interacted();
     dismiss();
@@ -256,6 +343,8 @@ export function world(
     wake();
   }
   function recenter() {
+    stopEvent();
+    clearTimeout(hold);
     interacted();
     clearFriend();
     following = true;
@@ -263,6 +352,8 @@ export function world(
     wake();
   }
   function walk(point) {
+    stopEvent();
+    clearTimeout(hold);
     interacted();
     automatic = false;
     goal = point;
@@ -346,6 +437,39 @@ export function world(
       fit();
     }
     if (!still) t += dt;
+    if (
+      event &&
+      (event.night !== settings.current.night || !settings.current.playing)
+    )
+      stopEvent();
+    if (
+      !preview &&
+      settings.current.playing &&
+      !still &&
+      !event &&
+      automatic &&
+      following &&
+      !friend &&
+      !selected &&
+      !contacts.size &&
+      !menu?.open &&
+      t >= randomAt
+    ) {
+      const pool = settings.current.night
+        ? ["quilt", "drop", "snack", "lamp", "tea"]
+        : ["tea", "help", "drop", "snack", "spool", "hide", "ribbon"];
+      playScene(pool[Math.floor(Math.random() * pool.length)]);
+    }
+    if (event) {
+      if (event.focus) {
+        const a = still ? 1 : 1 - Math.exp(-dt * 6);
+        zoom += ((phone ? 0.83 : 1) - zoom) * a;
+        cx += (event.center[0] - cx) * a;
+        cy += (event.center[1] - cy) * a;
+        fit();
+      }
+      return;
+    }
     const nocturnal = settings.current.night && !preview;
     const pausing = automatic && greeting?.near && t - greeted < 1.1;
     if (pausing) ju.dir = positions.get(greeting.id).x < ju.at[0] ? -1 : 1;
@@ -456,7 +580,7 @@ export function world(
             ? libraryPair(friend)
             : [ju.at[0], goat.at[0]];
           const lo = Math.min(pos.x - pos.height * 0.5, jx - 72, gx - 80);
-          const hi = Math.max(pos.x + pos.height * 0.5, jx + 72, gx + 80);
+          const hi = Math.max(pos.x + pos.height * 0.5, jx + 72, gx + 99);
           const slack = Math.max(
             0,
             w /
@@ -506,6 +630,14 @@ export function world(
     c.drawImage(bg, 0, 0);
     function sp(r, phase, x, y, h, j = 0, tilt = 0, stretch = 1, dir = 1) {
       if (r >= 4 && !preview) {
+        if (event && ({oven:13,books:12,mirror:9,tea:4})[event.id] === r && !settings.current.still) {
+          const age = t - event.start;
+          if (age < 2) {
+            const beat = Math.sin(age * PI / 2);
+            tilt += beat * 0.16 * sin(age * 9);
+            j += beat * (r === 13 ? 18 : 6) * Math.abs(sin(age * 6));
+          }
+        }
         const active =
           friend === r ? t - since : greeting?.id === r ? t - greeted : 99;
         const rest = (t + r * 3) % 18 > 15,
@@ -658,7 +790,15 @@ export function world(
       0,
       -0.03 * sin(t * 4),
     );
-    sp(6, 0.25 - 0.25 * cos((T * (t + 0.6)) / 5), 710, 562, 86, 1 + sin(t * 2));
+    if (event?.id !== "quilt")
+      sp(
+        6,
+        0.25 - 0.25 * cos((T * (t + 0.6)) / 5),
+        710,
+        562,
+        86,
+        1 + sin(t * 2),
+      );
     sp(13, t * 0.57, 1280, 544, 115, 0, 0.021 * sin(t * 3.6));
     c.drawImage(bg, 1210, 532, 134, 23, 1210, 532, 134, 23);
     sp(14, t * 0.22, 1582, 637, 103);
@@ -700,7 +840,7 @@ export function world(
       c.stroke();
     }
     // Satin ribbon, anchored to the running goat, with a loose trailing tail.
-    if (!preview && !night && automatic && goat.at[1] > 620) {
+    if (!event && !preview && !night && automatic && goat.at[1] > 620) {
       const [x, y] = goat.at,
         dir = goat.dir;
       const g = (t * 1.28) % 1,
@@ -728,6 +868,17 @@ export function world(
       c.restore();
     }
     for (const actor of [goat, ju].sort((a, b) => a.at[1] - b.at[1])) {
+      if (event) {
+        const id = event.id;
+        if (
+          ["quilt", "spool", "ribbon", "pet"].includes(id) ||
+          (actor === ju
+            ? ["wave", "pout", "love", "help"]
+            : ["jump", "tongue", "hide", "snack"]
+          ).includes(id)
+        )
+          continue;
+      }
       const [x, y] = actor.at,
         moving =
           actor.path.length > 0 &&
@@ -794,6 +945,20 @@ export function world(
       }
       c.restore();
     }
+    if (!preview && (event || lamp !== null))
+      draw206(
+        c,
+        event?.id,
+        event ? t - event.start : 0,
+        atlas,
+        sp,
+        glow,
+        ju,
+        goat,
+        lamp,
+        event?.at,
+        settings.current.still,
+      );
     // Repaint only the foreground wood from the matching day/night plate.
     function railing(path, posts) {
       c.save();
@@ -885,7 +1050,7 @@ export function world(
     const dt = last ? Math.min(0.055, (ms - last) / 1000) : 0.016;
     last = ms;
     dirty = false;
-    resumeAfterIdle(ms, still);
+    if (!event) resumeAfterIdle(ms, still);
     update(dt, still);
     paint(night);
     if (!preview && onVisit) {
@@ -953,7 +1118,21 @@ export function world(
         onVisit(selected.key, true);
       }
     }
-    if (settings.current.playing && !preview) {
+    if (!preview && friend) {
+      const el = host?.querySelector(".life205 span"),
+        pos = positions.get(friend);
+      if (el && pos && h <= 510) {
+        el.style.setProperty(
+          "--name-x",
+          clamp((pos.x - left) * s, 94, w - 94) + "px",
+        );
+        el.style.setProperty(
+          "--name-y",
+          clamp((pos.y - pos.height - top) * s - 48, 60, h - 116) + "px",
+        );
+      }
+    }
+    if (settings.current.playing && !preview && !event) {
       c.save();
       c.setTransform(ratio, 0, 0, ratio, 0, 0);
       const draw = (x, y, icon) => {
@@ -994,6 +1173,8 @@ export function world(
     if (!still) frame = requestAnimationFrame(loop);
   }
   function visibility() {
+    stopEvent();
+    clearTimeout(hold);
     interacted();
     last = 0;
     contacts.clear();
@@ -1007,11 +1188,28 @@ export function world(
     interacted();
     if (e.button !== 0 || contacts.size >= 2) return;
     const p = pt(e);
-    contacts.set(e.pointerId, { p, start: p, drag: false });
+    clearTimeout(hold);
+    const q = {
+      p,
+      start: p,
+      drag: false,
+      actor: actorAt(p),
+      since: performance.now(),
+    };
+    contacts.set(e.pointerId, q);
+    if (q.actor && contacts.size === 1 && settings.current.playing)
+      hold = setTimeout(() => {
+        if (!q.drag && contacts.has(e.pointerId)) {
+          q.done = true;
+          touchActor(q.actor, q.actor === "ju" ? "hold" : "pet");
+        }
+      }, 540);
     canvas.setPointerCapture(e.pointerId);
     if (contacts.size === 2) contacts.forEach((q) => (q.drag = true));
   }
   function transform(a, b, f) {
+    stopEvent();
+    clearTimeout(hold);
     interacted();
     const x = left + a[0] / s,
       y = top + a[1] / s;
@@ -1033,6 +1231,20 @@ export function world(
     if (!q) return;
     const p = pt(e);
     if (!q.drag && dist(q.start, p) < 7) return;
+    if (
+      q.actor === "goat" &&
+      !q.drag &&
+      contacts.size === 1 &&
+      !q.done &&
+      dist(q.start, p) < 55 &&
+      performance.now() - q.since > 115
+    ) {
+      clearTimeout(hold);
+      q.done = true;
+      touchActor("goat", "pet");
+      return;
+    }
+    if (q.done) return;
     q.drag = true;
     const other = [...contacts.values()].find((k) => k !== q);
     if (other)
@@ -1046,7 +1258,9 @@ export function world(
   }
   function up(e) {
     const q = contacts.get(e.pointerId);
+    clearTimeout(hold);
     contacts.delete(e.pointerId);
+    if (q?.done) return;
     if (!q || e.type !== "pointerup" || q.drag || dist(pt(e), q.start) > 8)
       return;
     const hit =
@@ -1060,6 +1274,11 @@ export function world(
       return;
     }
     if (settings.current.playing && onFriend) {
+      if (q.actor && !selected && !tracking) {
+        touchActor(q.actor);
+        return;
+      }
+      stopEvent();
       const [px, py] = q.start;
       // The shelf and the chef overlap at the hat. Split their shared
       // hit area at the midpoint between the two targets in scene space.
@@ -1091,11 +1310,19 @@ export function world(
       }
       clearFriend();
       wake();
-      for (const [x, y, r, icon] of furniture) {
+      for (const [x, y, r, icon] of [
+        ...furniture,
+        [591, 396, 39, "book"],
+        [1230, 487, 42, "cake"],
+        [995, 627, 36, "bow"],
+      ]) {
         if (
           hypot(px - (x - left) * s, py - (y - top) * s) < Math.max(22, r * s)
         ) {
           dismiss();
+          if (objects[x]) {
+            playScene(objects[x], true, [x, y]);
+          }
           effect = [x, y, icon];
           timeout = setTimeout(() => {
             effect = null;
@@ -1157,6 +1384,7 @@ export function world(
   resize();
   return {
     wake,
+    playScene,
     recenter,
     visitRoom,
     dismiss,
@@ -1164,6 +1392,8 @@ export function world(
     toggleFollow,
     clearFriend,
     dispose() {
+      clearTimeout(hold);
+      clearTimeout(finish);
       clearTimeout(timeout);
       for (const event of inputEvents)
         host?.removeEventListener(event, interacted, true);

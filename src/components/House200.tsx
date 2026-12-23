@@ -1,3 +1,4 @@
+import { scenes } from "./actions206";
 import React, { useEffect, useRef, useState } from "react";
 import { cast, portrait } from "./lives205";
 import "../styles/lives205.css";
@@ -43,7 +44,7 @@ function getSound() {
 export default function House200(p: Props) {
   const canvas = useRef<HTMLCanvasElement>(null),
     menu = useRef<HTMLDialogElement>(null);
-  const [progress, setProgress] = useState({ done: 0, total: 5 });
+  const [progress, setProgress] = useState({ done: 0, total: 6 });
   const [state, status] = useState<"ready" | "loading" | "failed">("loading");
   const [attempt, retry] = useState(0),
     [sound, setSound] = useState(getSound);
@@ -87,7 +88,7 @@ export default function House200(p: Props) {
   useEffect(() => {
     let live = true;
     status("loading");
-    setProgress({ done: 0, total: 5 });
+    setProgress({ done: 0, total: 6 });
     const fail = () => {
       if (live) {
         live = false;
@@ -311,7 +312,7 @@ export default function House200(p: Props) {
                 </div>
               )}
               {!visit && !friend && (
-                <div className="tip203">แตะเพื่อนเพื่อติดตาม · แตะดาวไปห้อง</div>
+                <div className="tip203">แตะจู · ลูบหัวแพะ · แตะดาวไปห้อง</div>
               )}
             </>
           ) : (
@@ -431,6 +432,20 @@ export default function House200(p: Props) {
                 >
                   <i style={portrait(id)} />
                   {name}
+                </button>
+              ))}
+            </details>
+          )}
+          {playing && state === "ready" && (
+            <details className="friends205 scenes206">
+              <summary>เล่นกับบ้านจิ๋ว</summary>
+              {scenes.map(([id, label]) => (
+                <button
+                  key={id}
+                  data-scene={id}
+                  onClick={act(() => scene.current?.playScene(id))}
+                >
+                  {label}
                 </button>
               ))}
             </details>

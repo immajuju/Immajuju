@@ -90,3 +90,7 @@
     max-width: 96vw;
   }
 }
+@media(max-height:510px){
+ .j200 .life205{transform:none;left:0;width:100%;max-width:none}
+ .j200 .life205 span{position:fixed;bottom:auto;top:var(--name-y,65px);left:var(--name-x,50%);transform:translateX(-50%);max-width:180px;font-size:13px}
+}
