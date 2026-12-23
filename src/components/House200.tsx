@@ -44,7 +44,7 @@ function getSound() {
 export default function House200(p: Props) {
   const canvas = useRef<HTMLCanvasElement>(null),
     menu = useRef<HTMLDialogElement>(null);
-  const [progress, setProgress] = useState({ done: 0, total: 6 });
+  const [progress, setProgress] = useState({ done: 0, total: 7 });
   const [state, status] = useState<"ready" | "loading" | "failed">("loading");
   const [attempt, retry] = useState(0),
     [sound, setSound] = useState(getSound);
@@ -88,7 +88,7 @@ export default function House200(p: Props) {
   useEffect(() => {
     let live = true;
     status("loading");
-    setProgress({ done: 0, total: 6 });
+    setProgress({ done: 0, total: 7 });
     const fail = () => {
       if (live) {
         live = false;

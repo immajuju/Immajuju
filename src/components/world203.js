@@ -1,3 +1,4 @@
+import {pose207, journey} from "./companions207";
 import { scenes, objects, draw206 } from "./actions206";
 import routes from "./routes203.json";
 import { cast, furniture, bubble } from "./lives205";
@@ -53,21 +54,21 @@ export function route(from, to) {
 export async function art203(progress) {
   let done = 0;
   return Promise.all(
-    ["day", "night", "duo", "crew", "quiet", "lives"].map(async (key) => {
+    ["day", "night", "duo", "crew", "quiet", "lives", "friends"].map(async (key) => {
       const image = new Image();
       image.src =
-        key === "lives"
+        key === "friends" ? "/juju207/friends.webp" : key === "lives"
           ? "/juju206/lives.webp"
           : (key === "quiet" ? "/juju205/" : "/juju203/") + key + ".webp";
       await image.decode();
-      progress(++done, 6);
+      progress(++done, 7);
       return image;
     }),
   );
 }
 export function world(
   canvas,
-  [D, N, duo, crew, quiet, atlas],
+  [D, N, duo, crew, quiet, atlas, companions],
   settings,
   preview = false,
   onVisit = null,
@@ -199,6 +200,11 @@ export function world(
       ["ju", ju],
     ]) {
       const k = obj.at[1] < 600 ? 0.66 : 1;
+      if (name==="goat" && settings.current.night && settled!=null && !event &&
+          (friend===6 || friend===10) && !goat.path.length &&
+          (t-settled)%12>3 && (t-settled)%12<10 &&
+          hypot(left+px/s-obj.at[0]+(friend===6?10:phone?36:72),top+py/s-obj.at[1]+35)<62)
+        return name;
       if (
         hypot(
           (left + px / s - obj.at[0]) / (65 * k),
@@ -247,6 +253,17 @@ export function world(
       notify();
     }
   }
+  let rendezvous = 0, settled = null;
+  function meet(id) {
+    automatic = true;
+    goal = null;
+    settled = null;
+    const [x,buddy] = libraryPair(id);
+    ju.path = [...route(ju.at,snap([x,660]).point), [x,664]];
+    goat.path = route(goat.at,snap([buddy,670]).point);
+    rendezvous = t + clamp(Math.max(journey(ju), journey(goat))/530, .48, 1.45);
+    wait = 5;
+  }
   function react(id, track = false) {
     stopEvent();
     clearTimeout(hold);
@@ -256,12 +273,7 @@ export function world(
     clearFriend();
     friend = id;
     // Leave the reader and embroiderer visible by walking around their seats.
-    if (automatic && (id === 6 || id === 10)) {
-      const [x, buddy] = libraryPair(id);
-      ju.path = route(ju.at, snap([x, 660]).point);
-      goat.path = route(goat.at, snap([buddy, 670]).point);
-      wait = 5;
-    }
+    if (id === 6 || id === 10) meet(id);
     tracking = track;
     following = false;
     since = t;
@@ -273,6 +285,7 @@ export function world(
     if (friend == null) return;
     interacted();
     tracking = !tracking;
+    if (tracking && (friend===6 || friend===10)) meet(friend);
     following = false;
     returning = false;
     notify();
@@ -471,13 +484,14 @@ export function world(
       return;
     }
     const nocturnal = settings.current.night && !preview;
+    const group = automatic && (friend===6 || friend===10);
     const pausing = automatic && greeting?.near && t - greeted < 1.1;
     if (pausing) ju.dir = positions.get(greeting.id).x < ju.at[0] ? -1 : 1;
     if (!preview && automatic && still) {
       const [x, buddy] = libraryPair(
         friend === 6 || (friend !== 10 && nocturnal) ? 6 : 10,
       );
-      ju.at = snap([x, 660]).point;
+      ju.at = group ? [x,664] : snap([x, 660]).point;
       goat.at = snap([buddy, 670]).point;
       ju.path = [];
       goat.path = [];
@@ -511,6 +525,13 @@ export function world(
       }
       wait = nocturnal ? 5 : 1.2;
     }
+    // Share an arrival deadline, shortening the remaining route each frame.
+    const fraction = clamp(dt / Math.max(dt, rendezvous - t + dt, .001),0,1);
+    if (group) {
+      for (const actor of [ju,goat])
+        move(actor, still || fraction>=1 ? Infinity : journey(actor)*fraction);
+      if (!goat.path.length && !ju.path.length) settled ??= t;
+    } else {
     move(
       ju,
       still
@@ -529,6 +550,7 @@ export function world(
         ? 125
         : 183;
     move(goat, still ? Infinity : dt * pace);
+    }
     if (!ju.path.length) goal = null;
     if (
       !preview &&
@@ -576,9 +598,7 @@ export function world(
         if (phone) zoom += (Math.min(1, desiredScale / scaleBase) - zoom) * a;
         else if (zoom > 1.32) zoom += (1.32 - zoom) * a;
         if (library && (automatic || closeBy)) {
-          const [jx, gx] = automatic
-            ? libraryPair(friend)
-            : [ju.at[0], goat.at[0]];
+          const [jx,gx] = [ju.at[0], goat.at[0]];
           const lo = Math.min(pos.x - pos.height * 0.5, jx - 72, gx - 80);
           const hi = Math.max(pos.x + pos.height * 0.5, jx + 72, gx + 99);
           const slack = Math.max(
@@ -591,9 +611,17 @@ export function world(
           );
           targetX = clamp((lo + hi) / 2, pos.x - slack, pos.x + slack);
           targetY = pos.y - 16;
+          if (group && (ju.path.length || goat.path.length)) {
+            // Stay with the walkers, then ease into the embroidery close-up.
+            const room = w/(2*s);
+            const focus = (jx+gx)/2;
+            targetX = hi-lo <= 2*room ? (lo+hi)/2 : focus;
+            targetX = clamp(targetX,gx-room+85,gx+room-85);
+            targetY = (pos.y+goat.at[1]+ju.at[1])/3 - 65;
+          }
         }
       }
-      cx += (targetX - cx) * a;
+      cx += (targetX - cx) * (group ? (still ? 1 : 1-Math.exp(-dt*11)) : a);
       cy += (targetY - cy) * a;
       fit();
     } else if (following) {
@@ -615,6 +643,10 @@ export function world(
     }
   }
   function paint(night) {
+    const gathering = !preview && !event && automatic && (friend===6 || friend===10);
+    const together = gathering && !goat.path.length && !ju.path.length;
+    const age = settings.current.still ? (phone ? 5 : 1) : (t-(settled ?? t))%12;
+    const rest = together && age>3 && age<10;
     const hush =
       night && !preview && (automatic || (!selected && ju.at[0] < 1000));
     const bg = night ? N : D,
@@ -672,6 +704,14 @@ export function world(
           j = 0;
         }
         positions.set(r, { x, y: y - j, height: h });
+        if (r===10 && (gathering || (greeting?.id===10 && t-greeted<3))) {
+          pose207(c,companions,1,x,y+9,119,together ? .045*sin(t*3) : .09, together ? 3+3*sin(t*3):0);
+          return;
+        }
+        if (night && r===6 && !event) {
+          pose207(c,companions,4,x,y,96,0,1+sin(t*1.8));
+          return;
+        }
       }
       if (
         x < left - h ||
@@ -840,7 +880,20 @@ export function world(
       c.stroke();
     }
     // Satin ribbon, anchored to the running goat, with a loose trailing tail.
-    if (!event && !preview && !night && automatic && goat.at[1] > 620) {
+    if (together && rest && !night) {
+      c.save();
+      c.lineCap="round";
+      c.beginPath();
+      c.moveTo(ju.at[0]+35,ju.at[1]-39);
+      c.bezierCurveTo(ju.at[0]+64,ju.at[1]-40,ju.at[0]+42,675,goat.at[0]-10,656+3*sin(t*3));
+      for(const [width,color] of [[12,"#ce7772"],[10,"#ffa59b"],[3,"#ffd2bd"]]){
+        c.strokeStyle=color;
+        c.lineWidth=width;
+        c.stroke();
+      }
+      c.restore();
+    }
+    if (!together && !event && !preview && !night && automatic && goat.at[1] > 620) {
       const [x, y] = goat.at,
         dir = goat.dir;
       const g = (t * 1.28) % 1,
@@ -868,6 +921,22 @@ export function world(
       c.restore();
     }
     for (const actor of [goat, ju].sort((a, b) => a.at[1] - b.at[1])) {
+      if (together) {
+        const [x,y] = actor.at;
+        const breath = sin(t*(night?1.9:3.2));
+        if (actor===ju) {
+          const k = night ? (rest?8:3) : (rest?6:0);
+          pose207(c,companions,k,x+(night&&rest?54:0),y,night&&rest?162:138,.018*breath,1+breath);
+        } else if (night && rest) {
+          pose207(c,companions,7,x-(friend===6?10:phone?36:72),y+2,150,0,1+breath);
+        } else {
+          const sniff = !night && rest ? .5-.5*cos((age-3)*T/3.5) : 0;
+          pose207(c,companions,night?5:2,x-24*sniff,y-8*sniff,night?108:147,
+            .22*sniff+.025*breath,night?3+3*breath:4+4*breath);
+        }
+        continue;
+      }
+      if (actor===ju && (friend===5 || (!friend && greeting?.id===5 && t-greeted<3)) && !event) continue;
       if (event) {
         const id = event.id;
         if (
@@ -944,6 +1013,12 @@ export function world(
         );
       }
       c.restore();
+    }
+    const offer = friend ?? (t-greeted<3 ? greeting?.id : null);
+    if (!preview && !event && (offer===5 || offer===12)) {
+      const u = settings.current.still ? 1 : Math.min(1,(t-(friend ? since : greeted))/1.6);
+      if(offer===5) draw206(c,"pass",u*3,atlas,sp,glow,ju,goat,lamp,[710,331],settings.current.still);
+      else draw206(c,"show",u*3,atlas,sp,glow,ju,goat,lamp,[623-20*climb,527-51*climb],settings.current.still);
     }
     if (!preview && (event || lamp !== null))
       draw206(

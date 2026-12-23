@@ -286,6 +286,21 @@ export function draw206(c, id, u, atlas, sp, glow, ju, goat, lamp, at, still) {
       sp(2, u, 1188 - 102 * f, 660, 146, Math.abs(beat) * 12, 0, 1, -1);
       cookie(1135 - 102 * f, 588 - Math.abs(beat) * 12);
       break;
+    case "show":
+      c.save();
+      c.translate(x+31,y-36-20*f);
+      c.rotate(-.28*f);
+      box(-17,-22,34,44,"#664329");
+      box(-16,-20,32,40,"#fff2c4");
+      box(-17,-18,32,39,"#49715b");
+      line([[-12,-18],[-12,20]],"#efbf73",2);
+      icon(2,7,"✿",15);
+      c.restore();
+      break;
+    case "pass":
+      pose(2,618,379,119);
+      bow(694-49*f,304+12*f+beat*3);
+      break;
     case "help":
       pose(2, 618, 379, 119);
       bow(651 + 40 * f, 311 + beat * 5);
